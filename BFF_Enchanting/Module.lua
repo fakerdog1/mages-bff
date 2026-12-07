@@ -81,7 +81,7 @@ end
 
 E.db = db
 -- The module's own switches. Only the town filter is on from the start.
-local OPT_DEFAULT = { townFilter = true }
+local OPT_DEFAULT = { townFilter = true, linkBook = true }
 function E.opt(k)
 	local v = db().opt[k]
 	if v == nil then return OPT_DEFAULT[k] end
@@ -567,7 +567,10 @@ local function offer(lang)
 		for _, r in ipairs(E.known()) do any = any or (not db().off[r.key] and (canMake(r) or 0) > 0) end
 		if not any then return "" end
 	end
-	return (lang == "fr" and "enchantements" or "enchants") .. " (" .. BFF.Pricing.phrase(price(), lang) .. ")"
+	-- the advert names the book as a clickable link (the one saved the last time the book was open), so a customer
+	-- can browse every enchant; without a saved link it is the plain word
+	local book = E.opt("linkBook") ~= false and E.BookLink and E.BookLink() or nil
+	return (book or (lang == "fr" and "enchantements" or "enchants")) .. " (" .. BFF.Pricing.phrase(price(), lang) .. ")"
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -1136,7 +1139,8 @@ BFF.RegisterModule({
 			local link = recipeLink(r.id) or ("[" .. r.name .. "]")
 			if #names < 4 and length + #r.name < 110 then names[#names + 1] = link length = length + #r.name + 3 end
 		end
-		local out = { enchant = l and say(l.item, lang) or nil, enchants = tostring(#E.known()), featured = table.concat(names, " ") }
+		local out = { enchant = l and say(l.item, lang) or nil, enchants = tostring(#E.known()), featured = table.concat(names, " "),
+			book = (E.BookLink and E.BookLink()) or "" } -- {book}: the link of the whole Enchanting book
 		-- {partial}, {bothways}, and the price said both ways when that is switched on (Mats.lua)
 		if E.MoreTokens then pcall(E.MoreTokens, out, lang, t) end
 		return out
