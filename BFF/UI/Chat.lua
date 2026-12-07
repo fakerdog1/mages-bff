@@ -19,6 +19,7 @@ local CW, CH, MAX_WINS = 300, 340, 6 -- a separate window, and how many of them 
 local frame      -- the one window with tabs
 local wins = {}  -- the separate windows, by slot
 local talks = {} -- { key, name, short, win }
+local applyLook
 local function separate() return ns.db.ui.chatWindows ~= "tabs" end
 -- Where a customer stands in the queue (1 = served next), or nil when they are not in it.
 local function placeOf(t)
@@ -303,6 +304,7 @@ local function build(name, compact, slot)
 		f.back = math.max(0, (f.back or 0) + (delta > 0 and 3 or -3))
 		paint(f)
 	end)
+	applyLook(f)
 	f:Hide()
 	return f
 end
@@ -312,6 +314,23 @@ end
 -- "Anna-Market"), so a conversation is also found under its older spelling or by the first name, and is then
 -- carried over to the current spelling: one player never gets a second window.
 local function first(key) return (key or ""):match("^[^ %-]+") or key end
+-- Size of the chat windows and of the text in them (Settings > Look), on top of the addon's general scale.
+local FONTS = { small = "GameFontHighlightSmall", medium = "GameFontHighlight", large = "GameFontHighlightLarge" }
+function applyLook(f)
+	if not f then return end
+	local base = ns.Look and tonumber(ns.Look.Get().scale) or 1
+	local own = math.max(0.7, math.min(2, tonumber(ns.db.ui.chatScale) or 1))
+	f:SetScale(math.max(0.5, math.min(2.5, base * own)))
+	if f.text and f.text.SetFontObject then f.text:SetFontObject(FONTS[ns.db.ui.chatFont] or FONTS.medium) end
+end
+function Chat.ApplyLook()
+	applyLook(frame)
+	for _, w in pairs(wins) do applyLook(w) end
+	for _, t in ipairs(talks) do
+		if t.win and t.win:IsShown() then paint(t.win) end
+	end
+	if frame and frame:IsShown() and frame.key then paint(frame) end
+end
 local function talkOf(key)
 	for i, t in ipairs(talks) do
 		if t.key == key then return t, i end
