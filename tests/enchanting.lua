@@ -1,0 +1,798 @@
+-- Offline tests for BFF_Enchanting. Run from the project folder:  lua5.1 tests/enchanting.lua
+-- Part 1: the pure matching (Data.lua, Words.lua).  Part 2: Module.lua against a few stand-ins for the game.
+local function load(path, name, ns)
+	local chunk = assert(loadfile(path))
+	chunk(name, ns)
+end
+local core, mage, E = {}, {}, {}
+for _, f in ipairs({ "NS", "Text", "Parser" }) do load("BFF/Core/" .. f .. ".lua", "BFF", core) end
+load("BFF/Locales/Words.lua", "BFF", core)
+load("BFF/Core/Pricing.lua", "BFF", core)
+-- the mage matcher is loaded too: both read every line in the game
+for _, f in ipairs({ "Data", "Words", "Availability" }) do load("BFF_Mage/" .. f .. ".lua", "BFF_Mage", mage) end
+for _, f in ipairs({ "Data", "Words" }) do load("BFF_Enchanting/" .. f .. ".lua", "BFF_Enchanting", E) end
+
+local passed, failed = 0, 0
+local function show(v)
+	if type(v) ~= "table" then return tostring(v) end
+	local parts = {}
+	for k, x in pairs(v) do parts[#parts + 1] = tostring(k) .. "=" .. show(x) end
+	table.sort(parts)
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+local function eq(name, got, want)
+	if show(got) == show(want) then passed = passed + 1
+	else failed = failed + 1 print("FAIL " .. name .. "\n   got  " .. show(got) .. "\n   want " .. show(want)) end
+end
+
+local P, T = core.Parser, core.Text
+
+-- ---- the book of the test enchanter: real vanilla recipe names
+local BOOK = {
+	"Enchant Bracer - Minor Health", "Enchant Bracer - Minor Stamina", "Enchant Bracer - Lesser Stamina",
+	"Enchant Bracer - Stamina", "Enchant Bracer - Greater Stamina", "Enchant Bracer - Lesser Strength",
+	"Enchant Bracer - Strength", "Enchant Bracer - Greater Strength", "Enchant Bracer - Greater Intellect",
+	"Enchant Bracer - Superior Spirit", "Enchant Bracer - Deflection", "Enchant Bracer - Healing Power",
+	"Enchant Chest - Minor Stats", "Enchant Chest - Lesser Stats", "Enchant Chest - Stats", "Enchant Chest - Greater Stats",
+	"Enchant Chest - Major Health", "Enchant Chest - Major Mana", "Enchant Chest - Superior Health",
+	"Enchant Cloak - Greater Resistance", "Enchant Cloak - Superior Defense", "Enchant Cloak - Lesser Agility",
+	"Enchant Cloak - Fire Resistance", "Enchant Cloak - Greater Fire Resistance",
+	"Enchant Boots - Minor Speed", "Enchant Boots - Greater Stamina", "Enchant Boots - Greater Agility", "Enchant Boots - Spirit",
+	"Enchant Gloves - Greater Agility", "Enchant Gloves - Greater Strength", "Enchant Gloves - Riding Skill",
+	"Enchant Gloves - Fire Power", "Enchant Gloves - Healing Power",
+	"Enchant Shield - Greater Stamina", "Enchant Shield - Superior Spirit", "Enchant Shield - Lesser Block",
+	"Enchant Weapon - Crusader", "Enchant Weapon - Fiery Weapon", "Enchant Weapon - Lifestealing", "Enchant Weapon - Icy Chill",
+	"Enchant Weapon - Demonslaying", "Enchant Weapon - Lesser Beastslayer", "Enchant Weapon - Superior Striking",
+	"Enchant Weapon - Greater Striking", "Enchant Weapon - Spell Power", "Enchant Weapon - Healing Power",
+	"Enchant Weapon - Agility",
+	"Enchant 2H Weapon - Superior Impact", "Enchant 2H Weapon - Greater Impact", "Enchant 2H Weapon - Major Intellect",
+	"Enchant 2H Weapon - Agility",
+	-- in the book, but not something to sell as an enchant
+	"Runed Arcanite Rod", "Lesser Magic Wand", "Enchanted Thorium", "Brilliant Mana Oil",
+}
+local known = E.recipes(BOOK)
+local byKey = {}
+for _, r in ipairs(known) do byKey[r.key] = r end
+
+-- "Enchant Bracer - Greater Strength" for a public line, "-" for nothing; "~" in front marks a guess,
+-- "!key" a wish that is not in the book; " [my]" / " [your]" who brings the materials
+local function read(msg, opts)
+	opts = opts or {}
+	opts.enchants = opts.enchants or known
+	local r = P.parse(msg, opts)
+	if not r then return "-" end
+	local out = {}
+	for _, l in ipairs(r.lines) do
+		if l.service ~= "enchant" then out[#out + 1] = l.service
+		else
+			local mine
+			for _, k in ipairs(opts.enchants) do mine = mine or (k.key == l.item and k) end
+			local name = l.item == nil and "?" or (mine and mine.name:gsub("^Enchant ", "") or ("!" .. l.item))
+			out[#out + 1] = (l.guess and "~" or "") .. name .. (l.mats == "customer" and " [my]" or l.mats == "seller" and " [your]" or "")
+		end
+	end
+	if #out == 0 then return "-" end
+	return table.concat(out, " + ") .. " (" .. r.lang .. ")"
+end
+local function whisper(msg, known_) return read(msg, { direct = true, known = known_ }) end
+
+-- ---- the catalog: every vanilla name reads into its own key
+do
+	local seen, dup, unread = {}, {}, {}
+	for _, c in ipairs(E.CATALOG_NAMES) do
+		local e = E.parseName(c[1])
+		if not e or e.effect:find("^x_") then unread[#unread + 1] = c[1]
+		elseif seen[e.key] then dup[#dup + 1] = c[1] .. " = " .. seen[e.key]
+		else seen[e.key] = c[1] end
+	end
+	eq("catalog: every name is read", unread, {})
+	eq("catalog: no two names share a key", dup, {})
+	eq("book: rods, wands and oils are left out", #known, #BOOK - 4)
+end
+
+-- ---- reading recipe names
+local function nameKey(n, d) local e = E.parseName(n, d) return e and e.key or "-" end
+eq("name bracer", nameKey("Enchant Bracer - Greater Strength"), "bracer:strength:greater")
+eq("name base tier", nameKey("Enchant Chest - Stats"), "chest:stats:")
+eq("name 2h", nameKey("Enchant 2H Weapon - Superior Impact"), "2h:damage:superior")
+eq("name fiery", nameKey("Enchant Weapon - Fiery Weapon"), "weapon:fiery:")
+eq("name cloak defense is armor", nameKey("Enchant Cloak - Superior Defense"), "cloak:armor:superior")
+eq("name deflect", nameKey("Enchant Bracer - Minor Deflect"), "bracer:defense:minor")
+eq("name winter's might", nameKey("Enchant Weapon - Winter's Might"), "weapon:wintersmight:")
+eq("name rod", nameKey("Runed Arcanite Rod"), "-")
+eq("name unknown effect kept", nameKey("Enchant Cloak - Moonlight Veil"), "cloak:x_moonlight_veil:")
+eq("name french", nameKey("Enchantement de brassards (Force supérieure)"), "bracer:strength:greater")
+eq("name french 2h", nameKey("Enchantement d'arme 2M (Impact excellent)"), "2h:damage:superior")
+eq("name french named", nameKey("Enchantement d'arme (Croisé)"), "weapon:crusader:")
+
+-- ---- public requests, English
+eq("lf enchanter str bracer", read("LF enchanter +5 str bracer"), "Bracer - Strength (en)")
+eq("wtb crusader", read("WTB crusader"), "Weapon - Crusader (en)")
+eq("2h dmg my mats", read("need ench 2h weapon +9 dmg my mats"), "2H Weapon - Superior Impact [my] (en)")
+eq("lf fiery weapon", read("lf fiery weapon"), "Weapon - Fiery Weapon (en)")
+eq("no ask word, short", read("ench chest +4 stats"), "Chest - Greater Stats (en)")
+eq("number after the stat", read("LF enchanter bracers 7 stam pls"), "Bracer - Greater Stamina (en)")
+eq("glued number", read("WTB enchant +7str bracers"), "Bracer - Greater Strength (en)")
+eq("tier word", read("looking for an enchanter: greater stats to chest"), "Chest - Greater Stats (en)")
+eq("tier word lesser", read("any enchanter for lesser stats chest?"), "Chest - Lesser Stats (en)")
+eq("health", read("LF ench +100 hp chest, your mats"), "Chest - Major Health [your] (en)")
+eq("mana", read("need enchanter 100 mana chest"), "Chest - Major Mana (en)")
+eq("resistance", read("LF enchanter cloak +5 all res"), "Cloak - Greater Resistance (en)")
+eq("fire resistance", read("LF enchanter 7 fire res cloak"), "Cloak - Fire Resistance (en)")
+eq("armor on cloak", read("LF enchanter +70 armor cloak"), "Cloak - Superior Defense (en)")
+eq("defense bracer", read("need ench +3 def bracers"), "Bracer - Deflection (en)")
+eq("spell power", read("WTB enchant 30 spell power wep, have mats"), "Weapon - Spell Power [my] (en)")
+eq("healing weapon", read("LF enchanter +55 healing weapon"), "Weapon - Healing Power (en)")
+eq("healing gloves", read("LF enchanter +30 healing gloves"), "Gloves - Healing Power (en)")
+eq("agi 2h", read("LF enchanter +25 agi 2h"), "2H Weapon - Agility (en)")
+eq("agi weapon", read("LF enchanter +15 agi weapon"), "Weapon - Agility (en)")
+eq("named, with slot", read("LF ench crusader on my 2h sword"), "Weapon - Crusader (en)")
+eq("lifesteal", read("anyone do lifestealing? got mats"), "Weapon - Lifestealing [my] (en)")
+eq("icy chill", read("WTB icy chill enchant"), "Weapon - Icy Chill (en)")
+eq("demonslaying", read("need demonslaying on my sword"), "Weapon - Demonslaying (en)")
+eq("beastslayer", read("LF enchanter beastslayer"), "Weapon - Lesser Beastslayer (en)")
+eq("riding", read("LF enchanter riding skill gloves"), "Gloves - Riding Skill (en)")
+eq("boots speed", read("LF ench boots speed"), "Boots - Minor Speed (en)")
+eq("link in chat", read("WTB |cffffffff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r"), "Weapon - Crusader (en)")
+eq("tips are not an advert here", read("LF enchanter crusader, my mats + tips"), "Weapon - Crusader [my] (en)")
+eq("level is not the number", read("lvl 40 LF enchanter str bracer +7"), "Bracer - Greater Strength (en)")
+eq("money is not the number", read("LF enchanter crusader 5g tip"), "Weapon - Crusader (en)")
+eq("enchanter only", read("LF enchanter"), "? (en)")
+eq("with a mage order", read("LF mage port to SW and an enchanter for crusader"), "portal + Weapon - Crusader (en)")
+
+-- ---- guesses
+eq("no slot: several fit", read("LF enchanter +7 stam"), "~Bracer - Greater Stamina (en)")
+eq("no number: the best we have", read("LF enchanter str to bracer"), "~Bracer - Greater Strength (en)")
+eq("no number, one recipe", read("LF enchanter int bracer"), "Bracer - Greater Intellect (en)")
+eq("dmg on 'weapon' may be a 2h", read("LF enchanter +9 dmg weapon"), "~2H Weapon - Superior Impact (en)")
+eq("a number nobody has: nearest", read("LF enchanter +6 stats chest"), "~Chest - Greater Stats (en)")
+eq("percent speed, vanilla book", read("LF enchanter 4% speed boots"), "~Boots - Minor Speed (en)")
+
+-- ---- what is not in the book
+eq("not learned: exact vanilla one", read("LF enchanter +9 str bracer"), "!bracer:strength:superior (en)")
+eq("not learned: named", read("WTB unholy weapon enchant"), "!weapon:unholy: (en)")
+eq("not learned: no such enchant", read("LF enchanter +12 crit gloves"), "~!gloves:crit:+12 (en)")
+eq("no book at all", read("WTB crusader", { enchants = {} }), "!weapon:crusader: (en)")
+
+-- ---- public lines that are not for us
+eq("no enchanting word", read("need +5 str bracer"), "-")
+eq("ordinary chat", read("anyone have a spare shield for my alt?"), "-")
+eq("group search", read("LFM strat live need tank and healer"), "-")
+eq("stats talk", read("is 7 stam better than 7 str on bracers?"), "-")
+eq("seller advert", read("WTS enchants: crusader, +15 agi, +4 stats, your mats"), "-")
+eq("enchanter lfw", read("Enchanter LFW, crusader fiery +9 str, pst"), "-")
+eq("enchanter here", read("300 enchanter here, can do +4 stats"), "-")
+eq("formula", read("WTB Formula: Enchant Weapon - Crusader"), "-")
+eq("enchanting mats", read("WTB enchanting mats, large brilliant shards"), "-")
+eq("righteous orb", read("WTB righteous orb for crusader"), "-")
+eq("trainer", read("where is the enchanting trainer?"), "-")
+eq("disenchant", read("can anyone disenchant this for me?"), "-")
+eq("enchanted thorium", read("WTB enchanted thorium bars"), "-")
+eq("guild recruiting", read("guild recruiting, we need an enchanter"), "-")
+eq("no ask, long talk", read("my last ench was a waste of a good shield and stam"), "-")
+eq("a mage order stays a mage order", read("LF port to SW"), "portal (en)")
+eq("water", read("WTB 2 stacks water"), "water (en)")
+
+-- ---- French
+eq("fr bracer", read("cherche enchanteur +7 force brassards"), "Bracer - Greater Strength (fr)")
+eq("fr my mats", read("besoin d'un enchanteur pour +4 caracs plastron, mes compos"), "Chest - Greater Stats [my] (fr)")
+eq("fr your mats", read("recherche enchanteur +7 endurance bottes avec tes compos"), "Boots - Greater Stamina [your] (fr)")
+eq("fr crusader", read("cherche enchanteur pour croisé sur mon arme"), "Weapon - Crusader (fr)")
+eq("fr fiery", read("qqn pour arme flamboyante ?"), "Weapon - Fiery Weapon (fr)")
+eq("fr 2h", read("cherche enchantement arme 2m +9 dégâts"), "2H Weapon - Superior Impact (fr)")
+eq("fr cloak", read("cherche enchanteur cape +5 résistances svp"), "Cloak - Greater Resistance (fr)")
+eq("fr tier", read("cherche enchanteur caractéristiques supérieures plastron"), "Chest - Greater Stats (fr)")
+eq("fr gloves", read("besoin enchanteur +7 agilité gants"), "Gloves - Greater Agility (fr)")
+eq("fr advert", read("vends enchantements croisé, +4 caracs"), "-")
+eq("fr no enchanting word", read("cherche groupe pour scholo, besoin d'un bouclier"), "-")
+eq("fr mage", read("cherche portail pour hurlevent"), "portal (fr)")
+
+-- ---- whispers
+eq("w order", whisper("can you ench my bracers +7 str?"), "Bracer - Greater Strength (en)")
+eq("w named, short", whisper("crusader"), "Weapon - Crusader (en)")
+eq("w named, talk", whisper("my crusader procs all the time on this boss lol"), "-")
+eq("w talk", whisper("nice enchant bro"), "-")
+eq("w answer from a customer", whisper("+7 str bracer", true), "Bracer - Greater Strength (en)")
+eq("w same from a stranger", whisper("+7 str bracer"), "-")
+eq("w customer talk", whisper("that shield of yours has a lot of stam on it, where did you get it", true), "-")
+eq("w fr", whisper("tu peux enchanter mes brassards +7 force ? j'ai les compos"), "Bracer - Greater Strength [my] (fr)")
+eq("w sell me", whisper("can you sell me a crusader enchant"), "Weapon - Crusader (en)")
+
+-- ---- describing
+eq("describe en", E.describe("bracer:strength:greater", "en"), "bracer +7 strength")
+eq("describe fr", E.describe("bracer:strength:greater", "fr"), "brassards +7 force")
+eq("describe named", E.describe("weapon:crusader:", "en"), "weapon Crusader")
+eq("describe named fr", E.describe("weapon:crusader:", "fr"), "arme Croisé")
+eq("describe 2h", E.describe("2h:damage:superior", "en"), "2H weapon +9 damage")
+eq("describe stats fr", E.describe("chest:stats:greater", "fr"), "plastron +4 toutes caractéristiques")
+eq("describe no number", E.describe("shield:block:lesser", "en"), "shield lesser block")
+eq("describe no number fr", E.describe("shield:block:lesser", "fr"), "bouclier blocage inférieur")
+eq("describe wish", E.describe("gloves:crit:+12", "en"), "gloves +12 crit")
+eq("describe nothing", E.describe(nil, "fr"), "un enchantement")
+eq("describe own number", E.describe("boots:speed:minor", "en", 4, true), "boots +4% run speed")
+
+-- ---- who brings the materials
+eq("mats mine", E.mats(T.normalize("I have mats")), "customer")
+eq("mats yours", E.mats(T.normalize("with your mats please")), "seller")
+eq("mats none", E.mats(T.normalize("I don't have mats")), "seller")
+eq("mats unsaid", E.mats(T.normalize("crusader pls")), nil)
+
+-- ---- descriptions: what the recipe says it does. The names here are NOT in the vanilla list on purpose.
+local FOREVER = E.recipes({
+	{ "Enchant Boots - Minor Speed", "Permanently enchant boots to give a slight movement speed increase." },
+	{ "Enchant Boots - Swiftness", "Permanently enchant boots to increase movement speed by 4%." },
+	{ "Enchant Boots - Greater Stamina", "Permanently enchant boots to increase Stamina by 7." },
+	{ "Enchant Bracer - Greater Strength", "Permanently enchant bracers to increase Strength by 9." },
+	{ "Enchant Bracer - Strength", "Permanently enchant bracers to increase Strength by 5." },
+	{ "Enchant Chest - Titan's Blessing", "Permanently enchant a piece of chest armor to increase all stats by 5." },
+	{ "Enchant Cloak - Flameward", "Permanently enchant a cloak to increase Fire resistance by 7." },
+	{ "Enchant Gloves - Precision", "Permanently enchant gloves to increase your chance to hit by 1%." },
+	{ "Enchant Gloves - Sharp Eye", "Permanently enchant gloves to increase critical strike chance by 1%." },
+	{ "Enchant Gloves - Minor Haste", "Permanently enchant gloves to increase attack speed by 1%." },
+	{ "Enchant Weapon - Spell Power", "Permanently enchant a melee weapon to increase damage and healing done by magical spells and effects by up to 30." },
+	{ "Enchant 2H Weapon - Agility", "Permanently enchant a two-handed melee weapon to increase Agility by 15." },
+	{ "Enchant Weapon - Crusader", "Permanently enchant a melee weapon so that often when attacking in melee it heals for 75 to 125 and increases Strength by 100 for 15 sec." },
+	{ "Enchant Cloak - Dodge", "Permanently enchant a cloak to increase dodge by 1%." },
+	{ "Enchant Shield - Bulwark", "Permanently enchant a shield to give 120 additional armor." },
+	{ "Ironhide Rune", "Permanently enchant a shield to increase Stamina by 12." },
+	{ "Runed Truesilver Rod", "Needed by an enchanter to make more difficult enchantments." },
+	{ "Minor Wizard Oil", "While applied to target weapon it increases spell damage by up to 8." },
+})
+local fKey = {}
+for _, r in ipairs(FOREVER) do fKey[r.key] = r end
+local function fread(msg)
+	local r = P.parse(msg, { enchants = FOREVER })
+	local l = r and r.lines[1]
+	if not l then return "-" end
+	return (l.guess and "~" or "") .. (fKey[l.item] and fKey[l.item].name:gsub("^Enchant ", "") or ("!" .. tostring(l.item)))
+end
+eq("desc: rods and oils left out", #FOREVER, 16)
+eq("desc: number from the text", fKey["boots:speed:+4"] and fKey["boots:speed:+4"].amount, 4)
+eq("desc: percent seen", fKey["boots:speed:+4"] and fKey["boots:speed:+4"].percent, true)
+eq("desc: slot from the text", nameKey("Ironhide Rune", "Permanently enchant a shield to increase Stamina by 12."), "shield:stamina:+12")
+eq("desc: chest armor is the slot", nameKey("Enchant Chest - Titan's Blessing", "Permanently enchant a piece of chest armor to increase all stats by 5."), "chest:stats:+5")
+eq("desc: server number wins", fKey["bracer:strength:greater"].amount, 9)
+eq("desc: a proc's numbers are ignored", fKey["weapon:crusader:"].amount, nil)
+eq("desc: 4% speed", fread("LF enchanter 4% speed"), "Boots - Swiftness")
+eq("desc: boots speed, the stronger", fread("LF enchanter boots speed"), "~Boots - Swiftness")
+eq("desc: movement wording", fread("WTB ench +4 movement speed boots"), "Boots - Swiftness")
+eq("desc: 5 all stats chest", fread("LF enchanter 5 all stats chest"), "Chest - Titan's Blessing")
+eq("desc: 7 fire res cloak", fread("LF ench 7 fire res cloak"), "Cloak - Flameward")
+eq("desc: +15 agi 2h", fread("LF enchanter +15 agi 2h"), "2H Weapon - Agility")
+eq("desc: 30 spell power wep", fread("LF enchanter 30 spell power wep"), "Weapon - Spell Power")
+eq("desc: hit", fread("LF enchanter 1% hit gloves"), "Gloves - Precision")
+eq("desc: crit", fread("LF enchanter +1 crit gloves"), "Gloves - Sharp Eye")
+eq("desc: haste", fread("LF enchanter gloves haste"), "Gloves - Minor Haste")
+eq("desc: dodge", fread("LF enchanter 1% dodge cloak"), "Cloak - Dodge")
+eq("desc: armor", fread("LF enchanter +120 armor shield"), "Shield - Bulwark")
+eq("desc: name without 'Enchant'", fread("LF enchanter 12 stam shield"), "Ironhide Rune")
+eq("desc: +9 str is our Greater here", fread("LF enchanter +9 str bracer"), "Bracer - Greater Strength")
+eq("desc: +7 str is nobody's here", fread("LF enchanter +7 str bracer"), "~Bracer - Greater Strength")
+eq("desc: asked by its own name", fread("LF enchanter titan s blessing"), "Chest - Titan's Blessing")
+eq("desc: crusader still by name", fread("WTB crusader"), "Weapon - Crusader")
+eq("desc: hit is a word too", fread("LF enchanter, hit me up, need +5 str bracer"), "Bracer - Strength")
+
+-- ---- search, for the order picker
+local function names(list)
+	local out = {}
+	for i, r in ipairs(list) do out[i] = (r.name:gsub("^Enchant ", "")) end
+	return table.concat(out, " | ")
+end
+eq("search slot + stat", names(E.search("bracer str", known, 2)), "Bracer - Lesser Strength | Bracer - Strength")
+eq("search number", names(E.search("7 str", known, 2)), "Bracer - Greater Strength | Gloves - Greater Strength")
+eq("search typed name", names(E.search("crus", known, 3)), "Weapon - Crusader")
+eq("search description", names(E.search("movement 4%", FOREVER, 1)), "Boots - Swiftness")
+eq("search description word", names(E.search("magical", FOREVER, 3)), "Weapon - Spell Power")
+eq("search slot only", #E.search("shield", known), 3)
+eq("search empty gives all", #E.search("", known), #known)
+eq("search max", #E.search("", known, 5), 5)
+eq("search nothing", #E.search("zzzz", known), 0)
+eq("line", E.line("bracer:strength:greater", "customer"),
+	{ service = "enchant", item = "bracer:strength:greater", module = "enchanting", mats = "customer", slot = "bracer" })
+
+-- ---------------------------------------------------------------------------------------------
+-- Part 2: Module.lua with stand-ins for the few game calls it needs.
+local prices, bags, printed = {}, {}, {}
+local shards = { [20725] = "Nexus Crystal", [14344] = "Large Brilliant Shard", [12811] = "Righteous Orb", [16204] = "Illusion Dust" }
+core.db = { prices = prices, sell = {} }
+core.Print = function(msg) printed[#printed + 1] = msg end
+core.Desk = {
+	Price = function(service) return prices[service] or { mode = "tips" } end,
+	Sells = function(service) return core.db.sell[service] ~= false end,
+	Open = function(t)
+		local out = {}
+		for _, l in ipairs(t.lines) do
+			if l.state == "ready" and not l.done then out[#out + 1] = l end
+		end
+		return out
+	end,
+}
+local RECIPES = {
+	[20034] = { name = "Enchant Weapon - Crusader", desc = "Permanently enchant a melee weapon to often heal and increase Strength.",
+		reagents = { { 14344, 4 }, { 12811, 2 } } },
+	[20010] = { name = "Enchant Bracer - Superior Strength", desc = "Permanently enchant bracers to increase Strength by 9.",
+		reagents = { { 16204, 6 }, { 14344, 2 } } },
+	[13890] = { name = "Enchant Boots - Minor Speed", desc = "Permanently enchant boots to give a slight movement speed increase.",
+		reagents = { { 14344, 1 } } },
+	[20051] = { name = "Runed Arcanite Rod", desc = "Needed by an enchanter.", reagents = {} },
+}
+local open = { professionID = 333 }
+C_TradeSkillUI = {
+	GetBaseProfessionInfo = function() return open end,
+	GetAllRecipeIDs = function() return { 20034, 20010, 13890, 20051 } end,
+	GetRecipeInfo = function(id) return { name = RECIPES[id].name, learned = true } end,
+	GetRecipeDescription = function(id) return RECIPES[id].desc end,
+	GetRecipeNumReagents = function(id) return #RECIPES[id].reagents end,
+	GetRecipeReagentInfo = function(id, i) local r = RECIPES[id].reagents[i] return shards[r[1]], "icon", r[2], 0 end,
+	GetRecipeReagentItemLink = function(id, i) return "|cff0070dd|Hitem:" .. RECIPES[id].reagents[i][1] .. ":0:0:0|h[x]|h|r" end,
+}
+GetItemCount = function(id) return bags[id] or 0 end
+IsPlayerSpell = function() return false end
+load("BFF_Enchanting/Module.lua", "BFF_Enchanting", E)
+local mod = core.modules.enchanting
+eq("module registered", mod ~= nil and mod.id, "enchanting")
+eq("module: global handle", core.Enchanting == mod, true)
+eq("module: service", { mod.services[1].id, mod.services[1].price.mode, table.concat(mod.services[1].modes, ",") },
+	{ "enchant", "mats_tip", "mats_tip,mats_fee,own_mats,free" })
+eq("module: not usable before the book is read", mod.usable(), false)
+eq("module: verdict before the book is read", mod.verdict({ service = "enchant", item = "weapon:crusader:" }), "unknown")
+
+open = { professionID = 171 } -- Alchemy is open: nothing is read
+eq("scan: another profession", E.Scan(), 0)
+open = { professionID = 333 }
+eq("scan: enchants read", E.Scan(), 3)
+eq("scan: saved", { BFFEnchantCharDB.recipes[20034].name, BFFEnchantCharDB.recipes[20034].reagents[2].id,
+	BFFEnchantCharDB.recipes[20034].reagents[2].count, BFFEnchantCharDB.recipes[20051] == nil,
+	BFFEnchantCharDB.recipes[13890].desc ~= nil }, { "Enchant Weapon - Crusader", 12811, 2, true, true })
+eq("scan: said once", #printed, 1)
+E.Scan()
+eq("scan: silent the second time", #printed, 1)
+eq("module: usable once read", mod.usable(), true)
+
+local function ask(msg, opts)
+	opts = opts or {}
+	for k, v in pairs(mod.parseOpts()) do opts[k] = v end
+	local r = P.parse(msg, opts)
+	local l = r and r.lines[1]
+	if l then l.state = mod.verdict(l) end
+	return l
+end
+local l = ask("WTB crusader")
+eq("module: line", { l.item, l.state }, { "weapon:crusader:", "ready" })
+eq("module: describe", { mod.describe(l, "en"), mod.describe(l, "fr") }, { "weapon Crusader", "arme Croisé" })
+eq("module: short", select(2, mod.short(l, "en")), "Weapon Crusader")
+eq("module: short of a guess", select(2, mod.short(ask("LF enchanter 4% speed boots"), "en")), "Boots minor run speed ?")
+eq("module: describe with number", mod.describe(ask("cherche enchanteur +9 force brassards"), "fr"), "brassards +9 force")
+eq("module: not in the book", ask("LF enchanter +4 stats chest").state, "unknown")
+eq("module: enchanter only", ask("LF enchanter").state, "ready")
+eq("module: offer", { mod.offer("en"), mod.offer("fr") },
+	{ "enchants (your mats, tips welcome)", "enchantements (vos compos, pourboire bienvenu)" })
+
+-- our own materials: the bags decide
+prices.enchant = { mode = "own_mats", amount = 10000 }
+eq("module: own mats, none in bags", ask("WTB crusader").state, "materials")
+eq("module: customer says my mats", ask("WTB crusader my mats").state, "ready")
+bags[14344], bags[12811] = 4, 2
+eq("module: own mats, in bags", ask("WTB crusader").state, "ready")
+prices.enchant = { mode = "mats_tip" }
+bags = {}
+eq("module: customer wants our mats, none in bags", ask("WTB crusader your mats").state, "materials")
+
+-- a ticket: trade first, never a cast
+local t = { key = "anna", short = "Anna", lines = { ask("WTB crusader") } }
+local a = mod.step(t)
+eq("step: trade", { a.kind, a.spell, a.text }, { "trade", nil, "Open trade with Anna  -  weapon Crusader" })
+eq("step: nothing for a mage ticket", mod.step({ key = "bob", short = "Bob", lines = { { service = "water", module = "mage", state = "ready" } } }), nil)
+TradeFrame = { IsShown = function() return true end }
+eq("step: trade already open", mod.step(t).kind, "idle")
+E.OnTradeShow()
+E.OnCast("player", "cast-1", 20034)
+E.OnCast("target", "cast-2", 20010)
+mod.onTradeGiven(t, {})
+eq("trade done: the enchant cast is served", t.lines[1].done, true)
+TradeFrame = nil
+eq("step: nothing left", mod.step(t), nil)
+local t2 = { key = "carl", short = "Carl", lines = { ask("LF enchanter 4% speed boots") } }
+mod.onTradeGiven(t2, {})
+eq("trade done without a cast: still open", t2.lines[1].done, nil)
+E.OnTradeShow()
+E.OnCast("player", "cast-3", 20010) -- they wanted something else than our guess
+mod.onTradeGiven(t2, {})
+eq("trade done: another enchant than guessed", { t2.lines[1].done, t2.lines[1].item, t2.lines[1].guess },
+	{ true, "bracer:strength:superior", nil })
+
+-- the picker API
+local found = mod.Search("9 str bracer", 5)
+eq("api: search", { #found, found[1].key, found[1].name, found[1].slot, found[1].label, #found[1].reagents, found[1].description },
+	{ 1, "bracer:strength:superior", "Enchant Bracer - Superior Strength", "bracer", "Bracer +9 strength", 2,
+		"Permanently enchant bracers to increase Strength by 9." })
+eq("api: search by description", mod.Search("movement")[1].key, "boots:speed:minor")
+local all, order = mod.All()
+eq("api: all, by slot", { #all, all[1].slot, all[2].slot, all[3].slot, order[1] }, { 3, "weapon", "bracer", "boots", "weapon" })
+eq("api: line", mod.Line("weapon:crusader:", "customer"),
+	{ service = "enchant", item = "weapon:crusader:", module = "enchanting", mats = "customer", slot = "weapon", state = "ready" })
+eq("api: line we cannot do", mod.Line("chest:stats:greater").state, "unknown")
+eq("tokens", mod.tokens("fr", t2).enchants, "3")
+eq("page status", mod.pageStatus(), "3 enchants read from your Enchanting book.")
+
+-- learning a recipe with the book closed
+if E.Learned then
+	local before = #E.known()
+	local oldName = C_Spell and C_Spell.GetSpellName
+	GetSpellInfo = function(id) if id == 777001 then return "Enchant Gloves - Greater Agility" end end
+	if C_Spell then C_Spell.GetSpellName = function(id) if id == 777001 then return "Enchant Gloves - Greater Agility" end return oldName and oldName(id) end end
+	E.Learned(777001)
+	eq("new recipe is sold at once", #E.known(), before + 1)
+end
+
+-- several enchants in one message, and linked enchants
+eq("two with a plus", read("LF enchanter crusader + 7 str bracer"), "Weapon - Crusader + Bracer - Greater Strength (en)")
+eq("two, slot first", read("LF enchanter bracer 7 str chest 4 stats"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
+eq("two, number first", read("WTB enchants 7 str bracer 4 stats chest"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
+eq("number goes with what follows", read("LF enchanter crusader 15 agi"), "Weapon - Crusader + Weapon - Agility (en)")
+eq("slot carries over", read("need enchanter: boots speed and stam"), "Boots - Minor Speed + Boots - Greater Stamina (en)")
+eq("one is still one", read("LF enchanter 2h weapon 9 dmg"), "2H Weapon - Superior Impact (en)")
+eq("links", read("LF enchanter |cff71d5ff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r and |cff71d5ff|Henchant:13939|h[Enchant Bracer - Greater Strength]|h|r"),
+	"Weapon - Crusader + Bracer - Greater Strength (en)")
+eq("link and words", read("LF enchanter |cff71d5ff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r + 4 stats chest"), "Weapon - Crusader + Chest - Greater Stats (en)")
+
+-- ---------------------------------------------------------------------------------------------
+-- Part 3: matching polish, linked formulas, towns (pure), then the sums and buttons of Mats.lua / Bar.lua.
+eq("OH is a weapon", read("LF enchanter crusader OH"), "Weapon - Crusader (en)")
+eq("off hand is a weapon", read("LF enchanter 15 agi off hand"), "Weapon - Agility (en)")
+eq("offhand is a weapon", read("LF enchanter 15 agi offhand"), "Weapon - Agility (en)")
+eq("gr is greater", read("LF enchanter gr str bracer"), "Bracer - Greater Strength (en)")
+eq("gtr is greater", read("LF enchanter gtr stam bracer"), "Bracer - Greater Stamina (en)")
+eq("sup is superior", read("LF ench sup striking wep"), "Weapon - Superior Striking (en)")
+eq("min is minor", read("LF enchanter min stam bracer"), "Bracer - Minor Stamina (en)")
+eq("sup as a greeting is not a tier", read("sup, LF enchanter 7 str bracer"), "Bracer - Greater Strength (en)")
+eq("5 min is not minor", read("LF enchanter 7 str bracer, back in 5 min"), "Bracer - Greater Strength (en)")
+eq("typo: enchnater crusder", read("LF enchnater crusder"), "Weapon - Crusader (en)")
+eq("typo: crusador", read("WTB crusador"), "Weapon - Crusader (en)")
+eq("typo: strenght", read("LF enchanter 7 strenght bracer"), "Bracer - Greater Strength (en)")
+local FORMULA = "|cffffffff|Hitem:16252:0:0:0:0:0:0:0|h[Formula: Enchant Weapon - Crusader]|h|r"
+eq("linked formula with an enchanter word", read("any enchanter with " .. FORMULA .. " ?"), "Weapon - Crusader (en)")
+eq("linked formula in a whisper", read(FORMULA, { direct = true }), "Weapon - Crusader (en)")
+eq("linked formula wanted itself", read("WTB " .. FORMULA), "-")
+eq("linked formula for sale", read("WTS " .. FORMULA), "-")
+eq("linked formula and words", read("LF enchanter " .. FORMULA .. " + 7 str bracer"), "Weapon - Crusader + Bracer - Greater Strength (en)")
+
+local function away(msg, zone) return E.elsewhere(T.normalize(msg), zone) end
+eq("town: IF from Stormwind", away("LF enchanter in IF", "Stormwind City"), true)
+eq("town: IF from Ironforge", away("LF enchanter in IF", "Ironforge"), false)
+eq("town: last word", away("LF enchanter crusader SW", "Ironforge"), true)
+eq("town: 'if' the word", away("what if i need an enchanter", "Stormwind City"), false)
+eq("town: French", away("cherche enchanteur à Forgefer", "Hurlevent"), true)
+eq("town: French, there", away("cherche enchanteur à Hurlevent", "Hurlevent"), false)
+eq("town: a portal's destination is not where they are", away("LF enchanter and port to IF", "Stormwind City"), false)
+eq("town: none named", away("LF enchanter crusader", "Stormwind City"), false)
+eq("town: from the wild", away("LF enchanter in orgrimmar", "Durotar"), true)
+eq("town: zone unknown", away("LF enchanter in IF", nil), false)
+local function parsed(msg, opts)
+	opts.enchants = opts.enchants or known
+	local r = P.parse(msg, opts)
+	return r and r.lines[1] or {}
+end
+eq("town: line marked", { parsed("LF enchanter in IF crusader", { zone = "Stormwind City" }).elsewhere,
+	parsed("LF enchanter in IF crusader", { zone = "Stormwind City" }).noAuto }, { true, true })
+eq("town: our customer is not held", parsed("LF enchanter in IF crusader", { zone = "Stormwind City", known = true }).noAuto, nil)
+eq("town: here, nothing marked", parsed("LF enchanter in IF crusader", { zone = "Ironforge" }).elsewhere, nil)
+
+-- ---- the module's sums
+for _, f in ipairs({ "Mats", "Views", "Bar" }) do load("BFF_Enchanting/" .. f .. ".lua", "BFF_Enchanting", E) end
+local said = {}
+core.Whisper = function(name, text) said[#said + 1] = "w:" .. name .. ":" .. text end
+core.GroupSay = function(text) said[#said + 1] = "p:" .. text end
+core.FirstName = function(n) return n end
+core.KeyOf = function(n) return n and n:lower() end
+core.IsMe = function() return false end
+local grouped = {}
+core.Group = { UnitFor = function(key) return grouped[key] end, Invite = function(name) said[#said + 1] = "i:" .. name return true end }
+prices.enchant = { mode = "mats_tip" }
+bags = {}
+local function lines(...)
+	local out = {}
+	for i, key in ipairs({ ... }) do out[i] = mod.Line(key) end
+	return out
+end
+local CRUS, BRACER, BOOTS = "weapon:crusader:", "bracer:strength:superior", "boots:speed:minor"
+
+-- 1. material maths per order
+local windowItems = {}
+GetTradeTargetItemLink = function(i) return windowItems[i] and ("|Hitem:" .. windowItems[i][1] .. "::|h[x]|h") or nil end
+GetTradeTargetItemInfo = function(i) if windowItems[i] then return "x", "icon", windowItems[i][2] end end
+local t3 = { key = "dora", name = "Dora", short = "Dora", lang = "en", lines = lines(CRUS, BRACER) }
+core.Trade = { Current = function() return { ticket = t3 } end }
+eq("mats: all to bring", E.AskLine(t3, "en"), "mats to bring: 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
+eq("mats: in French", E.AskLine(t3, "fr"), "compos à apporter : 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
+E.OnTradeShow()
+windowItems = { { 14344, 4 }, { 9999, 1 } }
+E.OnTradeItems()
+local m = E.OrderMats(t3)
+eq("mats: the trade window counts", { m.lines[t3.lines[1]].short[1].id, #m.lines[t3.lines[1]].short, E.MatsText(m.short) },
+	{ 12811, 1, "2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard" })
+E.OnTradeItems(true)
+windowItems = {}
+E.OnTradeItems()
+mod.onTradeGiven(t3, {})
+eq("mats: received in the trade, only what the order uses", { t3.enchGot[14344], t3.enchGot[9999] }, { 4, nil })
+eq("mats: only what is still short", E.AskLine(t3, "en"), "still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard")
+eq("mats: asked by whisper when not in the group", { select(2, E.AskMats(t3)), said[#said] },
+	{ "whisper", "w:Dora:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard" })
+grouped.dora = "party1"
+eq("mats: asked in party chat when in the group", { select(2, E.AskMats(t3)), said[#said] },
+	{ "party", "p:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard" })
+t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+local before = #said
+eq("mats: nothing short, nothing sent", { E.AskMats(t3), #said }, { nil, before })
+E.OnTradeShow()
+E.OnCast("player", "cast-9", 20034)
+mod.onTradeGiven(t3, {})
+eq("mats: a cast uses them up", { t3.lines[1].done, t3.enchGot[14344], t3.enchGot[12811], t3.enchGot[16204] }, { true, 2, nil, 6 })
+prices.enchant = { mode = "own_mats", amount = 0 }
+bags[14344] = 5
+local t6 = { key = "eve", name = "Eve", short = "Eve", lang = "en", lines = lines(CRUS, BOOTS) }
+m = E.OrderMats(t6)
+eq("mats: our bags are shared out over the lines", { #m.lines[t6.lines[1]].short, m.lines[t6.lines[1]].short[1].id,
+	#m.lines[t6.lines[2]].short, #m.short }, { 1, 12811, 0, 0 })
+prices.enchant = { mode = "mats_tip" }
+bags = {}
+
+-- for the core's scam guard, and the cost of our own materials for Earnings
+eq("reagentsFor: their materials", mod.reagentsFor(mod.Line(CRUS, "customer")),
+	{ { id = 14344, count = 4, name = "Large Brilliant Shard" }, { id = 12811, count = 2, name = "Righteous Orb" } })
+eq("reagentsFor: our materials, or no enchant named", { mod.reagentsFor(mod.Line(CRUS, "seller")), mod.reagentsFor({ service = "enchant" }) }, { nil, nil })
+local spent = {}
+core.Customers = { Cost = function(copper, what) spent[#spent + 1] = what .. ":" .. copper end }
+local t8 = { key = "ivy", short = "Ivy", lines = { mod.Line(BOOTS, "seller"), mod.Line(BOOTS, "customer") } }
+E.OnTradeShow()
+E.OnCast("player", "cast-10", 13890)
+mod.onTradeGiven(t8, {})
+eq("cost: unknown price, nothing booked", { t8.lines[1].done, #spent }, { true, 0 })
+BFFEnchantCharDB.matPrice[14344] = 5000
+t8.lines[1].done = nil
+E.OnTradeShow()
+E.OnCast("player", "cast-11", 13890)
+mod.onTradeGiven(t8, {})
+eq("cost: our materials are booked", spent, { "materials:5000" })
+E.OnTradeShow()
+E.OnCast("player", "cast-12", 13890)
+mod.onTradeGiven(t8, {})
+eq("cost: their materials cost us nothing", { t8.lines[2].done, #spent }, { true, 1 })
+BFFEnchantCharDB.matPrice[14344] = nil
+core.Customers = nil
+
+-- 2. partial answers
+local t4 = { key = "finn", name = "Finn", short = "Finn", lang = "en", lines = lines(CRUS, "chest:stats:greater", BOOTS) }
+eq("partial: en", mod.partial(t4, "en"), "I can do the weapon Crusader and the boots minor run speed, not the chest +4 all stats")
+eq("partial: fr", mod.partial(t4, "fr"), "je peux faire arme Croisé et bottes vitesse de déplacement mineur, pas plastron +4 toutes caractéristiques")
+eq("partial: all possible", mod.partial(t3, "en"), nil)
+eq("partial: token", { mod.tokens("en", t4).partial, mod.tokens("en", t3).partial }, { mod.partial(t4, "en"), "" })
+
+-- 6. material prices
+local crus = E.recipeOf(CRUS)
+eq("cost: unknown without prices", E.Cost(crus), nil)
+E.SetPrice(14344, 5000)
+E.SetPrice(12811, 100000)
+eq("cost: typed prices", E.Cost(crus), 220000)
+eq("cost: per order, on our materials", E.OrderMats({ lines = { mod.Line(CRUS, "seller") } }).cost, 220000)
+local ah = { [14344] = 4000 }
+Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(caller, id) assert(caller == "BFF_Enchanting") return ah[id] end } } }
+eq("cost: Auctionator first, typed for what it does not know", { E.HasAuctionator(), E.Cost(crus), select(2, E.PriceOf(14344)),
+	select(2, E.PriceOf(12811)) }, { true, 216000, "ah", "typed" })
+Auctionator.API.v1.GetAuctionPriceByItemID = function() error("another version") end
+eq("cost: a broken Auctionator changes nothing", E.Cost(crus), 220000)
+Auctionator = nil
+for id = 1, 120 do E.SetPrice(900000 + id, 1) end
+local nPrices = 0
+for _ in pairs(BFFEnchantCharDB.matPrice) do nPrices = nPrices + 1 end
+eq("cost: typed prices are bounded, the book's own kept", { nPrices <= 80, BFFEnchantCharDB.matPrice[14344], BFFEnchantCharDB.matPrice[12811] },
+	{ true, 5000, 100000 })
+eq("price: our materials at cost", mod.priceOf(mod.Line(CRUS, "seller")), { mode = "fixed", amount = 220000 })
+BFFEnchantCharDB.opt.ownFee = 5000
+eq("price: our materials at cost plus fee", mod.priceOf(mod.Line(CRUS, "seller")).amount, 225000)
+eq("price: their materials unchanged", mod.priceOf(mod.Line(CRUS, "customer")), nil)
+
+-- 7. two offers at once
+local t5 = { key = "gil", name = "Gil", short = "Gil", lang = "en", lines = lines(CRUS) }
+eq("both ways: off by default", { mod.bothWays(t5, "en"), mod.tokens("en", t5).price }, { nil, nil })
+BFFEnchantCharDB.opt.twoOffers = true
+local both = "your mats, tips welcome. my mats: " .. core.Pricing.money(225000, "en")
+eq("both ways: en", mod.bothWays(t5, "en"), both)
+eq("both ways: fr", mod.bothWays(t5, "fr"), "vos compos, pourboire bienvenu. mes compos: " .. core.Pricing.money(225000, "fr"))
+eq("both ways: tokens", { mod.tokens("en", t5).price, mod.tokens("en", t5).bothways }, { both, both })
+BFFEnchantCharDB.fee[CRUS] = 10000
+eq("both ways: with a fee on their materials", mod.bothWays(t5, "en"),
+	"your mats + " .. core.Pricing.money(10000, "en") .. ". my mats: " .. core.Pricing.money(225000, "en"))
+BFFEnchantCharDB.fee[CRUS] = nil
+eq("both ways: they said whose materials", mod.bothWays({ lines = { mod.Line(CRUS, "customer") } }, "en"), nil)
+eq("both ways: a cost is missing", mod.bothWays({ lines = lines(BRACER) }, "en"), nil)
+BFFEnchantCharDB.opt.twoOffers, BFFEnchantCharDB.opt.ownFee = nil, nil
+
+-- 8. shopping list
+eq("shopping: empty", #E.Shopping(), 0)
+E.Want(CRUS, 2)
+E.Want(BOOTS, 1)
+bags[14344] = 3
+local buy, total, wanted = E.Shopping()
+eq("shopping: needs minus bags", { #buy, buy[1].name, buy[1].need, buy[1].have, buy[1].buy, buy[2].name, buy[2].buy, total, wanted },
+	{ 2, "Large Brilliant Shard", 9, 3, 6, "Righteous Orb", 4, 6 * 5000 + 4 * 100000, 3 })
+eq("shopping: no auction house", E.SearchAH({ "Righteous Orb" }), nil)
+local searched
+AuctionHouseFrame = { IsShown = function() return true end }
+Auctionator = { API = { v1 = { MultiSearchExact = function(caller, names) searched = caller .. ":" .. table.concat(names, "+") end } } }
+eq("shopping: Auctionator search", { E.SearchAH({ "Large Brilliant Shard", "Righteous Orb" }), searched },
+	{ "auctionator", "BFF_Enchanting:Large Brilliant Shard+Righteous Orb" })
+Auctionator, AuctionHouseFrame = nil, nil
+local typedBox
+AuctionFrame = { IsShown = function() return true end }
+BrowseName = { SetText = function(_, text) typedBox = text end }
+eq("shopping: the browse box without Auctionator", { E.SearchAH({ "Righteous Orb" }), typedBox }, { "browse", "Righteous Orb" })
+AuctionFrame, BrowseName = nil, nil
+E.Want(CRUS, 0)
+E.Want(BOOTS, 0)
+eq("shopping: wants cleared", { #E.Shopping(), next(BFFEnchantCharDB.want) }, { 0, nil })
+bags = {}
+
+-- 4. the book link
+eq("book: no link in this client", { E.BookLink(), E.LinkBook() }, { nil, false })
+C_TradeSkillUI.GetTradeSkillListLink = function() return "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r" end
+eq("book: link", E.BookLink(), "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
+C_TradeSkillUI.GetTradeSkillListLink = nil
+eq("book: kept with the window closed", E.BookLink(), "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
+E.SendBook("Zed")
+eq("book: sent in a whisper", said[#said], "w:Zed:my enchants: |cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
+
+-- 11. advertise only what can be cast now
+BFFEnchantCharDB.star[BOOTS] = true
+eq("cast now: off, the advert is as before", { mod.offer("en"), mod.tokens("en").featured }, { "enchants (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
+BFFEnchantCharDB.opt.castNow = true
+eq("cast now: no materials, nothing advertised", { mod.offer("en"), mod.tokens("en").featured }, { "", "" })
+bags[14344] = 1
+eq("cast now: materials for one", { mod.offer("en"), mod.tokens("en").featured }, { "enchants (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
+BFFEnchantCharDB.opt.castNow = nil
+bags = {}
+
+-- 5. only starred enchants invite on their own
+local function public(msg, opts)
+	opts = opts or {}
+	for k, v in pairs(mod.parseOpts()) do opts[k] = v end
+	local l = P.parse(msg, opts).lines[1]
+	l.state = mod.verdict(l)
+	return l
+end
+eq("star only: off", { public("LF enchanter 9 str bracer").state, public("LF enchanter 9 str bracer").manual }, { "ready", nil })
+BFFEnchantCharDB.opt.starOnly = true
+local held = public("LF enchanter 9 str bracer")
+eq("star only: without a star it is only listed", { held.state, held.noAuto, held.manual }, { "ready", true, true })
+eq("star only: a starred one invites", public("LF enchanter minor speed boots").noAuto, nil)
+eq("star only: a whisper is answered", public("can you enchant 9 str bracer?", { direct = true }).noAuto, nil)
+core.Signal("CUSTOMER_ACCEPTED", { lines = { held } })
+eq("star only: accepted by hand, it is an order", { held.state, held.noAuto }, { "ready", nil })
+BFFEnchantCharDB.opt.starOnly = nil
+BFFEnchantCharDB.star[BOOTS] = nil
+
+-- 9. the town filter through the module
+GetRealZoneText = function() return "Stormwind City" end
+eq("town: the module gives the zone", mod.parseOpts().zone, "Stormwind City")
+local far = public("LF enchanter in IF crusader")
+eq("town: listed, not invited", { far.state, far.elsewhere, far.noAuto }, { "ready", true, true })
+eq("town: same town", public("LF enchanter in SW crusader").noAuto, nil)
+BFFEnchantCharDB.opt.townFilter = false
+eq("town: filter off", { mod.parseOpts().zone, public("LF enchanter in IF crusader").noAuto }, { nil, nil })
+BFFEnchantCharDB.opt.townFilter = nil
+GetRealZoneText = nil
+
+-- 3. the fast-enchant bar: what it lists, in which order
+local EQUIPLOC = { ["item:1"] = "INVTYPE_WRIST", ["item:2"] = "INVTYPE_2HWEAPON", ["item:3"] = "INVTYPE_TRINKET" }
+C_Item = { GetItemInfoInstant = function(link) return 1, "Armor", "Misc", EQUIPLOC[link:match("item:%d+")] end }
+eq("bar: slot of an item", { E.SlotOfItem("|Hitem:1::|h[Bracers]|h"), E.SlotOfItem("|Hitem:2::|h[Staff]|h"), E.SlotOfItem("|Hitem:3::|h[Trinket]|h"),
+	E.SlotOfItem(nil) }, { "bracer", "2h", nil, nil })
+local function barKeys(t, slot)
+	local out = {}
+	for i, it in ipairs(E.BarList(t, slot)) do out[i] = it.why .. " " .. it.recipe.key end
+	return table.concat(out, " | ")
+end
+local t7 = { key = "hal", short = "Hal", lines = lines(CRUS) }
+eq("bar: the order alone, no item yet", barKeys(t7, nil), "ordered " .. CRUS)
+eq("bar: the order, then the item's slot", barKeys(t7, "bracer"), "ordered " .. CRUS .. " | slot " .. BRACER)
+bags[16204], bags[14344] = 6, 2
+eq("bar: materials in bags come first", barKeys({ lines = {} }, "bracer"), "can " .. BRACER)
+eq("bar: a weapon enchant fits a two-hander", barKeys(nil, "2h"), "slot " .. CRUS)
+eq("bar: nothing for no order and no item", barKeys(nil, nil), "")
+windowItems = { [7] = { 1, 1 } }
+eq("bar: the slot that is not traded", (E.TradeSlot()), "bracer")
+windowItems, bags = {}, {}
+eq("bar: no trade window, nothing shown", E.BarRefresh(), false)
+
+-- 10. the right-click menu of a player
+local hooks, entries = {}, {}
+Menu = { ModifyMenu = function(tag, fn) hooks[tag] = fn end }
+E.HookMenus()
+local root = { CreateDivider = function() end, CreateButton = function(_, text, fn) entries[#entries + 1] = { text, fn } end }
+hooks.MENU_UNIT_FRIEND(nil, root, { name = "Zed" })
+eq("menu: four entries on a player name", { #entries, entries[1][1], entries[2][1], entries[3][1], entries[4][1],
+	hooks.MENU_UNIT_PLAYER ~= nil, hooks.MENU_UNIT_PARTY ~= nil },
+	{ 4, "BFF: start order", "BFF: invite", "BFF: send my book", "BFF: ignore", true, true })
+entries[3][2]()
+eq("menu: send my book", said[#said], "w:Zed:my enchants: |cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
+entries[2][2]()
+eq("menu: invite", said[#said], "i:Zed")
+local picked
+core.Picker = { Open = function(name) picked = name end }
+entries[1][2]()
+eq("menu: start order", picked, "Zed")
+core.db.ignore = {}
+entries[4][2]()
+eq("menu: ignore", core.db.ignore.zed, true)
+local n = #entries
+hooks.MENU_UNIT_FRIEND(nil, root, {})
+hooks.MENU_UNIT_FRIEND(nil, nil, { name = "Zed" })
+eq("menu: no name or a broken menu adds nothing and throws nothing", #entries, n)
+Menu = nil
+
+-- ---- the frames, against a widget that takes any call: the bar, the own-gear button, the two extra views
+local named, combat = {}, false
+local function widget(name)
+	local w = { scripts = {}, attrs = {} }
+	if name then named[name] = w end
+	return setmetatable(w, { __index = function(_, k)
+		if k == "SetScript" then return function(self, n, fn) self.scripts[n] = fn end end
+		if k == "SetAttribute" then return function(self, n, v) assert(not combat, "attribute set in combat") self.attrs[n] = v end end
+		if k == "IsShown" then return function(self) return rawget(self, "shown") or false end end
+		if k == "Show" then return function(self) self.shown = true end end
+		if k == "Hide" then return function(self) self.shown = false end end
+		if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
+		if k == "SetText" then return function(self, s) self.said = s end end
+		if k == "CreateFontString" or k == "CreateTexture" then return function() return widget() end end
+		if type(k) == "string" and k:match("^%u") then return function() end end
+	end })
+end
+CreateFrame = function(_, name) return widget(name) end
+UIParent, GameTooltip, TradeFrame = widget(), widget(), widget()
+InCombatLockdown = function() return combat end
+core.Coins = function(c) return tostring(c) .. "c" end
+core.UI = { Section = function(_, _, y) return y - 24 end, Row = function() return widget() end, Refresh = function() end }
+load("BFF_Enchanting/Views.lua", "BFF_Enchanting", E)
+local viewPage = { views = {} }
+E.Want(CRUS, 2)
+eq("views: built and drawn", { pcall(function()
+	E.BuildViews(widget(), viewPage)
+	E.RefreshView("shop")
+	E.RefreshView("prices")
+end) }, { true })
+eq("views: both there", { viewPage.views.shop ~= nil, viewPage.views.prices ~= nil }, { true, true })
+E.Want(CRUS, 0)
+
+core.Trade = { Current = function() return { ticket = t7 } end }
+windowItems = { [7] = { 1, 1 } }
+eq("bar: hidden while no trade is open", E.BarRefresh(), false)
+TradeFrame.shown = true
+eq("bar: shown with the trade", { E.BarRefresh(), named.BFFEnchantBar.shown, named.BFFEnchantBarButton1.attrs.type,
+	named.BFFEnchantBarButton1.attrs.macrotext, named.BFFEnchantBarButton2.attrs.macrotext, named.BFFEnchantBarButton2.shown,
+	named.BFFEnchantBarButton3.shown }, { true, true, "macro", "/cast Enchant Weapon - Crusader", "/cast Enchant Bracer - Superior Strength", true, false })
+combat = true
+TradeFrame.shown = false
+E.OnTradeClosed()
+eq("bar: nothing is touched in combat", { E.BarRefresh(), named.BFFEnchantBar.shown }, { false, true })
+eq("own gear: not in combat", E.ArmSelfCast(E.recipeOf(BOOTS)), false)
+combat = false
+E.OnCalm()
+eq("bar: put away once combat ends", named.BFFEnchantBar.shown, false)
+eq("own gear: the button casts the enchant", { E.ArmSelfCast(E.recipeOf(BOOTS)), named.BFFEnchantSelf.shown,
+	named.BFFEnchantSelfButton.attrs.macrotext }, { true, true, "/cast Enchant Boots - Minor Speed" })
+local crafted = {}
+C_TradeSkillUI.CraftRecipe = function(id) crafted[#crafted + 1] = id end
+local selfButton = named.BFFEnchantSelfButton
+selfButton.scripts.PostClick(selfButton, "LeftButton", true)
+eq("cast: nothing on the way down", #crafted, 0)
+SpellIsTargeting = function() return true end
+selfButton.scripts.PostClick(selfButton, "LeftButton", false)
+eq("cast: the macro worked, the recipe is not asked twice", #crafted, 0)
+SpellIsTargeting = function() return false end
+selfButton.scripts.PostClick(selfButton, "LeftButton", false)
+eq("cast: the macro did nothing, the recipe is asked by ID", crafted, { 13890 })
+CreateFrame, TradeFrame, windowItems = nil, nil, {}
+
+print(("%d passed, %d failed"):format(passed, failed))
+os.exit(failed == 0 and 0 or 1)

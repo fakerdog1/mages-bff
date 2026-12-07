@@ -1,0 +1,34 @@
+<Bindings>
+	<Binding name="CLICK BFFMagePortal_SW:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMagePortal_IF:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMagePortal_DN:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMagePortal_OG:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMagePortal_UC:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMagePortal_TB:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_SW:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_IF:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_DN:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_OG:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_UC:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_TB:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="CLICK BFFMageTeleport_DAL:LeftButton" category="BINDING_HEADER_BFFMAGE">
+	</Binding>
+	<Binding name="BFFMAGE_FINDME" category="BINDING_HEADER_BFFMAGE">
+		BFF_Mage_FindMe()
+	</Binding>
+	<Binding name="BFFMAGE_BAR" category="BINDING_HEADER_BFFMAGE">
+		BFF_Mage_ToggleBar()
+	</Binding>
+</Bindings>

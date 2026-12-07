@@ -1,0 +1,439 @@
+-- Offline tests for the radar side: own words, confidence, cancel phrases, questions, line splitting, adverts
+-- (fit, rotation, results), competitor watch, demand by hour, automatic answers, notices, whisper tab cleanup.
+-- Run from the project folder:  lua5.1 tests/radar.lua [frFR]
+local locale = arg and arg[1] or "enUS"
+local passed, failed = 0, 0
+local function show(v)
+	if type(v) ~= "table" then return tostring(v) end
+	local parts = {}
+	for k, x in pairs(v) do parts[#parts + 1] = tostring(k) .. "=" .. show(x) end
+	table.sort(parts)
+	return "{" .. table.concat(parts, ",") .. "}"
+end
+local function eq(name, got, want)
+	if show(got) == show(want) then passed = passed + 1
+	else failed = failed + 1 print("FAIL " .. name .. "\n   got  " .. show(got) .. "\n   want " .. show(want)) end
+end
+
+-- ---- a small stand-in for the game (same idea as tests/smoke.lua)
+local frames, timers, clock, sent, invites, party = {}, {}, 1000, {}, {}, {}
+local function widget()
+	local w = { scripts = {}, events = {} }
+	return setmetatable(w, { __index = function(_, k)
+		if k == "SetScript" then return function(self, name, fn) self.scripts[name] = fn end end
+		if k == "RegisterEvent" then return function(self, e) self.events[e] = true end end
+		if k == "CreateFontString" or k == "CreateTexture" then return function() return widget() end end
+		if k == "IsShown" then return function(self) return self.shown end end
+		if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
+		if k == "Show" then return function(self) self.shown = true end end
+		if k == "Hide" then return function(self) self.shown = false end end
+		if k == "SetText" then return function(self, t) self.text = t if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end end
+		if k == "GetText" then return function(self) return self.text or "" end end
+		if k == "SetChecked" then return function(self, v) self.checked = v end end
+		if k == "GetChecked" then return function(self) return self.checked end end
+		if k == "GetWidth" then return function() return 800 end end
+		if k == "GetHeight" then return function() return 420 end end
+		if k == "GetStringWidth" then return function() return 60 end end
+		if k == "GetPoint" then return function() return "CENTER", nil, "CENTER", 0, 0 end end
+		if k == "GetFrameLevel" then return function() return 1 end end
+		if k == "HasFocus" then return function() return false end end
+		if k:match("^[A-Z]") then return function() end end
+		return nil
+	end })
+end
+function CreateFrame(kind, name) local f = widget() frames[#frames + 1] = f if name then _G[name] = f end return f end
+UIParent, UISpecialFrames, SlashCmdList, Minimap, GameTooltip, TradeFrame = widget(), {}, {}, widget(), widget(), widget()
+DEFAULT_CHAT_FRAME = { AddMessage = function() end }
+function GetLocale() return locale end
+function GetTime() return clock end
+local hourNow = "14"
+function date(f) if f == "%H:%M" then return "12:00" elseif f == "%H" then return hourNow end return "2026-12-07" end
+function geterrorhandler() return function(e) error(e, 0) end end
+C_Timer = { After = function(d, fn) timers[#timers + 1] = { at = clock + d, fn = fn } end, NewTicker = function() end }
+local function advance(seconds)
+	clock = clock + seconds
+	local again = true
+	while again do
+		again = false
+		table.sort(timers, function(a, b) return a.at < b.at end)
+		if timers[1] and timers[1].at <= clock then table.remove(timers, 1).fn() again = true end
+	end
+end
+function UnitName(unit)
+	if unit == "player" then return "Polymorph" end
+	local i = tonumber(tostring(unit):match("^party(%d)$"))
+	return i and party[i] or nil
+end
+function UnitExists(unit) return UnitName(unit) ~= nil end
+function UnitIsUnit(a, b) return a == b end
+function UnitIsAFK() return false end
+function UnitClass() return "Mage", "MAGE" end
+function UnitLevel(unit) return unit == "player" and 43 or 30 end
+function UnitFactionGroup() return "Alliance" end
+function UnitIsGroupLeader() return true end
+function IsInGroup() return #party > 0 end
+function IsInRaid() return false end
+function GetNumGroupMembers() return #party + 1 end
+function GetRealZoneText() return "Ironforge" end
+function GetSubZoneText() return "The Commons" end
+function GetRealmName() return "Market" end
+function Ambiguate(n) return (n:gsub("%-.*", "")) end
+local KNOWN = { [10059] = true, [11416] = true, [3561] = true, [3562] = true, [5504] = true, [5505] = true, [587] = true }
+local NAMES = { [10059] = "Portal: Stormwind", [11416] = "Portal: Ironforge", [5504] = "Conjure Water", [587] = "Conjure Food" }
+function IsSpellKnown(id) return KNOWN[id] or false end
+function IsUsableSpell() return true, false end
+function GetSpellInfo(id) return NAMES[id] end
+local combat = false
+function InCombatLockdown() return combat end
+function IsShiftKeyDown() return false end
+function PlaySound() end
+function GetBindingKey() return "F5" end
+function GetBindingText(k) return k end
+function SendChatMessage(text, kind, _, target) sent[#sent + 1] = { text = text, kind = kind, target = target } end
+function InviteUnit(name) invites[#invites + 1] = name end
+function UninviteUnit() end
+function InitiateTrade() end
+function GetMoney() return 0 end
+function GetItemCount() return 10 end
+function GetItemIcon() return "icon" end
+function GetTargetTradeMoney() return 0 end
+function GetTradePlayerItemInfo() end
+function GetTradePlayerItemLink() end
+function ClickTradeButton() end
+function ClearCursor() end
+function GetChannelList() return 1, "General", false, 2, "Trade - City", false end
+NUM_BAG_SLOTS = 4
+C_Container = { GetContainerNumSlots = function() return 0 end, GetContainerItemID = function() end,
+	GetContainerItemInfo = function() end, PickupContainerItem = function() end }
+local function fire(event, ...)
+	for _, f in ipairs(frames) do
+		if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
+	end
+end
+-- The .toc as it is, plus this agent's new files where the report says they go (until the .toc lists them).
+local EXTRA = { ["Core\\Chats.lua"] = { "Core\\Watch.lua", "Core\\Replies.lua" }, ["UI\\Messages.lua"] = { "UI\\Adverts.lua", "UI\\Demand.lua" } }
+local function loadToc(dir, addon, ns)
+	local files, listed = {}, {}
+	for line in io.lines(dir .. "/" .. addon .. ".toc") do
+		local file = line:match("^([%w_\\]+%.lua)%s*$")
+		if file then files[#files + 1] = file listed[file] = true end
+	end
+	for _, file in ipairs(files) do
+		assert(loadfile(dir .. "/" .. file:gsub("\\", "/")))(addon, ns)
+		for _, extra in ipairs(addon == "BFF" and EXTRA[file] or {}) do
+			if not listed[extra] then assert(loadfile(dir .. "/" .. extra:gsub("\\", "/")))(addon, ns) end
+		end
+	end
+end
+loadToc("BFF", "BFF", {})
+loadToc("BFF_Mage", "BFF_Mage", {})
+fire("ADDON_LOADED", "BFF")
+fire("PLAYER_LOGIN")
+fire("PLAYER_ENTERING_WORLD")
+
+local db, P, T, R = BFF.db, BFF.Parser, BFF.Text, BFF.Radar
+db.prices.portal = { mode = "fixed_tip", amount = 2000 }
+db.setupDone = true
+local function trade(msg, who) fire("CHAT_MSG_CHANNEL", msg, who .. "-Market", "", "2. Trade - City", "", "", 0, 2, "Trade") advance(2) end
+local function whisper(msg, who) fire("CHAT_MSG_WHISPER", msg, who .. "-Market") advance(2) end
+local function ticket(name) return BFF.queue:find(name:lower()) end
+local function lastTo(name)
+	for i = #sent, 1, -1 do
+		if sent[i].target and sent[i].target:find(name, 1, true) then return sent[i].text end
+	end
+end
+local function countTo(name)
+	local n = 0
+	for _, s in ipairs(sent) do if s.kind == "WHISPER" and s.target and s.target:find(name, 1, true) then n = n + 1 end end
+	return n
+end
+local function read(msg, opts)
+	local r = P.parse(msg, opts)
+	if not r then return "-" end
+	local out = {}
+	for _, l in ipairs(r.lines) do out[#out + 1] = l.service .. (l.item and (":" .. l.item) or "") end
+	if r.cancel then out[#out + 1] = "cancel" end
+	if r.question then out[#out + 1] = r.question .. "?" end
+	if r.confidence then out[#out + 1] = r.confidence end
+	return table.concat(out, " ")
+end
+local W = { direct = true }
+
+-- ---- 1. own words, any alphabet
+eq("lower cyrillic", T.lower("ПОРТАЛ Штормград"), "портал штормград")
+eq("no ask word, no request", read("portal sw"), "-")
+P.SetUserWords({ "нужен", "gimme", "Été" }, { "ролл", "boost", "раздача" })
+eq("cyrillic trigger", read("НУЖЕН portal sw"), "portal:SW sure")
+eq("ascii trigger", read("gimme portal sw"), "portal:SW sure")
+eq("accented trigger, typed plain", read("ete portal sw"), "portal:SW sure")
+eq("trigger is a whole word", read("нуженx portal sw"), "-")
+eq("cyrillic ignore", read("LF port to SW, РОЛЛ 100"), "-")
+eq("ignore beats a whisper", read("sw pls boost", W), "-")
+eq("without the ignore word", read("LF port to SW"), "portal:SW sure")
+eq("split words", P.SplitWords(" нужен , gimme,, x "), { "нужен", "gimme", "x" })
+local many = {}
+for i = 1, 80 do many[i] = "w" .. i end
+P.SetUserWords(many, {})
+eq("bounded to 50", #P.user.trigger, 50)
+R.SetWords("trigger", "нужен, gimme")
+R.SetWords("ignore", "ролл")
+eq("saved words", { db.words.trigger, db.words.ignore }, { { "нужен", "gimme" }, { "ролл" } })
+eq("explain uses them", R.Explain("нужен portal sw", false) ~= BFF.L["Nothing I sell in that line."], true)
+
+-- ---- 2. confidence
+eq("ask + service + item", read("LF port to SW"), "portal:SW sure")
+eq("short whisper", read("sw", W), "portal:SW sure")
+eq("whisper question", read("portal?", W), "portal sure")
+eq("loose whisper reading", read("portal stormwind for me and my friend", W), "portal:SW weak")
+eq("long chatty whisper", read("hey so i was wondering if maybe at some point you could possibly port me to stormwind thanks", W), "portal:SW weak")
+eq("known customer", read("portal stormwind for me and my friend", { direct = true, known = true }), "portal:SW sure")
+local guessed = { lines = { { service = "enchant", guess = true } } }
+eq("guess mark", P.confidence({ t = " crusader pls ", asks = true, direct = true }, guessed), "weak")
+
+-- ---- 3. already served
+local LEAD = { hasLead = true }
+for _, line in ipairs({ "thx, got one", "nvm", "found one", "all good", "never mind found a mage", "c'est bon merci",
+	"plus besoin", "j'ai trouvé", "laisse tomber", "non merci" }) do
+	eq("cancel: " .. line, read(line, LEAD), "cancel")
+end
+eq("cancel needs a lead", read("nvm", W), "-")
+eq("a request is not a cancel", read("LF port to SW", LEAD), "portal:SW sure")
+
+-- ---- 7. questions
+eq("q sell", read("what do you sell?", W), "sell?")
+eq("q sell fr", read("tu vends quoi ?", W), "sell?")
+eq("q where", read("where are you", W), "where?")
+eq("q where fr", read("t'es où ?", W), "where?")
+eq("q can", read("can you do a portal to darnassus?", W), "portal:DN can? sure")
+eq("q can fr", read("tu peux faire un portail pour hurlevent ?", W), "portal:SW can? sure")
+eq("no question in public", read("where are you mage, need port to SW"), "portal:SW sure")
+
+-- ---- 6. splitting
+local LINK = "|cff71d5ff|Hspell:10059|h[Portal: Stormwind]|h|r"
+local long = {}
+for i = 1, 30 do long[#long + 1] = (i % 4 == 0) and LINK or "déjà-vu" end
+long = table.concat(long, " ")
+local pieces = T.split(long, 255)
+local okLen, okLinks, okUtf = true, true, true
+for _, p in ipairs(pieces) do
+	if #p > 255 then okLen = false end
+	local opens = select(2, p:gsub("|H", ""))
+	local whole = select(2, p:gsub("|cff71d5ff|Hspell:10059|h%[Portal: Stormwind%]|h|r", ""))
+	if opens ~= whole or select(2, p:gsub("|c", "")) ~= select(2, p:gsub("|r", "")) then okLinks = false end
+	local bare = p:gsub("[%z\1-\127]", ""):gsub("[\194-\244][\128-\191]+", "")
+	if bare ~= "" or p:find("^[\128-\191]") then okUtf = false end
+end
+eq("split: several pieces", #pieces > 1, true)
+eq("split: each fits", okLen, true)
+eq("split: links whole", okLinks, true)
+eq("split: characters whole", okUtf, true)
+eq("split: nothing lost", table.concat(pieces, " "), long)
+local cut = T.split(string.rep("é", 200), 255)
+eq("split: one long word", { #cut, #cut[1], #cut[2] }, { 2, 254, 146 })
+eq("short line untouched", T.split("hello", 255), { "hello" })
+local before = #sent
+BFF.Whisper("Zed-Market", long)
+for _ = 1, 6 do advance(1) end
+eq("whisper sent in pieces", #sent - before, #pieces)
+eq("colour span stays whole", #T.atoms("a |cffff0000red words here|r b"), 3)
+
+-- ---- 11. adverts
+local A = BFF.Advert
+eq("offer items", #A.OfferItems("portals to SW / IF (20s, tip), water & food (tips); [a, b] x"), 3)
+local vars = { offer = "one (1g, tip), two, three, four", featured = LINK .. " " .. LINK .. " " .. LINK }
+local text, dropped = A.Fit("WTS {offer}! {featured}", vars, 255)
+eq("fits as is", { text == "WTS one (1g, tip), two, three, four! " .. vars.featured, dropped }, { true, 0 })
+text, dropped = A.Fit("WTS {offer}! {featured}", vars, 180)
+eq("drops last offer items", { text, dropped }, { "WTS one (1g, tip), two, three! " .. vars.featured, 1 })
+text, dropped = A.Fit("WTS {offer}! {featured}", vars, 125)
+eq("then drops whole links", { text, dropped }, { "WTS one (1g, tip)! " .. LINK .. " " .. LINK, 4 })
+eq("default advert", A.Text() ~= nil and #A.Text() <= 255, true)
+eq("no saved advert", A.Next(), nil)
+A.Add("WTS {offer} first", "trade")
+A.Add("second {offer}", "say")
+A.Add("third {offer}", "trade")
+for i = 1, 20 do A.Add("more " .. i) end
+eq("bounded to 8", #A.List(), 8)
+while #A.List() > 3 do A.Remove(#A.List()) end
+local order = {}
+for i = 1, 4 do
+	before = #sent
+	eq("advert sent " .. i, A.Send(), true)
+	order[#order + 1] = sent[#sent].kind .. ":" .. sent[#sent].text:match("^%S+")
+	eq("guard", A.Send(), false)
+	advance(A.GUARD + 1)
+end
+eq("rotation", order, { "CHANNEL:WTS", "SAY:second", "CHANNEL:third", "CHANNEL:WTS" })
+eq("old API", { type(A.SinceLast()), A.GUARD }, { "number", 30 })
+advance(400)
+A.Send()                                         -- "second", in say
+trade("LF port to IF pls", "Bea")                -- within three minutes
+advance(200)
+trade("LF port to SW pls", "Cid")                -- too late
+eq("advert results", { A.Results(1) }, { 2, 0 })
+eq("advert results 2", { A.Results(2) }, { 2, 1 })
+local len = A.Measure("WTS {offer} " .. string.rep("x", 300))
+eq("live count sees the overflow", len > 255, true)
+
+-- ---- 4. competitor watch
+local Wt = BFF.Watch
+eq("advert with a price", Wt.Read("WTS portals to SW IF Darn 50s each, /w me"), { services = { "portal" }, price = 5000 })
+eq("gold and silver", Wt.Read("Selling ports 1g 50s").price, 15000)
+eq("enchanter lfw", Wt.Read("Enchanter LFW, your mats, tips appreciated").services, { "enchant" })
+eq("fr advert", Wt.Read("Vends portails Hurlevent 2po").price, 20000)
+eq("a buyer is not a seller", Wt.Read("WTB port to SW, anyone selling?"), nil)
+eq("chatter", Wt.Read("selling my soul for a good group"), nil)
+trade("WTS portals 50s", "Rival")
+trade("selling ports and water 1g", "Other")
+trade("WTS portals 40s", "Rival")
+local n, low, high = Wt.Active("portal")
+eq("two sellers, price range", { n, low, high }, { 2, 4000, 10000 })
+eq("not a lead", ticket("Rival"), nil)
+eq("summary names the service", Wt.Summary(nil, tostring):find("4000 - 10000", 1, true) ~= nil, true)
+for i = 1, 60 do Wt.Note("Bot" .. i, "WTS portals", "Trade") end
+eq("bounded", #Wt.sellers.portal, Wt.MAX_SELLERS)
+advance(Wt.WINDOW + 5)
+eq("quiet after 15 minutes", (Wt.Active("portal")), 0)
+
+-- ---- 5. demand by hour
+local Dm = BFF.Demand
+local hours, max, total = Dm.ByHour()
+eq("counted on NEW_REQUEST", { hours[14], total }, { 2, 2 })
+eq("by service and city", Dm.Top(5)[1].service, "portal")
+hourNow = "09"
+trade("need water pls", "Dan")
+eq("another hour", (Dm.ByHour("water"))[9], 1)
+local store = { days = {} }
+for d = 1, 45 do Dm.Count({ lines = { { service = "portal", item = "SW" } } }, ("2026-%02d-%02d"):format(1 + math.floor(d / 29), d % 28 + 1), d % 24, store) end
+eq("30 days kept", Dm.Days(store) <= 30, true)
+local bucket = { days = {} }
+for i = 1, 100 do Dm.Count({ lines = { { service = "enchant", item = "e" .. i } } }, "d", 3, bucket) end
+local keys = 0
+for _ in pairs(bucket.days.d[3]) do keys = keys + 1 end
+eq("keys per hour bounded", keys <= Dm.KEYS + 1, true)
+
+-- ---- 3 again, live: a lead is closed silently
+db.auto = 1 -- show only: the request stays a lead
+trade("LF port to SW pls", "Eve")
+eq("lead listed", ticket("Eve") and ticket("Eve").stage, "lead")
+before = #sent
+whisper("thx, got one", "Eve")
+eq("lead closed", ticket("Eve"), nil)
+eq("nothing said", #sent, before)
+db.auto = 2
+
+-- ---- 2 live: the weak marker
+db.auto = 1
+whisper("portal stormwind for me and my friend", "Fay")
+eq("weak marker", ticket("Fay") and ticket("Fay").weak, true)
+BFF.Desk.Dismiss(ticket("Fay"))
+db.auto = 2
+
+-- ---- 7 live: answers are off until ticked, then once per two minutes
+whisper("what do you sell?", "Gus")
+eq("off by default", countTo("Gus"), 0)
+db.msgOn.sellAnswer, db.msgOn.whereAnswer, db.msgOn.canYes, db.msgOn.canNo = true, true, true, true
+advance(130)
+whisper("what do you sell?", "Gus")
+eq("sell answer", lastTo("Gus") ~= nil and lastTo("Gus"):find(BFF.Desk.Offer("en"), 1, true) ~= nil, true)
+whisper("where are you", "Gus")
+eq("once per two minutes", countTo("Gus"), 1)
+advance(130)
+whisper("where are you", "Gus")
+eq("where answer", lastTo("Gus"), "I'm in Ironforge, The Commons, Gus")
+whisper("t'es où ?", "Hal")
+eq("where answer fr", lastTo("Hal"), "je suis à Ironforge, The Commons, Hal")
+local req = R.Read("can you do a portal to darnassus?", true)
+eq("can: no", select(2, BFF.Replies.Build(req, "Ivy", "en")), "sorry Ivy, can't do a portal to Darnassus: I get it at level 50")
+req = R.Read("can you do a portal to stormwind?", true)
+eq("can: yes", select(2, BFF.Replies.Build(req, "Ivy", "en")), "yes Ivy, I can do a portal to Stormwind - 20s + tip if you like")
+
+-- ---- 9. busy reply
+eq("not mid-order", BFF.Replies.MidOrder(), false)
+local busyWith = BFF.queue:add({ key = "work", name = "Work", short = "Work", lines = {}, stage = "working", lang = "en", paid = 0 }, clock)
+local jo = { key = "jo", name = "Jo-Market", short = "Jo", lines = {}, stage = "lead", lang = "fr", direct = true }
+eq("busy is opt-in", BFF.Replies.Busy(jo), false)
+db.msgOn.busy = true
+eq("busy said", BFF.Replies.Busy(jo), true)
+advance(2)
+eq("busy text", lastTo("Jo"), "salut Jo, je finis une commande, deux minutes")
+eq("it is their one whisper", { jo.whispered, BFF.Replies.Busy(jo) }, { true, false })
+BFF.queue:remove(busyWith)
+
+-- ---- 13. notices
+local kim = { key = "kim", name = "Kim-Market", short = "Kim", lines = {}, stage = "waiting", lang = "en" }
+eq("notice is opt-in", BFF.Notify(kim, "ready"), false)
+db.msgOn.ready = true
+eq("notice sent", BFF.Notify(kim, "ready"), true)
+advance(2)
+eq("notice text", lastTo("Kim"), "Kim, your order is ready")
+eq("once", BFF.Notify(kim, "ready"), false)
+party[1] = "Lou"
+before = #sent
+eq("in the group: party chat", BFF.Notify("Lou-Market", "ready", { name = "Lou" }), true)
+advance(2)
+eq("party line", { sent[#sent].kind, sent[#sent].text },
+	{ "PARTY", locale == "frFR" and "Lou, ta commande est prête" or "Lou, your order is ready" })
+
+-- ---- 8. quick replies
+eq("quick defaults", BFF.Quick("en")[1], "omw")
+eq("quick defaults fr", #BFF.Quick("fr"), 6)
+db.quick = { en = { "brt", "", "which city?" } }
+eq("own quick list", { BFF.Quick("en")[1], BFF.Quick("en")[2] }, { "brt", "which city?" })
+BFF.Chats.Quick("Lou-Market", "brt")
+advance(2)
+eq("quick in party when grouped", { sent[#sent].kind, sent[#sent].text }, { "PARTY", "brt" })
+party[1] = nil
+BFF.Chats.Quick("Lou-Market", "brt")
+eq("quick whispered otherwise", { sent[#sent].kind, sent[#sent].target }, { "WHISPER", "Lou-Market" })
+
+-- ---- 10. whisper tab cleanup
+local closed = {}
+function FCF_Close(f) closed[#closed + 1] = f.name end
+local function tab(name, target, extra)
+	local f = { name = name, isTemporary = true, chatType = "WHISPER", chatTarget = target }
+	for k, v in pairs(extra or {}) do f[k] = v end
+	_G[name], _G[name .. "Tab"] = f, {}
+	return f
+end
+tab("ChatFrame11", "Quiet-Market")
+tab("ChatFrame12", "Unread-Market")
+tab("ChatFrame13", "Loud-Market")
+tab("ChatFrame14", "Typing-Market", { editBox = { HasFocus = function() return true end } })
+ChatFrame1 = { name = "ChatFrame1" }
+CHAT_FRAMES = { "ChatFrame1", "ChatFrame11", "ChatFrame12", "ChatFrame13", "ChatFrame14" }
+ChatFrame12Tab.alerting = true
+eq("tab cleanup is opt-in", BFF.Chats.CleanTabs(), 0)
+BFF.Chats.TabSettings().on = true
+BFF.Chats.TabSettings().minutes = 5
+eq("first sight starts the clock", BFF.Chats.CleanTabs(), 0)
+advance(280)
+whisper("hello again", "Loud")
+advance(30)
+combat = true
+eq("never in combat", BFF.Chats.CleanTabs(), 0)
+combat = false
+db.open = false
+eq("only while the shop is open", BFF.Chats.CleanTabs(), 0)
+db.open = true
+eq("quiet tab closed", { BFF.Chats.CleanTabs(), closed }, { 1, { "ChatFrame11" } })
+
+-- ---- 12. the pages build and refresh, every message has a live example
+BFF.ToggleWindow()
+for _, id in ipairs({ "messages", "adverts" }) do
+	local ok, err = pcall(BFF.UI.ShowPage, id)
+	eq("page " .. id, ok or err, true)
+end
+eq("example for a message", BFF.MsgSample(BFF.Msg("invite", "en"), "en"), "hey Anna, inviting you for a portal to Stormwind - 20s + tip if you like")
+eq("example fr", BFF.MsgSample(BFF.Msg("busy", "fr"), "fr"), "salut Anna, je finis une commande, deux minutes")
+for key in pairs(BFF.MSG_DEFAULTS.en) do
+	if BFF.MSG_DEFAULTS.fr[key] == nil then eq("french text for " .. key, nil, "a text") end
+end
+BFF.DemandPanel.Toggle()
+eq("market panel", BFF.DemandPanel.Shown(), true)
+BFFDB.ui.chatWindows = "tabs"
+BFF.ChatWindows.Open("Lou-Market")
+eq("chat window has quick buttons", #BFFChat.quick, 6)
+
+print(string.format("%d passed, %d failed", passed, failed))
+os.exit(failed == 0 and 0 or 1)

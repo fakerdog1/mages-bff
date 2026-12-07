@@ -1,0 +1,303 @@
+-- The thin layer that touches the game: events, saved settings, names, chat output, slash commands.
+local ADDON, ns = ...
+local L = ns.L
+
+local frame = CreateFrame("Frame")
+local handlers = {}
+-- ns.On("CHAT_MSG_SAY", fn): several functions may listen to one game event.
+function ns.On(event, fn)
+	if not handlers[event] then
+		handlers[event] = {}
+		frame:RegisterEvent(event)
+	end
+	table.insert(handlers[event], fn)
+end
+frame:SetScript("OnEvent", function(_, event, ...)
+	local list = handlers[event]
+	if not list then return end
+	for i = 1, #list do
+		local ok, err = pcall(list[i], ...)
+		if not ok and geterrorhandler then geterrorhandler()(err) end
+	end
+end)
+
+function ns.Print(msg)
+	local f = DEFAULT_CHAT_FRAME or ChatFrame1
+	if f then f:AddMessage("|cff3fc7ebBFF|r " .. tostring(msg)) end
+end
+
+-- Saved settings. Account-wide: BFFDB (customers, ledger, options; the per-character setups are in BFFDB.chars).
+ns.DEFAULTS = {
+	open = true,        -- the shop: closed = the addon only shows requests, it never whispers or invites
+	auto = 2,           -- 1 show me only, 2 reply and invite for me, 3 also fill trades for me
+	autoKick = true,    -- served customers leave the group on the next key press after a short delay
+	autoRaid = false,   -- turn the party into a raid when it is full
+	sound = true,
+	listen = { trade = true, general = true, other = true, say = true, whisper = true, group = true },
+	prices = {},        -- service id -> { mode = , amount = copper, first = pay before service }
+	sell = {},          -- service id -> false when switched off
+	rules = {},         -- queue rules: quickFirst, priorityTags, maxWait
+	msg = { en = {}, fr = {} }, msgOff = {}, msgOn = {}, collectFirst = true, kickDelay = 45, noShow = 300, -- the player's own message texts
+	ad = { channel = "trade" },
+	ignore = {},
+	customers = {},
+	ledger = {},
+	days = {},
+	ui = {},
+}
+local function fill(dst, src)
+	for k, v in pairs(src) do
+		if type(v) == "table" then
+			if type(dst[k]) ~= "table" then dst[k] = {} end
+			fill(dst[k], v)
+		elseif dst[k] == nil then
+			dst[k] = v
+		end
+	end
+end
+-- What belongs to the character, not the account: what it sells, its prices, the shop switch, the automation
+-- level and the mage stock targets. BFFDB.chars["Realm-Name"] holds them; BFFDB itself answers for these keys
+-- through a metatable, so `ns.db.prices[...]` and `ns.db.auto = 2` keep working everywhere, for reads and writes.
+-- Customers, blocked players, the ledger and every other option stay account-wide.
+local CHAR_KEYS = { sell = true, prices = true, auto = true, open = true, mage = true }
+local MAX_CHARS = 40
+ns.CHAR_KEYS = CHAR_KEYS
+local function copy(v, depth)
+	if type(v) ~= "table" then return v end
+	depth = depth or 0
+	local out = {}
+	if depth < 6 then
+		for k, x in pairs(v) do out[k] = copy(x, depth + 1) end
+	end
+	return out
+end
+ns.Copy = copy
+local function now() return (time and time()) or 0 end
+function ns.CharKey()
+	local ok, name = pcall(UnitName, "player")
+	if not ok or type(name) ~= "string" or name == "" or (UNKNOWNOBJECT and name == UNKNOWNOBJECT) then return nil end
+	local realm = GetRealmName and GetRealmName()
+	return (type(realm) == "string" and realm ~= "" and realm or "?") .. "-" .. name
+end
+local function defaults(c)
+	if type(c.sell) ~= "table" then c.sell = {} end
+	if type(c.prices) ~= "table" then c.prices = {} end
+	if c.auto == nil then c.auto = ns.DEFAULTS.auto end
+	if c.open == nil then c.open = ns.DEFAULTS.open end
+end
+-- Points ns.db at this character's own tables. The first time (an update from the account-wide version) today's
+-- values are kept in db.shared, and every character starts from them at its first login.
+function ns.UseCharacter(key)
+	local db = ns.db
+	key = key or ns.CharKey()
+	if not db or not key then return false end
+	if ns.charKey == key and ns.me and getmetatable(db) then return true end
+	setmetatable(db, nil)
+	if type(db.chars) ~= "table" then db.chars = {} end
+	if not db.perChar then
+		db.shared = {}
+		for k in pairs(CHAR_KEYS) do db.shared[k] = copy(rawget(db, k)) end
+		db.perChar = true
+	end
+	local c = db.chars[key]
+	if type(c) ~= "table" then
+		c = { from = "shared" }
+		for k in pairs(CHAR_KEYS) do c[k] = copy(db.shared and db.shared[k]) end
+		db.chars[key] = c
+	end
+	defaults(c)
+	c.seen = now()
+	-- bounded: characters not seen for the longest time go first
+	local list = {}
+	for k, v in pairs(db.chars) do list[#list + 1] = { k = k, seen = type(v) == "table" and v.seen or 0 } end
+	if #list > MAX_CHARS then
+		table.sort(list, function(a, b) return a.seen < b.seen end)
+		for i = 1, #list - MAX_CHARS do db.chars[list[i].k] = nil end
+	end
+	for k in pairs(CHAR_KEYS) do rawset(db, k, nil) end
+	ns.me, ns.charKey = c, key
+	setmetatable(db, {
+		__index = function(_, k) if CHAR_KEYS[k] then return ns.me[k] end end,
+		__newindex = function(t, k, v) if CHAR_KEYS[k] then ns.me[k] = v else rawset(t, k, v) end end,
+	})
+	return true
+end
+ns.Chars = {}
+-- The other characters with a setup of their own, most recently played first.
+function ns.Chars.List()
+	local out = {}
+	for k, v in pairs((ns.db and ns.db.chars) or {}) do
+		if k ~= ns.charKey and type(v) == "table" then out[#out + 1] = k end
+	end
+	table.sort(out, function(a, b) return (ns.db.chars[a].seen or 0) > (ns.db.chars[b].seen or 0) end)
+	return out
+end
+-- Takes what another character sells, its prices, stock targets and automation level. Its own tables are untouched.
+function ns.Chars.CopyFrom(key)
+	local src = ns.db and ns.db.chars and ns.db.chars[key]
+	if type(src) ~= "table" or key == ns.charKey or not ns.me then return false end
+	for k in pairs(CHAR_KEYS) do ns.me[k] = copy(src[k]) end
+	defaults(ns.me)
+	ns.me.from = key
+	ns.Signal("MODULES_CHANGED") -- services this character has and the other did not get their default price
+	ns.Signal("DESK_CHANGED")
+	return true
+end
+
+-- Language of the interface: the game's, or the one chosen in Settings (db.lang = "enUS" | "frFR"). Saved settings
+-- are not readable before ADDON_LOADED, so texts fetched while the files load are in the game's language; ns.Tr
+-- turns such a text into the chosen language (the window does it for the tab titles).
+ns.gameLocale = ns.locale
+local reverse
+function ns.Tr(text)
+	if ns.locale == ns.gameLocale or type(text) ~= "string" then return text end
+	if not reverse then
+		reverse = {}
+		for k, v in pairs(ns.strings[ns.gameLocale] or {}) do reverse[v] = k end
+	end
+	return L[reverse[text] or text]
+end
+function ns.ApplyLanguage()
+	local want = ns.db and ns.db.lang
+	ns.locale = (want == "enUS" or want == "frFR") and want or ns.gameLocale
+end
+-- The language customers are answered in: db.replyLang = nil (theirs: French when they write French, else
+-- English), "en" or "fr" (always that one). The parser's reading is corrected here so the Desk needs no change.
+if ns.Parser and ns.Parser.parse then
+	local parse = ns.Parser.parse
+	ns.Parser.parse = function(message, opts)
+		local req = parse(message, opts)
+		local forced = ns.db and ns.db.replyLang
+		if req and (forced == "en" or forced == "fr") then req.lang = forced end
+		return req
+	end
+end
+
+ns.On("ADDON_LOADED", function(name)
+	if name ~= ADDON then return end
+	BFFDB = type(BFFDB) == "table" and BFFDB or {}
+	BFFCharDB = type(BFFCharDB) == "table" and BFFCharDB or {}
+	fill(BFFDB, ns.DEFAULTS)
+	ns.db, ns.char = BFFDB, BFFCharDB
+	ns.ApplyLanguage()
+	ns.UseCharacter() -- when the character's name is not known yet, PLAYER_LOGIN does it
+end)
+ns.On("PLAYER_LOGIN", function()
+	if not ns.UseCharacter() then ns.UseCharacter("?-?") end
+	ns.Signal("READY")
+end)
+
+-- Names. Chat gives "Name-Realm" (or "First Surname" on Forever). name = what we show, key = what we compare.
+-- Money as shown inside the addon: numbers with the game's gold, silver and copper coin icons. (Messages sent to
+-- other players stay plain text: icons cannot be sent in chat.)
+local COIN = { "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t", "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t",
+	"|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t" }
+function ns.Coins(copper)
+	copper = math.max(0, math.floor(tonumber(copper) or 0))
+	local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
+	local parts = {}
+	if g > 0 then parts[#parts + 1] = g .. COIN[1] end
+	if s > 0 then parts[#parts + 1] = s .. COIN[2] end
+	if c > 0 or #parts == 0 then parts[#parts + 1] = c .. COIN[3] end
+	return table.concat(parts, " ")
+end
+
+function ns.ShortName(name)
+	if type(name) ~= "string" or name == "" then return nil end
+	if Ambiguate then
+		local ok, n = pcall(Ambiguate, name, "none")
+		if ok and type(n) == "string" and n ~= "" then name = n end
+	end
+	return name
+end
+-- "Anna" of "Anna-Market" or "Anna Stone": how we address someone.
+function ns.FirstName(name)
+	name = ns.ShortName(name) or ""
+	return name:match("^[^ %-]+") or name
+end
+-- The fullest spelling we know of a player. Names here have two words ("Anna Stone") and some parts of the game
+-- hand over the first one only: the conversations and the queue usually know the rest.
+function ns.FullName(name)
+	local best = ns.ShortName(name)
+	if not best then return name end
+	local first = (best:match("^[^ %-]+") or best):lower()
+	local function try(n)
+		if type(n) == "string" and #n > #best and ((n:match("^[^ %-]+") or ""):lower() == first) then best = n end
+	end
+	if ns.Chats then for _, n in pairs(ns.Chats.names) do try(n) end end
+	if ns.queue then for _, t in ipairs(ns.queue.tickets) do try(t.name) end end
+	return best
+end
+-- Recipes that would still give you a skill point (orange or yellow in the profession window), noted each time a
+-- book is read: an order for one of them is marked "skill up" so you can take it first.
+function ns.NoteDifficulty(id, info)
+	if not (ns.db and id and type(info) == "table") then return end
+	if type(ns.db.skillUp) ~= "table" then ns.db.skillUp = {} end
+	local d = info.relativeDifficulty
+	if d == nil then d = info.difficulty end
+	local gives = (d == 0 or d == 1 or d == "optimal" or d == "medium") and info.learned ~= false
+	ns.db.skillUp[id] = gives or nil
+end
+function ns.GivesSkill(id)
+	return id ~= nil and type(ns.db and ns.db.skillUp) == "table" and ns.db.skillUp[id] == true
+end
+function ns.KeyOf(name)
+	name = ns.ShortName(name)
+	return name and name:lower() or nil
+end
+function ns.IsMe(name)
+	local key = ns.KeyOf(name)
+	if not key then return false end
+	local ok, me = pcall(UnitName, "player")
+	if not ok or type(me) ~= "string" then return false end
+	me = me:lower()
+	return key == me or key:sub(1, #me + 1) == me .. " " or key:sub(1, #me + 1) == me .. "-"
+end
+
+BINDING_HEADER_BFF = "BFF"
+_G["BINDING_NAME_CLICK BFFActionButton:LeftButton"] = L["Do the next thing (portal, conjure, trade)"]
+BINDING_NAME_BFF_TOGGLE = L["Open or close the window"]
+
+-- Slash commands.
+SLASH_BFF1 = "/bff"
+SlashCmdList["BFF"] = function(input)
+	input = tostring(input or "")
+	local cmd, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
+	cmd = (cmd or ""):lower()
+	if cmd == "test" and rest ~= "" then
+		ns.Print(ns.Radar.Explain(rest, false))
+		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
+	elseif cmd == "open" or cmd == "on" then
+		ns.Desk.SetOpen(true)
+	elseif cmd == "close" or cmd == "off" then
+		ns.Desk.SetOpen(false)
+	elseif cmd == "ad" then
+		ns.Advert.Send()
+	elseif cmd == "texts" or cmd == "messages" then
+		if ns.Texts then ns.Texts.Open() end
+	elseif cmd == "bar" then
+		ns.Bar.Toggle()
+	elseif cmd == "reset" then
+		ns.UI.ResetPlace()
+		ns.Print(L["Window back to its default size and place."])
+	elseif cmd == "log" and ns.LogWindow then
+		ns.LogWindow.Toggle()
+	elseif cmd == "setup" and ns.Setup then
+		ns.Setup.Open()
+	elseif cmd == "news" and ns.News then
+		ns.News.Open()
+	elseif cmd == "settings" or cmd == "options" then
+		ns.UI.ShowPage("settings")
+		if rest ~= "" and ns.UI.SettingsSection then ns.UI.SettingsSection(rest:lower()) end
+	elseif cmd == "help" then
+		ns.Print(L["Type /bff to open the window, /bff test <message> to see how a chat line is read."])
+		ns.Print(L["Also: /bff log (what the addon did), /bff setup (the first questions again), /bff settings."])
+	else
+		ns.ToggleWindow()
+	end
+end
+function BFF_OnAddonCompartmentClick() ns.ToggleWindow() end
+
+ns.AddStrings("frFR", {
+	["Also: /bff log (what the addon did), /bff setup (the first questions again), /bff settings."] = "Aussi : /bff log (ce que l'addon a fait), /bff setup (les premières questions à nouveau), /bff settings.",
+})

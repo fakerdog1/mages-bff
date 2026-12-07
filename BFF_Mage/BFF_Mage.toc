@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: BFF: Mage
+## Notes: Mage's BFF. Portals, water and food for the BFF shop counter.
+## Notes-frFR: Mage's BFF. Portails, eau et nourriture pour le comptoir BFF.
+## Author: BFF team
+## Version: 0.2.0
+## Dependencies: BFF
+## IconTexture: Interface\Icons\Spell_Arcane_PortalStormWind
+## X-License: MIT
+
+Data.lua
+Words.lua
+Availability.lua
+Supply.lua
+Scrolls.lua
+Module.lua
+GuideData.lua
+Guide.lua
+Unlocks.lua
+Prices.lua
+Restock.lua
+FindMe.lua
+PortalClock.lua
+Bar.lua
+Options.lua
+Hooks.lua

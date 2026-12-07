@@ -1,0 +1,27 @@
+-- Cooking words: raid and levelling food. Item IDs are those of the original game (1.12), UNVERIFIED for Forever.
+local ADDON, X = ...
+X.AddPack({
+	prof = 185,
+	crafter = "cook|cooks|chef|cooking|cuisinier|cuisiniere|cuistot|cuisine",
+	cats = "soup|soupe|stew|ragout|steak|omelet|omelette|chili|ribs|cotes|chops|dumplings|squid|calmar",
+	"runn tum tuber surprise|18254|tuber surprise|runn tum|tubers|int food|surprise de tubercule",
+	"nightfin soup|13931|nightfin|mp5 food|mana food|soupe de noctenageoire",
+	"monster omelet|12218|monster omelet|omelette monstrueuse",
+	"tender wolf steak|18045|wolf steak|stam food|stamina food|steak de loup tendre",
+	"grilled squid|13928|squid|agi food|agility food|calmar grille",
+	"smoked desert dumplings|20452|desert dumplings|dumplings|str food|strength food|boulettes du desert fumees",
+	"dirge s kickin chimaerok chops|21023|chimaerok chops|dirge chops|chops|cotelettes de chimaerok",
+	"sagefish delight|21217|sagefish delight|delice de sagerelle",
+	"smoked sagefish|21072|sagefish|sagerelle fumee",
+	"poached sunscale salmon|13932|sunscale salmon|saumon ecaille de soleil poche",
+	"savory deviate delight|6657|deviate delight|savory deviate|pirate food|delice de deviant",
+	"spotted yellowtail|6887|yellowtail|queue jaune tachetee",
+	"mightfish steak|13934|mightfish|steak de puissant poisson",
+	"cooked glossy mightfish|13927|glossy mightfish",
+	"lobster stew|13933|lobster stew|ragout de homard",
+	"hot wolf ribs|13851|wolf ribs|cotes de loup epicees",
+	"dragonbreath chili|12217|dragonbreath|dragon breath chili|chili souffle de dragon",
+	"spiced chili crab|12216|chili crab|crabe au chili epice",
+	"heavy kodo stew|12215|kodo stew|ragout de kodo",
+	"thistle tea|7676|thistle tea|the de chardon",
+})

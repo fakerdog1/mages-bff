@@ -1,0 +1,165 @@
+-- What a request for a mage sounds like, English and French, and the matcher that reads it. Pure Lua.
+-- The rules follow Portal Forever's parser (MIT, aktalaybilisim).
+local ADDON, M = ...
+local BFF = BFF
+local T, P = BFF.Text, BFF.Parser
+
+local PORT_WORDS = { "port", "ports", "portal", "portals", "porta", "prt", "tp", "teleport", "porting",
+	-- typos seen in chat; "prot" is left out, it is a protection tank in group searches
+	"protal", "protals", "portl", "portla", "potal", "potals", "poral", "porals", "portall", "pportal", "prtl",
+	"portail", "portails", "portaille", "teleportation" }
+local MAGE_WORDS = { "mage", "mages", "conjured", "conj", "magefood", "magewater", "mago" }
+local WATER_WORDS = { "water", "waters", "watter", "wather", "drink", "drinks", "mana water", "eau", "eaux", "boisson",
+	"boissons", "flotte" }
+local FOOD_WORDS = { "food", "foods", "bread", "breads", "conjured food", "mage food", "magefood", "nourriture", "bouffe",
+	"pain", "pains", "manger" }
+local SUPPLY_ASK = { "wtb", "need", "needs", "buy", "buying", "lf", "any", "anyone", "someone", "pls", "plz", "please",
+	"cherche", "recherche", "besoin", "achete", "svp", "stp", "qqn", "veux", "voudrais" }
+-- Summons are a warlock's job, and "lock" is a warlock: not a request for a mage.
+local NOT_MAGE = { "summon", "summons", "warlock", "lock", "invocation", "demoniste", "demo" }
+-- The city after one of these is where the player stands, not where they want to go.
+local ORIGIN_WORDS = { "from", "in", "depuis", "suis a", "je suis a" }
+local EITHER_WORDS = { "or", "ou", "either", "any", "soit" }
+local TO_WORDS = { "to", "for", "pour", "vers" }
+local STACK_WORDS = { "stacks", "stack", "piles", "pile" }
+
+BFF.Parser.AddFrenchHints({ "portail", "portails", "eau", "bouffe", "nourriture", "hurlevent", "forgefer", "fossoyeuse",
+	"pitons", "depuis" })
+
+local function guardedHit(t, word, direct)
+	for _, p in ipairs(PORT_WORDS) do
+		if T.hasWord(t, p .. " " .. word) or T.hasWord(t, word .. " " .. p) then return true end
+		for _, to in ipairs(TO_WORDS) do
+			if T.hasWord(t, p .. " " .. to .. " " .. word) then return true end
+		end
+	end
+	for _, to in ipairs(TO_WORDS) do
+		if T.hasWord(t, to .. " " .. word) then return true end
+	end
+	return direct and T.wordCount(t) <= 3 and T.hasWord(t, word)
+end
+
+local function namedAsOrigin(t, words)
+	for _, w in ipairs(words) do
+		for _, o in ipairs(ORIGIN_WORDS) do
+			if T.hasWord(t, o .. " " .. w) then return true end
+		end
+	end
+	return false
+end
+
+-- Every destination named in the text, in M.DEST_ORDER: { { code = , origin = bool } }.
+function M.findDests(t, direct)
+	local hits = {}
+	for _, code in ipairs(M.DEST_ORDER) do
+		local d = M.DEST[code]
+		local words = {}
+		for _, w in ipairs(d.aliases) do
+			if T.hasWord(t, w) then words[#words + 1] = w end
+		end
+		for _, w in ipairs(d.guarded or {}) do
+			if guardedHit(t, w, direct) then words[#words + 1] = w end
+		end
+		if #words > 0 then
+			-- where it stands in the message: "SW - Darn" is a route, and the city named last is where they want to go
+			local at = 0
+			for _, w in ipairs(words) do
+				local from = 1
+				while true do
+					local s = t:find(" " .. w .. " ", from, true)
+					if not s then break end
+					at, from = math.max(at, s), s + 1
+				end
+			end
+			hits[#hits + 1] = { code = code, origin = namedAsOrigin(t, words), at = at }
+		end
+	end
+	return hits
+end
+
+-- The destination the player wants. When several are named, the one they are in ("from Org") and the one we stand
+-- in (here) do not count, and one we can open (canOpen(code) true) is preferred. Nil when no city is named.
+function M.pickDest(t, direct, here, canOpen)
+	local hits = M.findDests(t, direct)
+	local function drop(test)
+		if #hits < 2 then return end
+		local keep = {}
+		for _, h in ipairs(hits) do
+			if not test(h) then keep[#keep + 1] = h end
+		end
+		if #keep > 0 then hits = keep end
+	end
+	drop(function(h) return h.origin end)
+	-- Several cities left. "SW or IF" is a choice: any we can open will do. Anything else ("SW - Darn", "SW to Darn",
+	-- "SW > Darn") is a route: they want the last one, and the first is where they are.
+	if #hits > 1 and not T.hasAny(t, EITHER_WORDS) then
+		local last = hits[1]
+		for _, h in ipairs(hits) do
+			if (h.at or 0) > (last.at or 0) then last = h end
+		end
+		return last.code
+	end
+	-- a choice ("SW or IF"): not the city we are standing in
+	if here then drop(function(h) return h.code == here end) end
+	if canOpen then
+		for _, h in ipairs(hits) do
+			if canOpen(h.code) then return h.code end
+		end
+	end
+	return hits[1] and hits[1].code or nil
+end
+
+-- "2 stacks", "2x stack", "3 piles" -> 2 / 2 / 3; "40 water" -> 2; "20 stacks" -> 20. Nil when no amount is given.
+-- The whole order is kept (up to 60 stacks): the trade window has six slots, so a larger order is handed over in
+-- several trades (Supply.lua counts them).
+function M.stacks(t)
+	t = P.withoutLevel(t)
+	local n
+	for _, w in ipairs(STACK_WORDS) do
+		n = n or tonumber(t:match(" (%d+) ?x? " .. w .. " ") or t:match(" x ?(%d+) " .. w .. " "))
+	end
+	if not n then
+		local items
+		for _, list in ipairs({ WATER_WORDS, FOOD_WORDS }) do
+			for _, w in ipairs(list) do
+				items = items or tonumber(t:match(" (%d+) ?x? " .. w .. " "))
+			end
+		end
+		if items and items >= 5 then n = math.ceil(items / M.STACK_SIZE) end
+	end
+	if not n or n < 1 then return nil end
+	return math.min(n, M.MAX_ORDER or 60)
+end
+
+-- The matcher the core parser calls. ctx.opts.here = the city we stand in; ctx.opts.canOpen(code) = can we open it.
+function M.match(ctx, lines)
+	local t, direct = ctx.t, ctx.direct
+	if not direct and (ctx.rejected or T.hasAny(t, NOT_MAGE)) then return end
+	local dest = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
+	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
+	local water = T.hasAny(t, WATER_WORDS) ~= nil
+	local food = T.hasAny(t, FOOD_WORDS) ~= nil
+	local qty = M.stacks(t)
+
+	local portal
+	if direct then
+		-- A whisper is read loosely, but it still has to look like a request: a short line ("sw", "portal pls"),
+		-- an asking word or a question, or a portal word next to a city. "bro is undercutting the portal market"
+		-- is talk, not an order.
+		local wanted = ctx.known or T.wordCount(t) <= 3 or (ctx.asks and not ctx.rejected)
+		-- a city named in a short whisper is a request however it is worded: "hi up for SW", "yo can u do if"
+		if dest ~= nil and T.wordCount(t) <= 6 and not ctx.rejected then wanted = true end
+		portal = (dest ~= nil and (portalWord or wanted)) or (portalWord and wanted and not water and not food)
+		if not (wanted or qty or T.hasAny(t, MAGE_WORDS)) then water, food = false, false end
+	else
+		if not ctx.asks then return end
+		local mage = T.hasAny(t, MAGE_WORDS) ~= nil
+		portal = (portalWord and (dest ~= nil or mage)) or (mage and dest ~= nil)
+		if not (mage or T.hasAny(t, SUPPLY_ASK)) then water, food = false, false end
+	end
+	if portal then lines[#lines + 1] = { service = "portal", item = dest, module = "mage" } end
+	if water then lines[#lines + 1] = { service = "water", qty = qty, module = "mage" } end
+	if food then lines[#lines + 1] = { service = "food", qty = qty, module = "mage" } end
+end
+
+P.AddMatcher("mage", M.match)

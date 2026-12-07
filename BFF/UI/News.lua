@@ -1,0 +1,113 @@
+-- What's new: opens once after an update (the version in the .toc against db.seenVersion), a short list of
+-- changes, and a tick to never show it again. /bff news opens it by hand.
+local ADDON, ns = ...
+local L = ns.L
+local N = {}
+ns.News = N
+
+-- Newest first. A few short lines per version; the texts are fetched when the window opens.
+N.CHANGES = {
+	{ "0.3.0", {
+		"Each character has its own setup: what it sells, its prices and how much the addon does alone. Customers and earnings stay shared.",
+		"Settings are sorted in short sections, with a search box. A gear on a tab opens its section.",
+		"Stations: save a setup such as 'Portal stand' and bring it back in one click.",
+		"A first-run setup in three steps. /bff setup shows it again.",
+		"/bff log shows what the addon did: invites, whispers, group chat, trades.",
+		"Look: accent colour, window size, opacity, locked position. The window can hide in combat.",
+		"Share a setup: export your prices and messages as a text, import a friend's.",
+		"The interface language can be chosen in Settings > Language.",
+	} },
+}
+
+function N.Version()
+	local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+	if get then
+		local ok, v = pcall(get, ADDON, "Version")
+		if ok and type(v) == "string" and v ~= "" then return v end
+	end
+	return ns.VERSION
+end
+-- True when this version has not been seen yet and the player did not ask to never see the window.
+function N.Due()
+	local db = ns.db
+	return not db.newsOff and db.seenVersion ~= nil and db.seenVersion ~= N.Version()
+end
+function N.Seen() ns.db.seenVersion = N.Version() end
+
+local frame
+local function build()
+	local f = CreateFrame("Frame", "BFFNews", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	f:SetSize(520, 330)
+	f:SetPoint("CENTER", 0, 60)
+	f:SetFrameStrata("DIALOG")
+	f:EnableMouse(true)
+	if f.SetBackdrop then
+		f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+			tile = true, tileSize = 32, edgeSize = 24, insets = { left = 6, right = 6, top = 6, bottom = 6 } })
+	end
+	f.bffTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	f.bffTitle:SetPoint("TOP", 0, -18)
+	f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.text:SetPoint("TOPLEFT", 24, -50)
+	f.text:SetPoint("RIGHT", -24, 0)
+	f.text:SetJustifyH("LEFT")
+	f.text:SetJustifyV("TOP")
+	f.text:SetSpacing(4)
+	f.never = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+	f.never:SetSize(24, 24)
+	f.never:SetPoint("BOTTOMLEFT", 18, 14)
+	f.never:SetScript("OnClick", function(self) ns.db.newsOff = self:GetChecked() and true or nil end)
+	local label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	label:SetPoint("LEFT", f.never, "RIGHT", 2, 0)
+	label:SetText(L["Do not show this again after updates"])
+	f.ok = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	f.ok:SetSize(110, 22)
+	f.ok:SetPoint("BOTTOMRIGHT", -18, 16)
+	f.ok:SetText(L["Got it"])
+	f.ok:SetScript("OnClick", function() f:Hide() end)
+	f:SetScript("OnHide", N.Seen)
+	if UISpecialFrames then table.insert(UISpecialFrames, "BFFNews") end
+	if ns.Look then ns.Look.Apply(f) end
+	frame = f
+end
+
+function N.Open()
+	if not frame then build() end
+	local lines = {}
+	for _, v in ipairs(N.CHANGES) do
+		lines[#lines + 1] = "|cffffd100" .. v[1] .. "|r"
+		for _, c in ipairs(v[2]) do lines[#lines + 1] = "  -  " .. L[c] end
+		if #lines > 14 then break end
+	end
+	frame.bffTitle:SetText(L["BFF %s: what's new"]:format(N.Version()))
+	frame.text:SetText(table.concat(lines, "\n"))
+	frame.never:SetChecked(ns.db.newsOff and true or false)
+	frame:Show()
+	N.Seen()
+end
+
+ns.Listen("READY", function()
+	local db = ns.db
+	-- a fresh install has nothing "new" to read: it gets the first-run setup instead
+	if db.seenVersion == nil and db.ui.style == nil and not db.setupDone then N.Seen() return end
+	if db.seenVersion == nil then db.seenVersion = "0" end -- an install from before this window existed
+	if not N.Due() then
+		if db.newsOff then N.Seen() end
+		return
+	end
+	if C_Timer and C_Timer.After then C_Timer.After(6, function() if N.Due() then N.Open() end end) else N.Open() end
+end)
+
+ns.AddStrings("frFR", {
+	["Do not show this again after updates"] = "Ne plus afficher après les mises à jour",
+	["Got it"] = "Compris",
+	["BFF %s: what's new"] = "BFF %s : les nouveautés",
+	["Each character has its own setup: what it sells, its prices and how much the addon does alone. Customers and earnings stay shared."] = "Chaque personnage a sa propre configuration : ce qu'il vend, ses prix et ce que l'addon fait seul. Les clients et les gains restent communs.",
+	["Settings are sorted in short sections, with a search box. A gear on a tab opens its section."] = "Les réglages sont rangés en sections courtes, avec une recherche. Un engrenage sur un onglet ouvre sa section.",
+	["Stations: save a setup such as 'Portal stand' and bring it back in one click."] = "Postes : enregistrez une configuration comme « Stand de portails » et retrouvez-la en un clic.",
+	["A first-run setup in three steps. /bff setup shows it again."] = "Une première configuration en trois étapes. /bff setup la rouvre.",
+	["/bff log shows what the addon did: invites, whispers, group chat, trades."] = "/bff log montre ce que l'addon a fait : invitations, chuchotements, messages de groupe, échanges.",
+	["Look: accent colour, window size, opacity, locked position. The window can hide in combat."] = "Apparence : couleur d'accent, taille, opacité, position verrouillée. La fenêtre peut se cacher en combat.",
+	["Share a setup: export your prices and messages as a text, import a friend's."] = "Partager une configuration : exportez vos prix et messages en texte, importez ceux d'un ami.",
+	["The interface language can be chosen in Settings > Language."] = "La langue de l'interface se choisit dans Réglages > Langue.",
+})

@@ -1,0 +1,711 @@
+-- Loads every file in .toc order against a stand-in for the WoW API and plays a whole selling session.
+-- It catches our own mistakes (nil calls, wrong flow), not differences in the real client.
+-- Run:  lua5.1 tests/smoke.lua [frFR]
+local locale = arg[1] or "enUS"
+local frames, timers, clock = {}, {}, 1000
+local sentChat, invites, trades, removed, picked = {}, {}, {}, {}, 0
+local party, tradePartner, money, targetMoney, tradeItems, bags = {}, nil, 100000, 0, {}, {}
+
+local function widget()
+	local w = { scripts = {}, events = {}, attrs = {} }
+	return setmetatable(w, { __index = function(_, k)
+		if k == "SetScript" then return function(self, name, fn) self.scripts[name] = fn end end
+		if k == "RegisterEvent" then return function(self, e) self.events[e] = true end end
+		if k == "CreateFontString" or k == "CreateTexture" then return function() return widget() end end
+		if k == "IsShown" then return function(self) return self.shown end end
+		if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
+		if k == "Show" then return function(self) self.shown = true end end
+		if k == "Hide" then return function(self) self.shown = false end end
+		if k == "GetID" then return function(self) return self.id end end
+		if k == "SetID" then return function(self, id) self.id = id end end
+		if k == "SetText" then return function(self, t) self.text = t end end
+		if k == "GetText" then return function(self) return self.text or "" end end
+		if k == "SetChecked" then return function(self, v) self.checked = v end end
+		if k == "GetChecked" then return function(self) return self.checked end end
+		if k == "SetAttribute" then return function(self, a, v) self.attrs[a] = v end end
+		if k == "GetAttribute" then return function(self, a) return self.attrs[a] end end
+		if k == "GetWidth" then return function() return 800 end end
+		if k == "GetHeight" then return function() return 420 end end
+		if k == "GetStringWidth" then return function() return 60 end end
+		if k == "GetPoint" then return function() return "CENTER", nil, "CENTER", 0, 0 end end
+		if k == "GetFrameLevel" then return function() return 1 end end
+		if k == "HasFocus" then return function() return false end end
+		if k:match("^[A-Z]") then return function() end end
+		return nil
+	end })
+end
+function CreateFrame(kind, name) local f = widget() frames[#frames + 1] = f if name then _G[name] = f end return f end
+UIParent, UISpecialFrames, SlashCmdList = widget(), {}, {}
+Minimap = widget()
+afk = false
+function UnitIsAFK() return afk end
+GameTooltip, TradeFrame = widget(), widget()
+TradeFrame.shown = false
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) print("  chat> " .. m) end }
+function GetLocale() return locale end
+function GetTime() return clock end
+function time() return 1796600000 + clock end
+function date(f) return f == "%H:%M" and "12:00" or "2026-12-07" end
+function geterrorhandler() return function(e) error(e, 0) end end
+C_Timer = { After = function(d, fn) timers[#timers + 1] = { at = clock + d, fn = fn } end, NewTicker = function() end }
+local function advance(seconds)
+	clock = clock + seconds
+	local again = true
+	while again do
+		again = false
+		table.sort(timers, function(a, b) return a.at < b.at end)
+		if timers[1] and timers[1].at <= clock then
+			local t = table.remove(timers, 1)
+			t.fn()
+			again = true
+		end
+	end
+end
+function UnitName(unit)
+	if unit == "player" then return "Polymorph" end
+	if unit == "NPC" then return tradePartner end
+	local i = tonumber(unit:match("^party(%d)$"))
+	return i and party[i] or nil
+end
+function UnitExists(unit) return UnitName(unit) ~= nil end
+function UnitIsUnit(a, b) return a == b end
+function UnitClass() return "Mage", "MAGE" end
+function UnitLevel(unit) return unit == "player" and 43 or 30 end
+function UnitFactionGroup() return "Alliance" end
+function UnitIsGroupLeader() return true end
+function IsInGroup() return #party > 0 end
+function IsInRaid() return false end
+function GetNumGroupMembers() return #party + 1 end
+function GetRealZoneText() return "Ironforge" end
+function GetRealmName() return "Market" end
+function Ambiguate(n) return (n:gsub("%-.*", "")) end
+local KNOWN = { [10059] = true, [11416] = true, [3561] = true, [3562] = true, [5504] = true, [5505] = true, [587] = true }
+local NAMES = { [10059] = "Portal: Stormwind", [11416] = "Portal: Ironforge", [5504] = "Conjure Water", [587] = "Conjure Food" }
+function IsSpellKnown(id) return KNOWN[id] or false end
+function IsUsableSpell() return true, false end
+function GetSpellInfo(id) return NAMES[id] end
+function InCombatLockdown() return false end
+function IsShiftKeyDown() return false end
+function PlaySound() end
+function GetBindingKey() return "F5" end
+function GetBindingText(k) return k end
+function SendChatMessage(text, kind, _, target) sentChat[#sentChat + 1] = { text = text, kind = kind, target = target } print(("  %s%s: %s"):format(kind, target and (" " .. tostring(target)) or "", text)) end
+function InviteUnit(name) invites[#invites + 1] = name end
+function UninviteUnit(name) removed[#removed + 1] = name end
+function InitiateTrade(unit) trades[#trades + 1] = UnitName(unit) end
+function GetMoney() return money end
+runes = 10
+function GetItemCount(id) return id == 17032 and runes or 7 end
+function GetItemIcon() return "icon" end
+function GetTargetTradeMoney() return targetMoney end
+function GetTradePlayerItemInfo(i) local it = tradeItems[i] if it then return "item", nil, it.count end end
+function GetTradePlayerItemLink(i) local it = tradeItems[i] return it and ("|Hitem:" .. it.id .. "::|h[x]|h") or nil end
+function ClickTradeButton(slot) if picked then tradeItems[slot] = picked picked = nil end end
+function ClearCursor() end
+function GetChannelList() return 1, "General", false, 2, "Trade - City", false end
+NUM_BAG_SLOTS = 4
+C_Container = {
+	GetContainerNumSlots = function(bag) return bag == 0 and 16 or 0 end,
+	GetContainerItemID = function(bag, slot) return bags[slot] and bags[slot].id end,
+	GetContainerItemInfo = function(bag, slot) local b = bags[slot] return b and { stackCount = b.count, isLocked = b.locked } end,
+	PickupContainerItem = function(bag, slot) local b = bags[slot] b.locked = true picked = { id = b.id, count = b.count } end,
+}
+
+local function fire(event, ...)
+	for _, f in ipairs(frames) do
+		if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
+	end
+end
+local function loadToc(dir, addon, ns)
+	for line in io.lines(dir .. "/" .. addon .. ".toc") do
+		local file = line:match("^([%w_\\]+%.lua)%s*$")
+		if file then assert(loadfile(dir .. "/" .. file:gsub("\\", "/")))(addon, ns) end
+	end
+end
+local function check(what, got, want)
+	if got ~= want then error(("%s: got %s, want %s"):format(what, tostring(got), tostring(want)), 2) end
+end
+local function step(title) print("\n== " .. title) end
+local function nextText() local a = BFF.Desk.NextAction() return a.kind .. " | " .. tostring(a.spell or "") .. " | " .. tostring(a.text) end
+local function press() BFF.Bar.Refresh() advance(1) BFFActionButton.scripts.PostClick(BFFActionButton) end
+local function join(name) party[#party + 1] = name fire("GROUP_ROSTER_UPDATE") end
+local function leave(name) for i, n in ipairs(party) do if n == name then table.remove(party, i) end end fire("GROUP_ROSTER_UPDATE") end
+local function completeTrade(name, pays)
+	targetMoney = pays
+	fire("TRADE_MONEY_CHANGED")
+	fire("TRADE_PLAYER_ITEM_CHANGED")
+	fire("UI_INFO_MESSAGE", 1, "Trade complete.")
+	money = money + pays
+	for slot, b in pairs(bags) do if b.locked then bags[slot] = nil end end
+	TradeFrame.shown, tradePartner, tradeItems, targetMoney = false, nil, {}, 0
+	fire("TRADE_CLOSED")
+	advance(2)
+end
+local function openTrade(name) tradePartner, TradeFrame.shown, tradeItems = name, true, {} fire("TRADE_SHOW") advance(1) end
+local function trade(msg, who) fire("CHAT_MSG_CHANNEL", msg, who .. "-Market", "", "2. Trade - City", "", "", 0, 2, "Trade") advance(2) end
+local function whisper(msg, who) fire("CHAT_MSG_WHISPER", msg, who .. "-Market") advance(2) end
+local function ticket(name) return BFF.Desk.FindAny(name:lower()) end
+
+loadToc("BFF", "BFF", {})
+MageNS = {}
+loadToc("BFF_Mage", "BFF_Mage", MageNS)
+BFFEnchantCharDB = { recipes = {
+	[20034] = { name = "Enchant Weapon - Crusader", reagents = { { id = 14344, count = 4, name = "Large Brilliant Shard" } } },
+	[13939] = { name = "Enchant Bracer - Greater Strength", desc = "Permanently enchant bracers to increase Strength by 7.", reagents = {} },
+	[13890] = { name = "Enchant Boots - Minor Speed", desc = "Permanently enchant boots to give a slight movement speed increase.", reagents = {} },
+	[990001] = { name = "Enchant Boots - Swiftness", desc = "Permanently enchant boots to increase movement speed by 4%.", reagents = {} },
+} }
+loadToc("BFF_Enchanting", "BFF_Enchanting", {})
+loadToc("BFF_Professions", "BFF_Professions", {})
+fire("ADDON_LOADED", "BFF")
+fire("PLAYER_LOGIN")
+fire("PLAYER_ENTERING_WORLD")
+local db = BFF.db
+check("default portal price", db.prices.portal.mode, "tips")
+db.prices.portal = { mode = "fixed_tip", amount = 2000 } -- 20s + optional tip, as the user sells
+db.setupDone = false
+
+step("Anna: portal + 2 stacks of water, public chat")
+trade("LF port to SW and 2 stacks water pls", "Anna")
+check("invited", invites[1], "Anna-Market")
+check("stage", ticket("Anna").stage, "coming")
+join("Anna")
+check("stage after joining", ticket("Anna").stage, "ready")
+print("  next: " .. nextText())
+check("conjure first", BFF.Desk.NextAction().spell, "Conjure Water")
+BFF.Bar.Refresh()
+check("button casts", BFFActionButton.attrs.spell, "Conjure Water")
+bags[1], bags[2], bags[3] = { id = 2288, count = 20 }, { id = 2288, count = 20 }, { id = 2288, count = 20 }
+fire("BAG_UPDATE_DELAYED")
+check("then trade", BFF.Desk.NextAction().kind, "trade")
+press()
+check("trade opened with", trades[1], "Anna")
+openTrade("Anna")
+check("fill step", BFF.Desk.NextAction().kind, "fill")
+press()
+advance(2)
+check("two stacks placed", (tradeItems[1] and 1 or 0) + (tradeItems[2] and 1 or 0), 2)
+completeTrade("Anna", 5000)
+check("paid", ticket("Anna").paid, 5000)
+print("  next: " .. nextText())
+check("portal next", BFF.Desk.NextAction().spell, "Portal: Stormwind")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+check("done", ticket("Anna").stage, "done")
+check("card visits", db.customers.anna.visits, 1)
+check("card paid", db.customers.anna.paid, 5000)
+check("card tips", db.customers.anna.tips, 3000)
+advance(60)
+check("removal offered", BFF.Desk.NextAction().kind, "kick")
+press()
+check("removed", removed[1], "Anna-Market")
+leave("Anna")
+print("  next: " .. nextText())
+
+step("Whispers: talk, a locked portal, a price question")
+whisper("bro is undercutting the portal market", "Bruno")
+check("talk ignored", ticket("Bruno"), nil)
+whisper("port to darnassus pls", "Carl")
+check("no invite for a locked portal", #invites, 1)
+whisper("how much?", "Dora")
+whisper("c'est combien ?", "Emil")
+
+step("Fay (French): pay first")
+db.prices.portal.first = true
+trade("cherche mage portail Hurlevent svp", "Fay")
+join("Fay")
+check("waits for payment", ticket("Fay").waitingFor, "payment")
+check("nothing to do yet", BFF.Desk.NextAction().kind == "spell" and BFF.Desk.NextAction().spell == "Portal: Stormwind", false)
+openTrade("Fay")
+completeTrade("Fay", 2000)
+check("ready after paying", ticket("Fay").stage, "ready")
+check("portal", BFF.Desk.NextAction().spell, "Portal: Stormwind")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+check("done", ticket("Fay").stage, "done")
+leave("Fay")
+db.prices.portal.first = nil
+
+step("Gus: served, leaves without paying the fixed part")
+trade("WTB portal stormwind", "Gus")
+join("Gus")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+check("payment stage", ticket("Gus").stage, "payment")
+check("trade offered", BFF.Desk.NextAction().kind, "trade")
+leave("Gus")
+check("owes on the card", db.customers.gus.owes, 2000)
+
+step("Hana, Ivo, Olga: one portal for three, gold collected first")
+advance(70) -- the portal opened for Gus has closed
+trade("LF portal to SW", "Hana")
+trade("need port to stormwind pls", "Ivo")
+trade("WTB portal SW", "Olga")
+join("Hana") join("Ivo") join("Olga")
+local a1 = BFF.Desk.NextAction()
+print("  next: " .. a1.text)
+check("collect before casting", a1.kind .. "/" .. a1.ticket.short, "trade/Hana")
+press()
+openTrade("Hana") completeTrade("Hana", 2000)
+check("then the second", BFF.Desk.NextAction().ticket.short, "Ivo")
+press() -- Ivo does not accept the trade
+check("moves on to the third", BFF.Desk.NextAction().ticket.short, "Olga")
+press()
+openTrade("Olga") completeTrade("Olga", 3000)
+print("  next: " .. BFF.Desk.NextAction().text)
+check("waits for the one who has not paid", BFF.Desk.NextAction().kind, "idle")
+advance(15)
+check("asks him again", BFF.Desk.NextAction().kind .. "/" .. BFF.Desk.NextAction().ticket.short, "trade/Ivo")
+BFF.Desk.OpenAnyway("SW")
+check("open anyway", BFF.Desk.NextAction().spell, "Portal: Stormwind")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+check("paid ones are done, the other owes", ticket("Hana").stage .. "/" .. ticket("Ivo").stage .. "/" .. ticket("Olga").stage, "done/payment/done")
+leave("Hana") leave("Ivo") leave("Olga")
+advance(130)
+
+step("Five in the group, two cities: the paid Ironforge customer goes before the unpaid Stormwind three")
+trade("LF portal to SW", "Pia") trade("LF portal to SW", "Quin") trade("LF portal to SW", "Rob")
+trade("LF portal to IF", "Sam")
+join("Pia") join("Quin") join("Rob") join("Sam")
+local plan = BFF.Desk.NextActions(4)
+for i, a in ipairs(plan) do print("  " .. i .. ". " .. a.kind .. "  " .. a.text) end
+check("ironforge first", plan[1].spell, "Portal: Ironforge")
+check("then collecting", plan[2].kind .. "/" .. plan[2].ticket.short, "trade/Pia")
+BFF.Bar.Refresh()
+check("second row trades", BFFActionButton2.attrs.type, nil)
+check("first row casts", BFFActionButton.attrs.spell, "Portal: Ironforge")
+db.msgOn.openingParty = true
+fire("UNIT_SPELLCAST_START", "player", "x", 11416)
+advance(1)
+check("opening line said", sentChat[#sentChat].text, locale == "frFR" and "j'ouvre le portail pour Forgefer" or "opening portal to Ironforge")
+db.msgOn.openingParty = nil
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 11416)
+advance(2)
+check("sam served, owes (pay after)", ticket("Sam").stage, "payment")
+BFF.Desk.OpenAnyway("SW")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+leave("Pia") leave("Quin") leave("Rob") leave("Sam")
+advance(130)
+
+step("Tess invited me and asks in party chat: no whisper, no invite")
+local i0, c0 = #invites, #sentChat
+join("Tess")
+fire("CHAT_MSG_PARTY", "sw pls", "Tess-Market") advance(2)
+check("order taken", ticket("Tess").lines[1].item, "SW")
+check("not invited", #invites, i0)
+for i = c0 + 1, #sentChat do check("nothing whispered", sentChat[i].kind ~= "WHISPER", true) end
+leave("Tess")
+advance(130)
+
+step("Uma: whisper on invite switched off")
+db.msgOff.invite = true
+c0 = #sentChat
+trade("LF portal to SW", "Uma")
+check("invited", invites[#invites], "Uma-Market")
+check("without a whisper", #sentChat, c0)
+join("Uma")
+check("price said in party once they join", sentChat[#sentChat].kind, "PARTY")
+db.msgOff.invite = nil
+leave("Uma")
+advance(130)
+
+step("Configurable removal delay, and leaving when someone else leads")
+db.kickDelay = 20
+trade("LF portal to SW", "Wim") join("Wim")
+openTrade("Wim") completeTrade("Wim", 2000)
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059) advance(2)
+check("served", ticket("Wim").stage, "done")
+advance(10)
+check("not yet", #BFF.Desk.KickDue(), 0)
+advance(12)
+check("due after 20s", #BFF.Desk.KickDue(), 1)
+local lead = UnitIsGroupLeader
+UnitIsGroupLeader = function() return false end
+check("cannot remove when not leader", #BFF.Desk.KickDue(), 0)
+local last = BFF.Desk.NextActions(9)
+check("offers to leave", last[#last].kind == "leave" or last[1].kind == "leave", true)
+UnitIsGroupLeader = lead
+db.kickDelay = 45
+leave("Wim")
+advance(130)
+
+step("Runes run low; a low-level customer gets a rank they can use")
+runes = 2
+BFF.Bar.Refresh()
+check("gauge on the bar", (BFFBar.gauge.text or ""):find("2", 1, true) ~= nil, true)
+runes = 10
+local oldLevel = UnitLevel
+UnitLevel = function(unit) return unit == "player" and 43 or 3 end
+trade("LF mage for 1 stack water pls", "Zed") join("Zed")
+local za = BFF.Desk.NextAction()
+print("  next: " .. tostring(za.spell) .. " | " .. za.text)
+check("rank 1 by spell id for a level 3", za.spell, 5504)
+UnitLevel = oldLevel
+leave("Zed")
+advance(700)
+
+step("Kim: Stormwind, then changes to Ironforge")
+local n0 = #sentChat
+trade("LF portal to SW", "Kim")
+trade("actually port to IF pls", "Kim")
+check("one order, not two", #ticket("Kim").lines, 1)
+check("now Ironforge", ticket("Kim").lines[1].item, "IF")
+check("one whisper only", #sentChat - n0, 1)
+join("Kim")
+whisper("sorry, sw after all", "Kim")
+check("back to Stormwind", ticket("Kim").lines[1].item, "SW")
+check("still one whisper", #sentChat - n0, 1)
+leave("Kim")
+
+step("Conversation window")
+whisper("hi are you still selling?", "Kim")
+check("unread", BFF.Chats.Unread("kim") > 0, true)
+BFFDB.ui.chatWindows = "tabs"
+BFF.ChatWindows.Open("Kim-Market")
+check("read on open", BFF.Chats.Unread("kim"), 0)
+fire("CHAT_MSG_WHISPER_INFORM", "yes, come over", "Kim-Market")
+check("both directions logged", BFF.Chats.Lines("kim")[#BFF.Chats.Lines("kim")].mine, true)
+local shown = BFFChat.text.text or ""
+check("their line shown", shown:find("still selling", 1, true) ~= nil, true)
+check("my line shown", shown:find("yes, come over", 1, true) ~= nil, true)
+whisper("ok coming", "Kim")
+BFF.ChatWindows.Open("Anna-Market")
+BFF.ChatWindows.Open("Kim-Market")
+
+step("Customer tags")
+BFF.Customers.SetTag("lena", "Lena", "free", true)
+trade("LF portal to SW", "Lena")
+join("Lena")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+check("free customer owes nothing", ticket("Lena").stage, "done")
+leave("Lena")
+advance(70) -- that portal has closed
+BFF.Customers.SetTag("mo", "Mo", "payFirst", true)
+trade("LF portal to SW", "Mo")
+join("Mo")
+check("tagged pays first", ticket("Mo").waitingFor, "payment")
+leave("Mo")
+BFF.Customers.Block("nox", "Nox", true)
+trade("LF portal to SW", "Nox")
+check("blocked is never listed", ticket("Nox"), nil)
+BFF.Customers.Block("nox", "Nox", false)
+
+step("Two-word names: one conversation however the name is written")
+fire("CHAT_MSG_WHISPER", "port to sw pls", "Vera Stone") advance(2)
+check("ticket under the full name", ticket("Vera Stone") ~= nil, true)
+fire("CHAT_MSG_WHISPER_INFORM", "on my way", "Vera") advance(1)
+fire("CHAT_MSG_PARTY", "thanks!", "Vera Stone-Market") advance(1)
+check("three lines in one conversation", #BFF.Chats.Lines("Vera Stone"), 3)
+BFF.ChatWindows.Open("vera")
+check("opened by first name finds it", BFFChat.key, "vera stone")
+check("ribbon shows the order", (BFFChat.want.text or ""):find(locale == "frFR" and "Hurlevent" or "Stormwind", 1, true) ~= nil, true)
+advance(700)
+
+step("Sort drop-down")
+SlashCmdList.BFF("")
+BFF.UI.ShowPage("customers")
+for _, f in ipairs(frames) do
+	if rawget(f, "Update") and f.scripts.OnClick then f.scripts.OnClick(f) end -- open the list
+end
+check("list open", BFFMenu.shown, true)
+BFF.UI.CloseMenu()
+db.ui.custSort = "paid"
+BFF.UI.Refresh()
+SlashCmdList.BFF("")
+
+step("My own party lines are kept in the customer's conversation")
+trade("LF portal to SW", "Yan") join("Yan")
+fire("CHAT_MSG_PARTY_LEADER", "one sec, grabbing runes", "Polymorph-Market") advance(1)
+local yl = BFF.Chats.Lines("Yan-Market")
+check("logged as mine, in group", yl[#yl].mine and yl[#yl].where == "p" and yl[#yl].text, "one sec, grabbing runes")
+leave("Yan")
+advance(130)
+
+step("Mage guide: ranks, collectibles and the link box")
+SlashCmdList.BFF("")
+BFF.UI.ShowPage("mageguide")
+local guide = 0
+for _, f in ipairs(frames) do
+	if rawget(f, "entry") and f.scripts.OnMouseUp then
+		guide = guide + 1
+		if f.entry.name == "Polymorph: Turtle" then f.scripts.OnMouseUp(f) end
+	end
+end
+check("rows built", guide >= 30, true)
+check("link shown", BFFLinkBox.edit.text, "https://www.wowhead.com/forever/item=22739")
+SlashCmdList.BFF("")
+
+step("A customer has a card before paying, and can be managed from the chat window")
+trade("LF portal to SW", "Abel")
+check("card on first contact", db.customers.abel ~= nil and db.customers.abel.visits, 0)
+BFF.ChatWindows.Open("Abel-Market")
+check("chat offers serve next", BFFChat.acts[1].text, locale == "frFR" and "Servir ensuite" or "Serve next")
+BFFChat.acts[3].scripts.OnClick(BFFChat.acts[3]) -- Dismiss
+check("dismissed from the chat window", ticket("Abel") == nil or ticket("Abel").stage == "done", true)
+
+step("Data: limits and deletion")
+local c1 = BFF.Data.Counts()
+print(("  stored: %d customers (%d never bought), %d payments"):format(c1.cards, c1.strangers, c1.payments))
+db.customers.ghost = { name = "Ghost", visits = 0, paid = 0, tips = 0, seenAt = time() - 20 * 86400 }
+db.customers.keeper = { name = "Keeper", visits = 0, paid = 0, tips = 0, note = "friend", seenAt = time() - 200 * 86400 }
+db.days["2020-01-01"] = { gold = 5 }
+BFF.Data.Trim()
+check("old stranger trimmed", db.customers.ghost, nil)
+check("noted contact kept", db.customers.keeper ~= nil, true)
+check("old day trimmed", db.days["2020-01-01"], nil)
+BFF.Data.DeleteCustomer("anna")
+check("one customer deleted", db.customers.anna, nil)
+for _, e in ipairs(db.ledger) do check("their payments too", e.key ~= "anna", true) end
+check("strangers deleted", BFF.Data.DeleteStrangers() >= 0 and BFF.Data.Counts().strangers, 0)
+for i = 1, 60 do fire("CHAT_MSG_WHISPER", "hello", "Stranger" .. i) end
+local convs = 0 for _ in pairs(BFF.Chats.log) do convs = convs + 1 end
+check("conversations capped", convs <= 40, true)
+advance(5)
+
+step("Away from keyboard: listed, nothing sent")
+afk = true
+local s0, i0 = #sentChat, #invites
+trade("LF portal to SW", "Bea")
+check("listed", ticket("Bea").stage, "lead")
+check("no whisper, no invite while away", (#sentChat - s0) + (#invites - i0), 0)
+afk = false
+BFF.Desk.Dismiss(ticket("Bea"))
+check("minimap button built", BFFMinimapButton ~= nil, true)
+
+step("Enchanting: asked by effect, picked from the list, traded")
+check("module on", BFF.Enchanting ~= nil and BFF.Enchanting.usable(), true)
+trade("LF enchanter 4% speed boots", "Edda")
+local ed = ticket("Edda")
+check("read by effect", ed and ed.lines[1] and ed.lines[1].item, "boots:speed:+4")
+print("  line: " .. tostring(ed and ed.lines[1] and ed.lines[1].item) .. "  state " .. tostring(ed and ed.lines[1] and ed.lines[1].state))
+trade("LF enchanter pls", "Finn")
+local fi = ticket("Finn")
+check("no enchant named", fi and fi.lines[1] and fi.lines[1].item, nil)
+BFF.ChatWindows.Open("Finn-Market")
+local plus
+for _, b in ipairs(BFFChat.acts) do if b.text == (locale == "frFR" and "+ Enchant." or "+ Enchant") and b.shown ~= false then plus = b end end
+check("chat window offers the picker", plus ~= nil, true)
+plus.scripts.OnClick(plus)
+BFFPicker.search:SetText("crus")
+BFFPicker.search.scripts.OnTextChanged(BFFPicker.search)
+check("search finds crusader", BFFPicker.list[1] and BFFPicker.list[1].key, "weapon:crusader:")
+BFF.Picker.Pick(BFFPicker.list[1])
+check("the pick answers the open line", #fi.lines == 1 and fi.lines[1].item, "weapon:crusader:")
+BFF.Picker.Pick(BFF.Enchanting.Search("7 str bracer", 1)[1])
+check("a second enchant is a second line", #fi.lines, 2)
+BFF.Desk.RemoveLine(fi, fi.lines[2])
+check("removed again", #fi.lines, 1)
+trade("LF enchanter crusader + 7 str bracer, boots 4% speed", "Gil")
+check("three enchants from one message", ticket("Gil") and #ticket("Gil").lines, 3)
+BFF.Desk.Dismiss(ticket("Gil"))
+SlashCmdList.BFF("")
+BFF.UI.ShowPage("enchanting")
+local erows = 0
+for _, f in ipairs(frames) do if rawget(f, "recipe") and rawget(f, "star") and f.shown ~= false then erows = erows + 1 end end
+check("enchanting tab lists the book", erows, 4)
+SlashCmdList.BFF("")
+-- the Enchanting tab as a desk: own fee per enchant, not-offered, counters
+BFFEnchantCharDB.fee["weapon:crusader:"] = 50000
+trade("LF enchanter crusader", "Hal")
+local hal = ticket("Hal")
+check("own fee is what is due", BFF.Desk.Required(hal), 50000)
+check("request counted", (BFFEnchantCharDB.asked["weapon:crusader:"] or 0) >= 1, true)
+check("order listed on the tab", #BFF.Enchanting.OpenOrders() >= 1, true)
+BFFEnchantCharDB.fee["weapon:crusader:"] = nil
+BFFEnchantCharDB.off["bracer:strength:greater"] = true
+trade("LF enchanter 7 str bracer", "Ida")
+check("not offered is not served", ticket("Ida") and #BFF.Desk.Open(ticket("Ida")), 0)
+BFFEnchantCharDB.off["bracer:strength:greater"] = nil
+trade("LF enchanter 12 crit gloves", "Jo")
+local missedAny = false
+for _ in pairs(BFFEnchantCharDB.missed) do missedAny = true end
+check("request for an unknown enchant remembered", missedAny, true)
+SlashCmdList.BFF("") BFF.UI.ShowPage("enchanting") SlashCmdList.BFF("")
+for _, n in ipairs({ "Hal", "Ida", "Jo" }) do if ticket(n) then BFF.Desk.Dismiss(ticket(n)) end end
+BFF.Desk.Dismiss(fi) BFF.Desk.Dismiss(ed)
+advance(3)
+
+step("Pop-up for a new request, queue order by hand, a payment taken back")
+trade("LF portal to SW", "Hugo")
+check("no pop-up when the addon invites by itself", BFFAlert == nil or BFFAlert.ticket ~= ticket("Hugo"), true)
+local autoWas = db.auto
+db.auto = 1
+trade("LF portal to SW", "Hedy")
+check("pop-up shown when it is my call", BFFAlert ~= nil and BFFAlert.ticket == ticket("Hedy"), true)
+BFF.Desk.Dismiss(ticket("Hedy"))
+db.auto = autoWas
+trade("LF portal to IF", "Ines")
+local qd = BFF.Desk.Queue()
+local last = qd[#qd]
+BFF.Desk.Move(last, -1)
+check("moved up one", BFF.Desk.Queue()[#qd - 1], last)
+BFF.Desk.Dismiss(ticket("Hugo")) BFF.Desk.Dismiss(ticket("Ines"))
+if #db.ledger > 0 then
+	local n, key, copper = #db.ledger, db.ledger[1].key, db.ledger[1].copper
+	local before = db.customers[key] and db.customers[key].paid or 0
+	BFF.Customers.RemovePayment(1)
+	check("payment removed", #db.ledger, n - 1)
+	if db.customers[key] then check("card total lowered", db.customers[key].paid, math.max(0, before - copper)) end
+end
+advance(3)
+
+step("Work style: from chats or from the Desk")
+check("asked once at first run", BFFWelcome ~= nil, true)
+BFFWelcome.chat.scripts.OnClick(BFFWelcome.chat)
+check("choice saved", db.ui.style, "chat")
+BFFChat:Hide()
+trade("LF portal to SW", "Kai")
+check("conversation opened on invite", BFFChat.shown ~= false and BFFChat.key ~= nil, true)
+local kaiKey = BFFChat.key
+trade("LF portal to IF", "Lea")
+check("second customer is a tab, the first stays in front", BFFChat.key, kaiKey)
+db.ui.style = "desk"
+BFFChat:Hide()
+trade("LF portal to SW", "Moe")
+check("desk style opens nothing", BFFChat.shown, false)
+for _, n in ipairs({ "Kai", "Lea", "Moe" }) do if ticket(n) then BFF.Desk.Dismiss(ticket(n)) end end
+advance(3)
+
+step("Bar sizes, hidden with the shop closed; chat tab closes when they leave")
+check("pill when idle, full otherwise", BFF.Bar.Mode(), BFF.Desk.NextActions(1)[1].kind == "idle" and "mini" or "full")
+db.ui.barIdleMini = false
+BFF.Bar.Apply()
+check("full size when asked", BFF.Bar.Mode(), "full")
+db.ui.barSize = "small"
+BFF.Bar.Apply()
+check("small size", BFF.Bar.Mode(), "small")
+db.ui.barSize, db.ui.barIdleMini = nil, nil
+BFF.Desk.SetOpen(false)
+check("bar gone with the shop closed", BFFBar.shown, false)
+db.ui.barWhenClosed = true
+BFF.Bar.Apply()
+check("unless it should stay", BFFBar.shown ~= false, true)
+db.ui.barWhenClosed = nil
+BFF.Desk.SetOpen(true)
+check("back when the shop opens", BFFBar.shown ~= false, true)
+
+step("A portal still open covers a late joiner; whoever misses it gets it again, unpaid twice")
+advance(120)
+local near = {}
+function UnitIsVisible(unit) return near[UnitName(unit)] and true or false end
+trade("LF portal to SW", "Nora")
+join("Nora") near.Nora = true near["Nora-Market"] = true
+advance(2)
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+advance(2)
+trade("LF portal to SW", "Otto")
+join("Otto") near.Otto = true near["Otto-Market"] = true
+advance(2)
+local otto = ticket("Otto")
+check("late joiner is covered by the open portal", otto.lines[1].done, true)
+check("no second cast asked", BFF.Desk.NextAction().spell ~= "Portal: Stormwind", true)
+near.Nora, near["Nora-Market"] = nil, nil -- Nora went through; Otto is still standing there
+advance(70) BFF.Desk.Sweep()
+check("Otto missed it: his portal is open again", otto.lines[1].done ~= true and otto.lines[1].missed, true)
+check("the cast is asked again", BFF.Desk.NextAction().spell, "Portal: Stormwind")
+fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 10059)
+near.Otto, near["Otto-Market"] = nil, nil
+advance(70) BFF.Desk.Sweep()
+check("served by the second portal", otto.lines[1].done, true)
+check("charged once", BFF.Desk.Required(otto), 2000)
+leave("Nora") leave("Otto")
+UnitIsVisible = nil
+advance(400)
+
+step("Separate chat windows with the place in the queue and the next action; adverts per topic")
+advance(400)
+db.ui.chatWindows, db.ui.style = "separate", "chat"
+BFF.ChatWindows.Reset()
+trade("LF portal to SW", "Pia")
+trade("LF portal to IF", "Quin")
+join("Pia") join("Quin")
+advance(2)
+local open = BFF.ChatWindows.Windows()
+check("a window each", #open, 2)
+check("two different windows", open[1] ~= open[2], true)
+local pw = open[1].short == "Pia" and open[1] or open[2]
+check("place in the queue shown", (pw.title.text or ""):find("1.", 1, true) ~= nil, true)
+whisper("omw to you", "Pia Stone")
+BFF.ChatWindows.Add("Pia Stone") BFF.ChatWindows.Add("Pia-Market") BFF.ChatWindows.Open("Pia")
+check("a new message or another spelling reuses their window", #BFF.ChatWindows.Windows(), 2)
+local pa = BFF.Desk.ActionFor(ticket("Pia"))
+check("their next action is on the window", pw.action ~= nil and pw.action == pa or (pw.action and pa and pw.action.text == pa.text), true)
+check("button text", pw.next.text.text, pa.text)
+local qa = BFF.Desk.ActionFor(ticket("Quin"))
+check("the other customer has their own action", qa ~= nil and qa.ticket.short, "Quin")
+BFF.Desk.Dismiss(ticket("Pia")) BFF.Desk.Dismiss(ticket("Quin"))
+leave("Pia") leave("Quin")
+db.ui.style, db.ui.chatWindows = "desk", "tabs"
+BFF.ChatWindows.Reset()
+local A = BFF.Advert
+db.ads = {}
+A.Add("WTS {offer}", "trade").module = "mage"
+A.Add("enchants: {offer}", "trade").module = "enchanting"
+local mageOnly = A.Text(nil, "x {offer}", "mage")
+local both = A.Text(nil, "x {offer}")
+check("an advert about one thing is shorter than about all", mageOnly ~= nil and #mageOnly < #both, true)
+A.SetOn(1, false)
+local _, nextAd = A.Next()
+check("a switched-off advert is passed over", nextAd and nextAd.module, "enchanting")
+A.SetOn(2, false)
+check("nothing sent when all are off", A.Text(), nil)
+db.ads = {}
+advance(400)
+
+step("A route names two cities: the last one is wanted; conversations are saved")
+advance(400)
+local M = MageNS
+local function can(code) return code == "SW" or code == "IF" end
+check("SW - DARN wants Darnassus", M.pickDest(BFF.Text.normalize("LF port SW - DARN"), false, nil, can), "DN")
+check("SW to Darn", M.pickDest(BFF.Text.normalize("port sw to darn pls"), false, nil, can), "DN")
+check("a choice still takes what we open", M.pickDest(BFF.Text.normalize("port to darn or sw"), false, nil, can), "SW")
+check("the written order wins even in the city named last", M.pickDest(BFF.Text.normalize("lf port darn - sw"), false, "SW", can), "SW")
+check("full name from what we know", (function() whisper("hi", "Zed Marlow") return BFF.FullName("Zed") end)(), "Zed Marlow")
+BFF.ChatWindows.Reset()
+BFF.UI.ShowPage("messages")
+check("texts open in their own window", BFFTexts ~= nil and BFFTexts.shown ~= false, true)
+BFFTexts:Hide()
+db.missCharge = true
+check("from stays an origin", M.pickDest(BFF.Text.normalize("port from sw to if"), false, nil, can), "IF")
+local invitesBefore = #invites
+trade("LF port SW - DARN", "Rolf")
+check("no invite for a city I cannot open", #invites, invitesBefore)
+if ticket("Rolf") then BFF.Desk.Dismiss(ticket("Rolf")) end
+check("conversations live in the saved file", BFFDB.chatLog ~= nil and BFFDB.chatLog.log == BFF.Chats.log, true)
+BFF.Chats.Keep(false)
+check("switched off: nothing in the saved file", BFFDB.chatLog, nil)
+BFF.Chats.Keep(true)
+
+step("Closed shop and level 1 only show")
+BFF.Desk.SetOpen(false)
+local before = #sentChat
+trade("LF port to SW", "Jon")
+check("listed", ticket("Jon").stage, "lead")
+check("nothing sent", #sentChat, before)
+BFF.Desk.Accept(ticket("Jon"), true) -- the Invite button
+check("button still invites", invites[#invites], "Jon-Market")
+BFF.Desk.SetOpen(true)
+
+step("Advert, window, tabs")
+SlashCmdList.BFF("ad")
+SlashCmdList.BFF("test need port to darn")
+SlashCmdList.BFF("")
+assert(BFFMainFrame.shown, "window should be open")
+local titles = {}
+for i = 1, 6 do local t = _G["BFFMainFrameTab" .. i] if t then titles[#titles + 1] = t.text t.scripts.OnClick(t) end end
+print("  tabs: " .. table.concat(titles, ", "))
+for _, f in ipairs(frames) do
+	if f.scripts.OnSizeChanged then f.scripts.OnSizeChanged(f) end
+	if f.scripts.OnEnter then f.scripts.OnEnter(f) end
+end
+check("setup shown first", db.setupDone, false)
+SlashCmdList.BFF("reset")
+SlashCmdList.BFF("")
+BFF.Data.DeleteLedger()
+check("ledger emptied", #db.ledger, 0)
+BFF.Data.DeleteCustomers()
+check("customers emptied", next(db.customers), nil)
+print("\nsmoke ok (" .. locale .. ")")

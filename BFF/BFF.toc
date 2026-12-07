@@ -1,0 +1,55 @@
+## Interface: 16001
+## Title: BFF
+## Notes: The shop counter for WoW Forever: reads chat for people who want your services, keeps your customers and prices. Class and profession modules plug into it.
+## Notes-frFR: Le comptoir pour WoW Forever : lit le chat pour trouver vos clients, garde vos clients et vos prix. Les modules de classe et de métier s'y branchent.
+## Author: BFF team
+## Version: 0.3.0
+## SavedVariables: BFFDB
+## SavedVariablesPerCharacter: BFFCharDB
+## IconTexture: Interface\Icons\INV_Misc_Book_11
+## AddonCompartmentFunc: BFF_OnAddonCompartmentClick
+## X-License: MIT
+
+Core\NS.lua
+Locales\frFR.lua
+Core\Text.lua
+Core\Parser.lua
+Locales\Words.lua
+Core\Pricing.lua
+Core\Queue.lua
+Core\Game.lua
+Core\Log.lua
+Core\Stations.lua
+Core\Look.lua
+Core\Share.lua
+Core\Messages.lua
+Core\Group.lua
+Core\Customers.lua
+Core\Tags.lua
+Core\Data.lua
+Core\Radar.lua
+Core\Desk.lua
+Core\Trade.lua
+Core\Guards.lua
+Core\Advert.lua
+Core\Chats.lua
+Core\Watch.lua
+Core\Replies.lua
+UI\Main.lua
+UI\Menu.lua
+UI\Desk.lua
+UI\Customers.lua
+UI\Ledger.lua
+UI\Tooltip.lua
+UI\Messages.lua
+UI\Adverts.lua
+UI\Demand.lua
+UI\Settings.lua
+UI\Log.lua
+UI\News.lua
+UI\Bar.lua
+UI\Chat.lua
+UI\Picker.lua
+UI\Alert.lua
+UI\Welcome.lua
+UI\Minimap.lua

@@ -1,0 +1,7 @@
+<Bindings>
+	<Binding name="CLICK BFFActionButton:LeftButton" category="BINDING_HEADER_BFF">
+	</Binding>
+	<Binding name="BFF_TOGGLE" category="BINDING_HEADER_BFF">
+		BFF.ToggleWindow()
+	</Binding>
+</Bindings>

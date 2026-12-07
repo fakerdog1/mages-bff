@@ -1,0 +1,207 @@
+-- What the addon says for you: templates in English and French with {tokens}, and a send queue that spaces
+-- whispers out so a busy minute does not trip the game's flood limit.
+local ADDON, ns = ...
+
+-- Tokens: {name} the player, {service} what they get, {price} how it is priced, {dest} a city, {dests} the cities
+-- you can open, {offer} everything you sell with prices, {gold} money received, {reason} why something cannot be
+-- done, {pos} place in the queue.
+ns.MSG_DEFAULTS = {
+	en = {
+		invite = "hey {name}, inviting you for {service} - {price}",
+		invitePartial = "hey {name}, {partial} - inviting you, {price}",
+		invitePartialParty = "{name}: {partial}, {price}",
+		whereTo = "hey {name}, where to? ({dests}) - {price}",
+		whereToParty = "where to, {name}? ({dests})",
+		whatEnchant = "hey {name}, which enchant do you need? - {price}",
+		whatEnchantParty = "which enchant, {name}?",
+		whatCraftParty = "what do you need crafted, {name}?",
+		inviteParty = "{name}: {service}, {price}",
+		what = "hey {name}, what do you need? I have {offer}",
+		payFirstParty = "{name}: {price}, trade me first please",
+		portalUp = "{dest} portal is up, safe travels!",
+		thanksParty = "thank you!",
+		openingParty = "opening portal to {dest}",
+		positionParty = "{name}, you're number {pos}, won't be long",
+		noShow = "{name}, I've moved on to the next customer - whisper me when you're here",
+		collectParty = "{gold} each before the {dest} portal please, I'll trade you one by one",
+		full = "group is full right now {name}, will invite you in a moment",
+		priceAnswer = "hey {name}, {offer} - whisper me what you need",
+		cannot = "sorry {name}, can't do {service}: {reason}",
+		position = "you are number {pos} in my queue, {name}, won't be long",
+		ad = "WTS {offer}! /w me what you need",
+		busy = "hey {name}, finishing an order, two minutes",
+		sellAnswer = "hey {name}, I have {offer}",
+		whereAnswer = "I'm in {zone}, {name}",
+		canYes = "yes {name}, I can do {service} - {price}",
+		canNo = "sorry {name}, can't do {service}: {reason}",
+		ready = "{name}, your order is ready",
+		readyParty = "{name}, your order is ready",
+	},
+	fr = {
+		invite = "salut {name}, je t'invite pour {service} - {price}",
+		invitePartial = "salut {name}, {partial} - je t'invite, {price}",
+		invitePartialParty = "{name} : {partial}, {price}",
+		whereTo = "salut {name}, tu vas où ? ({dests}) - {price}",
+		whereToParty = "tu vas où, {name} ? ({dests})",
+		whatEnchant = "salut {name}, quel enchantement veux-tu ? - {price}",
+		whatEnchantParty = "quel enchantement, {name} ?",
+		whatCraftParty = "qu'est-ce que je te fabrique, {name} ?",
+		inviteParty = "{name} : {service}, {price}",
+		what = "salut {name}, il te faut quoi ? j'ai {offer}",
+		payFirstParty = "{name} : {price}, échange d'abord stp",
+		portalUp = "portail {dest} ouvert, bon voyage !",
+		thanksParty = "merci !",
+		openingParty = "j'ouvre le portail pour {dest}",
+		positionParty = "{name}, tu es numéro {pos}, ce ne sera pas long",
+		noShow = "{name}, je passe au client suivant - chuchote-moi quand tu es là",
+		collectParty = "{gold} chacun avant le portail {dest} svp, je vous échange un par un",
+		full = "groupe plein pour l'instant {name}, je t'invite dans un instant",
+		priceAnswer = "salut {name}, {offer} - chuchote-moi ce qu'il te faut",
+		cannot = "désolé {name}, je ne peux pas faire {service} : {reason}",
+		position = "tu es numéro {pos} dans ma file, {name}, ce ne sera pas long",
+		ad = "Vends {offer} ! /w moi ce qu'il vous faut",
+		busy = "salut {name}, je finis une commande, deux minutes",
+		sellAnswer = "salut {name}, j'ai {offer}",
+		whereAnswer = "je suis à {zone}, {name}",
+		canYes = "oui {name}, je peux faire {service} - {price}",
+		canNo = "désolé {name}, je ne peux pas faire {service} : {reason}",
+		ready = "{name}, ta commande est prête",
+		readyParty = "{name}, ta commande est prête",
+	},
+}
+
+-- Quick replies: the short lines you type all day, one click each in the conversation window. The user's own
+-- list is db.quick[lang] (up to 6).
+ns.QUICK_MAX = 6
+ns.QUICK_DEFAULTS = {
+	en = { "omw", "one sec", "which city?", "thanks!", "trade me", "come to me pls" },
+	fr = { "j'arrive", "une seconde", "quelle ville ?", "merci !", "échange-moi", "viens vers moi stp" },
+}
+function ns.Quick(lang)
+	lang = ns.QUICK_DEFAULTS[lang] and lang or "en"
+	local own = ns.db and type(ns.db.quick) == "table" and ns.db.quick[lang]
+	local out = {}
+	for i = 1, ns.QUICK_MAX do
+		local text = type(own) == "table" and own[i] or nil
+		if type(own) == "table" and own[i] == "" then text = "" end
+		if text == nil then text = ns.QUICK_DEFAULTS[lang][i] end
+		if type(text) == "string" and text ~= "" then out[#out + 1] = text end
+	end
+	return out
+end
+
+-- Why something cannot be done, in the customer's language.
+local REASON = {
+	en = { reagent = "out of reagents", materials = "materials are missing", trainable = "not learned yet",
+		level = "I get it at level %d", faction = "that is the other faction's city", impossible = "no mage can do that",
+		unknown = "I don't have it", cooldown = "it's on cooldown" },
+	fr = { reagent = "je n'ai plus de composants", materials = "il manque des composants", trainable = "je ne l'ai pas encore appris",
+		level = "je l'apprends au niveau %d", faction = "c'est une ville de l'autre faction", impossible = "aucun mage ne peut le faire",
+		unknown = "je ne l'ai pas", cooldown = "c'est en recharge" },
+}
+function ns.Reason(state, unlock, lang)
+	local t = REASON[lang] or REASON.en
+	local s = t[state] or t.unknown
+	if state == "level" then s = s:format(tonumber(unlock) or 0) end
+	return s
+end
+
+-- The template for `key` in `lang`: the player's own text when they wrote one, the default otherwise.
+function ns.Msg(key, lang)
+	lang = ns.MSG_DEFAULTS[lang] and lang or "en"
+	local own = ns.db and ns.db.msg and ns.db.msg[lang] and ns.db.msg[lang][key]
+	if type(own) == "string" then return own end
+	return ns.MSG_DEFAULTS[lang][key] or ""
+end
+
+function ns.Fill(template, vars)
+	local s = tostring(template or ""):gsub("{(%w+)}", function(k)
+		local v = vars and vars[k]
+		if v == nil then return "" end
+		return tostring(v)
+	end)
+	-- a token that came out empty can leave " ." or "()" behind
+	s = s:gsub("%(%s*%)", ""):gsub("%s+([%.,])", "%1"):gsub("^%s*[%.,]%s*", ""):gsub("%s%s+", " ")
+	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Send queue: one line every 0.6 seconds.
+local outbox, pumping = {}, false
+ns.sent = {} -- the last lines we sent, newest first (for the log and the tests)
+
+local function sendNow(item)
+	table.insert(ns.sent, 1, item)
+	while #ns.sent > 40 do table.remove(ns.sent) end
+	if not SendChatMessage then return end
+	pcall(SendChatMessage, item.text, item.kind, nil, item.target)
+end
+local function pump()
+	local item = table.remove(outbox, 1)
+	if not item then pumping = false return end
+	sendNow(item)
+	C_Timer.After(0.6, pump)
+end
+-- A line over 255 bytes goes out as several, cut between words and never inside a link or a character.
+local function queue(text, kind, target)
+	if type(text) ~= "string" or text == "" then return end
+	for _, piece in ipairs(ns.Text.split(text, 255)) do
+		outbox[#outbox + 1] = { text = piece, kind = kind, target = target }
+	end
+	if not pumping then
+		pumping = true
+		pump()
+	end
+end
+
+function ns.Whisper(name, text) queue(text, "WHISPER", name) end
+function ns.GroupSay(text)
+	if IsInRaid and IsInRaid() then queue(text, "RAID")
+	elseif IsInGroup and IsInGroup() then queue(text, "PARTY") end
+end
+
+-- A one-line notice for a customer, from a module: BFF.Notify(ticket or name, "ready", { ... }).
+-- Opt-in (db.msgOn[key], off by default), once per order and key. In the group it is said in party chat (template
+-- key .. "Party" when there is one); otherwise it is whispered, and only when that customer has had no whisper from
+-- us this visit (a bare name: at most one every two minutes). Returns true when a line was queued.
+local notified = {}
+function ns.Notify(who, key, vars)
+	key = key or "ready"
+	if not (ns.db and ns.db.msgOn and ns.db.msgOn[key]) then return false end
+	if ns.db.open == false then return false end
+	local t = type(who) == "table" and who or nil
+	local name = t and t.name or who
+	local id = ns.KeyOf(name)
+	if not id or ns.IsMe(name) then return false end
+	if not t and ns.queue then t = ns.queue:find(id) end
+	local lang = (t and t.lang) or ns.Lang()
+	local v = { name = (t and t.short) or ns.FirstName(name) }
+	for k, x in pairs(vars or {}) do v[k] = x end
+	if t then
+		t.told = t.told or {}
+		if t.told[key] then return false end
+	end
+	local clock = GetTime and GetTime() or 0
+	if ns.Group and ns.Group.UnitFor(id) then
+		local tpl = ns.Msg(key .. "Party", lang)
+		if tpl == "" then tpl = ns.Msg(key, lang) end
+		if tpl == "" then return false end
+		if t then t.told[key] = true end
+		ns.GroupSay((ns.Fill(tpl, v):gsub("[\r\n]+", " ")))
+		return true
+	end
+	local tpl = ns.Msg(key, lang)
+	if tpl == "" then return false end
+	if t then
+		if t.whispered then return false end
+		t.whispered, t.told[key] = true, true
+	else
+		if clock - (notified[id] or -1000) < 120 then return false end
+		notified[id] = clock
+		local n = 0
+		for _ in pairs(notified) do n = n + 1 end
+		if n > 60 then notified = { [id] = clock } end
+	end
+	ns.Whisper(name, (ns.Fill(tpl, v):gsub("[\r\n]+", " ")))
+	return true
+end
