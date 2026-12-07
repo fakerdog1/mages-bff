@@ -248,7 +248,7 @@ eq("drops last offer items", { text, dropped }, { "WTS one (1g, tip), two, three
 text, dropped = A.Fit("WTS {offer}! {featured}", vars, 125)
 eq("then drops whole links", { text, dropped }, { "WTS one (1g, tip)! " .. LINK .. " " .. LINK, 4 })
 eq("default advert", A.Text() ~= nil and #A.Text() <= 255, true)
-eq("no saved advert", A.Next(), nil)
+eq("no saved advert: the simple way", { A.Mode(), #A.List() }, { "simple", 0 })
 A.Add("WTS {offer} first", "trade")
 A.Add("second {offer}", "say")
 A.Add("third {offer}", "trade")

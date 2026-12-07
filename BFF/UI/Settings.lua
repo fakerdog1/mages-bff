@@ -523,6 +523,11 @@ local function buildLook(sec)
 			action(sec, m.optionsText or L["More options of this module"], L["Open"], m.optionsTip or L["Opens this module's own options window."], m.openOptions)
 		end
 	end
+	tick(sec, L["Show the shop open/closed button"], L["Example: a small coin on screen, green OPEN or red CLOSED; one click opens or closes the shop. Drag it where you like."],
+		function() return ns.db.ui.shopButtonOff ~= true end, function(on)
+			ns.db.ui.shopButtonOff = (not on) or nil
+			if ns.ShopButton then ns.ShopButton.Apply() end
+		end)
 	local chatSizes = {}
 	for _, v in ipairs({ 0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6, 1.8, 2 }) do chatSizes[#chatSizes + 1] = { v, math.floor(v * 100 + 0.5) .. "%" } end
 	pick(sec, L["Chat window size"], L["Example: 140% makes each customer's window, its buttons and its text larger."],
