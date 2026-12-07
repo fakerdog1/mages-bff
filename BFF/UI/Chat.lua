@@ -477,9 +477,10 @@ local function talkOf(key)
 	end
 	return nil
 end
--- Where the separate windows stand: one row from a single saved corner (db.ui.chatRow), first customer on the left,
--- wrapping to a second row at the edge of the screen. Dragging any window moves the whole row, so the windows never
--- end up scattered. Offsets are in the windows' own scale.
+-- Where the separate windows stand: one column from a single saved corner (db.ui.chatCol), by default down the right
+-- side of the screen (the game puts its own things on the left). The first customer is at the top; when the column
+-- reaches the bottom of the screen the next column starts beside it, towards the middle. Dragging any window moves
+-- them all, so the windows never end up scattered. Offsets are in the windows' own scale.
 local GAP = 6
 local function rowGeometry(f)
 	local es = (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
@@ -487,31 +488,38 @@ local function rowGeometry(f)
 	local ps = (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
 	local sw = ((UIParent.GetWidth and UIParent:GetWidth()) or 1024) * ps / es
 	local sh = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) * ps / es
-	local at = ns.db.ui.chatRow
-	local ax, ay = 20, -140
+	local at = ns.db.ui.chatCol
+	local ax, ay = sw - CW - 20, -140
 	if type(at) == "table" then ax, ay = tonumber(at.x) or ax, tonumber(at.y) or ay end
 	ax = math.max(0, math.min(ax, sw - CW))
 	ay = math.min(0, math.max(ay, -(sh - CH)))
-	local perRow = math.max(1, math.floor((sw - ax + GAP) / (CW + GAP)))
-	return ax, ay, perRow, sh
+	local perCol = math.max(1, math.floor((sh + ay + GAP) / (CH + GAP)))
+	return ax, ay, perCol, sh, sw
 end
-local function cellOf(f, perRow)
+-- column, row of a window: rows fill first
+local function cellOf(f, perCol)
 	local i = (f.slot or 1) - 1
-	return i % perRow, math.floor(i / perRow)
+	return math.floor(i / perCol), i % perCol
+end
+-- columns grow towards the side with more room
+local function colX(ax, col, sw)
+	local dir = (ax + CW / 2 >= sw / 2) and -1 or 1
+	local x = ax + dir * col * (CW + GAP)
+	if x < 0 or x > sw - CW then x = ax - dir * col * (CW + GAP) end
+	return math.max(0, math.min(x, sw - CW)), dir
 end
 function placeWin(f)
-	local ax, ay, perRow, sh = rowGeometry(f)
-	local col, row = cellOf(f, perRow)
-	local y = ay - row * (CH + GAP)
-	if y < -(sh - CH) then y = ay + row * (CH + GAP) end -- no room below: the next row goes above
+	local ax, ay, perCol, _, sw = rowGeometry(f)
+	local col, row = cellOf(f, perCol)
 	f:ClearAllPoints()
-	f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", ax + col * (CW + GAP), math.min(0, y))
+	f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", (colX(ax, col, sw)), math.min(0, ay - row * (CH + GAP)))
 end
 function Chat.RowMoved(f)
 	if not (f.GetLeft and f.GetTop and f:GetLeft() and f:GetTop()) then return end
-	local _, _, perRow, sh = rowGeometry(f)
-	local col, row = cellOf(f, perRow)
-	ns.db.ui.chatRow = { x = f:GetLeft() - col * (CW + GAP), y = (f:GetTop() - sh) + row * (CH + GAP) }
+	local ax, _, perCol, sh, sw = rowGeometry(f)
+	local col, row = cellOf(f, perCol)
+	local _, dir = colX(ax, col, sw)
+	ns.db.ui.chatCol = { x = f:GetLeft() - dir * col * (CW + GAP), y = (f:GetTop() - sh) + row * (CH + GAP) }
 	Chat.Arrange()
 end
 function Chat.Arrange()
