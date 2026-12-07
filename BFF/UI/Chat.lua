@@ -18,8 +18,10 @@ ns.ChatWindows = Chat
 
 local W, H, MAX_TABS = 360, 440, 4
 local CW, CH, MAX_WINS = 300, 340, 6 -- a separate window, and how many of them at most
+local MAX_ROWS, ROW_H = 5, 19      -- the rows of an order in a window
 local frame      -- the one window with tabs
 local wins = {}  -- the separate windows, by slot
+local placeWin
 local talks = {} -- { key, name, short, win }
 local applyLook
 local function separate() return ns.db.ui.chatWindows ~= "tabs" end
@@ -110,37 +112,63 @@ local function paint(f)
 			b:SetAttribute("unit", unit)
 		end
 	end
-	-- everything this customer is here for, as a checklist under the button (the small +/- on its right opens it)
-	local rows = {}
-	if t and ns.db.ui.chatTodo then
-		local marked = false
-		for _, line in ipairs(t.lines or {}) do
-			local m = ns.modules[line.module]
-			local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
-			if m and m.short then icon, label = m.short(line, lang) end
-			if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
-			local state
-			if line.done then state = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t |cff808080" .. L["done"] .. "|r"
-			elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
-			elseif a and not marked and a.kind ~= "idle" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
-				marked = true
-				state = "|cff40e659" .. L["next"] .. "|r"
-			else state = "|cffffd100" .. L["to do"] .. "|r" end
-			rows[#rows + 1] = "|T" .. tostring(icon) .. ":13:13:0:0:64:64:5:59:5:59|t " .. tostring(label) .. "   " .. state
+	-- everything this customer is here for, always in view under the button: one row per thing, and a click on a
+	-- row does that thing (this enchant, that portal), whatever the queue would have done first
+	local lines = (t and t.lines) or {}
+	local shown, combat = 0, InCombatLockdown and InCombatLockdown()
+	local marked = false
+	for _, line in ipairs((#lines > 1) and lines or {}) do
+		if shown >= #f.rows then break end
+		shown = shown + 1
+		local row = f.rows[shown]
+		local m = ns.modules[line.module]
+		local icon, label = "Interface\Icons\INV_Misc_QuestionMark", line.service
+		if m and m.short then icon, label = m.short(line, lang) end
+		if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
+		local act = D.ActionForLine(t, line)
+		local state
+		if line.done then state = "|TInterface\RaidFrame\ReadyCheck-Ready:12|t"
+		elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
+		elseif a and not marked and a.kind ~= "idle" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
+			marked = true
+			state = "|cff40e659" .. L["next"] .. "|r"
+		else state = "|cffffd100" .. L["to do"] .. "|r" end
+		row.action, row.line = act, line
+		row.icon:SetTexture(icon)
+		if row.icon.SetDesaturated then row.icon:SetDesaturated(line.done and true or false) end
+		row.label:SetText((line.done and "|cff808080" or "") .. tostring(label) .. (line.done and "|r" or ""))
+		row.state:SetText(state)
+		row.tip = act and act.text or nil
+		if not combat then
+			local kind = (act and act.kind == "spell" and act.spell) and "spell" or nil
+			local spell, item, unit = kind and act.spell or nil, nil, nil
+			if act and act.kind == "item" and act.itemUse then kind, item, unit = "item", act.itemUse, act.unit end
+			if row:GetAttribute("type") ~= kind or row:GetAttribute("spell") ~= spell or row:GetAttribute("item") ~= item or row:GetAttribute("unit") ~= unit then
+				row:SetAttribute("type", kind)
+				row:SetAttribute("spell", spell)
+				row:SetAttribute("item", item)
+				row:SetAttribute("unit", unit)
+			end
 		end
+	end
+	if not combat then -- a cast button cannot be shown or hidden during a fight
+		for i, row in ipairs(f.rows) do row:SetShown(i <= shown) end
+	end
+	local owesText = ""
+	if t then
 		local need, paid = D.Required(t), t.paid or 0
 		if need > 0 or paid > 0 then
 			local owes = D.Owes(t)
-			rows[#rows + 1] = "|TInterface\\MoneyFrame\\UI-GoldIcon:12|t " .. (owes > 0
+			owesText = "|TInterface\MoneyFrame\UI-GoldIcon:12|t " .. (owes > 0
 				and (L["Owes %s"]:format(ns.Coins(owes)) .. (paid > 0 and ("  |cff808080(" .. L["paid %s"]:format(ns.Coins(paid)) .. ")|r") or ""))
 				or ("|cff808080" .. L["Paid %s"]:format(ns.Coins(paid)) .. "|r"))
 		end
 	end
-	local open = #(t and t.lines or {})
-	f.todoToggle:SetShown(t ~= nil)
-	f.todoToggle:SetText(ns.db.ui.chatTodo and "-" or ("+" .. (open > 1 and open or "")))
-	f.todo:SetText(table.concat(rows, "\n"))
-	local extra = #rows > 0 and (#rows * 15 + 4) or 0
+	f.todo:SetText(owesText)
+	f.todo:ClearAllPoints()
+	f.todo:SetPoint("TOPLEFT", 14, f.rowsTop - shown * ROW_H - 2)
+	f.todo:SetPoint("RIGHT", -12, 0)
+	local extra = shown * ROW_H + (owesText ~= "" and 16 or 0) + ((shown > 0 or owesText ~= "") and 2 or 0)
 	f.sub:ClearAllPoints()
 	f.sub:SetPoint("TOPLEFT", 12, f.subTop - extra)
 	f.sub:SetPoint("RIGHT", -12, 0)
@@ -211,14 +239,32 @@ local function build(name, compact, slot)
 		local point, _, relPoint, x, y = self:GetPoint(1)
 		local at = { point = point, relPoint = relPoint, x = x, y = y }
 		if compact then
-			if type(ns.db.ui.chatWins) ~= "table" then ns.db.ui.chatWins = {} end
-			ns.db.ui.chatWins[slot] = at
+			Chat.RowMoved(self) -- the separate windows stand in one row: moving one moves the row
 		else
 			ns.db.ui.chat = at
 		end
 	end)
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 0, 0)
+	-- smaller / larger, right on the window (the same size as Settings > Look > Chat window size)
+	for i, d in ipairs({ { "+", 0.1 }, { "-", -0.1 } }) do
+		local z = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		z:SetSize(20, 18)
+		z:SetPoint("TOPRIGHT", -28 - (i - 1) * 21, -7)
+		z:SetText(d[1])
+		z:SetScript("OnClick", function()
+			local v = (tonumber(ns.db.ui.chatScale) or 1) + d[2]
+			ns.db.ui.chatScale = math.max(0.7, math.min(2, math.floor(v * 10 + 0.5) / 10))
+			Chat.ApplyLook()
+			Chat.Arrange()
+		end)
+		z:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(d[2] > 0 and L["Larger chat windows"] or L["Smaller chat windows"])
+			GameTooltip:Show()
+		end)
+		z:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	end
 
 	f.tabs = {}
 	for i = 1, compact and 0 or MAX_TABS do
@@ -287,22 +333,45 @@ local function build(name, compact, slot)
 		GameTooltip:Show()
 	end)
 	nb:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	-- the checklist of the whole order, opened with the small button at the right end of the action strip
-	nb:SetPoint("RIGHT", -38, 0)
-	f.todoToggle = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-	f.todoToggle:SetSize(28, 24)
-	f.todoToggle:SetPoint("TOPRIGHT", -10, -103 + up)
-	f.todoToggle:SetScript("OnClick", function()
-		ns.db.ui.chatTodo = (not ns.db.ui.chatTodo) or nil
-		Chat.ApplyLook()
-	end)
-	f.todoToggle:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(L["Everything this customer is here for"])
-		GameTooltip:AddLine(L["Shows or hides the whole order as a list: what is done, what is next, what is still to do, and what they owe."], 1, 1, 1, true)
-		GameTooltip:Show()
-	end)
-	f.todoToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	-- the rows of the order, each one a button that does its own thing
+	f.rows, f.rowsTop = {}, -130 + up
+	for i = 1, MAX_ROWS do
+		local row = CreateFrame("Button", name and (name .. "Row" .. i) or nil, f, "SecureActionButtonTemplate")
+		row:SetHeight(ROW_H - 1)
+		row:SetPoint("TOPLEFT", 10, f.rowsTop - (i - 1) * ROW_H)
+		row:SetPoint("RIGHT", -10, 0)
+		row:RegisterForClicks("AnyUp", "AnyDown")
+		row.bg = row:CreateTexture(nil, "BACKGROUND")
+		row.bg:SetAllPoints()
+		row.bg:SetColorTexture(1, 1, 1, 0.05)
+		row:SetHighlightTexture("Interface\Buttons\UI-Listbox-Highlight2")
+		row.icon = row:CreateTexture(nil, "ARTWORK")
+		row.icon:SetSize(15, 15)
+		row.icon:SetPoint("LEFT", 3, 0)
+		row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		row.state = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		row.state:SetPoint("RIGHT", -4, 0)
+		row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		row.label:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
+		row.label:SetPoint("RIGHT", row.state, "LEFT", -6, 0)
+		row.label:SetJustifyH("LEFT")
+		row.label:SetWordWrap(false)
+		row:SetScript("PostClick", function(self)
+			local now = GetTime()
+			if now - (self.last or 0) < 0.5 then return end
+			self.last = now
+			if self.action then ns.Desk.ClickAction(self.action) end
+		end)
+		row:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(self.tip or self.label:GetText() or "")
+			GameTooltip:AddLine(self.action and L["Click to do this one now."] or L["Nothing to click here right now: it is done, or the customer is not ready for it."], 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		row:Hide()
+		f.rows[i] = row
+	end
 	f.todo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	f.todo:SetPoint("TOPLEFT", 14, -130 + up)
 	f.todo:SetPoint("RIGHT", -12, 0)
@@ -408,6 +477,48 @@ local function talkOf(key)
 	end
 	return nil
 end
+-- Where the separate windows stand: one row from a single saved corner (db.ui.chatRow), first customer on the left,
+-- wrapping to a second row at the edge of the screen. Dragging any window moves the whole row, so the windows never
+-- end up scattered. Offsets are in the windows' own scale.
+local GAP = 6
+local function rowGeometry(f)
+	local es = (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
+	if not es or es <= 0 then es = 1 end
+	local ps = (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
+	local sw = ((UIParent.GetWidth and UIParent:GetWidth()) or 1024) * ps / es
+	local sh = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) * ps / es
+	local at = ns.db.ui.chatRow
+	local ax, ay = 20, -140
+	if type(at) == "table" then ax, ay = tonumber(at.x) or ax, tonumber(at.y) or ay end
+	ax = math.max(0, math.min(ax, sw - CW))
+	ay = math.min(0, math.max(ay, -(sh - CH)))
+	local perRow = math.max(1, math.floor((sw - ax + GAP) / (CW + GAP)))
+	return ax, ay, perRow, sh
+end
+local function cellOf(f, perRow)
+	local i = (f.slot or 1) - 1
+	return i % perRow, math.floor(i / perRow)
+end
+function placeWin(f)
+	local ax, ay, perRow, sh = rowGeometry(f)
+	local col, row = cellOf(f, perRow)
+	local y = ay - row * (CH + GAP)
+	if y < -(sh - CH) then y = ay + row * (CH + GAP) end -- no room below: the next row goes above
+	f:ClearAllPoints()
+	f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", ax + col * (CW + GAP), math.min(0, y))
+end
+function Chat.RowMoved(f)
+	if not (f.GetLeft and f.GetTop and f:GetLeft() and f:GetTop()) then return end
+	local _, _, perRow, sh = rowGeometry(f)
+	local col, row = cellOf(f, perRow)
+	ns.db.ui.chatRow = { x = f:GetLeft() - col * (CW + GAP), y = (f:GetTop() - sh) + row * (CH + GAP) }
+	Chat.Arrange()
+end
+function Chat.Arrange()
+	for _, w in pairs(wins) do
+		if w:IsShown() then placeWin(w) end
+	end
+end
 -- A separate window nobody is using: a hidden one, or a new one while there is room.
 local function freeWin()
 	for slot = 1, MAX_WINS do
@@ -432,10 +543,7 @@ local function showWin(t, raise)
 		f = freeWin()
 		if not f then return false end
 		t.win, f.back = f, 0
-		f:ClearAllPoints()
-		local at = type(ns.db.ui.chatWins) == "table" and ns.db.ui.chatWins[f.slot]
-		if at and at.point then f:SetPoint(at.point, UIParent, at.relPoint or at.point, at.x or 0, at.y or 0)
-		else f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 20 + ((f.slot - 1) % 4) * (CW + 6), -140 - math.floor((f.slot - 1) / 4) * (CH + 6)) end
+		placeWin(f)
 	end
 	f.key, f.name, f.short = t.key, t.name, t.short
 	f:Show()

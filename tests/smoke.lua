@@ -631,10 +631,17 @@ check("place in the queue shown", (pw.title.text or ""):find("1.", 1, true) ~= n
 whisper("omw to you", "Pia Stone")
 BFF.ChatWindows.Add("Pia Stone") BFF.ChatWindows.Add("Pia-Market") BFF.ChatWindows.Open("Pia")
 check("a new message or another spelling reuses their window", #BFF.ChatWindows.Windows(), 2)
-pw.todoToggle.scripts.OnClick(pw.todoToggle)
-check("the whole order opens as a list", (pw.todo.text or ""):find(locale == "frFR" and "Hurlevent" or "Stormwind", 1, true) ~= nil, true)
-pw.todoToggle.scripts.OnClick(pw.todoToggle)
-check("and closes again", pw.todo.text or "", "")
+whisper("and 2 water pls", "Pia")
+advance(1)
+check("the whole order is listed as rows", pw.rows[1].shown ~= false and (pw.rows[1].label.text or "") ~= "" and pw.rows[2].shown ~= false, true)
+do
+	local found
+	for _, row in ipairs(pw.rows) do
+		if row.shown ~= false and (row.label.text or ""):find(locale == "frFR" and "Hurlevent" or "Stormwind", 1, true) then found = row end
+	end
+	check("the portal has its own row", found ~= nil, true)
+	check("and clicking it casts that portal, not the first thing in line", found and found.action and found.action.kind, "spell")
+end
 local pa = BFF.Desk.ActionFor(ticket("Pia"))
 check("their next action is on the window", pw.action ~= nil and pw.action == pa or (pw.action and pa and pw.action.text == pa.text), true)
 check("button text", pw.next.text.text, pa.text)
@@ -698,9 +705,18 @@ A.Simple().include.enchanting = nil
 A.Simple().split = true
 check("one advert per thing", #A.Ready() >= 2, true)
 A.Simple().split = nil
-BFF.ToggleWindow() BFF.UI.ShowPage("adverts")
-A.SetMode("own") BFF.UI.Refresh() A.SetMode("simple") BFF.UI.Refresh()
+db.ad.seeded = nil
+BFF.ToggleWindow() BFF.UI.ShowPage("adverts") BFF.UI.Refresh()
+check("the list starts with the standard advert, ready to edit", #A.List(), 1)
+A.Add("{offer} - /w me", "trade")
+check("several adverts take turns", #A.Ready(), 2)
+local firstTurn = A.Text()
+db.ad.turn = 2
+check("the second one reads differently", A.Text() ~= firstTurn, true)
+db.ad.turn = 1
+BFF.UI.Refresh()
 BFF.ToggleWindow()
+db.ads = {}
 check("shop button is there", BFFShopButton ~= nil and BFFShopButton.shown ~= false, true)
 local was = db.open
 BFFShopButton.scripts.OnClick(BFFShopButton, "LeftButton")
