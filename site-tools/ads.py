@@ -3,6 +3,7 @@
 import os, re, glob
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 PUB = "pub-9290096650017057"
+DISCORD = "https://discord.gg/5tMBJrMn4V"
 LOADER = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-%s" '
           'crossorigin="anonymous"></script>' % PUB)
 FOOT = {
@@ -77,6 +78,11 @@ for f in sorted(glob.glob(os.path.join(SITE, "*.html")) + glob.glob(os.path.join
     if "adsbygoogle.js" not in s:
         s = s.replace("</head>", LOADER + "\n</head>", 1)
     s = s.replace(OLD[lang], FOOT[lang] % "")
+    if "discord.gg" not in s:  # the community link, in the header and the footer
+        s = s.replace('        <li class="lang">', '        <li><a href="%s" rel="noopener">Discord</a></li>\n        <li class="lang">' % DISCORD, 1)
+        head, foot = s.split("<footer", 1)
+        foot = re.sub(r'(\s*<li><a href="[^"]*"[^>]*hreflang)', lambda m: '\n        <li><a href="%s" rel="noopener">Discord</a></li>' % DISCORD + m.group(1), foot, 1)
+        s = head + "<footer" + foot
     if "privacy.html" not in s.split("<footer")[-1]:
         print("no footer line in", f)
     open(f, "w", encoding="utf-8").write(s); n += 1
