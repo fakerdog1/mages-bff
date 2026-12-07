@@ -1,2 +1,4 @@
 reference/
 site/downloads/*.zip
+.secrets/
+*-token.txt

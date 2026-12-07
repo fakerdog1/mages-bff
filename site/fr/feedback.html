@@ -63,11 +63,22 @@
 </section>
 
 <section aria-labelledby="contact">
-  <h2 id="contact">Où l'envoyer</h2>
+  <h2 id="contact">Envoyez-le ici</h2>
   <!-- FEEDBACK-CONTACT -->
-  <div class="placeholder" id="feedback-contact">
-    <p><strong>Il n'y a pas encore de moyen de contact.</strong> Un moyen d'envoyer vos rapports sera ajouté à cette page. D'ici là, gardez vos notes, le texte de l'erreur et les lignes du journal pour pouvoir les envoyer dès qu'il sera disponible.</p>
-  </div>
+  <p>Écrivez ci-dessous puis appuyez sur Envoyer. Le message arrive directement à ceux qui développent l'addon. Aucun compte nécessaire.</p>
+  <form class="form card" id="feedback-form" method="post" action="/feedback/send" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="fr">
+    <div class="row">
+      <label for="fb-kind">De quoi s'agit-il ?<select id="fb-kind" name="kind"><option value="bug">Quelque chose ne marche pas</option><option value="idea">Une idée ou une demande</option><option value="other">Autre chose</option></select></label>
+      <label for="fb-version">Version de l'addon<input id="fb-version" name="version" type="text" value="0.3.0" maxlength="20" autocomplete="off"></label>
+    </div>
+    <label for="fb-game">Classe et ce que vous vendez <span>(facultatif)</span><input id="fb-game" name="game" type="text" maxlength="80" placeholder="Mage, portails et eau" autocomplete="off"></label>
+    <label for="fb-message">Ce qui s'est passé<textarea id="fb-message" name="message" required minlength="3" maxlength="6000" placeholder="Ce que vous avez fait, ce qui s'est passé, ce que vous attendiez. Collez ici le texte de l'erreur et les lignes de /bff log."></textarea></label>
+    <label for="fb-contact">Comment vous joindre <span>(facultatif)</span><input id="fb-contact" name="contact" type="text" maxlength="120" placeholder="Pseudo Discord ou e-mail, seulement si vous voulez une réponse" autocomplete="off"></label>
+    <label class="hp" for="fb-website" aria-hidden="true">Laissez ce champ vide<input id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Envoyer</button>
+    <p class="fine">Seul ce que vous écrivez ici est envoyé et conservé. Votre adresse IP n'est pas enregistrée. N'incluez rien de privé.</p>
+  </form>
   <!-- /FEEDBACK-CONTACT -->
 </section>
 </div>

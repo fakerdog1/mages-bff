@@ -196,6 +196,17 @@ local MODULE = {
 		local l = t and X.linesOf(t)[1]
 		return { cooldowns = X.cooldownToken(lang), craft = l and X.describe(l, lang) or nil }
 	end,
+	-- for the advert builder: every recipe of every profession, to put one item in an advert as a link
+	adItems = function()
+		local out = {}
+		for _, pid in ipairs(X.myProfs()) do
+			local g = { title = X.profTitle(pid), items = {} }
+			for _, e in ipairs(X.own(pid)) do g.items[#g.items + 1] = { name = e.name, link = function() return X.link(e) end } end
+			table.sort(g.items, function(a, b) return tostring(a.name) < tostring(b.name) end)
+			if #g.items > 0 then out[#out + 1] = g end
+		end
+		return out
+	end,
 	pageMinH = 440,
 	pageStatus = pageStatus,
 	Craft = X.Craft, Queue = X.queue, Shelf = X.shelf, Cooldowns = X.cooldowns, TradeCheck = X.tradeCheck, Ranked = X.ranked,

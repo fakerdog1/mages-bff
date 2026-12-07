@@ -7,7 +7,9 @@ local UI = ns.UI
 local A = ns.Advert
 ns.AddStrings("frFR", {
 	["What people will read next"] = "Ce que les gens liront ensuite", ["My adverts"] = "Mes annonces",
-	["Keep several and they are sent one after another. Untick one to rest it. An advert about something you are not selling right now waits by itself."] = "Gardez-en plusieurs : elles partent l'une après l'autre. Décochez-en une pour la mettre au repos. Une annonce sur ce que vous ne vendez pas en ce moment attend toute seule.",
+	["Keep several and they are sent one after another. Untick one to rest it. For one item, shift-click it (bags or profession window) while typing."] = "Gardez-en plusieurs : elles partent l'une après l'autre. Décochez-en une pour la mettre au repos. Pour un seul objet, Maj-cliquez dessus (sacs ou fenêtre de métier) pendant que vous écrivez.",
+	["One of my items..."] = "Un de mes objets...", ["More..."] = "Suite...", ["Back to the start"] = "Retour au début",
+	["Pick one thing you make (a sword, a bag, an enchant) and its link goes into the advert, for an advert about a single item. You can also shift-click any item or recipe while typing."] = "Choisissez une chose que vous fabriquez (une épée, un sac, un enchantement) : son lien va dans l'annonce, pour une annonce sur un seul objet. Vous pouvez aussi Maj-cliquer n'importe quel objet ou recette pendant que vous écrivez.",
 	["+ New advert from an example"] = "+ Annonce à partir d'un exemple",
 	["Click to add where you are typing:"] = "Cliquez pour ajouter là où vous écrivez :",
 	["What I sell + prices"] = "Ce que je vends + prix", ["My Enchanting book"] = "Mon livre d'Enchantement", ["My starred enchants"] = "Mes enchantements étoilés", ["\"/w me\""] = "« /w moi »",
@@ -103,6 +105,7 @@ local PIECES = {
 	{ "{offer}", "What I sell + prices", "Everything this advert is about, with your prices. It follows what is switched on at the Desk." },
 	{ "{book}", "My Enchanting book", "A link customers can click to browse your whole Enchanting book.", "enchanting" },
 	{ "{featured}", "My starred enchants", "The enchants you starred on the Enchanting tab, as links.", "enchanting" },
+	{ "ITEM", "One of my items...", "Pick one thing you make (a sword, a bag, an enchant) and its link goes into the advert, for an advert about a single item. You can also shift-click any item or recipe while typing." },
 	{ "/w me", "\"/w me\"", "The usual ending: whisper me." },
 }
 local function hasScope(id)
@@ -112,6 +115,75 @@ local function hasScope(id)
 	end
 	return false
 end
+
+-- Putting text where the user is typing (or on the first empty line).
+local function typingBox()
+	local box = page.lastBox
+	if not (box and box:IsVisible()) then
+		for _, row in ipairs(page.rows) do
+			if row:IsShown() and (row.box:GetText() or "") == "" then box = row.box break end
+		end
+		box = box or page.rows[1].box
+	end
+	return box
+end
+local function insert(add)
+	local box = typingBox()
+	box:SetFocus()
+	local text = box:GetText() or ""
+	if box.Insert then box:Insert(((text ~= "" and not text:find("%s$")) and " " or "") .. add) else box:SetText(text .. " " .. add) end
+end
+-- One item in an advert: a link shift-clicked anywhere (bags, a profession window) while an advert is being typed
+-- lands in it. The game's own chat line is not open then, so nothing is inserted twice.
+local function takeLink(link)
+	local box = page.lastBox
+	if type(link) ~= "string" or not (box and box:IsVisible() and box:HasFocus()) then return end
+	local now = GetTime and GetTime() or 0
+	if page.linkWas == link and now - (page.linkAt or -1) < 0.2 then return end
+	page.linkWas, page.linkAt = link, now
+	box:Insert(link)
+end
+if hooksecurefunc then
+	if ChatEdit_InsertLink then pcall(hooksecurefunc, "ChatEdit_InsertLink", takeLink) end
+	if ChatFrameUtil and ChatFrameUtil.InsertLink then pcall(hooksecurefunc, ChatFrameUtil, "InsertLink", takeLink) end
+end
+page.TakeLink = takeLink
+-- The recipes of the modules, for the "One of my items" menu: professions first, then 18 recipes at a time.
+local PER_MENU = 18
+local function itemGroups()
+	local out = {}
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.adItems then
+			local ok, groups = pcall(m.adItems)
+			for _, g in ipairs(ok and type(groups) == "table" and groups or {}) do out[#out + 1] = g end
+		end
+	end
+	return out
+end
+local function openItems(anchor, group, from)
+	local options = {}
+	if not group then
+		for _, g in ipairs(itemGroups()) do
+			options[#options + 1] = { text = g.title .. "  |cff999999(" .. #g.items .. ")|r", pick = function() UI.CloseMenu() openItems(anchor, g, 1) end }
+		end
+	else
+		for i = from, math.min(#group.items, from + PER_MENU - 1) do
+			local it = group.items[i]
+			options[#options + 1] = { text = it.name, pick = function()
+				local ok, link = pcall(it.link)
+				insert(ok and type(link) == "string" and link or ("[" .. it.name .. "]"))
+			end }
+		end
+		if from + PER_MENU <= #group.items then
+			options[#options + 1] = { text = "|cffffd100" .. L["More..."] .. "|r", pick = function() UI.CloseMenu() openItems(anchor, group, from + PER_MENU) end }
+		end
+		if from > 1 then
+			options[#options + 1] = { text = "|cffffd100" .. L["Back to the start"] .. "|r", pick = function() UI.CloseMenu() openItems(anchor, group, 1) end }
+		end
+	end
+	if #options > 0 then UI.OpenMenu(anchor, options) end
+end
+page.OpenItems, page.ItemGroups = openItems, itemGroups
 
 local function build(parent)
 	local f = CreateFrame("Frame", nil, parent)
@@ -152,7 +224,7 @@ local function build(parent)
 	page.how:SetPoint("TOPLEFT", 4, -2)
 	page.how:SetPoint("RIGHT", -210, 0)
 	page.how:SetJustifyH("LEFT")
-	page.how:SetText(L["Keep several and they are sent one after another. Untick one to rest it. An advert about something you are not selling right now waits by itself."])
+	page.how:SetText(L["Keep several and they are sent one after another. Untick one to rest it. For one item, shift-click it (bags or profession window) while typing."])
 	-- start a new advert from a ready-made one
 	page.example = CreateFrame("Button", nil, own, "UIPanelButtonTemplate")
 	page.example:SetSize(200, 22)
@@ -182,22 +254,12 @@ local function build(parent)
 		b:SetText(L[piece[2]])
 		b:SetWidth(math.max(70, ((b.GetTextWidth and b:GetTextWidth()) or 100) + 22))
 		b.piece = piece
-		b:SetScript("OnClick", function()
-			local box = page.lastBox
-			if not (box and box:IsVisible()) then -- nothing being typed: the first empty line
-				for _, row in ipairs(page.rows) do
-					if row:IsShown() and (row.box:GetText() or "") == "" then box = row.box break end
-				end
-				box = box or page.rows[1].box
-			end
-			box:SetFocus()
-			local text = box:GetText() or ""
-			local add = piece[1]
-			if box.Insert then box:Insert(((text ~= "" and not text:find("%s$")) and " " or "") .. add) else box:SetText(text .. " " .. add) end
+		b:SetScript("OnClick", function(self)
+			if piece[1] == "ITEM" then openItems(self) else insert(piece[1]) end
 		end)
 		b:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
-			GameTooltip:SetText(L[piece[2]] .. "  |cff999999" .. piece[1] .. "|r")
+			GameTooltip:SetText(L[piece[2]] .. (piece[1] ~= "ITEM" and ("  |cff999999" .. piece[1] .. "|r") or ""))
 			GameTooltip:AddLine(L[piece[3]], 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
@@ -324,7 +386,7 @@ local function refresh()
 	local x = 8 + ((page.piecesLabel.GetStringWidth and page.piecesLabel:GetStringWidth()) or 190)
 	if x < 60 then x = 200 end
 	for _, b in ipairs(page.pieces) do
-		local on = hasScope(b.piece[4])
+		local on = hasScope(b.piece[4]) and (b.piece[1] ~= "ITEM" or #itemGroups() > 0)
 		b:SetShown(on)
 		if on then
 			b:ClearAllPoints()
