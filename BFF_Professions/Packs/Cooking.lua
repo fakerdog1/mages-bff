@@ -1,4 +1,4 @@
--- Cooking words: raid and levelling food. Item IDs are those of the original game (1.12), UNVERIFIED for Forever.
+-- Cooking words: raid and levelling food. Item IDs are those of the original game (1.12). Item IDs checked against Wowhead Classic on 2026-12-07 (all rows confirmed).
 local ADDON, X = ...
 X.AddPack({
 	prof = 185,
