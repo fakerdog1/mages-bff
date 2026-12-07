@@ -645,11 +645,15 @@ eq("book: sent in a whisper", said[#said], "w:Zed:my enchants: |cffffd000|Htrade
 
 -- 11. advertise only what can be cast now
 BFFEnchantCharDB.star[BOOTS] = true
-eq("cast now: off, the advert is as before", { mod.offer("en"), mod.tokens("en").featured }, { "enchants (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
+eq("cast now: off, the advert is as before", { mod.offer("en"), mod.tokens("en").featured }, { "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
+BFFEnchantCharDB.opt.linkBook = false
+eq("book link switched off: the plain word", mod.offer("en"), "enchants (your mats, tips welcome)")
+BFFEnchantCharDB.opt.linkBook = nil
+eq("{book} token", mod.tokens("en").book, "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
 BFFEnchantCharDB.opt.castNow = true
 eq("cast now: no materials, nothing advertised", { mod.offer("en"), mod.tokens("en").featured }, { "", "" })
 bags[14344] = 1
-eq("cast now: materials for one", { mod.offer("en"), mod.tokens("en").featured }, { "enchants (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
+eq("cast now: materials for one", { mod.offer("en"), mod.tokens("en").featured }, { "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r (your mats, tips welcome)", "[Enchant Boots - Minor Speed]" })
 BFFEnchantCharDB.opt.castNow = nil
 bags = {}
 
