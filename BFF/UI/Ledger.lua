@@ -282,10 +282,10 @@ local function wheel(host, top)
 	host.thumbTop = top
 	host.track = host:CreateTexture(nil, "ARTWORK")
 	host.track:SetColorTexture(1, 1, 1, 0.06)
-	host.track:SetWidth(10)
+	host.track:SetWidth(8)
 	local thumb = CreateFrame("Button", nil, host)
 	host.thumb = thumb
-	thumb:SetWidth(10)
+	thumb:SetWidth(8)
 	thumb:SetFrameLevel((host:GetFrameLevel() or 1) + 20)
 	thumb.tex = thumb:CreateTexture(nil, "OVERLAY")
 	thumb.tex:SetAllPoints()
@@ -314,6 +314,7 @@ local function clampOffset(host, total, fit, rowH)
 	if t then
 		t:SetShown(total > fit)
 		host.track:SetShown(total > fit)
+		host.rowInset = total > fit and -12 or 0 -- rows stop short of the scrollbar, so it never covers their text
 		if total > fit then
 			local track = fit * rowH
 			local th = math.max(18, track * fit / total)
@@ -419,6 +420,7 @@ local function refresh()
 		local e = i <= fit and list[i + off] or nil
 		if e or page.rows[i] then
 			local r = row(i)
+			r:SetPoint("RIGHT", page.frame, "RIGHT", page.frame.rowInset or 0, 0)
 			r:SetShown(e ~= nil)
 			r.index = i + off
 			if e then
