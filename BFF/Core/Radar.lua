@@ -1,0 +1,189 @@
+-- Chat radar: listens to chat, asks the parser what a line wants, asks the modules whether we can do it, and
+-- hands every request to the desk.
+local ADDON, ns = ...
+local L = ns.L
+ns.AddStrings("frFR", {
+	["no longer needs it"] = "n'en a plus besoin",
+	["asks what you sell"] = "demande ce que vous vendez",
+	["asks where you are"] = "demande où vous êtes",
+	["(not sure)"] = "(pas sûr)",
+})
+local R = {}
+ns.Radar = R
+
+
+-- Can I do it? One wording and colour per state, shared by every module.
+local STATE = {
+	ready = { "Yes", 0.25, 0.9, 0.35 },
+	reagent = { "No reagent", 1, 0.6, 0.1 },
+	materials = { "Need materials", 1, 0.6, 0.1 },
+	trainable = { "Visit your trainer", 1, 0.82, 0 },
+	level = { "At level %d", 1, 0.3, 0.3 },
+	faction = { "Other faction", 0.6, 0.6, 0.6 },
+	impossible = { "Nobody can", 0.6, 0.6, 0.6 },
+	unknown = { "?", 0.6, 0.6, 0.6 },
+}
+-- The text of a state and its colour (r, g, b).
+function R.StateText(state, unlock)
+	local s = STATE[state] or STATE.unknown
+	local text = L[s[1]]
+	if state == "level" then text = text:format(tonumber(unlock) or 0) end
+	return text, s[2], s[3], s[4]
+end
+-- The short form for the desk: "Lv 50", "trainer", "no reagent". Nothing for "ready".
+local SHORT = { reagent = "no reagent", materials = "no mats", trainable = "trainer", level = "Lv %d", faction = "other faction",
+	impossible = "nobody can", unknown = "?" }
+function R.StateShort(state, unlock)
+	local s = SHORT[state]
+	if not s then return nil end
+	s = L[s]
+	if state == "level" then s = s:format(tonumber(unlock) or 0) end
+	return s
+end
+function R.StateColor(state)
+	local s = STATE[state] or STATE.unknown
+	return s[2], s[3], s[4]
+end
+function R.StateColored(state, unlock)
+	local text, r, g, b = R.StateText(state, unlock)
+	return ("|cff%02x%02x%02x%s|r"):format(r * 255, g * 255, b * 255, text)
+end
+
+-- What the modules want the parser to know (the city we stand in, what we can open, ...).
+local function parseOpts(direct, known, hasLead)
+	local opts = { direct = direct, known = known, hasLead = hasLead }
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.parseOpts then
+			local ok, extra = pcall(m.parseOpts)
+			if ok and type(extra) == "table" then
+				for k, v in pairs(extra) do opts[k] = v end
+			end
+		end
+	end
+	return opts
+end
+
+-- Parses a line and judges every request line. Lines of modules this character cannot use are dropped.
+-- hasLead: the sender has a request with us that we have not taken yet (only then can "nvm" cancel it).
+function R.Read(text, direct, known, hasLead)
+	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead))
+	if not req then return nil end
+	if req.cancel then return req end
+	local active = {}
+	for _, m in ipairs(ns.ActiveModules()) do active[m.id] = m end
+	local kept = {}
+	for _, line in ipairs(req.lines) do
+		local m = active[line.module]
+		if m and ns.Desk.Sells(line.service) then
+			if m.verdict then
+				local ok, state, unlock = pcall(m.verdict, line)
+				line.state, line.unlock = ok and state or "unknown", ok and unlock or nil
+			end
+			kept[#kept + 1] = line
+		end
+	end
+	req.lines = kept
+	if #kept == 0 then req.confidence = nil end
+	if req.question == "can" and #kept == 0 then req.question = nil end
+	if #kept == 0 and not (direct and (req.invite or req.priceQuestion or req.thanks or req.question)) then return nil end
+	return req
+end
+
+-- "a portal to Stormwind + water x2" and "Yes · At level 50" for a request.
+function R.Summary(req)
+	local wants, can = {}, {}
+	for _, line in ipairs(req.lines) do
+		local m = ns.modules[line.module]
+		wants[#wants + 1] = (m and m.describe and m.describe(line, ns.Lang())) or line.service
+		can[#can + 1] = R.StateColored(line.state, line.unlock)
+	end
+	if #wants == 0 then
+		if req.cancel then wants[1] = L["no longer needs it"]
+		elseif req.question == "sell" then wants[1] = L["asks what you sell"]
+		elseif req.question == "where" then wants[1] = L["asks where you are"]
+		elseif req.priceQuestion then wants[1] = L["asks the price"]
+		elseif req.invite then wants[1] = L["asks for an invite"]
+		elseif req.thanks then wants[1] = L["says thanks"] end
+	end
+	return table.concat(wants, " + "), table.concat(can, " \194\183 ")
+end
+
+-- For /bff test.
+function R.Explain(text, direct)
+	local req = R.Read(text, direct)
+	if not req then return L["Nothing I sell in that line."] end
+	local wants, can = R.Summary(req)
+	return L["Read as"] .. ": " .. wants .. (can ~= "" and ("  [" .. can .. "]") or "")
+		.. (req.confidence == "weak" and ("  " .. L["(not sure)"]) or "") .. "  (" .. req.lang .. ")"
+end
+
+-- The user's own trigger and ignore words (db.words), handed to the parser. Called at login and by the editor.
+function R.LoadWords()
+	local db = ns.db
+	if type(db.words) ~= "table" then db.words = {} end
+	local w = db.words
+	if type(w.trigger) ~= "table" then w.trigger = {} end
+	if type(w.ignore) ~= "table" then w.ignore = {} end
+	for _, list in pairs({ w.trigger, w.ignore }) do
+		while #list > ns.Parser.USER_WORDS_MAX do table.remove(list) end
+	end
+	ns.Parser.SetUserWords(w.trigger, w.ignore)
+end
+function R.SetWords(kind, text)
+	R.LoadWords()
+	ns.db.words[kind] = ns.Parser.SplitWords(text)
+	R.LoadWords()
+end
+
+local function addLead(text, sender, source, direct)
+	if ns.IsMe(sender) then return end
+	local key = ns.KeyOf(sender)
+	local q = ns.Desk.Queue and ns.queue
+	local had = q and key and q:find(key) or nil
+	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead")
+	if not req then return end
+	if req.cancel then
+		-- served elsewhere: the lead goes, nothing is said. (An order we already took is left alone.)
+		if had and had.stage == "lead" then ns.Desk.Dismiss(had) end
+		return
+	end
+	-- "what do you sell", "where are you": one opt-in answer, nothing else to do with the line
+	if direct and req.question and req.question ~= "can" and ns.Replies and #req.lines == 0 then
+		ns.Replies.Answer(sender, req)
+		if not (req.invite or req.priceQuestion) then return end
+	end
+	ns.Desk.Handle(sender, req, source, direct, text)
+	local t = q and key and q:find(key) or nil
+	if t and #req.lines > 0 then
+		-- the "?" marker: a request we are not sure about, until the user takes it
+		if not had then t.weak = (req.confidence == "weak") or nil
+		elseif req.confidence == "sure" then t.weak = nil end
+		if direct and ns.Replies then ns.Replies.After(t, req) end
+	end
+end
+R.AddLead = addLead
+
+local function channelKind(name)
+	name = tostring(name or ""):lower()
+	if name:find("trade", 1, true) or name:find("commerce", 1, true) then return "trade" end
+	if name:find("general", 1, true) then return "general" end
+	return "other"
+end
+
+ns.Listen("READY", function()
+	R.LoadWords()
+	local listen = ns.db.listen
+	ns.On("CHAT_MSG_CHANNEL", function(text, sender, _, channelName, _, _, _, _, baseName)
+		local name = (baseName and baseName ~= "") and baseName or channelName
+		local kind = channelKind(name)
+		if listen[kind] then addLead(text, sender, tostring(name), false) end
+	end)
+	ns.On("CHAT_MSG_SAY", function(text, sender) if listen.say then addLead(text, sender, L["Say"], false) end end)
+	ns.On("CHAT_MSG_YELL", function(text, sender) if listen.say then addLead(text, sender, L["Yell"], false) end end)
+	ns.On("CHAT_MSG_WHISPER", function(text, sender) if listen.whisper then addLead(text, sender, L["Whisper"], true) end end)
+	local function group(text, sender) if listen.group then addLead(text, sender, L["Group"], true) end end
+	ns.On("CHAT_MSG_PARTY", group)
+	ns.On("CHAT_MSG_PARTY_LEADER", group)
+	ns.On("CHAT_MSG_RAID", group)
+	ns.On("CHAT_MSG_RAID_LEADER", group)
+end)

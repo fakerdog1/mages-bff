@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: BFF: Professions
+## Notes: Crafter's BFF. Alchemy, Tailoring and every other profession for the BFF shop counter: orders, stock shelf, cooldowns, craft queue.
+## Notes-frFR: Crafter's BFF. Alchimie, Couture et tous les autres métiers pour le comptoir BFF : commandes, étal, temps de recharge, file de fabrication.
+## Author: BFF team
+## Version: 0.1.0
+## Dependencies: BFF
+## OptionalDeps: Auctionator
+## SavedVariables: BFFProfDB
+## SavedVariablesPerCharacter: BFFProfCharDB
+## IconTexture: Interface\Icons\Trade_Alchemy
+## X-License: MIT
+
+Data.lua
+Words.lua
+Packs\Alchemy.lua
+Packs\Tailoring.lua
+Packs\Blacksmithing.lua
+Packs\Leatherworking.lua
+Packs\Engineering.lua
+Packs\Cooking.lua
+Engine.lua
+Shelf.lua
+Orders.lua
+Module.lua
+Page.lua

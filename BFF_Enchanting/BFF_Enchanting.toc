@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: BFF: Enchanting
+## Notes: Enchanter's BFF. Enchants for the BFF shop counter.
+## Notes-frFR: Enchanter's BFF. Enchantements pour le comptoir BFF.
+## Author: BFF team
+## Version: 0.1.0
+## Dependencies: BFF
+## SavedVariablesPerCharacter: BFFEnchantCharDB
+## IconTexture: Interface\Icons\Trade_Engraving
+## X-License: MIT
+
+Data.lua
+Words.lua
+Module.lua
+Mats.lua
+Views.lua
+Bar.lua

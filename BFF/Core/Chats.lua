@@ -1,0 +1,194 @@
+-- Conversations: what each player whispered to you and what you (or the addon) whispered back, plus what they said
+-- in your group. Kept for the session, 60 lines a player. The chat windows read from here.
+local ADDON, ns = ...
+local Ch = {}
+ns.Chats = Ch
+
+local MAX = 60
+Ch.log, Ch.unread, Ch.names = {}, {}, {}
+
+-- Forever names have two words ("Anna Stone"), and the game does not always write them the same way: a whisper
+-- may come from "Anna Stone", the group may know "Anna", a reply may go to "Anna-Market". One player must still be
+-- one conversation, so a name is matched in full first and then by its first word.
+local function firstWord(key) return key:match("^[^ %-]+") or key end
+function Ch.Key(name)
+	local key = ns.KeyOf(name)
+	if not key then return nil end
+	if Ch.log[key] then return key end
+	local first = firstWord(key)
+	for known in pairs(Ch.log) do
+		if firstWord(known) == first then return known end
+	end
+	return key
+end
+
+local function add(name, text, mine, where)
+	local key = Ch.Key(name)
+	if not key or type(text) ~= "string" then return end
+	local list = Ch.log[key]
+	if not list then list = {} Ch.log[key] = list end
+	local fresh = #list == 0
+	list[#list + 1] = { text = text, mine = mine, where = where, at = date and date("%H:%M") or "", day = date and date("%d/%m") or nil,
+		stamp = (time and time()) or (GetTime and GetTime()) or 0 }
+	while #list > MAX do table.remove(list, 1) end
+	-- remember the longest spelling we have seen: that is the one a whisper needs
+	local short = ns.ShortName(name) or name
+	if not Ch.names[key] or #short > #Ch.names[key] then Ch.names[key] = short end
+	if not mine then Ch.unread[key] = (Ch.unread[key] or 0) + 1 end
+	if fresh then Ch.Trim() end
+	ns.Signal("CHAT_LINE", key)
+end
+
+-- Only the 40 most recent conversations are kept.
+local function trim()
+	local n = 0
+	for _ in pairs(Ch.log) do n = n + 1 end
+	while n > 40 do
+		local oldestKey, oldest
+		for key, list in pairs(Ch.log) do
+			local at = list[#list] and list[#list].stamp or 0
+			if not oldest or at < oldest then oldestKey, oldest = key, at end
+		end
+		if not oldestKey then break end
+		Ch.log[oldestKey], Ch.unread[oldestKey], Ch.names[oldestKey] = nil, nil, nil
+		n = n - 1
+	end
+end
+Ch.Trim = trim
+function Ch.Forget(key)
+	if key then
+		key = Ch.Key(key) or key
+		Ch.log[key], Ch.unread[key], Ch.names[key] = nil, nil, nil
+	else
+		Ch.log, Ch.unread, Ch.names = {}, {}, {}
+		if ns.db and ns.db.chatLog then ns.db.chatLog = { log = Ch.log, names = Ch.names } end
+	end
+	ns.Signal("CHAT_LINE", key or "")
+end
+-- Conversations are kept between sessions (the saved file holds the same 40 conversations of 60 lines at most),
+-- unless that is switched off in Settings > Data. Deleting data there deletes them too.
+function Ch.Keep(on)
+	local db = ns.db
+	if on == nil then on = db.keepChats ~= false else db.keepChats = on end
+	if on then
+		if type(db.chatLog) ~= "table" or type(db.chatLog.log) ~= "table" then db.chatLog = { log = {}, names = {} } end
+		if type(db.chatLog.names) ~= "table" then db.chatLog.names = {} end
+		-- what was said this session before the switch is kept too
+		for k, v in pairs(Ch.log) do if Ch.log ~= db.chatLog.log and not db.chatLog.log[k] then db.chatLog.log[k] = v end end
+		for k, v in pairs(Ch.names) do if Ch.names ~= db.chatLog.names and not db.chatLog.names[k] then db.chatLog.names[k] = v end end
+		Ch.log, Ch.names = db.chatLog.log, db.chatLog.names
+		trim()
+	else
+		local log, names = {}, {}
+		for k, v in pairs(Ch.log) do log[k] = v end
+		for k, v in pairs(Ch.names) do names[k] = v end
+		Ch.log, Ch.names, db.chatLog = log, names, nil
+	end
+end
+ns.Listen("READY", function() Ch.Keep() end)
+function Ch.Count()
+	local n = 0
+	for _ in pairs(Ch.log) do n = n + 1 end
+	return n
+end
+function Ch.Lines(key) return Ch.log[Ch.Key(key) or key] or {} end
+function Ch.Unread(key) return Ch.unread[Ch.Key(key) or key] or 0 end
+function Ch.Read(key)
+	key = Ch.Key(key) or key
+	if Ch.unread[key] then
+		Ch.unread[key] = nil
+		ns.Signal("DESK_CHANGED")
+	end
+end
+-- Sends a whisper you typed yourself. It is logged when the game confirms it.
+function Ch.Send(name, text)
+	if type(text) ~= "string" or text:gsub("%s", "") == "" then return end
+	if not SendChatMessage then return end
+	-- 255 letters can be more than 255 bytes: cut between words, never inside a character or a link
+	for _, piece in ipairs(ns.Text.split(text, 255)) do pcall(SendChatMessage, piece, "WHISPER", nil, name) end
+end
+-- A quick reply: said in party chat when that customer is in your group, whispered otherwise.
+function Ch.Quick(name, text)
+	if type(text) ~= "string" or text == "" then return end
+	local key = ns.KeyOf(name)
+	if key and ns.Group and ns.Group.UnitFor(key) then ns.GroupSay(text) else Ch.Send(name, text) end
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Whisper tab cleanup (opt-in, db.tabs = { on = false, minutes = 5 }). While the shop is open, the game's own
+-- temporary whisper tabs that have been quiet for N minutes are closed. Never in combat, never a tab with unread
+-- messages (its tab is flashing), never the one you are typing in.
+-- UNVERIFIED in the Forever client: the modern client marks these frames with .isTemporary, .chatType = "WHISPER"
+-- and .chatTarget, lists them in CHAT_FRAMES, flags unread ones with <frame>Tab.alerting, and closes them with
+-- FCF_Close(frame). Every one of these is checked before use; without them nothing is closed.
+Ch.tabSeen = {} -- frame name -> when we first saw it or last heard its player
+function Ch.TabSettings()
+	local db = ns.db
+	if type(db.tabs) ~= "table" then db.tabs = { on = false, minutes = 5 } end
+	local m = tonumber(db.tabs.minutes) or 5
+	db.tabs.minutes = math.max(1, math.min(60, math.floor(m)))
+	return db.tabs
+end
+local function lastHeard(target)
+	local key = target and Ch.Key(target)
+	local list = key and Ch.log[key]
+	return list and list[#list] and list[#list].stamp or nil
+end
+-- The temporary whisper frames that may be closed at time `now`.
+function Ch.QuietTabs(now, minutes)
+	local out, alive = {}, {}
+	if type(CHAT_FRAMES) ~= "table" then return out end
+	for _, frameName in ipairs(CHAT_FRAMES) do
+		local f = _G[frameName]
+		if type(f) == "table" and rawget(f, "isTemporary") and rawget(f, "chatType") == "WHISPER" then
+			alive[frameName] = true
+			local seen = Ch.tabSeen[frameName] or now
+			local heard = lastHeard(rawget(f, "chatTarget"))
+			if heard and heard > seen then seen = heard end
+			Ch.tabSeen[frameName] = seen
+			local tab = _G[frameName .. "Tab"]
+			local unread = type(tab) == "table" and rawget(tab, "alerting") and true or false
+			local box = rawget(f, "editBox")
+			local typing = false
+			if type(box) == "table" and box.HasFocus then
+				local ok, has = pcall(box.HasFocus, box)
+				typing = ok and has and true or false
+			end
+			if not unread and not typing and now - seen >= minutes * 60 then out[#out + 1] = f end
+		end
+	end
+	for frameName in pairs(Ch.tabSeen) do
+		if not alive[frameName] then Ch.tabSeen[frameName] = nil end
+	end
+	return out
+end
+function Ch.CleanTabs()
+	if not (ns.db and ns.db.open) then return 0 end
+	local s = Ch.TabSettings()
+	if not s.on or type(FCF_Close) ~= "function" then return 0 end
+	if InCombatLockdown and InCombatLockdown() then return 0 end
+	local n = 0
+	for _, f in ipairs(Ch.QuietTabs(GetTime(), s.minutes)) do
+		if pcall(FCF_Close, f) then n = n + 1 end
+	end
+	return n
+end
+
+ns.Listen("READY", function()
+	Ch.TabSettings()
+	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(30, function() pcall(Ch.CleanTabs) end) end
+	ns.On("CHAT_MSG_WHISPER", function(text, sender) add(sender, text, false, "w") end)
+	ns.On("CHAT_MSG_WHISPER_INFORM", function(text, target) add(target, text, true, "w") end)
+	-- Group chat. Their lines go to their own conversation. Yours (typed or sent by the addon) are said to
+	-- everyone, so they go into the conversation of every customer who is in the group at that moment.
+	local function group(text, sender)
+		if not ns.IsMe(sender) then add(sender, text, false, "p") return end
+		for _, t in ipairs(ns.queue and ns.queue.tickets or {}) do
+			if t.stage ~= "lead" and ns.Group.UnitFor(t.key) then add(t.name, text, true, "p") end
+		end
+	end
+	ns.On("CHAT_MSG_PARTY", group)
+	ns.On("CHAT_MSG_PARTY_LEADER", group)
+	ns.On("CHAT_MSG_RAID", group)
+	ns.On("CHAT_MSG_RAID_LEADER", group)
+end)

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mage Addon Feature Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a service ledger. Left rail lists the desks (modules), the main column is a scannable
+   list of feature rows, each stamped with where it comes from and when we build it. */
+:root {
+  --paper: #f3f6f9;
+  --panel: #ffffff;
+  --ink: #16212e;
+  --muted: #5a6878;
+  --line: #d5dde6;
+  --frost: #0d7fa8;      /* accent: mage class blue, darkened for text contrast */
+  --frost-soft: #e2f1f7;
+  --rune: #a26a00;       /* Portal Forever stamp */
+  --rune-soft: #f8edd5;
+  --ench: #7a3fb0;       /* Enchanting4Ever stamp */
+  --ench-soft: #f0e6f8;
+  --new: #1c7c4a;        /* new in this addon */
+  --new-soft: #e0f3e7;
+  --warn: #b3401f;
+  --display: "Marcellus", "Palatino Linotype", Georgia, serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e151d; --panel: #16202b; --ink: #e3ebf2; --muted: #93a2b2; --line: #2a3745;
+    --frost: #5cc8ea; --frost-soft: #12303d;
+    --rune: #e2b04a; --rune-soft: #33290f;
+    --ench: #c79bea; --ench-soft: #2b1e3a;
+    --new: #6fd09a; --new-soft: #12301f;
+    --warn: #f08a66;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e151d; --panel: #16202b; --ink: #e3ebf2; --muted: #93a2b2; --line: #2a3745;
+  --frost: #5cc8ea; --frost-soft: #12303d;
+  --rune: #e2b04a; --rune-soft: #33290f;
+  --ench: #c79bea; --ench-soft: #2b1e3a;
+  --new: #6fd09a; --new-soft: #12301f;
+  --warn: #f08a66;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+a { color: var(--frost); }
+:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+header.top { display: grid; gap: 10px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.kicker { font: 600 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--frost); }
+h1 { font: 400 clamp(30px, 5vw, 44px)/1.1 var(--display); margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; font-size: 17px; }
+h2 { font: 400 26px/1.2 var(--display); margin: 0 0 6px; text-wrap: balance; }
+h3 { font: 700 15px/1.3 var(--body); margin: 0; }
+section { margin-top: 40px; }
+.sub { color: var(--muted); max-width: 70ch; margin: 0 0 16px; }
+
+.tally { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.tally div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; min-width: 120px; }
+.tally b { display: block; font: 600 22px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.tally span { font-size: 13px; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.card h3 { margin-bottom: 6px; }
+.card p, .card ul { margin: 0; color: var(--muted); font-size: 15px; }
+.card ul { padding-left: 18px; display: grid; gap: 4px; }
+.card.pf { border-top: 3px solid var(--rune); }
+.card.e4e { border-top: 3px solid var(--ench); }
+.card.gap { border-top: 3px solid var(--new); }
+.card.rule { border-left: 3px solid var(--warn); }
+code { font: 13px var(--mono); background: var(--frost-soft); padding: 1px 5px; border-radius: 3px; }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+nav.rail { position: sticky; top: 12px; display: grid; gap: 2px; font-size: 14px; }
+nav.rail a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 5px; color: var(--ink); text-decoration: none; }
+nav.rail a:hover { background: var(--frost-soft); }
+nav.rail a span { color: var(--muted); font: 12px var(--mono); }
+@media (max-width: 820px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  nav.rail { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav.rail a { border: 1px solid var(--line); background: var(--panel); }
+}
+
+.filters { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; border-bottom: 1px solid var(--line); }
+.filters .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filters .lbl { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+button.chip { font: 600 13px var(--body); padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#count { font: 13px var(--mono); color: var(--muted); margin-left: auto; }
+
+.module { margin-top: 30px; scroll-margin-top: 64px; }
+.module > p { color: var(--muted); max-width: 70ch; margin: 0 0 10px; }
+.rows { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; padding: 11px 16px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row h3 { font-weight: 600; }
+.row p { grid-column: 1; margin: 0; color: var(--muted); font-size: 15px; max-width: 72ch; }
+.stamps { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; max-width: 190px; }
+.stamp { font: 600 11px/1 var(--mono); padding: 5px 7px; border-radius: 4px; white-space: nowrap; }
+.s-pf { background: var(--rune-soft); color: var(--rune); }
+.s-e4e { background: var(--ench-soft); color: var(--ench); }
+.s-new { background: var(--new-soft); color: var(--new); }
+.s-ph { border: 1px solid var(--line); color: var(--muted); }
+.s-ph.core { border-color: var(--frost); color: var(--frost); }
+.empty { padding: 14px 16px; color: var(--muted); font-size: 14px; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .stamps { grid-row: auto; grid-column: 1; justify-content: flex-start; max-width: none; }
+}
+
+.tw { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+thead th { border-top: 0; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 14px; max-width: 76ch; margin: 10px 0 0; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px 14px 58px; position: relative; }
+ol.steps li::before { content: counter(s); position: absolute; left: 16px; top: 12px; font: 400 26px/1 var(--display); color: var(--frost); }
+ol.steps p { margin: 4px 0 0; color: var(--muted); font-size: 15px; max-width: 72ch; }
+ul.qs { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 76ch; }
+
+.s-st { color: #fff; }
+.s-done { background: #1c7c4a; } .s-part { background: #a26a00; } .s-todo { background: transparent; color: var(--muted); border: 1px dashed var(--line); } .s-drop { background: var(--warn); }
+.row .note { grid-column: 1; margin: 2px 0 0; font-size: 14px; color: var(--muted); font-style: italic; }
+.progress { display: grid; gap: 10px; margin: 14px 0 6px; }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+.bar i { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); }
+.legend b { color: var(--ink); }
+.cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.cols2 > div { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.cols2 h3 { margin: 0 0 6px; font: 400 19px var(--display); }
+.cols2 ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">WoW Forever · client 1.60.1 · feature spec before build</div>
+  <h1>Mage's BFF: one addon for portals, refreshments and every trade profession</h1>
+  <p class="lede">Everything the addon should do, grouped by service desk. Each feature is stamped with where it comes from (Portal Forever, Enchanting4Ever, or new) and when we build it. Read it, strike what you do not want, and we start from what is left.</p>
+  <div class="tally" id="tally"></div>
+</header>
+
+<section>
+  <h2>What the two addons on your machine do today</h2>
+  <p class="sub">Read from <code>_forever_/Interface/AddOns</code>. Portal Forever 0.5.3 is about 5,000 lines, Enchanting4Ever 0.33.1 about 8,700.</p>
+  <div class="cards">
+    <div class="card pf">
+      <h3>Portal Forever</h3>
+      <ul>
+        <li>Reads Trade, General, service channels, say, yell and whispers for portal, water and food requests, with typo and alias lists per city.</li>
+        <li>Invites, whispers from templates, and keeps a queue of customers.</li>
+        <li>One key does the next thing: cast the portal, conjure, open the trade, mark yourself, remove served customers.</li>
+        <li>Fills the trade window with stacks, records tips, thanks the tipper, offers a blacklist for people who leave without tipping.</li>
+        <li>Advert button with a countdown, clickable portal links, a 255-character fit.</li>
+        <li>Per-day history of portals, gold and customers for 60 days.</li>
+      </ul>
+    </div>
+    <div class="card e4e">
+      <h3>Enchanting4Ever</h3>
+      <ul>
+        <li>Scans your Enchanting book and matches chat requests to recipes by slot, stat, number and tier, including typos and linked formulas.</li>
+        <li>Lead list and popups with Message, Invite, Ignore.</li>
+        <li>Orders per customer: several enchants, materials needed, materials received in trade, what is still missing, done marks.</li>
+        <li>Fast-enchant bar docked to the trade window.</li>
+        <li>Advert built from your favourite enchants; recipe and book links.</li>
+        <li>Material prices and a shopping list through Auctionator.</li>
+        <li>Payment list with gold per hour and a net-of-materials switch.</li>
+      </ul>
+    </div>
+    <div class="card gap">
+      <h3>What neither does</h3>
+      <ul>
+        <li>Show why something is unavailable: level too low, not trained, wrong faction, no reagent, no materials.</li>
+        <li>Remember a customer between sessions. Both forget everyone but the blacklist.</li>
+        <li>Handle one player asking for a portal, water and an enchant as one job.</li>
+        <li>Any profession other than Enchanting. No alchemy, no stock sales, no cooldown crafts.</li>
+        <li>Share one advert, one ledger, one message queue across services.</li>
+        <li>Tell you what demand you missed or which advert worked.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Three things I found that change the plan</h2>
+  <div class="cards">
+    <div class="card rule">
+      <h3>Your Portal Forever copy is the retail build</h3>
+      <p>Its manifest targets interface 120107 (retail 12.x); WoW Forever is 16001. It lists retail cities such as Dornogal and Valdrakken, has water, Rune of Portals, lockbox opening and the come-to-you scroll switched off, and it has never written a settings file in your <code>WTF</code> folder. The Forever logic is still in the code, so I can read how it worked, but our addon needs its own Forever spell table.</p>
+    </div>
+    <div class="card rule">
+      <h3>Licences differ</h3>
+      <p>Portal Forever is MIT: we may reuse its code with credit. Enchanting4Ever is all rights reserved: we match its features with our own implementation and copy none of its code or data.</p>
+    </div>
+    <div class="card rule">
+      <h3>The client only allows some actions from a key press or click</h3>
+      <p>Posting to public chat, opening a trade, removing someone from the group and setting a raid icon are blocked from timers and events. Whispers and invites can be automatic. Spells always need a secure button. So the design is: the addon prepares everything and one key press carries it out. Fully hands-off selling is not possible and we do not attempt it.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Where we are (7 December, build 0.3)</h2>
+  <p class="sub">"Built" means it is in the addon and passes the offline tests and a simulated selling session. Most of it has NOT yet been confirmed in the real game. Every feature below carries its status; use the Status filter.</p>
+  <div class="progress"><div class="bar" id="bar" role="img" aria-label="Progress"></div><div class="legend" id="legend"></div></div>
+  <div class="cols2">
+    <div><h3>Next up, in order</h3><ul>
+      <li>Your play-testing: everything marked Built has only ever run in a simulation of the game. Expect a round of fixes.</li>
+      <li>Items marked Partly: each says what is unconfirmed or done differently.</li>
+      <li>Website, then packaging for CurseForge and Wago.</li>
+    </ul>
+    <h3>Built in this round (build 0.3)</h3><ul>
+      <li>Professions addon: one engine for every profession, shelf, cooldowns, craft queue, batch orders.</li>
+      <li>Enchanting: order materials, trade-window enchant bar, shopping list, prices, town filter.</li>
+      <li>Mage: portal and teleport bar, key bindings, unlock lines, restock, find-me, portal clock, bulk orders, gifts, raid supply, scroll services.</li>
+      <li>Core: sectioned Settings with search, three-screen setup, per-character setup, stations, look, action log, share a setup.</li>
+      <li>Radar and messages: own words, weak matches, saved adverts with results, market panel, quick replies, opt-in auto-answers.</li>
+      <li>Customers and money: past orders, rule tags and tag deals, blacklist popup, tooltip card, scam guards, breakdowns, session goal.</li>
+    </ul></div>
+    <div><h3>Changed since the plan</h3><ul>
+      <li>One whisper per customer per visit. Everything after is short party chat.</li>
+      <li>Thanks is a plain "thank you!" in party chat.</li>
+      <li>Nothing is said when a portal opens.</li>
+      <li>A changed destination replaces the order silently.</li>
+      <li>Money inside the addon shows with coin icons.</li>
+      <li>The Radar tab became the Desk, with short icon labels.</li>
+    </ul></div>
+    <div><h3>Waiting on you</h3><ul>
+      <li>Whether enchants are marked done after a trade, and whether the Enchanting tab and pick list look right.</li>
+      <li>Whether the one-key bar button casts and trades in the real game.</li>
+      <li>Verdict on the <a href="https://claude.ai/artifact/2avrDwzL7rwfvd9BEDpeES">window mock-ups</a>.</li>
+      <li>Domain name and licence (MIT or GPL).</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Feature catalogue</h2>
+  <p class="sub">Core is what it takes to replace both addons and add the availability board. Next is the quality-of-life layer. Later is worth having once the rest is solid.</p>
+  <div class="filters" role="group" aria-label="Filters">
+    <div class="grp"><span class="lbl">Origin</span>
+      <button class="chip" data-k="o" data-v="all" aria-pressed="true">All</button>
+      <button class="chip" data-k="o" data-v="pf" aria-pressed="false">Portal Forever</button>
+      <button class="chip" data-k="o" data-v="e4e" aria-pressed="false">Enchanting4Ever</button>
+      <button class="chip" data-k="o" data-v="new" aria-pressed="false">New</button>
+    </div>
+    <div class="grp"><span class="lbl">Build</span>
+      <button class="chip" data-k="p" data-v="all" aria-pressed="true">All</button>
+      <button class="chip" data-k="p" data-v="1" aria-pressed="false">Core</button>
+      <button class="chip" data-k="p" data-v="2" aria-pressed="false">Next</button>
+      <button class="chip" data-k="p" data-v="3" aria-pressed="false">Later</button>
+    </div>
+    <div class="grp"><span class="lbl">Status</span>
+      <button class="chip" data-k="s" data-v="all" aria-pressed="true">All</button>
+      <button class="chip" data-k="s" data-v="done" aria-pressed="false">Built</button>
+      <button class="chip" data-k="s" data-v="part" aria-pressed="false">Partly</button>
+      <button class="chip" data-k="s" data-v="todo" aria-pressed="false">Not yet</button>
+    </div>
+    <span id="count"></span>
+  </div>
+  <div class="layout">
+    <nav class="rail" id="rail" aria-label="Modules"></nav>
+    <div id="modules"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Decided</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Name</h3>
+      <p>Mage's BFF, slash command <code>/bff</code>. The family name is BFF so later editions read naturally: Crafter's BFF, Rogue's BFF, Warlock's BFF. Folders: <code>BFF</code> (core), <code>BFF_Mage</code>, <code>BFF_Enchanting</code>, <code>BFF_Professions</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Audience</h3>
+      <p>Public from day one, for any mage with any professions. Later: a profession edition for every class, then class modules such as rogue lockbox opening and warlock summons, all on the same core.</p>
+    </div>
+    <div class="card">
+      <h3>Languages</h3>
+      <p>English and French at launch: the interface, the message templates and the chat word lists. A French request such as 'cherche mage portail IF' has to be caught, so this is in the core build.</p>
+    </div>
+    <div class="card">
+      <h3>Professions tuned first</h3>
+      <p>Enchanting, then Tailoring, because your mage has both and can test them. Alchemy follows and needs a tester who has it. Every other profession works through the general engine from the start, without hand-tuned word lists.</p>
+    </div>
+    <div class="card">
+      <h3>Feedback goes to a website</h3>
+      <p>No ticket codes and no Discord. A website on the LAN party server holds feedback, guides, downloads and trade events.</p>
+    </div>
+    <div class="card rule">
+      <h3>Earning from it</h3>
+      <p>Blizzard's add-on policy, as published in 2009 and reported as still in force, says add-ons must be free, may not ask for donations in game and may not carry advertising. So the addon stays free and clean. Income comes from the website: ads, a donation link, and the author reward programmes of the addon hosts. I have not read Blizzard's current policy text; we confirm it before launch.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Mage travel spells in WoW Forever</h2>
+  <p class="sub">Researched online and consistent across five fan sites. This is the table behind the availability board.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Spell</th><th>Level</th><th>Faction</th><th>Reagent</th><th>Sellable</th></tr></thead>
+    <tbody>
+      <tr><td>Teleport: Stormwind, Ironforge</td><td class="n">20</td><td>Alliance</td><td>Rune of Teleportation</td><td>No, self only</td></tr>
+      <tr><td>Teleport: Orgrimmar, Undercity</td><td class="n">20</td><td>Horde</td><td>Rune of Teleportation</td><td>No, self only</td></tr>
+      <tr><td>Teleport: Darnassus</td><td class="n">30</td><td>Alliance</td><td>Rune of Teleportation</td><td>No, self only</td></tr>
+      <tr><td>Teleport: Thunder Bluff</td><td class="n">30</td><td>Horde</td><td>Rune of Teleportation</td><td>No, self only</td></tr>
+      <tr><td>Portal: Stormwind, Ironforge</td><td class="n">40</td><td>Alliance</td><td>Rune of Portals</td><td>Yes</td></tr>
+      <tr><td>Portal: Orgrimmar, Undercity</td><td class="n">40</td><td>Horde</td><td>Rune of Portals</td><td>Yes</td></tr>
+      <tr><td>Portal: Darnassus</td><td class="n">50</td><td>Alliance</td><td>Rune of Portals</td><td>Yes</td></tr>
+      <tr><td>Portal: Thunder Bluff</td><td class="n">50</td><td>Horde</td><td>Rune of Portals</td><td>Yes</td></tr>
+      <tr><td>Teleport: Dalaran (new in Forever)</td><td class="n">50</td><td>Unconfirmed</td><td>Rune of Teleportation</td><td>No, self only</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">There is no Portal: Dalaran, so a request for one gets the reply that no mage can open it. Sites disagree on whether Teleport: Dalaran is Alliance-only, and none knows where it is learned. Conjure Water starts at level 4 and Conjure Food at level 6; the rank-by-rank learn levels were not on any page, so the addon reads the ranks you know from the game and I fill the table from a trainer window. Training costs were not published anywhere either.</p>
+</section>
+
+<section>
+  <h2>How it is split into parts</h2>
+  <p class="sub">Built so a profession-only edition for other classes is a packaging choice, not a rewrite.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Core</h3>
+      <p>Chat radar, queue, customers, prices, messages, adverts, trade desk, ledger and the window. It knows nothing about mages or enchanting. It offers a small interface that service modules plug into.</p>
+    </div>
+    <div class="card">
+      <h3>Service modules</h3>
+      <p>Mage (portals, food and water, spell availability), Enchanting, Alchemy, and a general Professions module. Each is its own addon folder that loads only when your character can use it.</p>
+    </div>
+    <div class="card">
+      <h3>What a module supplies</h3>
+      <ul>
+        <li>Word lists for its requests</li>
+        <li>The things it can sell and whether each is available</li>
+        <li>Default prices and messages</li>
+        <li>Its steps for the one-key button</li>
+        <li>Its advert fragment and its settings page</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Editions</h3>
+      <p>The mage edition ships Core plus every module. A profession edition ships Core plus the profession modules and works for any class. Same code, same saved data.</p>
+    </div>
+    <div class="card">
+      <h3>Logic apart from game calls</h3>
+      <p>Parsing, pricing, queue order and payment checks are plain Lua with tests that run outside the game. Only a thin layer touches the WoW interface, so a client patch breaks little.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The website</h2>
+  <p class="sub">On the LAN party server, as its own small service. It replaces the ticket-code idea: people write feedback straight into a form.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Pages</h3>
+      <ul>
+        <li>Home: what the addon does, screenshots, download buttons</li>
+        <li>Guide: setup in three screens, each desk, pricing modes, slash commands</li>
+        <li>Changelog</li>
+        <li>Feedback: report a bug or ask for a feature, see what is planned and done</li>
+        <li>Trade events: fairs and meet-ups by realm, city and time</li>
+        <li>Roadmap: the editions and modules to come</li>
+        <li>In English and French</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Feedback without getting hacked</h3>
+      <ul>
+        <li>A form with fixed fields and length caps. No uploads, no accounts for visitors</li>
+        <li>A bot check on submit, and limits per address</li>
+        <li>Nothing a visitor writes appears publicly until you approve it</li>
+        <li>Submissions are stored and shown as plain text only</li>
+        <li>The addon's 'Report a problem' button shows the web address and a diagnostics block the player can paste into the form if they wish</li>
+        <li>Your moderation page sits behind a login</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Trade events</h3>
+      <ul>
+        <li>You post events; visitors can suggest one for approval</li>
+        <li>Each has a realm, faction, city, time in the visitor's time zone, and what will be on offer</li>
+        <li>Later: sellers sign up for a stall, and the addon can show the next event on its home tab</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Look</h3>
+      <p>A proper Warcraft fan site: dark stone and parchment panels, gold rules, arcane blue accents, engraved-style headings. All artwork is our own. Blizzard's logos, fonts and game art are not used, and the footer says the site is not affiliated with Blizzard.</p>
+    </div>
+    <div class="card rule">
+      <h3>Ads</h3>
+      <p>Ad slots are built into the layout from the start. Two things to settle first. Google's ad programme reviews each site and usually wants a domain you own, so a free <code>duckdns.org</code> address may be refused; a domain costs about ten euros a year. And visitors in the EU must be asked for consent before ad cookies load, so the site needs a consent banner and a privacy page.</p>
+    </div>
+    <div class="card">
+      <h3>Server care</h3>
+      <p>The box is shared with other projects. The site gets its own folder, its own nginx file and its own service, and nothing else on the server is touched. I run the server check before any deploy.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Build order</h2>
+  <p class="sub">Each step ends with something you can log in and use.</p>
+  <ol class="steps">
+    <li><h3>Skeleton and chat radar</h3><p>Core and module split, native window, first-run setup, English and French, one-key button, saved settings, the shared parser with an offline test suite, lead list, message queue. No selling yet; you watch it read your city's chat and judge the matches.</p></li>
+    <li><h3>Portal stand</h3><p>Availability board, Forever spell and reagent table, portals, water and food, the queue, pricing modes, trade fill, tips, advert, basic customer cards and ledger. This replaces Portal Forever.</p></li>
+    <li><h3>Enchant bench</h3><p>Recipe scan, request matching, orders and materials, trade bar, links, favourites, prices. This replaces Enchanting4Ever, written from scratch.</p></li>
+    <li><h3>Profession engine, tailoring, alchemy</h3><p>The enchanting flow generalised to any profession, the stock shelf, the three sale models, cooldown tracking, then tailoring and alchemy word lists.</p></li>
+    <li><h3>CRM depth</h3><p>Tags, rules for regulars and guildmates, conversation view, scam guards, batch portals, bulk orders.</p></li>
+    <li><h3>Insight</h3><p>Missed demand, demand by hour, advert results, competitor watch, more profession packs, other languages.</p></li>
+    <li><h3>Website</h3><p>Home, guide, changelog and the feedback form first, so testers have somewhere to report. Trade events and ads follow. This can run alongside steps 2 and 3.</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Still open</h2>
+  <ul class="qs">
+    <li><b>A domain for the website.</b> Needed for ads to be approved, and it reads better than a duckdns address on the addon's download page.</li>
+    <li><b>Conjure rank levels.</b> One look at your mage trainer window fills the last gap in the spell table.</li>
+    <li><b>Where the addon is published.</b> CurseForge is where WowUp finds addons; Wago and GitHub releases can be added. All need an account in your name.</li>
+    <li><b>An alchemy tester.</b> Someone with the profession, once that module is ready.</li>
+  </ul>
+</section>
+
+</div>
+<script>
+// o: pf | e4e | both | new      p: 1 core, 2 next, 3 later
+var M = [
+{ id: "shell", t: "Shell and one-key flow", d: "The frame every service desk lives in.", f: [
+  ["One window, a tab per desk", "Radar, Portals, Food and water, Enchanting, Professions, Customers, Ledger, Adverts, Settings.", "new", 1],
+  ["One-key next action", "A single bound key casts the next portal, conjures when stock is low, opens the next trade, sets your mark and removes served customers. It shows what it will do before you press.", "pf", 1],
+  ["Action bar", "Buttons for every portal (right-click casts the teleport for yourself), each conjure spell and the advert. Scale, rows, alignment, lock.", "pf", 1],
+  ["Master switch and a switch per service", "Sell portals but not water, or enchants only, without touching other settings.", "pf", 1],
+  ["Works with the window closed", "Leads, popups and auto-replies keep running; a setting turns that off.", "e4e", 1],
+  ["Pauses when you are away", "No invites or whispers while the game flags you AFK.", "pf", 1],
+  ["Hidden in combat", "Bar and window hide through the game's secure state driver.", "pf", 1],
+  ["Minimap button, addon list entry, slash commands", "Left click opens, right click opens settings.", "both", 1],
+  ["Per-character setup, account-wide memory", "Spells, recipes and stock belong to the character. Customers, blacklist and ledger are shared by all your characters.", "new", 1],
+  ["Action log", "Every invite, trade, whisper and blocked call, so a problem can be traced.", "pf", 1],
+  ["Stations", "Saved presets such as Portal stand, Enchant bench, Raid supply. A station sets which services listen, which advert is loaded and which bar buttons show.", "new", 2],
+  ["Key binding per city", "A hidden button for each portal in the game's key binding screen.", "pf", 2],
+  ["Look", "Accent colour, scale, opacity, position lock.", "e4e", 2],
+  ["English and French", "Interface, message templates and chat word lists in both. Follows the game client's language, with a manual override.", "new", 1],
+  ["What's new window", "Opens once after an update.", "e4e", 3]
+]},
+{ id: "setup", t: "Setup and settings", d: "Easy to set up, hard to get lost in. Built from the game's own frames, buttons and fonts so it looks like part of WoW.", f: [
+  ["First-run setup in three screens", "What do you sell (already ticked from your spells and professions). Your prices (one line per service). How much may the addon do on its own. Then it works.", "new", 1],
+  ["Three automation levels", "Show me only. Reply and invite for me. Also fill trades for me. One choice per service, in place of a dozen separate switches.", "new", 1],
+  ["Settings live with their desk", "The Portals tab has a gear with the portal settings and nothing else. There is no single long settings page.", "new", 1],
+  ["Short General page", "Ten options at most: sounds, alerts, language, window look.", "new", 1],
+  ["Basic first, advanced folded", "Each settings page shows the few options most people change. The rest sit under one 'More options' fold.", "new", 1],
+  ["Every option is a plain sentence", "With an example of what it changes, and a 'Back to defaults' button per page.", "new", 1],
+  ["Native WoW look", "Blizzard's own window frame, tabs, buttons, check boxes, scroll lists, fonts and textures. Closes with Esc, follows your UI scale, and has a page under Options > AddOns.", "new", 1],
+  ["Helpful empty states", "A desk with nothing to show says what to do next: 'Open your Enchanting book once so I can read it.'", "new", 1],
+  ["Only what applies to you is shown", "No Alchemy tab without alchemy. No Horde cities for an Alliance mage.", "new", 1],
+  ["Settings search", "Type a word, jump to the option.", "new", 3],
+  ["Share a setup", "Export prices, messages and options as text for a friend to import.", "new", 3]
+]},
+{ id: "avail", t: "Availability board", d: "For anything a customer could ask, the addon knows whether you can do it and, if not, why. This is the main thing both existing addons lack.", f: [
+  ["One state per spell and recipe", "Ready, learnable now at a trainer, unlocks at level N, other faction only, reagent missing, materials missing, on cooldown.", "new", 1],
+  ["Requirement table for Forever", "Level, trainer cost and reagent for every teleport, portal and conjure rank. Darnassus at 50 next to the others at 40 comes from this table. Checked against what the game reports at login.", "new", 1],
+  ["Things nobody can do", "There is no Portal: Dalaran in Forever. A request for one gets a short answer saying so.", "new", 1],
+  ["Greyed buttons that say why", "Unavailable portals stay visible and dimmed; the tooltip names the reason. Portal Forever hides them.", "new", 1],
+  ["Locked requests are still caught", "A request for a portal you cannot open is listed with its reason and can send a short reply: 'I learn Darnassus at 50. I can open Stormwind or Ironforge.'", "new", 1],
+  ["Reagent gauge", "Rune of Portals and Rune of Teleportation counts on the bar. Warns when low. At zero, portal requests are not taken and portals leave the advert.", "pf", 1],
+  ["Next unlock line", "'Portal: Darnassus in 3 levels.' 'Conjure Water rank 6 trainable now, 1g 20s.'", "new", 2],
+  ["Trainer reminder", "On level-up, lists what became learnable.", "new", 2],
+  ["Restock at the vendor", "Opening a reagent vendor buys runes up to your target count. Off by default.", "new", 2],
+  ["Customer level check", "Each conjured rank has a level requirement. The addon picks the best rank the customer can use from the level in their message or their unit, and conjures the lower rank if needed.", "pf", 2],
+  ["Recipe availability", "Known, trainable at your skill, or needs a recipe you do not have. Requests that would give you a skill point are flagged.", "new", 2],
+  ["Missed demand report", "What people asked for that you could not do, ranked by count. It tells you which portal, rank or recipe is worth getting next.", "new", 2]
+]},
+{ id: "portals", t: "Portals", d: "Portal Forever's job, rebuilt on the Forever spell table.", f: [
+  ["Request detection per city", "Alias and typo lists for each destination. Short words such as 'if' count only next to a portal word. 'From Org' is read as where they are, not where they want to go.", "pf", 1],
+  ["Asks where to", "A request with no city gets the list of cities you can open, minus the one you are standing in.", "pf", 1],
+  ["Auto-invite", "With a per-player cooldown, a 'group is full' reply, and conversion to a raid when the party fills.", "pf", 1],
+  ["Tip first or tip after", "Either the portal waits for the tip, or the one-key button offers a trade after the portal.", "pf", 1],
+  ["Party line when the portal is up", "Names the destination.", "pf", 1],
+  ["Served customers leave the group", "Removed after a delay, on your next key press.", "pf", 1],
+  ["Teleport for yourself", "Right-click on any portal button.", "pf", 1],
+  ["Find-me help", "Whispers a map pin of where you stand and wears a raid icon so customers can spot you.", "pf", 2],
+  ["Shared portals", "Several customers for the same city get one portal. The addon holds a short window, tells each of them, and counts one rune.", "new", 2],
+  ["Portal clock", "Shows the seconds left on your open portal and who in the group has not taken it. Can nudge them.", "new", 2],
+  ["Come-to-you service", "For players stuck without a hearthstone, using Scroll of Liminal Passage.", "pf", 3],
+  ["Lockbox opening", "With Scroll of Khadgar's Unlocking, through the trade window's seventh slot.", "pf", 3]
+]},
+{ id: "food", t: "Food and water", d: "Conjuring, stock and hand-over. Forever has separate water and food with ranks, which the retail Portal Forever build dropped.", f: [
+  ["Water and food as separate products", "Each with its ranks, read from the spells you know.", "pf", 1],
+  ["Keep N stacks ready", "The one-key button conjures when you hold fewer than your target.", "pf", 1],
+  ["Amount parsing", "'2 stacks', '40 water', '3x food'. A level phrase such as 'lvl 45' is not read as an amount.", "pf", 1],
+  ["Trade fill", "Puts the requested stacks in the trade window when it opens.", "pf", 1],
+  ["Gift for a big tip", "A tip over your threshold gets extra stacks in the same trade.", "pf", 2],
+  ["Bulk orders", "An order larger than the six trade slots is tracked across several trades with a running count.", "new", 2],
+  ["Conjure planner", "For an order: casts needed, mana needed, free bag slots. Says when to drink.", "new", 2],
+  ["Raid supply mode", "Free for guild or raid members, with a per-person allowance so one player cannot empty you.", "new", 3],
+  ["Logout warning", "Reminds you that conjured stock will not survive a long logout.", "new", 3]
+]},
+{ id: "ench", t: "Enchanting", d: "Everything Enchanting4Ever does, written fresh, on the shared radar, customer and ledger systems.", f: [
+  ["Recipe scan", "Reads your Enchanting book when it opens and keeps it per character, so matching works with the book closed.", "e4e", 1],
+  ["Request matching", "By slot, stat, number and tier. Handles typos, 'OH' as off-hand, 'gr' as greater, linked enchants and linked formulas as exact matches.", "e4e", 1],
+  ["Orders", "Several enchants per customer, with quantities and done marks. A cast in the trade window marks itself done.", "e4e", 1],
+  ["Material maths", "Needed, received in trades, still missing. 'Ask for mats' whispers the order and only what is still short.", "e4e", 1],
+  ["Partial answers", "'I can do the bracer, not the cloak.'", "e4e", 1],
+  ["Fast-enchant bar on the trade window", "When the customer places an item in the seventh slot: what they ordered first, then what you have materials for, then the rest for that slot.", "e4e", 1],
+  ["Recipe and book links", "To a whisper or any channel.", "e4e", 1],
+  ["Favourites", "Starred enchants drive the advert and can limit auto-invite.", "e4e", 1],
+  ["Material prices", "From Auctionator. Cost per enchant and per order.", "e4e", 2],
+  ["Shopping list", "Enchants you want materials for, with an auction house search.", "e4e", 2],
+  ["Town filter", "No auto-invite when the message names a town you are not in.", "e4e", 2],
+  ["Right-click player menu", "Start order, invite, send book, ignore, on any player name.", "e4e", 2],
+  ["Mats-on-hand flag", "Enchants you can cast right now from your bags are marked in the list and can be the only ones advertised.", "new", 2],
+  ["Enchant your own gear", "From the shopping list.", "e4e", 3]
+]},
+{ id: "prof", t: "Professions and alchemy", d: "The enchanting flow made general. Any profession the character has gets scanning, matching, orders and links. Alchemy is the first one tuned by hand.", f: [
+  ["One engine for every profession", "Scans whichever profession window you open through the same game interface Enchanting uses. A new profession needs a word list, not new code.", "new", 1],
+  ["Three ways to sell", "Customer brings materials and pays a fee. You supply materials and charge cost plus margin. You sell finished items from stock.", "new", 1],
+  ["Alchemy matching", "Potions, elixirs, flasks and transmutes by name, nickname and effect: 'fire prot', 'mongoose', 'free action'.", "new", 2],
+  ["Stock shelf", "Finished goods in your bags with counts and prices. A sale fills the trade window from the shelf and lowers the count.", "new", 2],
+  ["Cooldown tracker", "Transmutes and other cooldown crafts, per character. Can add 'transmute ready' to the advert.", "new", 2],
+  ["Craft queue", "Orders from several customers in one list. Craft N with a materials check before you start.", "new", 2],
+  ["Trade check", "Compares what the customer put in the window with what the order needs.", "new", 2],
+  ["Profit per craft", "Sale price against material cost from Auctionator. Ranks your recipes by margin.", "new", 3],
+  ["Batch orders", "Raid consumable orders with a deposit, a due time and a pickup whisper.", "new", 3],
+  ["Tailoring matching", "Bags, cloth armour and cooldown cloth by name and nickname. Tuned second, after Enchanting.", "new", 2],
+  ["More profession packs", "Word lists for Blacksmithing, Leatherworking, Engineering and Cooking.", "new", 3],
+  ["Alt catalogue", "Recipes your other characters know. 'My alt makes that, two minutes.'", "new", 3]
+]},
+{ id: "radar", t: "Chat radar", d: "One parser for every service. It catches the request, works out what is being asked, and checks it against what you have.", f: [
+  ["One parser, many intents", "Portal, water, food, enchant, potion, craft, lockbox, a price question, 'inv', thanks.", "new", 1],
+  ["Channels", "Trade, General, service and world channels, say, yell, whisper, party. Each with its own switch. Public chat only in cities, if you want.", "both", 1],
+  ["Not-a-request filter", "Drops sale adverts, group searches, recruiting and long lines.", "pf", 1],
+  ["Trigger and ignore words", "Your own words, in any alphabet.", "e4e", 1],
+  ["Verdict per lead", "Can do now, can do with their materials, out of stock, locked with a reason, not understood.", "new", 1],
+  ["One ticket for a mixed request", "'Port to IF, 2 water and bracer str' becomes one customer with three lines.", "new", 1],
+  ["Repeat handling", "A player repeating the same line updates their lead and is not invited twice.", "pf", 1],
+  ["Alerts", "Popup with Invite, Message, Ignore. Sound with a volume slider. Large on-screen text.", "both", 1],
+  ["Lead lifetime", "Old leads fade after a set time.", "e4e", 1],
+  ["Test bench", "Type a line and see how it is read. The parser is plain Lua with a test file that runs outside the game.", "pf", 1],
+  ["Confidence", "A weak match is shown but triggers no invite or whisper.", "new", 2],
+  ["Already served", "'Thx, got one' from the same player closes the lead.", "new", 3],
+  ["Competitor watch", "Other sellers' adverts, their prices, how many are active.", "new", 3],
+  ["Demand by hour", "Requests per hour, by service and city.", "new", 3]
+]},
+{ id: "queue", t: "Queue and priority", d: "Several customers at once, each at their own stage, and control over who goes first.", f: [
+  ["Many open tickets", "Each customer has a stage: on the way, waiting for their materials, ready for you, in progress, waiting for payment, done.", "both", 1],
+  ["Nobody blocks the line", "The one-key button always picks a ticket that is ready. A customer who is still running to you or fetching materials is skipped until they are ready.", "new", 1],
+  ["Serve next and Hold", "One click moves a customer to the front. Another parks them without losing their order.", "new", 1],
+  ["Drag to reorder", "The queue list can be rearranged by hand at any time.", "new", 1],
+  ["Sensible order inside a ticket", "For a mixed request the portal comes last, because the customer leaves through it.", "new", 1],
+  ["Quick jobs first", "Optional. A ten-second portal goes ahead of a six-enchant order.", "new", 2],
+  ["Priority by tag", "Regulars, guildmates or customers who already paid can go ahead. You choose which tags count.", "new", 2],
+  ["Longest-wait guard", "No one is passed over for more than a set number of minutes.", "new", 2],
+  ["Queue position messages", "'You are third, about a minute.' Sent when the wait is real, and again if they are moved.", "new", 2],
+  ["No-show timeout", "A customer who has not arrived after a few minutes is parked and told so.", "new", 2],
+  ["Group room", "Tracks free party slots, converts to a raid when needed, and invites the next person when a slot opens.", "pf", 1]
+]},
+{ id: "msg", t: "Messages", d: "Everything the addon says for you.", f: [
+  ["Templates with tokens", "A text for each event, with fields such as name, city, service, price, materials, tip. Each shows a live example while you edit.", "both", 1],
+  ["Send queue", "Whispers go out spaced apart so a busy minute does not trip the game's flood limit.", "pf", 1],
+  ["Long message splitting", "Never cuts a link in half.", "e4e", 1],
+  ["Price answer", "A whisper that only asks the price gets the price.", "pf", 1],
+  ["Thanks with the amount", "After a tip or payment.", "both", 1],
+  ["Automatic whispers can be off", "Per event or all at once.", "both", 1],
+  ["More auto-answers", "'What do you sell', 'where are you', 'can you do X'.", "new", 2],
+  ["Conversation window per customer", "Each customer's whispers in both directions in a small window of their own, opened from their Desk row or card, with a box to answer. Asked for on 7 Dec.", "new", 1],
+  ["Quick replies", "Buttons for the lines you type most.", "new", 2],
+  ["Busy replies", "'Finishing an order, two minutes.'", "new", 2],
+  ["Whisper tab cleanup", "Closes quiet whisper tabs while you sell.", "pf", 3],
+  ["Reply in the customer's language", "A French request gets the French template, an English one the English.", "new", 2],
+  ["Ready notices", "'Your potions are done.' 'Transmute is off cooldown.'", "new", 3]
+]},
+{ id: "ads", t: "Adverts", d: "Sent by your click, since the client requires it. The addon writes the text and tells you when.", f: [
+  ["Advert from what is true now", "Portals you know, runes left, water and food rank, favourite enchants, potions on the shelf, transmute ready. One line for all services or one per service.", "new", 1],
+  ["Fits 255 characters", "Live count. Links stay whole; the text shortens when it would not fit.", "pf", 1],
+  ["Clickable links", "Portal spells, recipes, your profession book.", "both", 1],
+  ["One click, with a timer", "The button counts down to the next advert and blocks an accidental double post.", "pf", 1],
+  ["Channel choice", "Any channel you are in, say or yell.", "pf", 1],
+  ["Out of stock leaves the advert", "No runes, no portals in the text.", "pf", 1],
+  ["Saved adverts and rotation", "Several texts per station, sent in turn.", "new", 2],
+  ["Advert results", "Leads in the minutes after each advert, by text and channel.", "new", 3]
+]},
+{ id: "crm", t: "Customers", d: "The CRM. Both existing addons forget a customer the moment the job ends.", f: [
+  ["Customer card", "Every visit, what they bought, what they paid, total and average, first and last seen, your notes.", "new", 1],
+  ["Tickets", "Open, served, paid, unpaid, across all services.", "both", 1],
+  ["Blacklist", "Someone who takes a service and leaves without paying can be blacklisted from a popup. A later payment clears it.", "pf", 1],
+  ["Ignore list", "Players whose requests you never want to see.", "both", 1],
+  ["Forever names", "Handles the 'First Surname' name form the Forever client uses.", "pf", 1],
+  ["Tags", "Regular, big tipper, guildmate, friend, slow payer. Some set by rule, some by hand.", "new", 2],
+  ["Returning customers", "Greeted by name. 'Stormwind again?' when they always ask for the same thing.", "new", 2],
+  ["Rules by tag", "Regulars skip the queue. Guildmates pay nothing. Big tippers get the gift.", "new", 2],
+  ["Card in the tooltip", "Hover a player anywhere to see visits and total paid.", "new", 2],
+  ["Search and sort", "By name, last visit, total paid.", "new", 2],
+  ["Notes and debts", "'Owes 2g.' Shown the next time they whisper.", "new", 2],
+  ["Export and import", "As text you can copy.", "new", 3]
+]},
+{ id: "trade", t: "Trade desk", d: "What happens while a trade window is open.", f: [
+  ["Trade snapshot", "Records what each side offered, counted only when the trade completes.", "both", 1],
+  ["Payment goes to the right ticket", "Split by service when one trade covers several.", "both", 1],
+  ["Unpaid detection", "A customer who got something and left the group without paying is reported.", "pf", 1],
+  ["Scam guards", "Warns when the gold offered drops before you accept, when the materials are the wrong item or count, or when the trade partner has no ticket.", "new", 2],
+  ["Range hint", "Shows when the next customer is close enough to trade.", "pf", 2],
+  ["One trade for a mixed ticket", "Water in the slots, their item in the seventh slot for the enchant, payment on their side.", "new", 2]
+]},
+{ id: "pricing", t: "Prices", d: "Not everything has a fixed price. Each service gets a pricing mode, and the addon words it, quotes it and checks payment accordingly.", f: [
+  ["Pricing mode per service", "Free. Tips only. Fixed price. Fixed price plus optional tip. Their materials plus tip. Their materials plus fee. My materials at cost plus fee.", "new", 1],
+  ["Your two cases as presets", "Portals: 20 silver plus a tip if they want. Enchants: their materials, tips only.", "new", 1],
+  ["Optional tip is never chased", "A tip is whatever arrives above the required part. The addon thanks for it and never asks for it.", "new", 1],
+  ["Payment check follows the mode", "Fixed part met: paid. Below it: flagged as short. On tips-only services nobody is marked unpaid or offered for the blacklist.", "new", 1],
+  ["Price wording written for you", "'20s + tip if you like.' 'Your mats, tips welcome.' Used in replies, quotes and the advert. You can edit the phrase.", "new", 1],
+  ["Pay first or pay after", "Per service.", "pf", 1],
+  ["One quote for a mixed ticket", "Portal, two stacks of water and an enchant add up to one line the customer can read.", "new", 1],
+  ["Overrides", "A different price for one city, one water rank, one enchant or one potion.", "new", 2],
+  ["Two offers at once", "'Your mats: tip. My mats: 4g 50s.' The second is worked out from current material prices.", "new", 2],
+  ["Prices by tag", "Free for guildmates, a discount for regulars.", "new", 2],
+  ["Price memory", "A quote given to a customer stays fixed for that ticket even if you change the price list.", "new", 2]
+]},
+{ id: "ledger", t: "Ledger", d: "Where the gold came from.", f: [
+  ["Income log", "Every payment with customer and service. Entries can be edited or removed.", "e4e", 1],
+  ["Gold per hour", "For the session, with all-time totals.", "e4e", 1],
+  ["Per-day history", "Portals, stacks, crafts, customers and gold for each day.", "pf", 1],
+  ["Costs", "Runes bought and materials you supplied are taken off to show net income.", "e4e", 2],
+  ["Breakdowns", "By service, city and hour.", "new", 2],
+  ["Session goal", "A target with a progress bar.", "new", 3]
+]}
+];
+
+var ST = {"One window, a tab per desk": ["done", ""], "One-key next action": ["done", "The small movable bar. Raid mark is not set."], "Master switch and a switch per service": ["done", "Shop open/closed button and ON/OFF tiles on the Desk."], "Works with the window closed": ["done", ""], "Minimap button, addon list entry, slash commands": ["done", "Minimap button with a count of people waiting; can be switched off."], "Per-character setup, account-wide memory": ["done", ""], "English and French": ["part", "Both languages, with a manual override. Key-binding names and a few texts follow the game's language; a change needs /reload."], "First-run setup in three screens": ["done", ""], "Three automation levels": ["done", ""], "Short General page": ["done", ""], "Every option is a plain sentence": ["done", ""], "Native WoW look": ["done", "Blizzard frame, tabs, buttons, check boxes; resizable; coin icons for money."], "Helpful empty states": ["done", ""], "Only what applies to you is shown": ["done", ""], "One state per spell and recipe": ["done", "Portals, teleports and conjures. Recipes come with Enchanting."], "Requirement table for Forever": ["done", "Mage guide tab: every conjure rank with learn and use levels, mana gems, collectibles, each with its Wowhead link. Trainer costs for Forever were not found."], "Things nobody can do": ["done", ""], "Greyed buttons that say why": ["done", "On the Mage tab."], "Locked requests are still caught": ["done", "Listed with the reason; a whispered one gets a single short answer."], "Request detection per city": ["done", ""], "Asks where to": ["done", "In the invite whisper, or in party chat once they joined."], "Auto-invite": ["part", "Cooldown, 'group is full' reply, optional raid conversion. Raid conversion untested."], "Tip first or tip after": ["done", ""], "Party line when the portal is up": ["drop", "Removed at your request: nothing is said when a portal opens."], "Served customers leave the group": ["done", ""], "Water and food as separate products": ["done", ""], "Keep N stacks ready": ["done", "Adjustable 0 to 6 on the Mage tab."], "Amount parsing": ["done", ""], "Trade fill": ["done", "Passes the simulation; not confirmed in the real game."], "One parser, many intents": ["done", ""], "Channels": ["done", "Six switches in Settings."], "Not-a-request filter": ["done", ""], "Verdict per lead": ["done", ""], "One ticket for a mixed request": ["done", ""], "Repeat handling": ["done", "A changed destination replaces the old one and sends nothing."], "Alerts": ["done", "Sound, plus a pop-up with Invite / Chat / Dismiss when the window is closed."], "Lead lifetime": ["done", "Ten minutes."], "Test bench": ["done", "/bff test, 86 parser tests, 192 enchanting tests and a simulated selling session in both languages."], "Many open tickets": ["done", ""], "Nobody blocks the line": ["done", ""], "Serve next and Hold": ["done", ""], "Sensible order inside a ticket": ["done", ""], "Quick jobs first": ["done", ""], "Priority by tag": ["done", "Customers tagged Regular are served first."], "Longest-wait guard": ["done", ""], "Group room": ["part", "Free slots tracked, next customer invited when a slot opens, optional raid conversion. Untested in a real full group."], "Templates with tokens": ["done", "Messages tab. No live example while editing."], "Send queue": ["done", ""], "Price answer": ["done", "At most one per player every two minutes."], "Thanks with the amount": ["done", "Changed at your request: a plain 'thank you!' in party chat, no amount, no whisper."], "Automatic whispers can be off": ["done", "A tick box per message on the Messages tab."], "Reply in the customer's language": ["done", ""], "Advert from what is true now": ["done", "Portals, water and food."], "Fits 255 characters": ["done", ""], "One click, with a timer": ["done", "30-second guard and minutes since the last advert."], "Channel choice": ["done", "Trade, General, Say or Yell."], "Out of stock leaves the advert": ["done", ""], "Customer card": ["done", "Card with stats, tags, note, payment history, block and delete; created at first contact."], "Tickets": ["done", ""], "Ignore list": ["done", "Blocked filter on the Customers tab, with Unblock."], "Forever names": ["done", ""], "Notes and debts": ["done", "Note on the card; 'left owing' recorded."], "Trade snapshot": ["done", ""], "Payment goes to the right ticket": ["done", ""], "Unpaid detection": ["done", ""], "Pricing mode per service": ["done", "Free, tips, fixed, fixed + optional tip, customer's mats + tip or fee. 'My mats' cannot be costed yet."], "Your two cases as presets": ["done", "Portals 20s + tip; enchants default to customer's mats + tips."], "Optional tip is never chased": ["done", ""], "Payment check follows the mode": ["done", ""], "Price wording written for you": ["part", "Written for you and previewed. Your own wording is stored and used, but Settings has no box to type it yet."], "Pay first or pay after": ["done", ""], "One quote for a mixed ticket": ["done", ""], "Income log": ["done", "Earnings tab; right-click twice removes a payment."], "Gold per hour": ["done", "On the Earnings tab."], "Per-day history": ["part", "A list of the last 30 days with a bar per day."], "Action bar": ["done", ""], "Pauses when you are away": ["done", ""], "Hidden in combat": ["part", "The main window can hide in combat (option). The bars stay, so you can still cast."], "Action log": ["done", ""], "Stations": ["done", ""], "Key binding per city": ["done", ""], "Look": ["done", ""], "What's new window": ["done", ""], "Settings live with their desk": ["part", "Enchanting, Professions and Mage have their settings on their own tab, and a gear helper exists. Gears are not yet placed on every core tab."], "Basic first, advanced folded": ["done", ""], "Settings search": ["done", ""], "Share a setup": ["done", ""], "Reagent gauge": ["done", ""], "Next unlock line": ["done", ""], "Trainer reminder": ["done", ""], "Restock at the vendor": ["done", ""], "Customer level check": ["done", ""], "Recipe availability": ["part", "Known and not-yet-learned recipes are told apart. Requests that would give a skill point are not flagged."], "Missed demand report": ["done", ""], "Teleport for yourself": ["done", ""], "Find-me help": ["part", "Raid icon and a place line; the map pin is used only if the client supports the link."], "Shared portals": ["done", ""], "Portal clock": ["done", ""], "Come-to-you service": ["part", "Scroll of Liminal Passage teleports YOU to a party member when both are resting; built as 'come to you', not a summon. One source only for what the scroll does."], "Lockbox opening": ["part", "Built on Khadgar's Unlocking (lock difficulty 125 or lower). Scroll behaviour comes from one guide; untested."], "Gift for a big tip": ["part", "Same trade only at the highest automation level; otherwise the next trade."], "Bulk orders": ["done", ""], "Conjure planner": ["done", ""], "Raid supply mode": ["part", "A member is recognised once in your group, so the first whisper still quotes the normal price."], "Logout warning": ["done", ""], "Recipe scan": ["done", ""], "Request matching": ["done", ""], "Orders": ["done", ""], "Material maths": ["done", ""], "Partial answers": ["done", ""], "Fast-enchant bar on the trade window": ["part", "Built beside the trade window. Which cast method this client accepts is unknown until tried."], "Recipe and book links": ["done", ""], "Favourites": ["done", ""], "Material prices": ["part", "Typed prices work. Auctionator's API name could not be confirmed online; the calls are guarded."], "Shopping list": ["done", ""], "Town filter": ["done", ""], "Right-click player menu": ["part", "Built on the modern Menu API with a fallback; menu tags are from memory."], "Mats-on-hand flag": ["done", ""], "Enchant your own gear": ["done", ""], "One engine for every profession": ["done", ""], "Three ways to sell": ["done", ""], "Alchemy matching": ["part", "Nicknames and effects, EN and FR. Pack IDs are from memory; the scanned book comes first."], "Stock shelf": ["done", ""], "Cooldown tracker": ["done", ""], "Craft queue": ["part", "Crafting needs the profession window open; the button opens it or tells you to."], "Trade check": ["done", ""], "Profit per craft": ["part", "Works from typed prices; Auctionator unconfirmed."], "Batch orders": ["done", ""], "Tailoring matching": ["part", "Bags, cloth armour, mooncloth. Pack IDs are from memory; the scanned book comes first."], "More profession packs": ["part", "Word lists for Blacksmithing, Leatherworking, Engineering, Cooking. Item IDs are original-game IDs from memory; names from your scanned book are used first."], "Alt catalogue": ["done", ""], "Trigger and ignore words": ["done", ""], "Confidence": ["done", ""], "Already served": ["done", ""], "Competitor watch": ["part", "Shown on the Adverts tab and Market panel; keyword-based."], "Demand by hour": ["done", ""], "Drag to reorder": ["done", ""], "Queue position messages": ["done", ""], "No-show timeout": ["done", ""], "Long message splitting": ["done", ""], "More auto-answers": ["done", ""], "Conversation window per customer": ["done", ""], "Quick replies": ["part", "Six editable buttons per language; they do not learn from what you type."], "Busy replies": ["done", ""], "Whisper tab cleanup": ["part", "Opt-in. Relies on chat-frame internals not confirmed for this client."], "Ready notices": ["done", ""], "Clickable links": ["part", "Portal spell links and starred enchants as links in adverts. Whether the server accepts them in public channels is untested."], "Saved adverts and rotation": ["done", ""], "Advert results": ["done", ""], "Blacklist": ["done", ""], "Tags": ["done", ""], "Returning customers": ["done", ""], "Rules by tag": ["done", ""], "Card in the tooltip": ["done", ""], "Search and sort": ["done", ""], "Export and import": ["done", ""], "Scam guards": ["done", ""], "Range hint": ["done", ""], "One trade for a mixed ticket": ["done", ""], "Overrides": ["done", ""], "Two offers at once": ["part", "Opt-in; needs a known material cost (typed or Auctionator)."], "Prices by tag": ["done", ""], "Price memory": ["done", ""], "Costs": ["part", "Runes at 20s each (Classic price) and own-mats enchants when prices are known."], "Breakdowns": ["done", ""], "Session goal": ["done", ""]};
+var STN = { done: "Built", part: "Partly", todo: "Not yet", drop: "Dropped" };
+function st(f) { return (ST[f[0]] || ["todo", ""]); }
+var ORIGIN = { pf: ["Portal Forever", "s-pf"], e4e: ["Enchanting4Ever", "s-e4e"], "new": ["New", "s-new"] };
+var PHASE = { 1: "Core", 2: "Next", 3: "Later" };
+var state = { o: "all", p: "all", s: "all" };
+
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function matches(f) {
+  var o = f[2], okO = state.o === "all" || o === state.o || (o === "both" && state.o !== "new");
+  return okO && (state.p === "all" || String(f[3]) === state.p) && (state.s === "all" || st(f)[0] === state.s);
+}
+function render() {
+  var host = document.getElementById("modules"), rail = document.getElementById("rail"), shown = 0, total = 0;
+  host.textContent = ""; rail.textContent = "";
+  M.forEach(function (m) {
+    var list = m.f.filter(matches); total += m.f.length; shown += list.length;
+    var a = el("a", null, m.t); a.href = "#" + m.id; a.appendChild(el("span", null, String(list.length))); rail.appendChild(a);
+    var sec = el("div", "module"); sec.id = m.id;
+    sec.appendChild(el("h2", null, m.t)); sec.appendChild(el("p", null, m.d));
+    var rows = el("div", "rows");
+    if (!list.length) rows.appendChild(el("div", "empty", "Nothing in this module matches the filters."));
+    list.forEach(function (f) {
+      var r = el("div", "row"); r.appendChild(el("h3", null, f[0]));
+      var stp = el("div", "stamps");
+      (f[2] === "both" ? ["pf", "e4e"] : [f[2]]).forEach(function (k) { stp.appendChild(el("span", "stamp " + ORIGIN[k][1], ORIGIN[k][0])); });
+      stp.appendChild(el("span", "stamp s-ph" + (f[3] === 1 ? " core" : ""), PHASE[f[3]]));
+      var z = st(f); stp.appendChild(el("span", "stamp s-st s-" + z[0], STN[z[0]]));
+      r.appendChild(stp); r.appendChild(el("p", null, f[1]));
+      if (z[1]) r.appendChild(el("p", "note", z[1]));
+      rows.appendChild(r);
+    });
+    sec.appendChild(rows); host.appendChild(sec);
+  });
+  document.getElementById("count").textContent = shown + " of " + total + " features";
+}
+function tally() {
+  var n = { all: 0, pf: 0, e4e: 0, "new": 0, core: 0 };
+  M.forEach(function (m) { m.f.forEach(function (f) {
+    n.all++; if (f[3] === 1) n.core++;
+    if (f[2] === "both") { n.pf++; n.e4e++; } else n[f[2]]++;
+  }); });
+  var host = document.getElementById("tally");
+  [[n.all, "features in " + M.length + " modules"], [n.core, "in the core build"], [n["new"], "in neither addon today"], [n.pf, "from Portal Forever"], [n.e4e, "from Enchanting4Ever"]]
+    .forEach(function (t) { var d = el("div"); d.appendChild(el("b", null, String(t[0]))); d.appendChild(el("span", null, t[1])); host.appendChild(d); });
+}
+document.querySelectorAll("button.chip").forEach(function (b) {
+  b.addEventListener("click", function () {
+    state[b.dataset.k] = b.dataset.v;
+    document.querySelectorAll('button.chip[data-k="' + b.dataset.k + '"]').forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    render();
+  });
+});
+function progress() {
+  var n = { done: 0, part: 0, todo: 0, drop: 0 }, core = { done: 0, part: 0, todo: 0, drop: 0 }, total = 0;
+  M.forEach(function (m) { m.f.forEach(function (f) { var k = st(f)[0]; n[k]++; total++; if (f[3] === 1) core[k]++; }); });
+  var bar = document.getElementById("bar"), col = { done: "#1c7c4a", part: "#a26a00", drop: "#b3401f" };
+  ["done", "part", "drop"].forEach(function (k) { var i = document.createElement("i"); i.style.width = (100 * n[k] / total) + "%"; i.style.background = col[k]; bar.appendChild(i); });
+  var lg = document.getElementById("legend"), coreAll = core.done + core.part + core.todo + core.drop;
+  [[n.done, "built"], [n.part, "partly built"], [n.todo, "not started"], [n.drop, "dropped"], [core.done + " of " + coreAll, "core features built, " + core.part + " more partly"]]
+    .forEach(function (t) { var d = el("span"); d.appendChild(el("b", null, String(t[0]))); d.appendChild(document.createTextNode(" " + t[1])); lg.appendChild(d); });
+}
+tally(); progress(); render();
+</script>
+</body>
+</html>

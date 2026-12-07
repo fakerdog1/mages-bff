@@ -1,0 +1,56 @@
+-- The words every service shares, English and French. Written in plain a-z: the text is folded first (Text.lua),
+-- so "quelqu'un" is "quelqu un" and "achète" is "achete" here.
+local ADDON, ns = ...
+local P = ns.Parser
+
+-- Someone is asking.
+P.AddWords("ask", { "wtb", "lf", "lfg", "need", "needs", "needed", "buy", "buying", "any", "anyone", "anybody", "someone",
+	"somebody", "pls", "plz", "please", "pliz", "can", "could", "looking", "want", "wanna", "who", "where" })
+P.AddWords("ask", { "cherche", "recherche", "ch", "rech", "besoin", "qqn", "qqun", "quelqu un", "quelqun", "svp", "stp",
+	"veux", "voudrais", "voudrait", "achete", "achat", "dispo", "qui", "peut", "peux", "pourrait", "pourrais" })
+
+-- A sale advert or a group search: the line is not a request for us.
+P.AddWords("reject", { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank",
+	"healer", "healers", "heals", "dps", "guild", "recruit", "recruiting", "whisper", "tips" })
+P.AddWords("reject", { "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde", "soigneur", "heal",
+	"pourboire", "pourboires", "mp moi", "chuchotez" })
+
+P.AddWords("invite", { "inv", "invite", "invit", "inva", "invi", "inve", "invte" })
+P.AddWords("invite", { "groupe moi", "groupez moi", "invitation" })
+
+P.AddWords("price", { "how much", "how many gold", "price", "prices", "cost", "costs", "fee", "charge" })
+P.AddWords("price", { "combien", "prix", "tarif", "tarifs", "cout", "coute" })
+P.AddWords("priceHint", { "free", "tip", "tips", "gold", "silver", "gratuit", "gratis", "pourboire", "po", "pa" })
+
+P.AddWords("thanks", { "thanks", "thank you", "thx", "ty", "tyvm", "cheers", "merci", "mrc", "mci" })
+
+P.AddWords("level", { "lvl", "level", "lv", "niveau", "niv" })
+
+-- Words that say the line is French (the reply templates follow the customer's language).
+P.AddFrenchHints({ "cherche", "recherche", "besoin", "qqn", "quelqu un", "svp", "stp", "veux", "voudrais", "achete",
+	"combien", "prix", "merci", "pour", "vers", "je", "suis", "une", "des", "bonjour", "salut", "bjr", "slt", "niveau",
+	"gratuit", "pourboire" })
+
+P.AddFrenchHints({ "tu", "vous", "quoi", "t es", "c est", "j ai", "etes", "peux", "portail", "ou es" })
+
+-- They are served already (said by someone who has a request with us): the request is dropped, nothing is said.
+P.AddWords("cancel", { "nvm", "nevermind", "never mind", "got one", "got it already", "found one", "found a mage",
+	"found someone", "all good", "no need", "not needed", "no longer need", "dont need", "don t need", "im good", "i m good",
+	"all set", "sorted", "cancel", "no thanks", "no thx", "already got" })
+P.AddWords("cancel", { "plus besoin", "pas besoin", "j ai trouve", "jai trouve", "c est bon", "cest bon", "c bon",
+	"laisse tomber", "annule", "annuler", "non merci", "deja trouve", "trouve merci", "tout bon", "c est regle" })
+
+-- Questions a customer whispers to a seller.
+P.AddWords("askSell", { "what do you sell", "what do u sell", "what are you selling", "what are u selling", "what you sell",
+	"what u sell", "what do you have", "what do u have", "what do you offer", "what do u offer", "what can you do",
+	"what can u do", "what services" })
+P.AddWords("askSell", { "tu vends quoi", "vous vendez quoi", "que vends tu", "que vendez vous", "qu est ce que tu vends",
+	"tu proposes quoi", "vous proposez quoi", "tu fais quoi", "vous faites quoi", "quels services" })
+P.AddWords("askWhere", { "where are you", "where are u", "where r u", "where r you", "where u at", "where you at",
+	"wher are you", "where u", "your location" })
+P.AddWords("askWhere", { "ou es tu", "tu es ou", "t es ou", "tes ou", "t ou", "vous etes ou", "ou etes vous", "t es a quel endroit",
+	"tu te trouves ou" })
+P.AddWords("askCan", { "can you", "can u", "could you", "could u", "do you have", "do u have", "do you do", "do u do",
+	"are you able", "you can" })
+P.AddWords("askCan", { "tu peux", "peux tu", "vous pouvez", "pouvez vous", "tu pourrais", "pourrais tu", "tu as", "as tu",
+	"tu fais", "vous faites", "vous avez" })
