@@ -708,8 +708,17 @@ A.Simple().split = nil
 db.ad.seeded = nil
 BFF.ToggleWindow() BFF.UI.ShowPage("adverts") BFF.UI.Refresh()
 check("the list starts with the standard advert, ready to edit", #A.List(), 1)
-A.Add("{offer} - /w me", "trade")
+local AB = BFF.AdBuilder
+check("the builder writes the words from the choices", AB.Compose({ open = "WTS", close = "/w me", book = true }), "WTS {offer} - {book} - /w me")
+check("an advert of links only", AB.Compose({ open = "Selling", noOffer = true, items = { "[Sword]" }, close = "PST" }), "Selling [Sword] - PST")
+local second = AB.New({ open = "Selling", close = "PST", items = {} })
+check("a second advert", second ~= nil and second.text, "Selling {offer} - PST")
 check("several adverts take turns", #A.Ready(), 2)
+AB.page.sel = 2
+check("an item is added to the advert being built", AB.AddItem("[Thorium Sword]") and second.text, "Selling {offer} - [Thorium Sword] - PST")
+A.SetOn(2, false)
+check("a resting advert is not sent", #A.Ready(), 1)
+A.SetOn(2, true)
 local firstTurn = A.Text()
 db.ad.turn = 2
 check("the second one reads differently", A.Text() ~= firstTurn, true)
