@@ -1131,6 +1131,12 @@ BFF.RegisterModule({
 		return out
 	end,
 	offer = offer,
+	adItems = function()
+		local g = { title = L["Enchanting"], items = {} }
+		for _, r in ipairs(E.known()) do g.items[#g.items + 1] = { name = r.name, link = function() return recipeLink(r.id) or ("[" .. r.name .. "]") end } end
+		table.sort(g.items, function(a, b) return tostring(a.name) < tostring(b.name) end)
+		return #g.items > 0 and { g } or {}
+	end,
 	tokens = function(lang, t)
 		local l = t and enchantLines(t)[1]
 		-- {featured}: the starred enchants as chat links, as many as fit in a line

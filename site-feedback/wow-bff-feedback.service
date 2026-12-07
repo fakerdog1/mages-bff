@@ -1,0 +1,27 @@
+# /etc/systemd/system/wow-bff-feedback.service: the feedback form of wow-bff.com.
+# Optional settings in /opt/wow-bff-feedback/.env (DISCORD_WEBHOOK=https://discord.com/api/webhooks/...).
+[Unit]
+Description=wow-bff.com feedback form
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wowbff
+Group=wowbff
+WorkingDirectory=/opt/wow-bff-feedback
+Environment=PORT=8094
+Environment=DATA_DIR=/var/lib/wow-bff-feedback
+EnvironmentFile=-/opt/wow-bff-feedback/.env
+ExecStart=/usr/bin/node /opt/wow-bff-feedback/server.js
+Restart=on-failure
+RestartSec=5
+MemoryMax=128M
+ProtectSystem=strict
+ReadWritePaths=/var/lib/wow-bff-feedback
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

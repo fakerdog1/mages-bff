@@ -63,11 +63,22 @@
 </section>
 
 <section aria-labelledby="contact">
-  <h2 id="contact">Where to send it</h2>
+  <h2 id="contact">Send it here</h2>
   <!-- FEEDBACK-CONTACT -->
-  <div class="placeholder" id="feedback-contact">
-    <p><strong>There is no contact channel yet.</strong> A way to send reports will be added to this page. Until then, please keep your notes, the error text and the log lines so you can send them once it is available.</p>
-  </div>
+  <p>Write it below and press Send. It goes straight to the people who build the addon. No account needed.</p>
+  <form class="form card" id="feedback-form" method="post" action="/feedback/send" accept-charset="utf-8">
+    <input type="hidden" name="lang" value="en">
+    <div class="row">
+      <label for="fb-kind">What is it?<select id="fb-kind" name="kind"><option value="bug">Something is broken</option><option value="idea">An idea or a request</option><option value="other">Something else</option></select></label>
+      <label for="fb-version">Addon version<input id="fb-version" name="version" type="text" value="0.3.0" maxlength="20" autocomplete="off"></label>
+    </div>
+    <label for="fb-game">Class and what you sell <span>(optional)</span><input id="fb-game" name="game" type="text" maxlength="80" placeholder="Mage, portals and water" autocomplete="off"></label>
+    <label for="fb-message">What happened<textarea id="fb-message" name="message" required minlength="3" maxlength="6000" placeholder="What you did, what happened, what you expected. Paste the error text and the /bff log lines here."></textarea></label>
+    <label for="fb-contact">How to reach you <span>(optional)</span><input id="fb-contact" name="contact" type="text" maxlength="120" placeholder="Discord name or email, only if you want an answer" autocomplete="off"></label>
+    <label class="hp" for="fb-website" aria-hidden="true">Leave this field empty<input id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Send feedback</button>
+    <p class="fine">Only what you type here is sent and kept. Your IP address is not stored. Leave out anything private.</p>
+  </form>
   <!-- /FEEDBACK-CONTACT -->
 </section>
 </div>
