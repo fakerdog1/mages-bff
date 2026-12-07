@@ -210,6 +210,15 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Mana and bag room
 
+-- The client hides some numbers from addons ("secret" values: they cannot be compared or added). A hidden number
+-- is treated as unknown, exactly like one the game does not give.
+local function plain(v)
+	if v == nil then return nil end
+	if issecretvalue and issecretvalue(v) then return nil end
+	local ok, n = pcall(function() local x = tonumber(v) return (x and x + 0 == x) and x or nil end)
+	return ok and n or nil
+end
+M.plain = plain
 -- The mana cost of a spell, or nil when the game does not say.
 function M.spellCost(id)
 	local fns = { C_Spell and C_Spell.GetSpellPowerCost, GetSpellPowerCost }
@@ -220,9 +229,9 @@ function M.spellCost(id)
 			if ok and type(costs) == "table" then
 				local first
 				for _, c in ipairs(costs) do
-					if type(c) == "table" and tonumber(c.cost) then
-						if c.type == 0 or c.name == "MANA" then return tonumber(c.cost) end
-						first = first or tonumber(c.cost)
+					if type(c) == "table" and plain(c.cost) then
+						if c.type == 0 or c.name == "MANA" then return plain(c.cost) end
+						first = first or plain(c.cost)
 					end
 				end
 				if first then return first end
@@ -235,7 +244,7 @@ function M.mana()
 	if not UnitPower then return nil end
 	local ok, have = pcall(UnitPower, "player", 0)
 	local ok2, max = pcall(UnitPowerMax or UnitPower, "player", 0)
-	return ok and tonumber(have) or nil, ok2 and tonumber(max) or nil
+	return ok and plain(have) or nil, ok2 and plain(max) or nil
 end
 -- Free bag slots, or nil when the game does not say.
 function M.freeSlots()
