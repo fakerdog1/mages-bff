@@ -3,6 +3,7 @@
 import os, re, glob
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 PUB = "pub-9290096650017057"
+GITHUB = "https://github.com/fakerdog1/mages-bff"
 DISCORD = "https://discord.gg/5tMBJrMn4V"
 LOADER = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-%s" '
           'crossorigin="anonymous"></script>' % PUB)
@@ -82,6 +83,10 @@ for f in sorted(glob.glob(os.path.join(SITE, "*.html")) + glob.glob(os.path.join
         s = s.replace('        <li class="lang">', '        <li><a href="%s" rel="noopener">Discord</a></li>\n        <li class="lang">' % DISCORD, 1)
         head, foot = s.split("<footer", 1)
         foot = re.sub(r'(\s*<li><a href="[^"]*"[^>]*hreflang)', lambda m: '\n        <li><a href="%s" rel="noopener">Discord</a></li>' % DISCORD + m.group(1), foot, 1)
+        s = head + "<footer" + foot
+    if GITHUB not in s:  # the source code, in the footer
+        head, foot = s.split("<footer", 1)
+        foot = re.sub(r'(\s*<li><a href="[^"]*"[^>]*hreflang)', lambda m: '\n        <li><a href="%s" rel="noopener">GitHub</a></li>' % GITHUB + m.group(1), foot, 1)
         s = head + "<footer" + foot
     if "privacy.html" not in s.split("<footer")[-1]:
         print("no footer line in", f)
