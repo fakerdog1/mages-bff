@@ -6,6 +6,18 @@ local L = ns.L
 local UI = ns.UI
 local A = ns.Advert
 ns.AddStrings("frFR", {
+	["What people will read next"] = "Ce que les gens liront ensuite", ["My adverts"] = "Mes annonces",
+	["Keep several and they are sent one after another. Untick one to rest it. An advert about something you are not selling right now waits by itself."] = "Gardez-en plusieurs : elles partent l'une après l'autre. Décochez-en une pour la mettre au repos. Une annonce sur ce que vous ne vendez pas en ce moment attend toute seule.",
+	["+ New advert from an example"] = "+ Annonce à partir d'un exemple",
+	["Click to add where you are typing:"] = "Cliquez pour ajouter là où vous écrivez :",
+	["What I sell + prices"] = "Ce que je vends + prix", ["My Enchanting book"] = "Mon livre d'Enchantement", ["My starred enchants"] = "Mes enchantements étoilés", ["\"/w me\""] = "« /w moi »",
+	["Everything this advert is about, with your prices. It follows what is switched on at the Desk."] = "Tout ce dont parle cette annonce, avec vos prix. Suit ce qui est activé au Comptoir.",
+	["A link customers can click to browse your whole Enchanting book."] = "Un lien cliquable pour parcourir tout votre livre d'Enchantement.",
+	["The enchants you starred on the Enchanting tab, as links."] = "Les enchantements étoilés dans l'onglet Enchantement, en liens.",
+	["The usual ending: whisper me."] = "La fin habituelle : chuchotez-moi.",
+	["%d adverts take turns"] = "%d annonces à tour de rôle",
+	["Switch a service on at the Desk, or tick an advert below."] = "Activez un service au Comptoir, ou cochez une annonce ci-dessous.",
+	["Another advert: type it here and press Enter, or start from an example"] = "Autre annonce : écrivez-la ici puis Entrée, ou partez d'un exemple",
 	["What people will read"] = "Ce que les gens liront", ["How I advertise"] = "Ma façon d'annoncer",
 	["Simple: one advert, written for me"] = "Simple : une annonce, écrite pour moi", ["My own adverts"] = "Mes propres annonces",
 	["The words:"] = "Le texte :", ["Advertise:"] = "Annoncer :", ["Where:"] = "Où :",
@@ -64,14 +76,50 @@ local function measure(row, text, i)
 	row.tipTitle, row.tipText = L["They read"], filled
 end
 
-local SIMPLE_H = 150
+local TOP = 86 -- where the rows start inside the list: under the two builder strips
+-- Ready-made adverts in different styles, to start from: { name, text, about (a module id, or nil for everything) }.
+local EXAMPLES = {
+	en = {
+		{ "Classic", "WTS {offer}! /w me what you need" },
+		{ "Short", "{offer} - /w me" },
+		{ "Friendly", "Need {offer}? Whisper me, I invite right away" },
+		{ "For tips", "{offer}, tips welcome - whisper me" },
+		{ "Portals only", "Portals open now: {offer}. /w me the city", "mage" },
+		{ "Enchanting, with my book", "{book} open: {featured} - /w me", "enchanting" },
+		{ "Professions only", "Crafting: {offer} - /w me what you need", "professions" },
+	},
+	fr = {
+		{ "Classique", "Vends {offer} ! /w moi ce qu'il vous faut" },
+		{ "Courte", "{offer} - /w moi" },
+		{ "Amicale", "Besoin de {offer} ? Chuchotez-moi, j'invite tout de suite" },
+		{ "Au pourboire", "{offer}, pourboire bienvenu - chuchotez-moi" },
+		{ "Portails seulement", "Portails ouverts : {offer}. /w moi la ville", "mage" },
+		{ "Enchantement, avec mon livre", "{book} ouvert : {featured} - /w moi", "enchanting" },
+		{ "Métiers seulement", "Artisanat : {offer} - /w moi ce qu'il vous faut", "professions" },
+	},
+}
+-- The pieces that fill themselves in, as buttons: { token, label, tooltip, module id that must be active or nil }.
+local PIECES = {
+	{ "{offer}", "What I sell + prices", "Everything this advert is about, with your prices. It follows what is switched on at the Desk." },
+	{ "{book}", "My Enchanting book", "A link customers can click to browse your whole Enchanting book.", "enchanting" },
+	{ "{featured}", "My starred enchants", "The enchants you starred on the Enchanting tab, as links.", "enchanting" },
+	{ "/w me", "\"/w me\"", "The usual ending: whisper me." },
+}
+local function hasScope(id)
+	if not id then return true end
+	for _, sc in ipairs(A.Scopes()) do
+		if sc[1] == id then return true end
+	end
+	return false
+end
+
 local function build(parent)
 	local f = CreateFrame("Frame", nil, parent)
 	f:SetAllPoints()
 	page.frame = f
 
 	-- 1. What goes out next, exactly as people will read it, and the button that sends it.
-	local y = UI.Section(f, L["What people will read"], -2)
+	local y = UI.Section(f, L["What people will read next"], -2)
 	page.send = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 	page.send:SetSize(130, 22)
 	page.send:SetPoint("TOPRIGHT", 0, y - 2)
@@ -92,108 +140,73 @@ local function build(parent)
 	page.previewInfo:SetJustifyH("LEFT")
 	y = y - 70
 
-	-- 2. The two ways to advertise.
-	y = UI.Section(f, L["How I advertise"], y)
-	page.modes = {}
-	for i, m in ipairs({ { "simple", L["Simple: one advert, written for me"] }, { "own", L["My own adverts"] } }) do
-		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-		b:SetSize(250, 22)
-		b:SetPoint("TOPLEFT", (i - 1) * 256, y - 2)
-		b:SetText(m[2])
-		b:SetScript("OnClick", function()
-			A.SetMode(m[1])
-			UI.Refresh()
-		end)
-		page.modes[m[1]] = b
-	end
-	y = y - 32
+	-- 2. My adverts: as many as you like (up to 8), sent in turn.
+	y = UI.Section(f, L["My adverts"], y)
 	page.bodyTop = y
-
-	-- 2a. Simple: the words, what to include, where.
-	local simple = CreateFrame("Frame", nil, f)
-	page.simple = simple
-	simple:SetPoint("TOPLEFT", 0, y)
-	simple:SetPoint("RIGHT")
-	simple:SetHeight(SIMPLE_H)
-	local function label(text, x, yy)
-		local fs = simple:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-		fs:SetPoint("TOPLEFT", x, yy)
-		fs:SetText(text)
-		return fs
-	end
-	label(L["The words:"], 4, -6)
-	page.words = CreateFrame("EditBox", nil, simple, "InputBoxTemplate")
-	page.words:SetHeight(20)
-	page.words:SetPoint("TOPLEFT", 110, -2)
-	page.words:SetPoint("RIGHT", -6, 0)
-	page.words:SetAutoFocus(false)
-	page.words:SetMaxLetters(400)
-	local function saveWords(self)
-		local lang = ns.Lang()
-		local text = (self:GetText() or ""):gsub("[\r\n]+", " ")
-		ns.db.msg[lang] = ns.db.msg[lang] or {}
-		if text:gsub("%s", "") == "" or text == ns.MSG_DEFAULTS[lang].ad then ns.db.msg[lang].ad = nil else ns.db.msg[lang].ad = text end
-		self:ClearFocus()
-		UI.Refresh()
-	end
-	page.words:SetScript("OnEnterPressed", saveWords)
-	page.words:SetScript("OnEditFocusLost", saveWords)
-	page.words:SetScript("OnEscapePressed", function(self) self:ClearFocus() UI.Refresh() end)
-	local hint = simple:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	hint:SetPoint("TOPLEFT", 110, -26)
-	hint:SetPoint("RIGHT", -6, 0)
-	hint:SetJustifyH("LEFT")
-	hint:SetText(L["{offer} becomes what you sell, with prices and your book link. Empty the box to get the standard words back."])
-	label(L["Advertise:"], 4, -58)
-	page.include = {}
-	for i = 1, 4 do
-		local c = CreateFrame("CheckButton", nil, simple, "UICheckButtonTemplate")
-		c:SetSize(22, 22)
-		c:SetPoint("TOPLEFT", 106 + (i - 1) * 150, -53)
-		c.text = simple:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		c.text:SetPoint("LEFT", c, "RIGHT", 2, 0)
-		c:SetScript("OnClick", function(self)
-			if self.id then A.Simple().include[self.id] = self:GetChecked() and true or false end
-			ns.db.ad.turn = 1
-			UI.Refresh()
-		end)
-		page.include[i] = c
-	end
-	page.split = CreateFrame("CheckButton", nil, simple, "UICheckButtonTemplate")
-	page.split:SetSize(22, 22)
-	page.split:SetPoint("TOPLEFT", 106, -79)
-	page.split.text = simple:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	page.split.text:SetPoint("LEFT", page.split, "RIGHT", 2, 0)
-	page.split.text:SetText(L["One advert for each of them, sent in turn (shorter lines)"])
-	page.split:SetScript("OnClick", function(self)
-		A.Simple().split = self:GetChecked() and true or nil
-		ns.db.ad.turn = 1
-		UI.Refresh()
-	end)
-	label(L["Where:"], 4, -112)
-	local choices = {}
-	for _, c in ipairs(A.CHANNELS) do choices[#choices + 1] = { c, L[c] } end
-	page.channel = UI.Dropdown(simple, 160, nil, choices, function() return tostring(ns.db.ad.channel or "trade"):lower() end,
-		function(v)
-			ns.db.ad.channel = v
-			UI.Refresh()
-		end)
-	page.channel:SetPoint("TOPLEFT", 108, -107)
-
-	-- 2b. My own adverts: saved texts, each with its channel and what it is about.
 	local own = CreateFrame("Frame", nil, f)
 	page.own = own
 	own:SetPoint("TOPLEFT", 0, y)
 	own:SetPoint("RIGHT")
-	own:SetHeight(34 + A.MAX_ADS * ROW_H)
+	own:SetHeight(TOP + A.MAX_ADS * ROW_H)
 	page.how = own:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	page.how:SetPoint("TOPLEFT", 4, -2)
-	page.how:SetPoint("RIGHT", -4, 0)
+	page.how:SetPoint("RIGHT", -210, 0)
 	page.how:SetJustifyH("LEFT")
-	page.how:SetText(L["Each line is one advert, sent in turn. Tick = it is sent. 'About' = what {offer} is filled from; an advert about something you are not selling right now is skipped."])
+	page.how:SetText(L["Keep several and they are sent one after another. Untick one to rest it. An advert about something you are not selling right now waits by itself."])
+	-- start a new advert from a ready-made one
+	page.example = CreateFrame("Button", nil, own, "UIPanelButtonTemplate")
+	page.example:SetSize(200, 22)
+	page.example:SetPoint("TOPRIGHT", 0, -2)
+	page.example:SetText(L["+ New advert from an example"])
+	page.example:SetScript("OnClick", function(self)
+		local options = {}
+		for _, e in ipairs(EXAMPLES[ns.Lang()] or EXAMPLES.en) do
+			if hasScope(e[3]) then
+				options[#options + 1] = { text = e[1] .. ":  |cff999999" .. e[2] .. "|r", pick = function()
+					local ad = A.Add(e[2], ns.db.ad.channel)
+					if ad then ad.module = e[3] end
+					UI.Refresh()
+				end }
+			end
+		end
+		UI.OpenMenu(self, options)
+	end)
+	-- the pieces that fill themselves in: a click puts one where you are typing
+	page.piecesLabel = own:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	page.piecesLabel:SetPoint("TOPLEFT", 4, -40)
+	page.piecesLabel:SetText(L["Click to add where you are typing:"])
+	page.pieces = {}
+	for n, piece in ipairs(PIECES) do
+		local b = CreateFrame("Button", nil, own, "UIPanelButtonTemplate")
+		b:SetHeight(20)
+		b:SetText(L[piece[2]])
+		b:SetWidth(math.max(70, ((b.GetTextWidth and b:GetTextWidth()) or 100) + 22))
+		b.piece = piece
+		b:SetScript("OnClick", function()
+			local box = page.lastBox
+			if not (box and box:IsVisible()) then -- nothing being typed: the first empty line
+				for _, row in ipairs(page.rows) do
+					if row:IsShown() and (row.box:GetText() or "") == "" then box = row.box break end
+				end
+				box = box or page.rows[1].box
+			end
+			box:SetFocus()
+			local text = box:GetText() or ""
+			local add = piece[1]
+			if box.Insert then box:Insert(((text ~= "" and not text:find("%s$")) and " " or "") .. add) else box:SetText(text .. " " .. add) end
+		end)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(L[piece[2]] .. "  |cff999999" .. piece[1] .. "|r")
+			GameTooltip:AddLine(L[piece[3]], 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		page.pieces[n] = b
+	end
 	for i = 1, A.MAX_ADS do
 		local row = UI.Row(own, ROW_H, i)
-		row:SetPoint("TOPLEFT", 0, -34 - (i - 1) * ROW_H)
+		row:SetPoint("TOPLEFT", 0, -TOP - (i - 1) * ROW_H)
 		row:SetPoint("RIGHT", 0, 0)
 		row.del = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
 		row.del:SetSize(76, 20)
@@ -261,9 +274,11 @@ local function build(parent)
 		row.box:SetScript("OnEditFocusLost", function(self)
 			if A.List()[i] then save(self) end -- a half-typed new advert is only added with Enter
 		end)
+		row.box:SetScript("OnEditFocusGained", function(self) page.lastBox, page.lastRow = self, i end)
 		row.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() UI.Refresh() end)
 		page.rows[i] = row
 	end
+
 
 	-- 3. The market, out of the way at the bottom.
 	page.watch = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
@@ -281,70 +296,61 @@ end
 
 local function refresh()
 	if not page.frame then return end
-	local mode = A.Mode()
-	local lang = ns.Lang()
+	-- the first time: the standard advert is put in the list, so there is something to edit and copy
+	if #A.List() == 0 and not ns.db.ad.seeded then
+		ns.db.ad.seeded = true
+		A.Add(ns.Msg(ns.db.ad.key or "ad", ns.Lang()), ns.db.ad.channel)
+	end
 	local _, nextAd = A.Next()
-	-- the preview
 	local text, dropped = A.Text()
 	if text then
 		page.preview:SetText(text)
 		local where = tostring((nextAd and nextAd.channel) or ns.db.ad.channel or "trade"):lower()
-		local sent, leads = A.Results(nil, where)
 		local parts = { L["Channel: %s"]:format(L[where]), ((#text > A.MAX) and "|cffff5555" or "|cff40e659") .. L["%d of 255"]:format(#text) .. "|r" }
 		if (dropped or 0) > 0 then parts[#parts + 1] = "|cffffd100" .. L["%d left out to fit"]:format(dropped) .. "|r" end
 		if #text > A.MAX then parts[#parts + 1] = L["sent in %d lines"]:format(#ns.Text.split(text, A.MAX)) end
-		if mode == "simple" then parts[#parts + 1] = L["sent %d, requests after %d"]:format(sent, leads) end
+		local ready = #A.Ready()
+		if ready > 1 then parts[#parts + 1] = L["%d adverts take turns"]:format(ready) end
 		page.previewInfo:SetText(table.concat(parts, "  \194\183  "))
 	else
-		page.preview:SetText("|cffff5555" .. L["Nothing to advertise right now."] .. "|r " .. L["Switch a service on at the Desk, or tick something below."])
+		page.preview:SetText("|cffff5555" .. L["Nothing to advertise right now."] .. "|r " .. L["Switch a service on at the Desk, or tick an advert below."])
 		page.previewInfo:SetText("")
 	end
 	local since = A.SinceLast()
 	local wait = since and (A.GUARD - since) or 0
 	page.send:SetEnabled(text ~= nil and wait <= 0)
 	page.send:SetText(wait > 0 and L["Wait %d s"]:format(math.ceil(wait)) or L["Send it now"])
-	for id, b in pairs(page.modes) do b:SetEnabled(id ~= mode) end
-	page.simple:SetShown(mode == "simple")
-	page.own:SetShown(mode == "own")
 
-	if mode == "simple" then
-		if not page.words:HasFocus() then page.words:SetText(ns.Msg(ns.db.ad.key or "ad", lang)) end
-		local s, n = A.Simple(), 0
-		for _, sc in ipairs(A.Scopes()) do
-			if sc[1] and n < #page.include then
-				n = n + 1
-				local c = page.include[n]
-				c.id = sc[1]
-				c:Show()
-				c.text:Show()
-				c:SetChecked(s.include[sc[1]] ~= false)
-				local selling = ns.Desk.Offer(lang, sc[1]) ~= ""
-				c.text:SetText(sc[2] .. (selling and "" or (" |cff808080(" .. L["not selling"] .. ")|r")))
-			end
-		end
-		for i = n + 1, #page.include do page.include[i]:Hide() page.include[i].text:Hide() end
-		page.split:SetChecked(s.split and true or false)
-		page.channel.Update()
-	else
-		local list = A.List()
-		for i, row in ipairs(page.rows) do
-			local ad = list[i]
-			row:SetShown(i <= #list + 1)
-			row.del:SetShown(ad ~= nil)
-			row.on:SetShown(ad ~= nil)
-			row.on:SetChecked(ad ~= nil and not ad.off)
-			row.scope:SetText(L["About: %s"]:format(A.ScopeTitle(ad and ad.module or (not ad and row.newScope) or nil)))
-			local channel = ad and ad.channel or row.newChannel or ns.db.ad.channel or "trade"
-			row.channel:SetText(L["Channel: %s"]:format(L[tostring(channel)]) .. ((ad and ad == nextAd and #list > 1) and (" |cff40e659" .. L["next"] .. "|r") or ""))
-			if not row.box:HasFocus() then
-				row.box:SetText(ad and ad.text or "")
-				measure(row, ad and ad.text, i)
-				if not ad then row.info:SetText("|cff808080" .. L["New advert: type it here and press Enter"] .. "|r") end
-			end
+	local x = 8 + ((page.piecesLabel.GetStringWidth and page.piecesLabel:GetStringWidth()) or 190)
+	if x < 60 then x = 200 end
+	for _, b in ipairs(page.pieces) do
+		local on = hasScope(b.piece[4])
+		b:SetShown(on)
+		if on then
+			b:ClearAllPoints()
+			b:SetPoint("TOPLEFT", x, -36)
+			x = x + ((b.GetWidth and b:GetWidth()) or 120) + 4
 		end
 	end
-	-- the market line sits under whichever body is shown
-	local bottom = page.bodyTop - (mode == "simple" and SIMPLE_H or (34 + (math.min(A.MAX_ADS, #A.List() + 1)) * ROW_H)) - 14
+	page.example:SetEnabled(#A.List() < A.MAX_ADS)
+
+	local list = A.List()
+	for i, row in ipairs(page.rows) do
+		local ad = list[i]
+		row:SetShown(i <= #list + 1)
+		row.del:SetShown(ad ~= nil)
+		row.on:SetShown(ad ~= nil)
+		row.on:SetChecked(ad ~= nil and not ad.off)
+		row.scope:SetText(L["About: %s"]:format(A.ScopeTitle(ad and ad.module or (not ad and row.newScope) or nil)))
+		local channel = ad and ad.channel or row.newChannel or ns.db.ad.channel or "trade"
+		row.channel:SetText(L["Channel: %s"]:format(L[tostring(channel)]) .. ((ad and ad == nextAd and #list > 1) and (" |cff40e659" .. L["next"] .. "|r") or ""))
+		if not row.box:HasFocus() then
+			row.box:SetText(ad and ad.text or "")
+			measure(row, ad and ad.text, i)
+			if not ad then row.info:SetText("|cff808080" .. L["Another advert: type it here and press Enter, or start from an example"] .. "|r") end
+		end
+	end
+	local bottom = page.bodyTop - (TOP + (math.min(A.MAX_ADS, #list + 1)) * ROW_H) - 14
 	page.demand:ClearAllPoints()
 	page.demand:SetPoint("TOPRIGHT", 0, bottom)
 	page.watch:ClearAllPoints()
@@ -355,7 +361,7 @@ local function refresh()
 	page.foot:SetPoint("TOPLEFT", 4, bottom - 26)
 end
 
-UI.AddPage({ minH = 150 + 34 + A.MAX_ADS * ROW_H + 60, id = "adverts", order = 86, title = L["Adverts"], build = build,
+UI.AddPage({ minH = 120 + TOP + A.MAX_ADS * ROW_H + 60, id = "adverts", order = 86, title = L["Adverts"], build = build,
 	refresh = refresh, status = function() return ns.Watch and ns.Watch.Summary() or "" end })
 ns.Listen("WATCH_CHANGED", function()
 	if page.frame and page.frame:IsShown() and page.watch then page.watch:SetText(ns.Watch.Summary()) end

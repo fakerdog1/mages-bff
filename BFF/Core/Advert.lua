@@ -166,9 +166,7 @@ end
 --            sent in turn. Nothing to save or manage.
 --   "own":   the saved adverts above, each with its own words, channel and subject.
 function A.Mode()
-	local m = ns.db.ad.mode
-	if m == "simple" or m == "own" then return m end
-	return #A.List() > 0 and "own" or "simple"
+	return #A.List() > 0 and "own" or "simple" -- the saved adverts; with none, the standard text
 end
 function A.SetMode(m) ns.db.ad.mode = (m == "own") and "own" or "simple" ns.db.ad.turn = 1 end
 function A.Simple()

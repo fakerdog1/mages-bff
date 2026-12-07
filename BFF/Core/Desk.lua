@@ -950,6 +950,23 @@ function D.ActionFor(t)
 	end
 	return nil
 end
+-- What a click on one line of a customer's order does: the step its module gives when that line is the only one
+-- left. Lets the seller do the things of an order in any order (the portal before the water, this enchant first).
+function D.ActionForLine(t, line)
+	if not (t and line) or line.done or t.held then return nil end
+	if t.stage ~= "ready" and t.stage ~= "waiting" then return nil end
+	if line.state and line.state ~= "ready" then return nil end
+	if ns.Trade.Current() then return nil end
+	local m = ns.modules[line.module]
+	if not (m and m.step) then return nil end
+	local all = t.lines
+	t.lines = { line }
+	local ok, a = pcall(m.step, t)
+	t.lines = all
+	if not (ok and type(a) == "table") or a.kind == "idle" then return nil end
+	a.ticket, a.line = t, line
+	return a
+end
 D.runsActionClick = true
 function D.ClickAction(a)
 	if not a then return end
