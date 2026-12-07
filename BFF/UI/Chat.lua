@@ -6,7 +6,9 @@ local ADDON, ns = ...
 local L = ns.L
 local Ch = ns.Chats
 ns.AddStrings("frFR", {
-	["is next"] = "à servir", ["Nothing to do for them right now"] = "Rien à faire pour ce client pour l'instant",
+	["is next"] = "à servir", ["done"] = "fait", ["to do"] = "à faire", ["Owes %s"] = "Doit %s", ["paid %s"] = "payé %s", ["Paid %s"] = "Payé %s",
+	["Everything this customer is here for"] = "Tout ce pour quoi ce client est là",
+	["Shows or hides the whole order as a list: what is done, what is next, what is still to do, and what they owe."] = "Affiche ou masque toute la commande en liste : ce qui est fait, la suite, ce qui reste à faire, et ce qu'il doit.", ["Nothing to do for them right now"] = "Rien à faire pour ce client pour l'instant",
 	["Click to do the next thing for this customer: cast, open the trade, or put their order in it."] = "Cliquez pour l'étape suivante de ce client : lancer le sort, ouvrir l'échange ou y placer sa commande.",
 	["Sent to this customer: whispered, or said in party chat when they are in your group. Edit the list in the Texts window (/bff texts)."] =
 		"Envoyé à ce client : chuchoté, ou dit dans le groupe s'il est dans votre groupe. Modifiez la liste dans la fenêtre Textes (/bff texts).",
@@ -108,6 +110,43 @@ local function paint(f)
 			b:SetAttribute("unit", unit)
 		end
 	end
+	-- everything this customer is here for, as a checklist under the button (the small +/- on its right opens it)
+	local rows = {}
+	if t and ns.db.ui.chatTodo then
+		local marked = false
+		for _, line in ipairs(t.lines or {}) do
+			local m = ns.modules[line.module]
+			local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
+			if m and m.short then icon, label = m.short(line, lang) end
+			if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
+			local state
+			if line.done then state = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t |cff808080" .. L["done"] .. "|r"
+			elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
+			elseif a and not marked and a.kind ~= "idle" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
+				marked = true
+				state = "|cff40e659" .. L["next"] .. "|r"
+			else state = "|cffffd100" .. L["to do"] .. "|r" end
+			rows[#rows + 1] = "|T" .. tostring(icon) .. ":13:13:0:0:64:64:5:59:5:59|t " .. tostring(label) .. "   " .. state
+		end
+		local need, paid = D.Required(t), t.paid or 0
+		if need > 0 or paid > 0 then
+			local owes = D.Owes(t)
+			rows[#rows + 1] = "|TInterface\\MoneyFrame\\UI-GoldIcon:12|t " .. (owes > 0
+				and (L["Owes %s"]:format(ns.Coins(owes)) .. (paid > 0 and ("  |cff808080(" .. L["paid %s"]:format(ns.Coins(paid)) .. ")|r") or ""))
+				or ("|cff808080" .. L["Paid %s"]:format(ns.Coins(paid)) .. "|r"))
+		end
+	end
+	local open = #(t and t.lines or {})
+	f.todoToggle:SetShown(t ~= nil)
+	f.todoToggle:SetText(ns.db.ui.chatTodo and "-" or ("+" .. (open > 1 and open or "")))
+	f.todo:SetText(table.concat(rows, "\n"))
+	local extra = #rows > 0 and (#rows * 15 + 4) or 0
+	f.sub:ClearAllPoints()
+	f.sub:SetPoint("TOPLEFT", 12, f.subTop - extra)
+	f.sub:SetPoint("RIGHT", -12, 0)
+	f.lines:ClearAllPoints()
+	f.lines:SetPoint("TOPLEFT", 12, f.linesTop - extra)
+	f.lines:SetPoint("BOTTOMRIGHT", -12, f.linesBottom)
 	local card = ns.db.customers[f.key] or (t and ns.db.customers[t.key])
 	if card and card.note and card.note ~= "" then sub = "|cff40e659" .. card.note .. "|r" end
 	if card and (card.visits or 0) > 0 then
@@ -248,6 +287,30 @@ local function build(name, compact, slot)
 		GameTooltip:Show()
 	end)
 	nb:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	-- the checklist of the whole order, opened with the small button at the right end of the action strip
+	nb:SetPoint("RIGHT", -38, 0)
+	f.todoToggle = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	f.todoToggle:SetSize(28, 24)
+	f.todoToggle:SetPoint("TOPRIGHT", -10, -103 + up)
+	f.todoToggle:SetScript("OnClick", function()
+		ns.db.ui.chatTodo = (not ns.db.ui.chatTodo) or nil
+		Chat.ApplyLook()
+	end)
+	f.todoToggle:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L["Everything this customer is here for"])
+		GameTooltip:AddLine(L["Shows or hides the whole order as a list: what is done, what is next, what is still to do, and what they owe."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.todoToggle:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f.todo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.todo:SetPoint("TOPLEFT", 14, -130 + up)
+	f.todo:SetPoint("RIGHT", -12, 0)
+	f.todo:SetJustifyH("LEFT")
+	f.todo:SetJustifyV("TOP")
+	f.todo:SetWordWrap(false)
+	if f.todo.SetSpacing then f.todo:SetSpacing(3) end
+	f.subTop, f.linesTop, f.linesBottom = -132 + up, -148 + up, compact and 58 or 80
 	f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	f.sub:SetPoint("TOPLEFT", 12, -132 + up)
 	f.sub:SetPoint("RIGHT", -12, 0)
