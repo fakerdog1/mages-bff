@@ -63,6 +63,7 @@ end
 function Lk.Refresh()
 	for frame in pairs(frames) do Lk.Apply(frame) end
 	for region, alpha in pairs(tinted) do Lk.Tint(region, alpha) end
+	if ns.ChatWindows and ns.ChatWindows.ApplyLook then ns.ChatWindows.ApplyLook() end -- they have a size of their own on top
 end
 function Lk.Set(key, value)
 	Lk.Get()[key] = value
