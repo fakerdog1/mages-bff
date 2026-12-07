@@ -273,3 +273,9 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
 .prose p, .prose li { color: var(--muted); line-height: 1.65; }
 .prose ul { padding-left: 1.2rem; }
 .prose a { color: var(--cyan); overflow-wrap: anywhere; }
+
+/* Five header links on a phone: tighter, so they stay on one line */
+@media (max-width: 30rem) {
+  .site-nav ul { gap: 0; }
+  .site-nav a { padding-inline: 0.5rem; font-size: 0.88rem; }
+}
