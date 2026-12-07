@@ -206,7 +206,7 @@ join("Anna")
 local anna = ticket("Anna")
 local line = anna.lines[1]
 check("whole order kept", line.qty, 20)
-has("conjure for the first trade", nextAction().text, fr and "0 piles sur 6" or "(0 of 6 stacks)")
+has("conjure for the first trade", nextAction().text, fr and "0 sur 6 piles" or "(0 of 6 stacks)")
 check("plan counts what is ordered", M.plan().kinds.water.orders, 20)
 local given = 0
 for round = 1, 4 do
@@ -254,7 +254,7 @@ check("gift stacks", gift.qty, 2)
 check("the gift is confirmed", gift.provisional, nil)
 check("the gift costs nothing", D.PriceOf(gift, bob).mode, "free")
 check("nothing owed", D.Owes(bob), 0)
-has("conjure for the gift", nextAction().text, fr and "0 piles sur 2" or "(0 of 2 stacks)")
+has("conjure for the gift", nextAction().text, fr and "0 sur 2 piles" or "(0 of 2 stacks)")
 stock(2288, 2)
 local a = nextAction()
 check("gift action is a trade", a.kind, "trade")

@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/docs.css">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -30,166 +31,1053 @@
   </div>
 </header>
 <main id="main">
-<div class="wrap">
+<div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Ce que contient la version 0.3.0 aujourd'hui, classé selon l'endroit où vous le trouvez dans l'addon.</p>
+  <p class="lead">Une référence pour la version 0.3.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
-  <nav aria-label="Groupes de fonctions">
-  <ul class="toc">
-    <li><a href="#desk">Comptoir et file d'attente</a></li>
-    <li><a href="#chats">Discussions</a></li>
-    <li><a href="#customers">Clients et gains</a></li>
-    <li><a href="#adverts">Annonces</a></li>
-    <li><a href="#mage">Mage</a></li>
-    <li><a href="#enchanting">Enchantement</a></li>
-    <li><a href="#professions">Métiers</a></li>
-    <li><a href="#settings">Réglages et données</a></li>
-  </ul>
-  </nav>
 </section>
 
-<section class="feature-group" id="desk" aria-labelledby="desk-h">
-  <h2 id="desk-h">Comptoir et file d'attente <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Une fenêtre, un onglet par comptoir.</strong> Ouvrez-la avec <kbd>/bff</kbd> ou le bouton de la minicarte, qui affiche le nombre de personnes en attente.</li>
-      <li><strong>Les demandes repérées dans le chat.</strong> Portail, eau, nourriture, enchantement, potion, artisanat, question de prix, « inv », remerciement. Commerce, Général, dire, crier, chuchotement et groupe ont chacun leur interrupteur.</li>
-      <li><strong>Un filtre pour ce qui n'est pas une demande.</strong> Annonces de vente, recherches de groupe, recrutement et lignes trop longues sont écartés. Vous pouvez ajouter vos propres mots déclencheurs et mots à ignorer.</li>
-      <li><strong>Un verdict pour chaque demande.</strong> Faisable tout de suite, faisable avec leurs composants, en rupture, verrouillé (avec la raison) ou non compris. Une correspondance douteuse est affichée mais ne déclenche jamais d'invitation ni de chuchotement.</li>
-      <li><strong>Une seule commande pour une demande mixte.</strong> « Port to IF, 2 water and bracer str » devient un client avec trois lignes. Le portail passe en dernier, puisque le client repart par là.</li>
-      <li><strong>Les répétitions sont gérées.</strong> Un joueur qui répète sa ligne n'est pas invité deux fois. « Thx, got one » clôt sa demande. Les vieilles demandes s'effacent après dix minutes.</li>
-      <li><strong>Une étape pour chaque client.</strong> En route, en attente de ses composants, prêt, en cours, en attente de paiement, servi.</li>
-      <li><strong>Personne ne bloque la file.</strong> La touche d'action choisit toujours un client prêt. Celui qui court encore vers vous est sauté jusqu'à son arrivée, et mis de côté s'il ne vient pas.</li>
-      <li><strong>L'ordre reste entre vos mains.</strong> Servir en premier, mettre en attente ou faire glisser la liste. Les habitués peuvent passer devant, et personne n'attend plus longtemps que la limite que vous fixez.</li>
-      <li><strong>Une touche pour la prochaine action.</strong> Une petite barre déplaçable annonce ce que la touche va faire avant que vous n'appuyiez : ouvrir le prochain portail, invoquer quand le stock baisse, ouvrir le prochain échange, retirer du groupe les clients servis.</li>
-      <li><strong>Boutique ouverte ou fermée, et un interrupteur par service.</strong> Vendez des portails mais pas d'eau, ou seulement des enchantements, sans toucher au reste.</li>
-      <li><strong>Fonctionne fenêtre fermée.</strong> Un son et une petite fenêtre avec Inviter, Discuter et Ignorer signalent une nouvelle demande. Rien n'est envoyé tant que le jeu vous marque absent.</li>
-    </ul>
-  </div>
+<div class="docs">
+<nav class="docs-nav" aria-label="Sur cette page">
+  <p class="docs-nav-title">Sur cette page</p>
+  <ol>
+    <li><a href="#concepts">Notions</a></li>
+    <li><a href="#desk">Comptoir et file d'attente</a>
+      <ol>
+        <li><a href="#desk-window">La fenêtre et ses onglets</a></li>
+        <li><a href="#desk-listening">L'écoute du chat</a></li>
+        <li><a href="#desk-reading">Comment une ligne du chat est lue</a></li>
+        <li><a href="#desk-words">Vos propres mots déclencheurs et mots à ignorer</a></li>
+        <li><a href="#desk-verdict">Le verdict : pouvez-vous le faire ?</a></li>
+        <li><a href="#desk-ticket">Un ticket par client</a></li>
+        <li><a href="#desk-stages">Les étapes</a></li>
+        <li><a href="#desk-order">L'ordre de service</a></li>
+        <li><a href="#desk-noshow">Les clients qui n'arrivent jamais</a></li>
+        <li><a href="#desk-bar">La barre à une touche</a></li>
+        <li><a href="#desk-shop">Boutique ouverte ou fermée</a></li>
+        <li><a href="#desk-away">Absent du clavier</a></li>
+        <li><a href="#desk-services">Un interrupteur et un prix par service</a></li>
+        <li><a href="#desk-alert">Son et fenêtre pour une nouvelle demande</a></li>
+        <li><a href="#desk-group">Les invitations et le groupe</a></li>
+        <li><a href="#desk-missed">Un portail que le client a raté</a></li>
+      </ol>
+    </li>
+    <li><a href="#chats">Discussions</a>
+      <ol>
+        <li><a href="#chats-windows">Les fenêtres de discussion</a></li>
+        <li><a href="#chats-mode">Depuis le Comptoir ou depuis les conversations</a></li>
+        <li><a href="#chats-one-whisper">Un seul chuchotement par visite</a></li>
+        <li><a href="#chats-texts">La fenêtre Textes</a></li>
+        <li><a href="#chats-quick">Les réponses rapides et « Vous tapez souvent »</a></li>
+        <li><a href="#chats-pacing">Le rythme des chuchotements et les longues lignes</a></li>
+        <li><a href="#chats-answers">Les réponses aux questions</a></li>
+        <li><a href="#chats-queue-msgs">Lignes de groupe et avis facultatifs</a></li>
+        <li><a href="#chats-language">La langue du client</a></li>
+        <li><a href="#chats-thanks">Le merci après le paiement</a></li>
+        <li><a href="#chats-whisper-tabs">Le nettoyage des onglets de chuchotement</a></li>
+      </ol>
+    </li>
+    <li><a href="#customers">Clients et gains</a>
+      <ol>
+        <li><a href="#cust-card">Les fiches clients</a></li>
+        <li><a href="#cust-tags">Les étiquettes et les règles clients</a></li>
+        <li><a href="#cust-returning">Les clients de retour</a></li>
+        <li><a href="#cust-block">Le blocage et les commandes impayées</a></li>
+        <li><a href="#cust-pricing">Les modes de prix</a></li>
+        <li><a href="#cust-quote">Un seul devis par visite</a></li>
+        <li><a href="#cust-payment">Les paiements comparés au prix</a></li>
+        <li><a href="#cust-guards">Les alertes d'échange</a></li>
+        <li><a href="#cust-earnings">L'onglet Recettes</a></li>
+        <li><a href="#cust-export">Recherche, tri, export et import</a></li>
+      </ol>
+    </li>
+    <li><a href="#adverts">Annonces</a>
+      <ol>
+        <li><a href="#ads-list">Mes annonces</a></li>
+        <li><a href="#ads-builder">L'éditeur d'annonces</a></li>
+        <li><a href="#ads-items">Des annonces pour un seul objet</a></li>
+        <li><a href="#ads-preview">Les gens liront</a></li>
+        <li><a href="#ads-macro">Annoncer depuis vos barres d'action</a></li>
+        <li><a href="#ads-fit">Tenir sur une ligne de chat</a></li>
+        <li><a href="#ads-results">Ce qu'une annonce a rapporté</a></li>
+        <li><a href="#ads-market">Le panneau du marché</a></li>
+      </ol>
+    </li>
+    <li><a href="#mage">Mage</a>
+      <ol>
+        <li><a href="#mage-reading">La lecture des demandes de portail</a></li>
+        <li><a href="#mage-tab">L'onglet Mage</a></li>
+        <li><a href="#mage-bar">La barre de portails</a></li>
+        <li><a href="#mage-shared">Les portails partagés</a></li>
+        <li><a href="#mage-clock">Le minuteur de portail</a></li>
+        <li><a href="#mage-runes">Le compteur de runes et le réassort chez le marchand</a></li>
+        <li><a href="#mage-supply">Les demandes d'eau et de nourriture</a></li>
+        <li><a href="#mage-stock">Le stock et le plan d'invocation</a></li>
+        <li><a href="#mage-big">Les commandes plus grandes qu'un échange</a></li>
+        <li><a href="#mage-prices">Des prix particuliers par ville et par rang</a></li>
+        <li><a href="#mage-extras">Les options de ravitaillement</a></li>
+        <li><a href="#mage-findme">Me trouver</a></li>
+        <li><a href="#mage-guide">Le guide du mage et ce qu'il faut apprendre ensuite</a></li>
+      </ol>
+    </li>
+    <li><a href="#enchanting">Enchantement</a>
+      <ol>
+        <li><a href="#ench-book">La lecture de votre livre d'Enchantement</a></li>
+        <li><a href="#ench-matching">Faire correspondre une demande à un enchantement</a></li>
+        <li><a href="#ench-orders">Les commandes d'enchantement</a></li>
+        <li><a href="#ench-mats">Le calcul des composants et « Demander les compos »</a></li>
+        <li><a href="#ench-partial">Les réponses partielles</a></li>
+        <li><a href="#ench-prices">Comment les enchantements sont tarifés</a></li>
+        <li><a href="#ench-stars">Enchantements étoilés, décochés et lançables</a></li>
+        <li><a href="#ench-booklink">Votre livre d'Enchantement en lien dans l'annonce</a></li>
+        <li><a href="#ench-shopping">La liste de courses</a></li>
+        <li><a href="#ench-town">Le filtre de ville</a></li>
+      </ol>
+    </li>
+    <li><a href="#professions">Métiers</a>
+      <ol>
+        <li><a href="#prof-engine">La lecture de vos fenêtres de métier</a></li>
+        <li><a href="#prof-selling">Trois façons de vendre</a></li>
+        <li><a href="#prof-orders">Les commandes et la file de fabrication</a></li>
+        <li><a href="#prof-trade">Le contrôle des composants à l'échange</a></li>
+        <li><a href="#prof-cooldowns">Le suivi des temps de recharge</a></li>
+        <li><a href="#prof-batch">Les commandes en lot avec un acompte</a></li>
+        <li><a href="#prof-alts">Les recettes de vos autres personnages</a></li>
+      </ol>
+    </li>
+    <li><a href="#settings">Réglages et données</a>
+      <ol>
+        <li><a href="#set-setup">La première configuration</a></li>
+        <li><a href="#set-automation">Les niveaux d'automatisation</a></li>
+        <li><a href="#set-sections">L'onglet Réglages</a></li>
+        <li><a href="#set-look">L'apparence</a></li>
+        <li><a href="#set-stations">Les postes</a></li>
+        <li><a href="#set-share">Partager une configuration avec un autre joueur</a></li>
+        <li><a href="#set-data">Ce qui est enregistré, et comment le supprimer</a></li>
+        <li><a href="#set-scope">Par personnage et par compte</a></li>
+        <li><a href="#set-log">Le journal des actions</a></li>
+        <li><a href="#set-language">La langue</a></li>
+        <li><a href="#set-commands">Les commandes slash</a></li>
+      </ol>
+    </li>
+    <li><a href="#wip">Pas encore essayé en jeu</a></li>
+  </ol>
+</nav>
+
+<div class="docs-body">
+<section class="docs-section" id="concepts" aria-labelledby="concepts-h">
+  <h2 id="concepts-h">Notions</h2>
+  <p class="section-intro">Les mots qu'utilise le reste de cette page.</p>
+  <dl class="terms">
+    <div id="c-request"><dt>Demande</dt><dd>Une ligne du chat dans laquelle un joueur demande quelque chose que vous vendez. L'addon la lit et la liste sur le Comptoir. Rien n'est encore convenu.</dd></div>
+    <div id="c-customer"><dt>Client, ticket</dt><dd>Un joueur avec qui vous traitez. Tout ce qu'un client veut pendant une visite est regroupé en un seul <em>ticket</em>, de la première ligne du chat jusqu'à servi et payé. Un client a aussi une <em>fiche</em> qui est gardée d'une session à l'autre.</dd></div>
+    <div id="c-line"><dt>Ligne</dt><dd>Une chose que veut un client : un portail pour Hurlevent, deux piles d'eau, un enchantement. Un ticket a une ou plusieurs lignes.</dd></div>
+    <div id="c-stage"><dt>Étape</dt><dd>Où en est un ticket : en demande, en route, en attente, prêt, en cours, paiement, terminé. Voir <a href="#desk-stages">Les étapes</a>.</dd></div>
+    <div id="c-queue"><dt>File d'attente</dt><dd>Les tickets que vous avez pris, dans l'ordre où ils seront servis.</dd></div>
+    <div id="c-desk"><dt>Le Comptoir</dt><dd>Le premier onglet de la fenêtre. Il montre la file et, en dessous, les demandes entendues dans le chat que vous n'avez pas encore prises.</dd></div>
+    <div id="c-shop"><dt>Boutique ouverte, boutique fermée</dt><dd>Ouverte : l'addon peut répondre et inviter pour vous. Fermée : il se contente de lister les demandes et reste silencieux.</dd></div>
+    <div id="c-next"><dt>Action suivante</dt><dd>La chose la plus utile à faire à cet instant : lancer un portail, invoquer, ouvrir un échange, retirer du groupe les clients servis. Une touche la fait.</dd></div>
+    <div id="c-module"><dt>Module</dt><dd>La suite compte quatre addons. <span class="tag t-core">BFF</span> est le cœur : comptoir, file, discussions, clients, gains, annonces, réglages. <span class="tag t-mage">BFF_Mage</span>, <span class="tag t-ench">BFF_Enchanting</span> et <span class="tag t-prof">BFF_Professions</span> ajoutent chacun les services d'une activité. Un module n'est actif que pour un personnage qui peut l'utiliser.</dd></div>
+  </dl>
 </section>
-<section class="feature-group" id="chats" aria-labelledby="chats-h">
-  <h2 id="chats-h">Discussions <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Une petite fenêtre de discussion par client.</strong> Ses chuchotements et les vôtres au même endroit, un champ pour répondre, et la prochaine action pour ce client.</li>
-      <li><strong>Un seul chuchotement par visite.</strong> Ensuite, l'addon passe par de courts messages dans le chat de groupe. Il n'annonce rien quand un portail s'ouvre.</li>
-      <li><strong>Tous les textes sont modifiables.</strong> <kbd>/bff texts</kbd> liste chaque message que l'addon peut envoyer, avec des champs comme le nom, la ville, le service et le prix. Chacun a sa case à cocher.</li>
-      <li><strong>Les chuchotements sont espacés.</strong> Une minute chargée ne déclenche pas la limite anti-flood du jeu, et un long message est découpé sans couper un lien en deux.</li>
-      <li><strong>Une question de prix reçoit le prix.</strong> Une réponse au plus par joueur toutes les deux minutes. Il existe aussi de courtes réponses à « que vendez-vous », « où êtes-vous » et « pouvez-vous faire X ».</li>
-      <li><strong>Messages de file et d'occupation.</strong> « Vous êtes troisième, environ une minute. » « Je termine une commande, deux minutes. » Envoyés seulement quand l'attente est réelle.</li>
-      <li><strong>La langue du client.</strong> Une demande en français reçoit le texte français, une demande en anglais le texte anglais.</li>
-      <li><strong>Un simple merci.</strong> Après un pourboire ou un paiement, l'addon remercie dans le chat de groupe. Il ne réclame jamais de pourboire.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="desk" aria-labelledby="desk-h">
+  <h2 id="desk-h">Comptoir et file d'attente <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">Comment une ligne du chat devient un client, comment les clients sont classés, et comment vous les servez avec une seule touche.</p>
+  <article class="entry" aria-labelledby="desk-window">
+    <h3 id="desk-window"><a href="#desk-window">La fenêtre et ses onglets</a></h3>
+    <p class="what">Une seule fenêtre contient tout, avec un onglet pour chaque partie de l'addon.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Ouvre une fenêtre avec ces onglets : <span class="ui">Comptoir</span>, <span class="ui">Clients</span>, <span class="ui">Recettes</span>, <span class="ui">Annonces</span>, <span class="ui">Réglages</span>. Chaque module que vous pouvez utiliser ajoute son onglet après le Comptoir : <span class="ui">Mage</span>, <span class="ui">Enchantement</span>, <span class="ui">Métiers</span>, et pour les mages <span class="ui">Guide du mage</span>.</p><p>La fenêtre se déplace par son titre et se redimensionne par la poignée de son coin inférieur droit. Les deux sont mémorisés.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><p><code>/bff</code> ouvre ou ferme la fenêtre. Un clic gauche sur le bouton de la minicarte aussi ; un clic droit dessus ouvre les Réglages, et le faire glisser le déplace autour de la minicarte. Vous pouvez aussi lui affecter une touche : <span class="ui">Ouvrir ou fermer la fenêtre</span> dans Options &gt; Raccourcis clavier &gt; BFF.</p><p>Le bouton de la minicarte affiche un petit nombre quand des demandes attendent. Masquez-le avec Réglages &gt; Général &gt; <span class="ui">Afficher le bouton de la minicarte</span>.</p><p><code>/bff reset</code> remet la fenêtre au milieu, à sa taille habituelle.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Bouton de la minicarte affiché.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-listening">
+    <h3 id="desk-listening"><a href="#desk-listening">L'écoute du chat</a></h3>
+    <p class="what">Choisit les canaux de discussion que l'addon lit pour y trouver des demandes.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Chaque fois qu'une ligne est dite dans un canal que vous écoutez.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Lit la ligne et, si elle demande quelque chose que vous vendez, la place sur le Comptoir comme demande. Les chuchotements et le chat de votre groupe sont lus plus souplement que les canaux publics : la ligne n'y a pas besoin d'un mot de demande comme « cherche » ou « WTB ».</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Anna : <code>cherche portail Hurlevent svp</code></p></div><p>Anna apparaît sur le Comptoir sous <span class="ui">Demandes dans le chat</span> avec un portail pour Hurlevent.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><p>Réglages &gt; Écoute, une case à cocher par source :</p><ul><li><span class="ui">J'écoute le canal Commerce</span></li><li><span class="ui">J'écoute le canal Général</span></li><li><span class="ui">J'écoute les chuchotements</span></li><li><span class="ui">J'écoute mon groupe</span></li><li><span class="ui">J'écoute Dire et Crier</span></li><li><span class="ui">J'écoute les autres canaux</span></li></ul><p>Les deux dernières sont sous <span class="ui">Plus d'options</span>.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les six activées.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Une ligne publique de plus de 140 caractères n'est jamais lue comme une demande : des lignes aussi longues sont des annonces ou des recherches de groupe. Un lien compte pour son nom visible, pas pour son code caché.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-reading">
+    <h3 id="desk-reading"><a href="#desk-reading">Comment une ligne du chat est lue</a></h3>
+    <p class="what">Transforme une ligne du chat en ce que veut le joueur, et dit à quel point la lecture est sûre.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Le cœur connaît les mots communs à tous les services (demander, vendre, « inv », les prix, les remerciements, un niveau comme « lvl 45 »). Chaque module ajoute les mots de ses propres services. Une ligne peut donner :</p><ul><li>une ou plusieurs choses que veut le joueur (voir <a href="#c-line">ligne</a>) ;</li><li>une demande d'invitation ;</li><li>une question sur le prix ;</li><li>dans un chuchotement : « tu vends quoi », « tu es où » ou « tu peux faire X » ;</li><li>un remerciement ;</li><li>« plus besoin », de la part d'un joueur qui a déjà une demande chez vous.</li></ul><p>Une lecture est soit sûre, soit faible. Faible veut dire devinée : un objet deviné, une ligne sans mot de demande, un long message bavard, ou une ligne qui parle aussi comme un vendeur. Une demande faible est listée sur le Comptoir avec un « ? » et l'addon n'invite ni ne chuchote jamais pour elle de lui-même.</p></dd></div>
+      <div><dt>Exemple</dt><dd><p>Tapez <code>/bff test cherche portail Hurlevent</code>. L'addon affiche comment il lit cette ligne, une fois comme ligne publique et une fois comme chuchotement : ce qui est demandé, si vous pouvez le faire, « (pas sûr) » pour une lecture faible, et la langue détectée.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><code>/bff test &lt;message&gt;</code> montre la lecture de n'importe quelle ligne sans rien envoyer.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'addon lit les formulations anglaises et françaises. Les autres langues ne sont couvertes que par les mots que vous ajoutez vous-même (voir <a href="#desk-words">vos propres mots</a>).</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-words">
+    <h3 id="desk-words"><a href="#desk-words">Vos propres mots déclencheurs et mots à ignorer</a></h3>
+    <p class="what">Ajoute des mots, dans n'importe quelle langue ou alphabet, qui font compter une ligne comme une demande, ou l'empêchent d'en être une.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Deux listes. Une ligne publique contenant un mot déclencheur compte comme une demande. Une ligne contenant un mot à ignorer n'est jamais une demande. Les mots sont reconnus en mots entiers, dans n'importe quel alphabet.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes (<code>/bff texts</code>), section <span class="ui">Mots</span> : <span class="ui">Une ligne publique avec l'un de ces mots compte comme une demande :</span> et <span class="ui">Une ligne avec l'un de ces mots n'est jamais une demande :</span>. Séparez les mots par des virgules.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>50 mots par liste.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-verdict">
+    <h3 id="desk-verdict"><a href="#desk-verdict">Le verdict : pouvez-vous le faire ?</a></h3>
+    <p class="what">Chaque chose que demande un client est jugée d'après ce que votre personnage peut faire à cet instant.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Quand une demande arrive, puis chaque fois que quelque chose change : une rune a été utilisée, un sort a été appris, le client a nommé une ville.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Affiche l'une de ces mentions à côté de chaque ligne :</p><table class="vals"><tbody><tr><th scope="row">Oui</th><td>Vous pouvez le faire maintenant.</td></tr><tr><th scope="row">Pas de composant</th><td>Vous connaissez le sort mais n'avez pas de rune.</td></tr><tr><th scope="row">Composants manquants</th><td>Vous connaissez la recette mais il manque les composants.</td></tr><tr><th scope="row">Voir votre maître</th><td>Votre niveau suffit pour l'apprendre mais vous ne l'avez pas encore fait.</td></tr><tr><th scope="row">Au niveau <i>N</i></th><td>Vous l'obtenez à ce niveau.</td></tr><tr><th scope="row">Autre faction</th><td>C'est une ville de l'autre faction.</td></tr><tr><th scope="row">Personne ne peut</th><td>Cela n'existe pas dans le jeu.</td></tr><tr><th scope="row">?</th><td>Inconnu de l'addon.</td></tr></tbody></table><p>Seules les lignes au verdict Oui sont servies. Si quelqu'un chuchote pour une chose que vous ne pouvez pas faire, il reçoit une seule réponse courte avec la raison, et pas d'invitation.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>Otto chuchote : <code>portail pour darn stp</code></p><p><span class="c-me">À Otto : <code>désolé Otto, je ne peux pas faire un portail pour Darnassus : je l'apprends au niveau 50</code></span></p><p><span class="c-note">Le texte est le modèle <code>désolé {name}, je ne peux pas faire {service} : {reason}</code> ; le niveau vient de votre personnage.</span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Le texte de la réponse est <span class="ui">Quand on me chuchote une demande impossible</span> dans la fenêtre Textes.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-ticket">
+    <h3 id="desk-ticket"><a href="#desk-ticket">Un ticket par client</a></h3>
+    <p class="what">Tout ce que demande un joueur est regroupé en une seule commande.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Quand la première demande d'un joueur arrive, et chaque fois qu'il écrit de nouveau.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><ul><li>Un message qui demande plusieurs choses devient un ticket de plusieurs lignes.</li><li>Un message suivant met à jour la commande ouverte. Un nouveau souhait pour le même service remplace celui en cours : « sw » puis « en fait IF », c'est un portail, pas deux.</li><li>Ce qu'un client dit dans votre groupe, par exemple « et 2 piles d'eau », est ajouté à sa commande.</li><li>« merci, j'ai trouvé » ou « nvm » de la part d'un joueur qui ne faisait que demander clôt sa demande sans un mot.</li><li>Une demande que personne n'a prise est retirée après dix minutes. Un ticket servi quitte la liste cinq minutes après sa fin, une fois que le client a quitté votre groupe.</li></ul></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Anna : <code>Port to IF, 2 water and bracer str</code></p></div><p>Un client, trois lignes : un portail pour Forgefer, deux piles d'eau et un enchantement de force sur les brassards. Le module mage sert l'eau en premier et le portail en dernier, parce que le client repart par là.</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>« nvm » n'annule qu'une demande que vous n'avez pas encore prise. Une commande déjà acceptée n'est pas touchée.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-stages">
+    <h3 id="desk-stages"><a href="#desk-stages">Les étapes</a></h3>
+    <p class="what">Chaque ticket est à une étape, et l'étape décide si le client peut être servi maintenant.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><tbody><tr><th scope="row">En demande</th><td>Vu dans le chat, rien de convenu pour l'instant. Listé sous <span class="ui">Demandes dans le chat</span>.</td></tr><tr><th scope="row">En route</th><td>Invité ou prié de venir, pas encore à côté de vous.</td></tr><tr><th scope="row">En attente</th><td>Il vous faut d'abord quelque chose de sa part : des composants, un nom de ville, ou le paiement d'avance.</td></tr><tr><th scope="row">Prêt</th><td>Vous pouvez le servir maintenant.</td></tr><tr><th scope="row">En cours</th><td>En train d'être servi.</td></tr><tr><th scope="row">Paiement</th><td>Servi, paiement encore dû.</td></tr><tr><th scope="row">Terminé</th><td>Servi et réglé.</td></tr></tbody></table><p>Seul un ticket prêt peut être choisi comme le prochain à servir. Un client encore en chemin, ou parti chercher des composants, ne bloque jamais ceux qui sont derrière lui.</p><p>L'onglet Comptoir regroupe les lignes en <span class="ui">En cours de service</span>, <span class="ui">En attente de leur tour</span> et <span class="ui">Demandes dans le chat</span>.</p></dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-order">
+    <h3 id="desk-order"><a href="#desk-order">L'ordre de service</a></h3>
+    <p class="what">Décide qui est servi ensuite, avec des règles que vous réglez et un ordre que vous pouvez toujours changer à la main.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Les tickets prêts sont classés ainsi :</p><ol><li>le client que vous avez marqué <span class="ui">Servir ensuite</span> (un seul à la fois) ;</li><li>toute personne prête depuis plus longtemps que votre limite d'attente ;</li><li>les clients qui portent une étiquette prioritaire ;</li><li>les demandes rapides avant les longues, si cette règle est activée ;</li><li>l'ordre d'arrivée, ou l'ordre que vous fixez en faisant glisser.</li></ol><p>Les tickets que vous mettez en <span class="ui">Attente</span> passent en dernier et gardent leur ordre.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Avec <span class="ui">Les demandes rapides d'abord</span> activé, un portail est servi avant une commande de six enchantements arrivée plus tôt.</dd></div>
+      <div><dt>Où le régler</dt><dd><p>Sur une ligne du Comptoir : <span class="ui">Servir ensuite</span>, <span class="ui">Attente</span> / <span class="ui">Reprendre</span>, ou faites glisser la ligne vers le haut ou le bas. L'ordre que vous fixez en faisant glisser l'emporte sur les règles.</p><p>Réglages &gt; File d'attente : <span class="ui">Les demandes rapides d'abord</span>, <span class="ui">Personne n'attend plus de</span> (sans limite, 2, 3, 5, 10 ou 15 min), <span class="ui">Les clients marqués « habitué » passent d'abord</span>.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les demandes rapides d'abord : désactivé. Limite d'attente : sans limite. Les habitués d'abord : activé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-noshow">
+    <h3 id="desk-noshow"><a href="#desk-noshow">Les clients qui n'arrivent jamais</a></h3>
+    <p class="what">Empêche un client invité qui ne se présente pas de bloquer la file.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client invité ne vous a pas rejoint après cinq minutes.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Met le ticket en attente : il garde sa commande et les autres passent. Après cinq autres minutes sans lui, le ticket est retiré. Le journal des actions note « n'est pas venu : mis de côté ».</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">À Anna : <code>Anna, je passe au client suivant - chuchote-moi quand tu es là</code></span></p><p><span class="c-note">Envoyé seulement si vous avez coché ce message.</span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Le chuchotement est <span class="ui">Quand un client invité n'est jamais venu et a été mis de côté (désactivé sauf si coché)</span> dans la fenêtre Textes.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Mise de côté : toujours. Chuchotement : désactivé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-bar">
+    <h3 id="desk-bar"><a href="#desk-bar">La barre à une touche</a></h3>
+    <p class="what">Une petite barre déplaçable qui montre la prochaine chose à faire et la fait quand vous appuyez sur une touche.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>La première ligne est ce que fera votre touche. Les lignes en dessous sont ce qui vient après ; cliquez sur l'une d'elles pour la faire avant son tour. L'ordre est :</p><ol><li>ce qui peut être fait tout de suite : un portail dont tous les voyageurs ont payé, une invocation, la remise d'une commande ;</li><li>encaisser l'argent d'un portail partagé, et les autres paiements ;</li><li>les portails qui attendent encore le paiement de quelqu'un, avec un bouton <span class="ui">Ouvrir quand même</span> ;</li><li>l'intendance : retirer du groupe les clients servis, entretenir le stock.</li></ol><p>Quand il n'y a rien à faire, elle affiche <span class="ui">À l'écoute des clients</span> ou <span class="ui">Boutique fermée</span>. Les sorts sont lancés par les boutons sécurisés du jeu.</p></dd></div>
+      <div><dt>Exemple</dt><dd>La barre indique « Ouvrir un échange avec Anna ». Vous appuyez sur votre touche : la fenêtre d'échange s'ouvre avec Anna. La ligne suivante monte.</dd></div>
+      <div><dt>Où le régler</dt><dd><p>Affectez la touche dans Options &gt; Raccourcis clavier &gt; BFF : <span class="ui">Faire l'action suivante (portail, invocation, échange)</span>. Sans touche, cliquez sur le bouton.</p><p>Faites glisser la barre pour la déplacer. Un clic droit dessus donne <span class="ui">Grande taille</span>, <span class="ui">Petite (une ligne)</span>, <span class="ui">Réduire quand il n'y a rien à faire</span>, <span class="ui">Rester à l'écran quand la boutique est fermée</span> et <span class="ui">Masquer cette barre</span>. <code>/bff bar</code> l'affiche ou la masque.</p><p>Les mêmes options sont dans les Réglages : <span class="ui">Afficher la barre à une touche</span> (Général), <span class="ui">Petite barre d'action (une ligne)</span>, <span class="ui">Réduire la barre quand il n'y a rien à faire</span> et <span class="ui">Garder la barre à l'écran quand la boutique est fermée</span> (Apparence).</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Affichée, grande taille, réduite quand il n'y a rien à faire, masquée quand la boutique est fermée.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'addon ne lance jamais un sort, n'échange jamais et ne retire jamais personne de lui-même. Le jeu ne permet ces actions qu'à partir d'un appui de touche ou d'un clic, donc chaque étape en demande un.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-shop">
+    <h3 id="desk-shop"><a href="#desk-shop">Boutique ouverte ou fermée</a></h3>
+    <p class="what">Un seul interrupteur qui décide si l'addon agit pour vous ou se contente d'observer.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Ouverte : l'addon travaille à votre <a href="#set-automation">niveau d'automatisation</a>. Fermée : les demandes sont toujours listées sur le Comptoir, mais rien n'est chuchoté et personne n'est invité.</p><p>Un petit bouton reste à l'écran et dit si la boutique est ouverte : OUVERT en vert ou FERMÉ en rouge. Cliquez dessus pour ouvrir ou fermer, faites-le glisser pour le déplacer, faites un clic droit pour la fenêtre.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><p>Le bouton de boutique, <code>/bff open</code> et <code>/bff close</code>, ou le bouton <span class="ui">Boutique : ouverte</span> du Comptoir.</p><p>Masquez ou affichez le bouton avec Réglages &gt; Apparence &gt; <span class="ui">Afficher le bouton boutique ouverte/fermée</span> ou <code>/bff shop</code>.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Boutique ouverte. Bouton affiché.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-away">
+    <h3 id="desk-away"><a href="#desk-away">Absent du clavier</a></h3>
+    <p class="what">Garde l'addon silencieux tant que le jeu vous marque absent.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Le jeu signale votre personnage comme ABS.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Continue de lister les demandes mais ne fait rien de lui-même : pas d'invitation, pas de chuchotement. Il reprend à votre retour.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-services">
+    <h3 id="desk-services"><a href="#desk-services">Un interrupteur et un prix par service</a></h3>
+    <p class="what">Active ou désactive chaque chose que vous vendez sans rien changer d'autre.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Chaque service a son propre interrupteur. Désactivé : ses demandes sont toujours listées, mais personne ne reçoit de réponse ni d'invitation pour lui, et il sort de votre annonce.</dd></div>
+      <div><dt>Exemple</dt><dd>Décochez Eau pour ne plus répondre aux demandes d'eau tout en continuant à vendre des portails.</dd></div>
+      <div><dt>Où le régler</dt><dd><p>L'onglet Comptoir a une rangée de vos services, chacun avec un interrupteur OUI / NON ; cliquez sur le prix pour le changer.</p><p>Réglages &gt; Ce que je vends contient la ligne complète de chaque service : <span class="ui">Je vends : &hellip;</span>, <span class="ui">Comment le prix est fixé</span>, <span class="ui">Montant</span>, <span class="ui">payer d'abord</span> et <span class="ui">Dire le prix à ma façon :</span>. Voir <a href="#cust-pricing">les modes de prix</a>.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Chaque service d'un module actif est activé, au prix <span class="ui">Pourboire seulement</span>. Les enchantements commencent sur les composants du client.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-alert">
+    <h3 id="desk-alert"><a href="#desk-alert">Son et fenêtre pour une nouvelle demande</a></h3>
+    <p class="what">Vous signale une nouvelle demande quand la fenêtre est fermée.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une nouvelle demande arrive.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Joue un son bref. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : <span class="ui">Inviter</span>, <span class="ui">Discussion</span>, <span class="ui">Écarter</span>. La carte disparaît d'elle-même après 12 secondes.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Général : <span class="ui">Son à chaque nouvelle demande</span> et <span class="ui">Fenêtre pour les nouvelles demandes</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les deux activés.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-group">
+    <h3 id="desk-group"><a href="#desk-group">Les invitations et le groupe</a></h3>
+    <p class="what">Invite les clients, et sort de votre groupe les clients servis pour faire de la place.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une demande que vous pouvez servir arrive (niveau d'automatisation 2 ou 3), ou vous cliquez sur <span class="ui">Inviter</span>.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Invite le joueur et lui dit ce qu'il reçoit et le prix. Une fois servi, un client reste dans le groupe pendant une durée fixée, pour qu'il puisse prendre le portail. Ensuite la barre à une touche propose <span class="ui">Retirer les clients servis du groupe</span> ; votre prochain appui de touche le fait. Quand quelqu'un d'autre dirige le groupe, la barre propose à la place <span class="ui">Quitter le groupe : tout le monde est servi</span>.</p><p>Si le groupe est plein, le client reçoit un chuchotement lui disant qu'il sera invité dans un instant.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation : <span class="ui">Chuchoter au client en l'invitant</span>, <span class="ui">Retirer les clients servis de mon groupe</span>, <span class="ui">Les clients servis restent dans mon groupe pendant</span> (10 s à 5 min).</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Chuchotement à l'invitation : activé. Retirer les clients servis : activé, après 45 s.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Vous devez être chef de groupe pour inviter ; sinon l'addon affiche « Vous ne pouvez pas inviter : vous n'êtes pas chef de groupe. » Retirer un joueur demande toujours votre appui de touche. Transformer un groupe plein en raid n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-missed">
+    <h3 id="desk-missed"><a href="#desk-missed">Un portail que le client a raté</a></h3>
+    <p class="what">Remet un sort sur votre liste quand un client était couvert par lui mais ne l'a pas pris.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un portail se ferme (il reste ouvert une minute) et un client auquel il était destiné se tient encore à côté de vous.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Un client qui rejoint le groupe alors que votre portail est encore ouvert est couvert par lui : aucun second sort n'est demandé. Quand le portail se ferme, l'addon vérifie qui il couvrait. Toute personne encore dans le groupe et encore visible à côté de vous ne l'a pas pris. Sa ligne de portail se rouvre, la barre à une touche redemande le sort, et ce qu'elle a déjà payé reste sur sa commande.</p></dd></div>
+      <div><dt>Exemple</dt><dd><p>Otto reste là jusqu'à la fermeture de votre portail. L'addon affiche l'une de ces lignes :</p><div class="chat"><p><code>Otto n'a pas pris un portail pour Hurlevent avant sa fermeture : c'est de nouveau sur votre liste. Pas de second paiement.</code></p><p><code>Otto n'a pas pris un portail pour Hurlevent avant sa fermeture : c'est de nouveau sur votre liste, et 20pa s'ajoute à ce qu'il doit.</code></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; File d'attente &gt; <span class="ui">Refacturer quand un client rate ce que j'ai lancé pour lui</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Désactivé : le second portail est à votre charge.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Si le jeu ne peut pas dire si le client est encore près de vous, l'addon suppose qu'il a pris le portail et ne fait rien. Un client qui a quitté le groupe compte comme parti.</dd></div>
+    </dl>
+  </article>
 </section>
-<section class="feature-group" id="customers" aria-labelledby="customers-h">
-  <h2 id="customers-h">Clients et gains <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Une fiche par client.</strong> Visites, achats, paiements, première et dernière visite, étiquettes et votre note. Créée au premier contact, elle gère les noms en deux mots de WoW Forever.</li>
-      <li><strong>Étiquettes.</strong> Habitué, gros pourboire, membre de guilde, ami, mauvais payeur. Certaines sont posées par règle, d'autres à la main ; les prix et l'ordre de la file peuvent en dépendre.</li>
-      <li><strong>Clients de retour.</strong> Salués par leur nom. Survolez n'importe quel joueur pour voir ses visites et le total payé.</li>
-      <li><strong>Liste noire et joueurs bloqués.</strong> Un joueur qui prend un service et part sans payer peut être mis sur liste noire depuis une fenêtre ; un paiement ultérieur l'en retire. Les joueurs bloqués ne sont jamais affichés.</li>
-      <li><strong>Vos prix, à votre façon.</strong> Gratuit, pourboire seul, prix fixe, prix fixe avec pourboire facultatif, ou composants du client avec pourboire ou frais. Paiement avant ou après, pour chaque service.</li>
-      <li><strong>Les paiements sont comparés au prix.</strong> Part fixe atteinte : payé. En dessous : signalé comme incomplet. Sur un service au pourboire, personne n'est jamais marqué impayé.</li>
-      <li><strong>Un seul devis pour une commande mixte.</strong> Le devis donné à un client reste le même pour cette visite, même si vous changez vos prix entre-temps.</li>
-      <li><strong>Contrôle des échanges.</strong> L'addon note ce que chacun a proposé une fois l'échange terminé. Il prévient si l'or baisse avant que vous n'acceptiez, si les composants ne sont pas le bon objet ou la bonne quantité, ou si le joueur n'a aucune commande.</li>
-      <li><strong>Onglet des gains.</strong> Chaque paiement avec le client et le service, l'or par heure de la session, les totaux depuis le début, la répartition par service, ville et heure, et un objectif de session facultatif.</li>
-      <li><strong>Recherche, export, import.</strong> Retrouvez un client par nom, dernière visite ou total payé. La liste des clients s'exporte et s'importe sous forme de texte.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="chats" aria-labelledby="chats-h">
+  <h2 id="chats-h">Discussions <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">Ce que l'addon dit pour vous, où il le dit, et les fenêtres qui gardent la conversation de chaque client au même endroit.</p>
+  <article class="entry" aria-labelledby="chats-windows">
+    <h3 id="chats-windows"><a href="#chats-windows">Les fenêtres de discussion</a></h3>
+    <p class="what">Une petite fenêtre par client avec sa conversation, sa commande et les boutons pour agir dessus.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur <span class="ui">Discussion</span> sur une ligne du Comptoir, une fenêtre de nouvelle demande ou une fiche client. Quand <span class="ui">Depuis les conversations</span> est choisi, une fenêtre s'ouvre aussi d'elle-même quand un client est invité ou vous chuchote.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Chaque client a une fenêtre séparée. Les fenêtres se rangent sur une ligne, le premier client à gauche, et passent sur une deuxième ligne au bord de l'écran. Faire glisser une fenêtre déplace toute la rangée, elles ne se retrouvent donc jamais éparpillées. Six fenêtres au plus sont ouvertes à la fois ; un client sans fenêtre affiche un compteur de messages non lus sur le Comptoir.</p><p>Une fenêtre montre :</p><ul><li>le titre avec la place du client dans la file, par exemple « 2. Anna », et « à servir » pour le premier ;</li><li>ce qu'il veut et où en est sa commande ;</li><li>ses chuchotements, les vôtres et ce qui s'est dit dans le chat de groupe, le plus récent en bas ;</li><li>les mêmes boutons que sa ligne du Comptoir : <span class="ui">Inviter</span>, <span class="ui">Écarter</span>, <span class="ui">Servir ensuite</span>, <span class="ui">Attente</span>, et <span class="ui">+ Enchant.</span> quand le module Enchantement est actif ;</li><li>un bouton d'action suivante qui fait la prochaine chose pour ce client : lancer le sort, ouvrir l'échange ou y placer sa commande ;</li><li>quand le client veut plus d'une chose, une ligne par chose, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier ;</li><li>ce qu'il doit ou a payé, et ses visites et son total d'après sa fiche ;</li><li>vos réponses rapides, et un champ pour écrire ;</li><li>deux petits boutons pour <span class="ui">Fenêtres de discussion plus petites</span> et <span class="ui">Fenêtres de discussion plus grandes</span>.</li></ul><p>Une fenêtre se ferme quand son client, après avoir été dans votre groupe, le quitte. Elle ne se ferme pas pendant que vous lui écrivez. La conversation peut être rouverte depuis sa fiche.</p><p>Les conversations sont gardées d'une session à l'autre : demain, vous voyez encore ce qu'un client a commandé aujourd'hui.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Anna a demandé de l'eau et un portail. Sa fenêtre liste deux lignes. Vous cliquez sur la ligne du portail pour ouvrir le portail avant de remettre l'eau.</dd></div>
+      <div><dt>Où le régler</dt><dd><p>Réglages &gt; Apparence :</p><ul><li><span class="ui">Conversations avec les clients</span> : <span class="ui">Fenêtres séparées</span> ou <span class="ui">Une fenêtre à onglets</span> (une seule fenêtre plus grande avec une bande de noms, quatre au plus) ;</li><li><span class="ui">Taille des fenêtres de discussion</span> (80 % à 200 %) et <span class="ui">Taille du texte des discussions</span> (Petit, Moyen, Grand) ;</li><li><span class="ui">Ouvrir les discussions clients en combat</span> ;</li><li><span class="ui">Garder l'onglet d'un client après son départ du groupe</span>.</li></ul><p>Réglages &gt; Données &gt; <span class="ui">Garder les conversations entre les sessions</span>.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Fenêtres séparées, 100 %, texte Moyen. Pas d'ouverture en combat : une fenêtre qui voulait s'ouvrir pendant un combat s'ouvre à la fin du combat. Fermée quand le client quitte le groupe. Conversations gardées entre les sessions.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Au plus 40 conversations de 60 lignes chacune sont gardées. Supprimer les données clients dans Réglages &gt; Données supprime aussi les conversations.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-mode">
+    <h3 id="chats-mode"><a href="#chats-mode">Depuis le Comptoir ou depuis les conversations</a></h3>
+    <p class="what">Choisit si les fenêtres de conversation s'ouvrent d'elles-mêmes.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><tbody><tr><th scope="row">Depuis le Comptoir</th><td>Une seule liste de tout le monde : en cours, en attente, en demande. Rien ne s'ouvre tout seul ; vous cliquez sur <span class="ui">Discussion</span> sur une ligne quand vous voulez la conversation.</td></tr><tr><th scope="row">Depuis les conversations</th><td>Une fenêtre de conversation s'ouvre pour chaque client quand il est invité ou vous chuchote. Sa commande, les boutons pour agir dessus et la liste des enchantements sont dans cette fenêtre.</td></tr></tbody></table></dd></div>
+      <div><dt>Où le régler</dt><dd>Le troisième écran de la configuration, ou Réglages &gt; Général &gt; <span class="ui">Ma façon de travailler</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Depuis le Comptoir.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-one-whisper">
+    <h3 id="chats-one-whisper"><a href="#chats-one-whisper">Un seul chuchotement par visite</a></h3>
+    <p class="what">Limite à un seul message ce que l'addon chuchote à un client.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>L'addon accepte un client.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Envoie un seul chuchotement : l'invitation, ou l'unique réponse qui la remplace. Tout le reste est dit dans le chat de groupe, et seulement une fois le client dans votre groupe. S'il n'est pas dans le groupe, ce n'est pas dit du tout. Un client déjà dans votre groupe reçoit sa réponse dans le chat de groupe et jamais de chuchotement.</p><p>Si le chuchotement d'invitation est désactivé, le client est invité sans un mot et reçoit le prix une fois dans le chat de groupe quand il rejoint.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">À Anna : <code>salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu</code></span></p><p><span class="c-note">Modèle : <code>salut {name}, je t'invite pour {service} - {price}</code>. Anna ne reçoit pas de second chuchotement pendant cette visite.</span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation &gt; <span class="ui">Chuchoter au client en l'invitant</span>. Les textes sont dans la fenêtre Textes.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Au <a href="#set-automation">niveau d'automatisation 1</a>, rien n'est chuchoté tant que vous ne cliquez pas sur un bouton. Les chuchotements que vous tapez vous-même ne sont pas limités.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-texts">
+    <h3 id="chats-texts"><a href="#chats-texts">La fenêtre Textes</a></h3>
+    <p class="what">Liste chaque ligne que l'addon peut dire pour vous, pour que vous puissiez reformuler ou couper chacune.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Chaque ligne montre où le texte est dit (Chuchotement, Groupe ou Annonce), quand il est dit, une case à cocher pour l'activer ou le désactiver, un champ pour le reformuler, un bouton <span class="ui">Défaut</span>, et sous le champ le texte tel qu'un client le lirait (<span class="ui">Ils lisent</span>) avec un compteur par rapport à la limite de 255 caractères.</p><p>Les mots entre accolades sont remplis à l'envoi : <code>{name}</code> le joueur, <code>{service}</code> ce qu'il reçoit, <code>{price}</code> comment c'est tarifé, <code>{dests}</code> les villes que vous pouvez ouvrir, <code>{offer}</code> tout ce que vous vendez avec les prix, <code>{reason}</code> pourquoi une chose ne peut pas être faite. D'autres lignes utilisent <code>{dest}</code>, <code>{gold}</code>, <code>{pos}</code> et <code>{zone}</code>.</p><p>L'anglais et le français se modifient séparément avec le bouton <span class="ui">Édition : anglais</span> / <span class="ui">Édition : français</span>. Les modules ajoutent leurs propres lignes.</p><p>La même fenêtre contient vos <a href="#desk-words">mots déclencheurs et mots à ignorer</a>, vos <a href="#chats-quick">réponses rapides</a> et le <a href="#chats-whisper-tabs">nettoyage des onglets de chuchotement</a>.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Changez le chuchotement d'invitation de <code>salut {name}, je t'invite pour {service} - {price}</code> en <code>{name} : invitation envoyée, {price}</code>. La ligne sous le champ montre comment un client le lit.</dd></div>
+      <div><dt>Où le régler</dt><dd><code>/bff texts</code> (aussi <code>/bff messages</code>), ou Réglages &gt; Général &gt; <span class="ui">Modifier tous les textes envoyés par l'addon</span> &gt; <span class="ui">Ouvrir les textes</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les lignes marquées « désactivé sauf si coché » sont désactivées. Les autres sont activées.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-quick">
+    <h3 id="chats-quick"><a href="#chats-quick">Les réponses rapides et « Vous tapez souvent »</a></h3>
+    <p class="what">Met sur des boutons, dans la fenêtre de conversation, les courtes lignes que vous tapez toute la journée.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur un bouton de réponse rapide dans la fenêtre de discussion d'un client.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Envoie cette ligne au client : dans le chat de groupe quand il est dans votre groupe, en chuchotement sinon. Les boutons sont dans la langue du client.</p><p>L'addon compte aussi les courtes lignes que vous tapez vous-même aux clients. Une ligne que vous avez tapée trois fois ou plus, et qui n'est pas encore une réponse rapide, est proposée dans la fenêtre Textes après <span class="ui">Vous tapez souvent :</span>. Trois suggestions au plus sont affichées. Un clic en place une dans la première case de réponse rapide vide, ou dans la dernière case si aucune n'est vide.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Vous tapez sans cesse <code>rdv à la banque</code>. La ligne apparaît comme suggestion ; un clic en fait un bouton de réponse rapide.</dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes, section <span class="ui">Réponses rapides</span>. Une case vide retire son bouton.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Français : <code>j'arrive</code>, <code>une seconde</code>, <code>quelle ville ?</code>, <code>merci !</code>, <code>échange-moi</code>, <code>viens vers moi stp</code>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Six réponses rapides par langue. Une fenêtre de discussion séparée montre les trois premières.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-pacing">
+    <h3 id="chats-pacing"><a href="#chats-pacing">Le rythme des chuchotements et les longues lignes</a></h3>
+    <p class="what">Garde l'addon dans les limites de chat du jeu.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>L'addon a plusieurs lignes à envoyer, ou une ligne plus longue que ce que le jeu accepte.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Envoie une ligne toutes les 0,6 seconde, pour qu'une minute chargée ne déclenche pas la limite anti-flood du jeu. Une ligne de plus de 255 octets part en plusieurs morceaux, coupée entre les mots et jamais à l'intérieur d'un lien, d'un code de couleur ou d'un caractère.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-answers">
+    <h3 id="chats-answers"><a href="#chats-answers">Les réponses aux questions</a></h3>
+    <p class="what">Répond à une question chuchotée qui arrive sans commande.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Quelqu'un vous chuchote une question de prix comme « combien ? » et rien d'autre. Avec les réponses facultatives cochées : « tu vends quoi », « tu es où » ou « tu peux faire X ».</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Chuchote une seule réponse. Pour une question de prix, c'est toute votre offre avec les prix. Chaque joueur reçoit au plus une réponse de ce genre toutes les deux minutes.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>Otto chuchote : <code>combien ?</code></p><p><span class="c-me">À Otto : <code>salut Otto, des portails pour Hurlevent / Forgefer (20pa + pourboire si vous voulez), eau &amp; nourriture (pourboire bienvenu) - chuchote-moi ce qu'il te faut</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes : <span class="ui">Quand on me demande mes prix</span>, <span class="ui">Quand on me demande ce que je vends (désactivé sauf si coché)</span>, <span class="ui">Quand on me demande où je suis (désactivé sauf si coché)</span>, et les deux lignes <span class="ui">Quand on me demande si je peux faire quelque chose &hellip;</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Réponse sur les prix : activée. Les autres réponses : désactivées.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Envoyées seulement au niveau d'automatisation 2 ou 3, boutique ouverte. Ces réponses ne sont jamais autre chose que des chuchotements, et chacune compte comme l'unique chuchotement de ce client.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-queue-msgs">
+    <h3 id="chats-queue-msgs"><a href="#chats-queue-msgs">Lignes de groupe et avis facultatifs</a></h3>
+    <p class="what">Des lignes supplémentaires à activer si vous voulez que l'addon en dise plus.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Chacune est désactivée tant que vous ne la cochez pas dans la fenêtre Textes :</p><ul><li><span class="ui">Quand je commence à lancer un portail</span> : <code>j'ouvre le portail pour {dest}</code> dans le chat de groupe ;</li><li><span class="ui">Leur place dans la file quand ils arrivent derrière d'autres</span> : <code>{name}, tu es numéro {pos}, ce ne sera pas long</code>, une fois ;</li><li><span class="ui">Quand on me chuchote une demande pendant que je finis une commande</span> : <code>salut {name}, je finis une commande, deux minutes</code>, une fois par commande, comme unique chuchotement ;</li><li><span class="ui">Invitation pour un habitué qui demande toujours la même chose</span> ;</li><li><span class="ui">Quand un métier annonce que leur commande est prête</span>.</li></ul></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Toutes désactivées. Sans elles, l'addon ne dit rien quand un portail s'ouvre.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-language">
+    <h3 id="chats-language"><a href="#chats-language">La langue du client</a></h3>
+    <p class="what">Répond à chaque client en anglais ou en français.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une demande est lue.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Détecte le français d'après des mots de la ligne ; tout le reste compte comme de l'anglais. Le client reçoit votre texte pour cette langue.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Langue &gt; <span class="ui">Les clients reçoivent les réponses en</span> : <span class="ui">leur langue</span>, <span class="ui">toujours en anglais</span> ou <span class="ui">toujours en français</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>leur langue.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-thanks">
+    <h3 id="chats-thanks"><a href="#chats-thanks">Le merci après le paiement</a></h3>
+    <p class="what">Dit merci une fois qu'un client a payé ou laissé un pourboire.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un échange avec de l'argent se termine.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Dit <code>merci !</code> dans le chat de groupe après une courte pause, pour que cela ne fasse pas machine.</dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes, ligne <span class="ui">Après le paiement</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'addon ne réclame jamais de pourboire, et personne n'est marqué impayé faute de pourboire.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-whisper-tabs">
+    <h3 id="chats-whisper-tabs"><a href="#chats-whisper-tabs">Le nettoyage des onglets de chuchotement</a></h3>
+    <p class="what">Ferme les onglets de chuchotement temporaires du jeu une fois qu'ils sont devenus silencieux.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>La boutique est ouverte et un onglet de chuchotement est resté silencieux pendant le nombre de minutes que vous avez fixé.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Ferme cet onglet. Jamais un onglet avec des messages non lus, jamais celui dans lequel vous écrivez, jamais en combat.</dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes, section <span class="ui">Onglets de chuchotement</span> : cochez <span class="ui">Quand la boutique est ouverte, fermer les onglets de chuchotement du jeu restés silencieux depuis</span> et tapez les minutes.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Désactivé. 5 minutes.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Cela repose sur des parties du client de jeu qui n'ont pas été confirmées sur WoW Forever. Si elles manquent, rien n'est fermé.</dd></div>
+    </dl>
+  </article>
 </section>
-<section class="feature-group" id="adverts" aria-labelledby="adverts-h">
-  <h2 id="adverts-h">Annonces <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Rédigées d'après la situation du moment.</strong> Les portails que vous connaissez, les runes qu'il vous reste, votre rang d'eau et de nourriture.</li>
-      <li><strong>Plus de stock, plus d'annonce.</strong> Sans runes, les portails disparaissent du texte.</li>
-      <li><strong>Tient sur une ligne de chat.</strong> Un compteur en direct par rapport à la limite de 255 caractères. Les liens restent entiers ; le texte se raccourcit s'il ne tient pas.</li>
-      <li><strong>Un clic, avec une sécurité.</strong> Le bouton affiche les minutes écoulées depuis votre dernière annonce et bloque un second envoi pendant 30 secondes.</li>
-      <li><strong>Le canal de votre choix.</strong> Commerce, Général, Dire ou Crier.</li>
-      <li><strong>Annonces enregistrées.</strong> Gardez plusieurs textes et envoyez-les à tour de rôle. L'addon compte les demandes reçues dans les minutes qui suivent chaque annonce.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="customers" aria-labelledby="customers-h">
+  <h2 id="customers-h">Clients et gains <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">Une fiche pour chaque personne avec qui vous traitez, le fonctionnement des prix et des paiements, et le relevé de ce que vous avez gagné.</p>
+  <article class="entry" aria-labelledby="cust-card">
+    <h3 id="cust-card"><a href="#cust-card">Les fiches clients</a></h3>
+    <p class="what">Garde une fiche par client, conservée d'une session à l'autre.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Premier contact : vous avez invité quelqu'un, ou il vous a chuchoté pour quelque chose.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Crée une fiche tout de suite, pour que le joueur puisse être retrouvé, annoté, étiqueté et contacté avant que le moindre argent change de mains. L'onglet Clients liste tout le monde à gauche et montre la fiche choisie à droite : visites, total payé, première et dernière visite, sa commande habituelle, ses étiquettes, <span class="ui">Comment je le traite</span>, <span class="ui">Ma note (affichée au Comptoir et dans la discussion)</span>, et ses paiements.</p><p>Les noms de WoW Forever ont deux mots et le jeu ne les écrit pas toujours de la même façon (« Anna », « Anna Stone », « Anna-Market »). L'addon compare d'abord le nom entier, puis son premier mot : un joueur, c'est donc une fiche et une conversation.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Clients</span>. Boutons d'une fiche : <span class="ui">Discussion</span>, <span class="ui">Inviter</span>, <span class="ui">Bloquer</span>, <span class="ui">Supprimer</span> (cliquez deux fois).</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Au plus 1 500 fiches. Les contacts qui n'ont jamais acheté, payé, ni reçu de note ou d'étiquette sont retirés d'eux-mêmes après deux semaines.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-tags">
+    <h3 id="cust-tags"><a href="#cust-tags">Les étiquettes et les règles clients</a></h3>
+    <p class="what">Des étiquettes sur une fiche qui peuvent changer le prix ou la place dans la file.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Sept étiquettes. Cinq peuvent être posées par règle et sont recalculées chaque fois que quelque chose change : <span class="ui">Habitué</span>, <span class="ui">Gros pourboires</span>, <span class="ui">Membre de la guilde</span>, <span class="ui">Ami</span>, <span class="ui">Mauvais payeur</span>. Deux ne se posent qu'à la main : <span class="ui">Gratuit</span> et <span class="ui">Paie d'abord</span>. Une étiquette posée à la main reste : une règle ne la change jamais.</p><p>Une étiquette peut porter une condition de prix : le prix normal, rien, ou 10 %, 20 %, 25 % ou 50 % de moins. Un client étiqueté <span class="ui">Gratuit</span> ne paie rien.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Anna atteint trois visites et reçoit <span class="ui">Habitué</span> par règle. Avec <span class="ui">Les clients marqués « habitué » passent d'abord</span> activé, elle est servie avant des inconnus qui ont demandé plus tôt.</dd></div>
+      <div><dt>Où le régler</dt><dd>Les étiquettes se posent sur la fiche. Les règles sont dans la fenêtre <span class="ui">Règles clients</span> de l'onglet Clients : <span class="ui">Habitué après ce nombre de visites</span>, <span class="ui">Gros pourboires quand le pourboire moyen par visite atteint</span>, et la condition de prix par étiquette.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Habitué après 3 visites. Gros pourboires à partir d'un pourboire moyen de 50pa par visite.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-returning">
+    <h3 id="cust-returning"><a href="#cust-returning">Les clients de retour</a></h3>
+    <p class="what">Montre ce que vous savez d'un joueur partout où vous le croisez.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous survolez un joueur n'importe où dans le jeu, ou un client connu vous écrit.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Ajoute une ligne à l'infobulle du jeu : visites, total payé, étiquettes, ce qu'il doit (en rouge) et s'il est bloqué. La fenêtre de discussion et la ligne du Comptoir montrent les mêmes détails de la fiche et votre note.</dd></div>
+      <div><dt>Exemple</dt><dd>Avec l'accueil facultatif activé, un client dont les trois dernières visites étaient toutes un portail pour Hurlevent est invité avec sa commande habituelle (« encore Hurlevent ? »).</dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre <span class="ui">Règles clients</span> : <span class="ui">Afficher la fiche client dans les infobulles des joueurs</span> et <span class="ui">Accueillir un habitué avec sa commande habituelle (« encore Hurlevent ? »)</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Ligne d'infobulle : activée. Accueil avec la commande habituelle : désactivé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-block">
+    <h3 id="cust-block"><a href="#cust-block">Le blocage et les commandes impayées</a></h3>
+    <p class="what">Traite le cas d'un client qui part sans payer un prix fixe.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client quitte votre groupe alors qu'il doit encore un prix fixe.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Affiche « Otto est parti en devant 20pa. » et propose un choix : le bloquer, <span class="ui">Pas maintenant</span>, ou <span class="ui">Il a payé autrement</span> (la dette est oubliée et rien n'est ajouté à vos gains). Les demandes d'un joueur bloqué ne sont jamais affichées et il n'est jamais invité ni contacté.</p><p>Si un joueur bloqué paie plus tard ce qu'il devait, l'addon demande s'il faut le débloquer.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><span class="ui">Bloquer</span> / <span class="ui">Débloquer</span> sur la fiche du client. Sur une ligne du Comptoir, Maj-clic sur le bouton de retrait pour ne plus jamais afficher ce joueur.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Seul un prix fixe peut être dû. Les pourboires ne sont jamais réclamés : sur un service au pourboire seulement, personne n'est donc jamais marqué comme devant quelque chose.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-pricing">
+    <h3 id="cust-pricing"><a href="#cust-pricing">Les modes de prix</a></h3>
+    <p class="what">Chaque service a un mode de prix ; la formulation, le devis et le contrôle du paiement en découlent.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><thead><tr><th>Mode</th><th>Le client paie</th><th>Il lit</th></tr></thead><tbody><tr><th scope="row">Gratuit</th><td>Rien.</td><td><code>gratuit</code></td></tr><tr><th scope="row">Pourboire seulement</th><td>Rien ; un pourboire est bienvenu.</td><td><code>pourboire bienvenu</code></td></tr><tr><th scope="row">Prix fixe</th><td>Le montant.</td><td><code>20pa</code></td></tr><tr><th scope="row">Prix + pourboire libre</th><td>Le montant ; un pourboire en plus est bienvenu.</td><td><code>20pa + pourboire si vous voulez</code></td></tr><tr><th scope="row">Leurs compos, pourboire seul</th><td>Apporte les composants ; un pourboire est bienvenu.</td><td><code>vos compos, pourboire bienvenu</code></td></tr><tr><th scope="row">Leurs compos + mon tarif</th><td>Apporte les composants et paie le montant.</td><td><code>vos compos + 50pa</code></td></tr><tr><th scope="row">Mes compos + mon tarif</th><td>Le coût de vos composants plus le montant.</td><td><code>mes compos : 4po 50pa</code></td></tr></tbody></table><p><span class="ui">payer d'abord</span> coché : le client paie avant d'être servi. Décoché : vous servez d'abord et la barre à une touche propose l'échange ensuite.</p><p><span class="ui">Dire le prix à ma façon :</span> remplace la formulation de l'addon par la vôtre, pour la langue dans laquelle vous jouez. Écrivez <code>{price}</code> à l'endroit où doit aller le montant.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Tapez <code>20pa, pourboire bienvenu :)</code> et les clients lisent cela au lieu de <code>20pa + pourboire si vous voulez</code>.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Ce que je vends, pour chaque service. Les montants s'écrivent comme <code>20s</code>, <code>1g 50s</code> ou <code>2g</code>. Les modules peuvent ajouter un prix par objet : par ville et par rang (Mage), par enchantement, par recette.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd><span class="ui">Pourboire seulement</span> pour un nouveau service.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Tous les modes ne sont pas proposés pour tous les services ; chaque module liste les modes qui ont un sens pour lui.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-quote">
+    <h3 id="cust-quote"><a href="#cust-quote">Un seul devis par visite</a></h3>
+    <p class="what">Donne à un client un seul prix pour tout ce qu'il a commandé et le garde pour cette visite.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client est accepté.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Calcule le prix de chaque ligne et le dit en une seule phrase : une formulation unique quand toutes les lignes sont du même genre de service, une courte liste sinon. Le devis reste ce qu'il était même si vous changez votre liste de prix pendant que le client est en route. Une ligne dont l'objet change ensuite (une autre ville, un autre enchantement) reçoit un nouveau devis.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-payment">
+    <h3 id="cust-payment"><a href="#cust-payment">Les paiements comparés au prix</a></h3>
+    <p class="what">Note ce que chaque échange a rapporté et le compare à ce qui était dû.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un échange se termine. Rien n'est compté avant.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Note ce que chaque côté a remis. L'argent est réparti sur les lignes du ticket dans l'ordre, chaque ligne jusqu'à ce qu'elle coûte encore ; ce qui reste est le pourboire. Le résultat est l'un de ceux-ci :</p><table class="vals"><tbody><tr><th scope="row">Payé</th><td>La part exigée est couverte. Tout ce qui dépasse est un pourboire.</td></tr><tr><th scope="row">Incomplet</th><td>Moins que ce qui était exigé. C'est le seul résultat qui compte comme impayé.</td></tr><tr><th scope="row">Pourboire</th><td>Rien n'était exigé et quelque chose est venu.</td></tr><tr><th scope="row">Rien</th><td>Rien n'était exigé et rien n'est venu. C'est normal, jamais réclamé.</td></tr></tbody></table><p>Un seul échange peut régler toute une commande mixte, et un pourboire qui arrive après le portail est quand même ajouté à cette visite.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Anna doit 20pa pour un portail et échange 50pa. L'addon affiche « Anna a payé 50pa. », inscrit 20pa pour le portail et 30pa comme pourboire.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-guards">
+    <h3 id="cust-guards"><a href="#cust-guards">Les alertes d'échange</a></h3>
+    <p class="what">Vous avertit, vous et vous seul, quand quelque chose semble anormal dans une fenêtre d'échange.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une fenêtre d'échange est ouverte.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Affiche une ligne rouge au-dessus de la fenêtre d'échange et un texte du style avertissement de raid quand :</p><ul><li><span class="ui">L'or proposé baisse</span> : l'or proposé diminue après avoir été plus élevé ;</li><li><span class="ui">Objets changés après acceptation</span> : le joueur change ses objets après que l'un de vous a accepté, ou remplace un objet qui était déjà posé ;</li><li><span class="ui">Composants faux ou manquants</span> : les composants ne sont pas le bon objet, ou sont trop peu nombreux pour la commande. Les mauvais objets sont signalés dès qu'ils sont posés ; les quantités insuffisantes seulement une fois qu'il accepte ;</li><li><span class="ui">Partenaire d'échange sans commande</span> : le joueur n'a aucune commande chez vous.</li></ul></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><code>Otto a baissé l'or : 5pa, c'était 20pa.</code></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre <span class="ui">Règles clients</span> de l'onglet Clients, sous <span class="ui">M'avertir pendant un échange quand</span>, une case à cocher chacune.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Rien n'est jamais dit au client, et l'addon n'accepte ni n'annule jamais un échange pour vous.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-earnings">
+    <h3 id="cust-earnings"><a href="#cust-earnings">L'onglet Recettes</a></h3>
+    <p class="what">Montre ce qui est rentré, par paiement, par commande, par service et par jour.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Le haut de l'onglet montre ce qui est rentré aujourd'hui, cette semaine et au total, et ce qui reste après les coûts. En dessous, <span class="ui">Afficher</span> bascule entre quatre listes :</p><table class="vals"><tbody><tr><th scope="row">Paiements</th><td>Chaque paiement avec le client et sa répartition sur les services. Cliquez sur l'un d'eux pour ouvrir la conversation.</td></tr><tr><th scope="row">Commandes</th><td>Chaque commande terminée avec son issue : servie, payée, impayée ou renvoyée.</td></tr><tr><th scope="row">Répartition</th><td>L'argent par service, par ville ou objet, ou par heure de la journée. Un pourboire est partagé entre les services de son échange.</td></tr><tr><th scope="row">Jours</th><td>Les 30 derniers jours, coûts déduits pour le net.</td></tr></tbody></table><p>Les coûts sont les runes que vous avez utilisées et les composants que vous avez fournis. Un <span class="ui">Objectif de la session</span> montre où vous en êtes par rapport à un montant que vous tapez en or.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Recettes</span>. Pour sortir un paiement des comptes (un remboursement, ou un échange qui n'était pas une vente), faites deux fois un clic droit dessus.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Pas d'objectif de session.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-export">
+    <h3 id="cust-export"><a href="#cust-export">Recherche, tri, export et import</a></h3>
+    <p class="what">Retrouve un client et transfère la liste des clients d'un compte à l'autre sous forme de texte.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>L'onglet Clients a un champ <span class="ui">Chercher un nom</span>, une liste <span class="ui">Tri</span> et un filtre par étiquette.</p><p><span class="ui">Exporter les clients</span> donne la liste sous forme de texte à copier avec Ctrl+C. <span class="ui">Importer les clients</span> lit un texte collé : un nouveau nom reçoit une fiche, un nom connu garde les totaux les plus élevés, les étiquettes et les blocages sont ajoutés, et votre propre note est conservée. Importer deux fois le même texte ne change rien. Le résultat est affiché sous la forme « Importé : 4 nouveaux, 2 fusionnés, 0 ignorés. »</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'import lit chaque champ comme du texte ou comme un nombre. Rien dans le texte collé n'est jamais exécuté.</dd></div>
+    </dl>
+  </article>
 </section>
+
+<section class="docs-section" id="adverts" aria-labelledby="adverts-h">
+  <h2 id="adverts-h">Annonces <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">La ligne que vous postez dans Commerce pour trouver des clients : écrite par vous, complétée par l'addon, envoyée uniquement par votre clic.</p>
+  <article class="entry" aria-labelledby="ads-list">
+    <h3 id="ads-list"><a href="#ads-list">Mes annonces</a></h3>
+    <p class="what">Une liste de huit annonces au plus, chacune avec un nom et un interrupteur Active. Les annonces actives passent à tour de rôle.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur <span class="ui">Annoncer (la suivante)</span>, sur le bouton Annoncer du Comptoir, ou sur votre propre macro. Chaque clic envoie l'annonce active dont c'est le tour, puis le tour passe à la suivante.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Le côté gauche de l'onglet Annonces liste vos annonces. Chaque ligne montre le nom de l'annonce, son canal, et si elle est <span class="ui">ACTIVE</span> ou <span class="ui">au repos</span>. La coche devant une ligne la fait passer de l'un à l'autre. Cliquez sur une ligne pour ouvrir cette annonce dans l'éditeur à droite.</p><p>Une annonce au repos est gardée mais jamais envoyée. Une annonce active qui porte sur une chose que vous ne vendez pas en ce moment attend d'elle-même. L'annonce qui part ensuite est marquée « suivante ».</p><p><span class="ui">+ Nouvelle annonce</span> en ajoute une. La première fois que vous ouvrez l'onglet, une annonce est créée pour vous, afin qu'il y ait quelque chose à regarder.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Vous gardez une annonce de portails, une annonce d'enchantement et une pour une seule épée. Ce soir, vous mettez l'annonce de l'épée au repos. Chaque clic sur Annoncer envoie maintenant l'annonce de portails, puis l'annonce d'enchantement, puis de nouveau l'annonce de portails.</dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Annonces</span>, section <span class="ui">Mes annonces</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Une annonce, active, envoyée dans Commerce.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Huit annonces au plus. Une annonce n'est jamais envoyée autrement que par votre propre clic ou appui de touche ; le jeu ne laisse pas un addon poster dans les canaux publics sur une minuterie.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-builder">
+    <h3 id="ads-builder"><a href="#ads-builder">L'éditeur d'annonces</a></h3>
+    <p class="what">Construit le texte d'une annonce à partir de cinq choix, pour que vous n'ayez pas à l'écrire.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Le côté droit de l'onglet Annonces est l'éditeur de l'annonce choisie dans la liste :</p><table class="vals"><tbody><tr><th scope="row">1. Elle commence par</th><td>Vends, Je propose, Dispo :, Ouvert :, ou rien.</td></tr><tr><th scope="row">2. Elle annonce</th><td><span class="ui">Tout ce que je vends</span>, ou une ou plusieurs des choses que vous vendez (Mage, Enchantement, Métiers), ou <span class="ui">Seulement des liens</span>. Ce que vous cochez est complété avec vos prix et suit ce qui est activé au Comptoir.</td></tr><tr><th scope="row">3. Liens dedans</th><td><span class="ui">Mon livre d'Enchantement</span>, <span class="ui">Mes enchantements étoilés</span>, et des objets à l'unité (voir <a href="#ads-items">Des annonces pour un seul objet</a>).</td></tr><tr><th scope="row">4. Elle finit par</th><td>/w moi, chuchotez-moi ce qu'il vous faut, MP, pourboire bienvenu, /w moi, ou rien.</td></tr><tr><th scope="row">5. Elle part dans</th><td>Commerce, Général, Dire ou Crier.</td></tr></tbody></table><p><span class="ui">Nom :</span> est un nom pour vous seul ; les clients ne le voient jamais. Le grand bouton en haut à droite fait passer l'annonce de <span class="ui">ACTIVE</span> à <span class="ui">au repos</span>. <span class="ui">Dupliquer</span> copie l'annonce, <span class="ui">Supprimer</span> la retire.</p><p><span class="ui">Ou écrivez-la vous-même :</span> contient le texte produit par les choix. Tapez-y pour écrire le vôtre ; l'annonce est alors marquée comme écrite à la main, et n'importe quel choix au-dessus la reconstruit à partir des choix.</p></dd></div>
+      <div><dt>Exemple</dt><dd><p>Commence par Vends, annonce tout, finit par /w moi, pour un mage qui vend des portails et de l'eau :</p><div class="chat"><p><span class="c-me">[Commerce] Vous : <code>Vends des portails pour Hurlevent / Forgefer (20pa + pourboire si vous voulez), eau &amp; nourriture (pourboire bienvenu) - /w moi</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Annonces</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Les liens d'Enchantement demandent le module Enchantement. Dans un client français, les débuts et les fins sont proposés en français.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-items">
+    <h3 id="ads-items"><a href="#ads-items">Des annonces pour un seul objet</a></h3>
+    <p class="what">Met dans une annonce le lien d'une chose que vous fabriquez : une épée, un sac, un enchantement.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur <span class="ui">+ Un objet que je fabrique...</span> dans l'éditeur, ou vous faites Maj-clic sur un objet ou une recette (dans vos sacs ou une fenêtre de métier) pendant que l'onglet Annonces est ouvert.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p><span class="ui">+ Un objet que je fabrique...</span> liste vos métiers, puis leurs recettes, 18 à la fois. L'objet que vous choisissez est ajouté à l'annonce sous forme de lien. Quatre objets au plus tiennent dans une annonce ; <span class="ui">Retirer le dernier objet</span> en enlève un.</p><p>Cochez <span class="ui">Seulement des liens</span> à l'étape 2 pour une annonce qui ne nomme que l'objet, sans le reste de ce que vous vendez.</p></dd></div>
+      <div><dt>Exemple</dt><dd><p>Un forgeron garde une annonce par arme, toutes actives, et elles passent à tour de rôle avec l'annonce générale :</p><div class="chat"><p><span class="c-me">[Commerce] Vous : <code>Je propose [Espadon en thorium] - MP</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Annonces</span>, étape <span class="ui">3. Liens dedans</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>La liste des recettes vient des modules Métiers et Enchantement : ouvrez donc d'abord une fois votre fenêtre de métier. Savoir si le canal Commerce affiche les liens comme cliquables n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-preview">
+    <h3 id="ads-preview"><a href="#ads-preview">Les gens liront</a></h3>
+    <p class="what">Montre l'annonce exactement comme elle sera postée.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Sous l'éditeur, <span class="ui">Les gens liront :</span> montre le texte complété de l'annonce que vous construisez, sa longueur, et ce qu'elle a rapporté. <span class="ui">Envoyer celle-ci</span> envoie cette annonce quel que soit le tour. Après tout envoi, les boutons décomptent <span class="ui">Attendre <i>N</i> s</span> pendant 30 secondes, durant lesquelles un autre clic ne fait rien.</p><p>L'annonce est construite d'après ce qui est vrai à cet instant : les portails que vous pouvez ouvrir, vos prix, les services activés. Un service désactivé ou en rupture de stock n'y figure pas.</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Quand il n'y a rien à vendre, l'addon affiche « Rien à annoncer : aucun service n'est prêt. » et n'envoie rien. Si vous n'êtes pas dans le canal choisi, il affiche que l'annonce n'a pas été envoyée.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-macro">
+    <h3 id="ads-macro"><a href="#ads-macro">Annoncer depuis vos barres d'action</a></h3>
+    <p class="what">Une macro qui envoie la prochaine annonce active, à placer sur n'importe quelle barre d'action ou touche.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur la macro ou appuyez sur sa touche.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p><span class="ui">Bouton pour mes barres</span> crée une macro nommée « BFF Ad » et la met sur votre curseur : déposez-la sur une barre d'action. Le texte de la macro est <code>/bff ad</code>, vous pouvez donc aussi écrire cette ligne dans une macro à vous.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Annonces</span>, sous la liste. Ou tapez <code>/bff ad</code>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>La macro ne peut pas être créée en combat, et il faut un emplacement de macro libre. L'attente de 30 secondes entre deux annonces s'applique toujours.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-fit">
+    <h3 id="ads-fit"><a href="#ads-fit">Tenir sur une ligne de chat</a></h3>
+    <p class="what">Garde une annonce dans les 255 octets que le jeu accepte sur une ligne.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Pendant que vous tapez, et quand l'annonce est envoyée.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Affiche un compteur sous l'annonce que vous construisez, par exemple « 187 sur 255 ». Quand le texte complété est trop long, les derniers éléments de l'offre sont retirés un par un, puis les derniers liens ; un lien n'est jamais coupé. Le compteur dit alors combien de morceaux ont été laissés de côté pour que cela tienne. Une longue annonce écrite avec vos propres mots qui ne tient toujours pas est envoyée en plusieurs lignes, et le compteur dit combien.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Un lien compte avec son code caché : une annonce avec beaucoup de liens se remplit donc plus vite qu'il n'y paraît.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-results">
+    <h3 id="ads-results"><a href="#ads-results">Ce qu'une annonce a rapporté</a></h3>
+    <p class="what">Compte les demandes qui suivent chaque annonce.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une nouvelle demande arrive dans les trois minutes qui suivent une annonce.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Attribue la demande à cette annonce. Sous <span class="ui">Les gens liront :</span>, l'onglet montre combien de fois l'annonce a été envoyée et combien de demandes ont suivi, par exemple « envoyée 4, demandes ensuite 3 ».</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Changer le texte d'une annonce remet son compteur à zéro : les chiffres appartiennent à un texte. Le compteur ne peut pas dire si une demande venait vraiment de l'annonce.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-market">
+    <h3 id="ads-market"><a href="#ads-market">Le panneau du marché</a></h3>
+    <p class="what">Montre quand les gens demandent, ce qu'ils demandent, et qui d'autre vend.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Trois vues : les demandes par heure de la journée en barres, avec l'heure la plus chargée ; ce qui est le plus demandé ; et les autres vendeurs vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Le bouton <span class="ui">Marché</span> du Comptoir, ou <span class="ui">Demande par heure</span> en bas de l'onglet Annonces.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>La demande est comptée d'après les demandes que votre propre addon a entendues, et gardée 30 jours. Les annonces des autres vendeurs ne sont gardées que pour la session.</dd></div>
+    </dl>
+  </article>
+</section>
+
 <!-- ADS-SLOT -->
-<section class="feature-group" id="mage" aria-labelledby="mage-h">
-  <h2 id="mage-h">Mage <span class="tag">BFF_Mage</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Les demandes comprises ville par ville.</strong> Des listes d'alias et de fautes de frappe pour chaque destination. « From Org » est lu comme l'endroit où se trouve le joueur, pas sa destination. Une demande sans ville reçoit la liste des villes que vous pouvez ouvrir.</li>
-      <li><strong>Barre de portails.</strong> Un bouton par portail (un clic droit lance la téléportation pour vous) et par sort d'invocation. Les portails indisponibles restent visibles et grisés, et l'infobulle dit pourquoi. Chaque ville peut avoir son raccourci clavier.</li>
-      <li><strong>Des réponses honnêtes.</strong> Une demande pour un portail que vous n'avez pas appris reçoit une seule réponse courte, avec ce que vous pouvez ouvrir à la place.</li>
-      <li><strong>Portails partagés.</strong> Plusieurs clients pour la même ville reçoivent un seul portail, pour une seule rune. Un compteur affiche les secondes restantes et qui ne l'a pas encore pris.</li>
-      <li><strong>Pourboire avant ou après.</strong> Soit le portail attend le paiement, soit l'échange est proposé après le portail.</li>
-      <li><strong>Compteur de runes.</strong> Rune des portails et rune de téléportation sur la barre, avec une alerte quand il en reste peu. À zéro, les demandes de portail ne sont plus prises. L'achat automatique de runes chez le marchand existe et est désactivé par défaut.</li>
-      <li><strong>Eau et nourriture.</strong> Deux produits distincts, avec les rangs lus dans les sorts que vous connaissez. Gardez jusqu'à six piles prêtes ; la touche d'action invoque quand vous en avez moins.</li>
-      <li><strong>Quantités et niveaux.</strong> « 2 stacks », « 40 water », « 3x food » sont lus comme des quantités ; « lvl 45 » non. L'addon choisit le meilleur rang utilisable au niveau du client.</li>
-      <li><strong>Grosses commandes.</strong> Une commande qui dépasse les six emplacements d'échange est suivie sur plusieurs échanges. Un planificateur indique les lancers nécessaires, le mana nécessaire et les places libres dans les sacs.</li>
-      <li><strong>Guide du mage.</strong> Niveau, coût chez le maître et composant pour chaque téléportation, portail et rang d'invocation sur WoW Forever, ce que vous pouvez apprendre ensuite, et un rappel à chaque niveau gagné.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="enchanting" aria-labelledby="enchanting-h">
-  <h2 id="enchanting-h">Enchantement <span class="tag">BFF_Enchanting</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Il lit votre propre livre d'enchantement.</strong> Ouvrez le livre une fois ; l'addon garde vos recettes pour chaque personnage, et la reconnaissance fonctionne livre fermé. Aucune liste de recettes n'est fournie.</li>
-      <li><strong>Reconnaissance des demandes.</strong> Par emplacement, caractéristique, valeur et palier. Gère les fautes de frappe, « OH » pour la main gauche, « gr » pour supérieur, ainsi que les enchantements et formules donnés en lien.</li>
-      <li><strong>Commandes.</strong> Plusieurs enchantements par client, avec les quantités. Un sort lancé dans la fenêtre d'échange coche sa ligne.</li>
-      <li><strong>Calcul des composants.</strong> Nécessaires, reçus en échange, encore manquants. « Demander les composants » chuchote la commande et seulement ce qui manque encore.</li>
-      <li><strong>Réponses partielles.</strong> « Je peux faire les brassards, pas la cape. »</li>
-      <li><strong>Favoris et composants en sac.</strong> Marquez d'une étoile les enchantements à mettre dans l'annonce. Ceux que vous pouvez lancer tout de suite avec le contenu de vos sacs sont signalés.</li>
-      <li><strong>Liste de courses.</strong> Les enchantements pour lesquels vous cherchez des composants, avec une recherche à l'hôtel des ventes.</li>
-      <li><strong>Filtre de ville.</strong> Pas d'invitation automatique quand le message cite une ville où vous n'êtes pas.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="professions" aria-labelledby="professions-h">
-  <h2 id="professions-h">Métiers <span class="tag">BFF_Professions</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Un seul moteur pour tous les métiers.</strong> Il lit la fenêtre de métier que vous ouvrez, comme le fait l'addon d'enchantement. Les noms des recettes viennent de votre propre livre.</li>
-      <li><strong>Fabriquer à la demande ou vendre du stock.</strong> Le client apporte les composants et paie des frais ou un pourboire, ou vous vendez des objets finis depuis une étagère de stock avec quantités et prix.</li>
-      <li><strong>Contrôle de l'échange.</strong> Compare ce que le client a déposé dans la fenêtre d'échange avec ce que demande la commande.</li>
-      <li><strong>Suivi des temps de recharge.</strong> Transmutations et autres fabrications à temps de recharge, pour chaque personnage.</li>
-      <li><strong>Commandes en lot.</strong> Des commandes plus importantes avec un acompte, une échéance et un chuchotement quand elles sont prêtes à être retirées.</li>
-      <li><strong>Recettes de vos autres personnages.</strong> L'addon se souvient de ce que vos rerolls savent fabriquer.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="settings" aria-labelledby="settings-h">
-  <h2 id="settings-h">Réglages et données <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Configuration en trois écrans.</strong> Ce que vous vendez (déjà coché d'après vos sorts et métiers), vos prix, et ce que l'addon peut faire tout seul. Relancez-la avec <kbd>/bff setup</kbd>.</li>
-      <li><strong>Trois niveaux d'automatisation par service.</strong> Me montrer seulement. Répondre et inviter pour moi. Remplir aussi les échanges pour moi.</li>
-      <li><strong>Les réglages restent avec leur comptoir.</strong> Pas de longue page unique. Chaque page montre les quelques options que la plupart des gens changent, le reste est replié, et chacune a son bouton « Valeurs par défaut ». Un champ de recherche mène droit à une option.</li>
-      <li><strong>Seulement ce qui vous concerne.</strong> Pas d'onglet Alchimie sans alchimie, pas de villes de la Horde pour un mage de l'Alliance.</li>
-      <li><strong>L'apparence du jeu.</strong> Cadre, onglets et boutons standards. Se ferme avec Échap, suit l'échelle de votre interface, et vous pouvez régler la couleur d'accent, la taille et l'opacité.</li>
-      <li><strong>Par personnage et par compte.</strong> Sorts, recettes et stock appartiennent au personnage. Clients, liste noire et gains sont communs à tous vos personnages.</li>
-      <li><strong>Postes.</strong> Des préréglages enregistrés, comme un stand de portails ou un établi d'enchantement : quels services écoutent, quelle annonce est chargée, quels boutons s'affichent.</li>
-      <li><strong>Vos données restent sur votre ordinateur.</strong> Tout est conservé dans les fichiers de variables sauvegardées du jeu. Une configuration (prix, messages, options) s'exporte en texte pour qu'un ami puisse l'importer.</li>
-      <li><strong>Journal des actions.</strong> <kbd>/bff log</kbd> affiche chaque invitation, échange, chuchotement et appel bloqué, pour remonter à la source d'un problème.</li>
-      <li><strong>Français et anglais.</strong> L'addon suit la langue du jeu, et vous pouvez en choisir une autre.</li>
-    </ul>
-  </div>
+<section class="docs-section" id="mage" aria-labelledby="mage-h">
+  <h2 id="mage-h">Mage <span class="tag t-mage">BFF_Mage</span></h2>
+  <p class="section-intro">Portails, téléportations, eau et nourriture invoquées. Actif pour un personnage mage.</p>
+  <article class="entry" aria-labelledby="mage-reading">
+    <h3 id="mage-reading"><a href="#mage-reading">La lecture des demandes de portail</a></h3>
+    <p class="what">Trouve quelle ville veut un client d'après la façon dont les joueurs écrivent vraiment.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Connaît les villes par leur nom, par leur forme courte (SW, IF, Darn, Org, UC, TB) et par les fautes de frappe courantes, et de nombreuses graphies de « portail » (port, tp, prt, protal, portail&hellip;). Ensuite :</p><ul><li><strong>Là où il se trouve n'est pas là où il va.</strong> Une ville après « from », « in » ou « depuis » est l'endroit où se tient le joueur.</li><li><strong>Un trajet.</strong> Quand deux villes sont reliées par un tiret, « to » ou « &gt; », la première est l'endroit où il se trouve et la dernière celui où il veut aller.</li><li><strong>Un choix.</strong> « SW or IF » veut dire que l'une ou l'autre convient : l'addon en choisit une que vous pouvez ouvrir, et pas la ville où vous vous tenez.</li><li><strong>Pas de ville.</strong> La demande est listée comme « Portail ? » et le client se voit demander où il va, avec la liste des villes que vous pouvez ouvrir.</li><li><strong>Pas pour un mage.</strong> Les lignes qui parlent d'invocation de joueurs ou d'un démoniste sont ignorées.</li></ul></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Otto : <code>port SW - Darn</code></p></div><p>Lu comme un portail pour Darnassus, de la part d'un joueur qui se tient à Hurlevent.</p><div class="chat"><p>Anna chuchote : <code>portail svp</code></p><p><span class="c-me">À Anna : <code>salut Anna, tu vas où ? (Hurlevent, Forgefer) - pourboire bienvenu</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Les textes « tu vas où » sont <span class="ui">Quand la ville n'est pas précisée</span> et <span class="ui">Dans le groupe, quand il me manque la ville</span> dans la fenêtre Textes.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Un chuchotement est lu souplement, mais il doit quand même ressembler à une demande : une ligne courte, un mot de demande ou une question, ou un mot de portail à côté d'une ville.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-tab">
+    <h3 id="mage-tab"><a href="#mage-tab">L'onglet Mage</a></h3>
+    <p class="what">Un tableau de tous les sorts de portail, de téléportation et d'invocation, qui dit si vous pouvez les lancer maintenant.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Liste <span class="ui">Portails</span>, <span class="ui">Téléportations (vous seul)</span> et <span class="ui">Invocation</span> avec le <a href="#desk-verdict">verdict</a> de chacun, et une ligne comme « Mage niveau 43. Prochain portail : Darnassus au niveau 50. » L'onglet contient aussi <span class="ui">Le stock que je garde prêt</span>, le <span class="ui">Plan d'invocation</span>, les <span class="ui">Options de ravitaillement</span> et <span class="ui">À apprendre ensuite</span>.</p><p>Une demande pour un portail que vous ne pouvez pas ouvrir est quand même listée, avec la raison. Un joueur qui chuchote pour ce portail reçoit une seule réponse courte et pas d'invitation.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Mage</span>. <span class="ui">Barre et extras...</span> dans cet onglet, ou <code>/magebff</code>, ouvre les options du mage.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-bar">
+    <h3 id="mage-bar"><a href="#mage-bar">La barre de portails</a></h3>
+    <p class="what">La barre d'action propre au mage : un bouton par ville, plus l'invocation.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Un bouton par ville : le clic gauche lance le portail, le clic droit lance votre propre téléportation. Aussi le meilleur rang d'eau et de nourriture que vous connaissez, la gemme de mana, <span class="ui">Annoncer</span> et <span class="ui">Me trouver</span>. La barre reste visible en combat. Chaque ville peut aussi être lancée depuis un raccourci clavier.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><p>Options du mage (<code>/magebff</code>, ou clic droit sur la poignée de la barre), section <span class="ui">Barre d'actions</span> : <span class="ui">Afficher la barre</span>, <span class="ui">La verrouiller</span>, <span class="ui">Verticale</span>, <span class="ui">La masquer quand la boutique est fermée</span>, <span class="ui">Montrer les sorts non appris</span> (grisés, avec la raison dans l'infobulle), <span class="ui">Lignes</span>, <span class="ui">Taille</span>. <code>/magebff bar</code> l'affiche ou la masque.</p></dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Affichée, une ligne, horizontale, non verrouillée. Les sorts que vous n'avez pas appris ne sont pas montrés.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Les boutons sont sécurisés : leurs sorts ne peuvent donc pas changer en combat. Un changement attend la fin du combat. Cette barre est distincte de la <a href="#desk-bar">barre à une touche</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-shared">
+    <h3 id="mage-shared"><a href="#mage-shared">Les portails partagés</a></h3>
+    <p class="what">Sert plusieurs clients pour la même ville avec un seul portail et une seule rune.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Deux clients ou plus de votre groupe attendent le même portail.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Liste le sort une seule fois. Si le portail a un prix fixe, la barre à une touche ouvre d'abord un échange avec chacun d'eux à tour de rôle (« Encaisser 20pa de Anna », avec un compteur comme « 1 sur 3 ont payé ») et ne propose le portail que lorsque tous ont payé. <span class="ui">Ouvrir quand même</span> cesse d'attendre et propose le portail tout de suite ; celui qui n'a pas payé est marqué comme devant le prix.</p><p>Un client qui rejoint le groupe alors que le portail est encore ouvert est couvert par lui et n'a pas besoin d'un second sort. Voir <a href="#desk-missed">un portail que le client a raté</a>.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">[Groupe] Vous : <code>20pa chacun avant le portail Hurlevent svp, je vous échange un par un</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation &gt; <span class="ui">Encaisser tout le monde avant un portail partagé</span> (sous Plus d'options). La ligne de groupe est <span class="ui">Avant un portail partagé par plusieurs</span> dans la fenêtre Textes. Le paiement avant ou après se règle par service avec <span class="ui">payer d'abord</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Encaisser d'abord : activé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-clock">
+    <h3 id="mage-clock"><a href="#mage-clock">Le minuteur de portail</a></h3>
+    <p class="what">Un petit minuteur pour le portail que vous venez d'ouvrir.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous ouvrez un portail.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Décompte la minute pendant laquelle le portail reste ouvert et liste les membres du groupe qui ont demandé cette ville et sont encore à côté de vous (« Encore là : Otto »). Quand ils sont tous partis, il affiche « Tous ceux qui l'ont demandé sont partis. » Le bouton <span class="ui">Rappel</span> dit une courte ligne dans le chat de groupe : le portail se ferme, avec les noms de ceux qui sont encore là.</dd></div>
+      <div><dt>Où le régler</dt><dd>Options du mage, section <span class="ui">Me trouver et minuteur de portail</span> : <span class="ui">Afficher le minuteur de portail</span>. Faites glisser le minuteur pour le déplacer.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Le rappel n'est dit que lorsque vous cliquez dessus.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-runes">
+    <h3 id="mage-runes"><a href="#mage-runes">Le compteur de runes et le réassort chez le marchand</a></h3>
+    <p class="what">Suit vos Runes des portails et vos Runes de téléportation, et peut en racheter.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vos sacs changent, ou vous ouvrez un marchand qui vend des runes.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Affiche les deux compteurs sur la barre de portails et dans l'onglet Mage. À trois runes ou moins, il affiche un avertissement comme « Plus que 2 Runes des portails. », et à zéro « Vous n'avez plus de Runes des portails. » Sans rune, une demande de portail reçoit le verdict <span class="ui">Pas de composant</span> et n'est pas servie. Chaque rune utilisée pour un client est inscrite comme un coût, pour que les Recettes puissent montrer le net.</p><p>Avec le réassort activé, ouvrir un marchand qui en vend achète des runes jusqu'à vos quantités cibles et dit ce qui a été acheté.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Options du mage, section <span class="ui">Réassort chez le marchand</span> : <span class="ui">Acheter des runes quand un marchand en vend</span>, <span class="ui">Runes des portails à garder</span>, <span class="ui">Runes de téléportation à garder</span>, <span class="ui">Limite d'or par visite</span>. <code>/magebff restock</code> achète tout de suite quand un marchand est ouvert.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Réassort désactivé. Quantités cibles quand il est activé : 20 Runes des portails, 10 Runes de téléportation, au plus 5 po par visite.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Ne dépense jamais plus que la limite d'or en une visite. Le prix est lu chez le marchand, pas supposé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-supply">
+    <h3 id="mage-supply"><a href="#mage-supply">Les demandes d'eau et de nourriture</a></h3>
+    <p class="what">Lit les quantités et les niveaux, et invoque le rang que le client peut réellement utiliser.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>L'eau et la nourriture sont des services distincts, avec chacun son interrupteur et son prix, tarifés par pile. Dans une demande, l'addon lit :</p><ul><li><strong>Les quantités.</strong> « 2 stacks », « 3 piles » et « 2x stack » sont des piles. Un nombre seul compte des objets : « 40 water », c'est deux piles.</li><li><strong>Les niveaux.</strong> « lvl 45 », « level 45 » ou « niveau 45 » est le niveau du client, pas une quantité.</li></ul><p>Quand le niveau du client est connu, le bouton d'invocation lance le meilleur rang que ce niveau peut boire ou manger. Un client de niveau 20 ne peut pas utiliser de l'eau de niveau 45.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Anna : <code>niveau 45 besoin de 2 piles d'eau</code></p></div><p>Deux piles d'eau, du meilleur rang qu'un personnage de niveau 45 peut boire.</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Une commande est plafonnée à 60 piles.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-stock">
+    <h3 id="mage-stock"><a href="#mage-stock">Le stock et le plan d'invocation</a></h3>
+    <p class="what">Garde de l'eau et de la nourriture prêtes, et planifie les sorts pour les commandes en route.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Personne n'attend d'être servi et vous avez moins de piles que votre quantité cible, ou des commandes sont en route.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>La barre à une touche propose « Invoquer : eau pour le stock (1 sur 2 piles) ». Le <span class="ui">Plan d'invocation</span> de l'onglet Mage montre les sorts nécessaires par sorte (commandés, pour le stock, dans les sacs), le mana nécessaire par rapport à ce que vous avez, et les emplacements de sac libres. Si le mana ne couvre pas le prochain sort, la barre dit de boire d'abord ; si les sacs sont pleins, elle le dit.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet Mage, <span class="ui">Le stock que je garde prêt</span> : cliquez sur un bouton pour plus de piles, clic droit pour moins, 0 pour jamais.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Eau : 2 piles. Nourriture : 1 pile.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>0 à 6 piles par sorte. Un sort lancé est compté comme une pile.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-big">
+    <h3 id="mage-big"><a href="#mage-big">Les commandes plus grandes qu'un échange</a></h3>
+    <p class="what">Remet une grosse commande d'eau ou de nourriture sur plusieurs échanges.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une commande dépasse les six piles qu'un échange peut contenir.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Place jusqu'à six piles dans chaque échange et tient le compte, affiché sous la forme « 6 sur 20 donnés ». La ligne reste ouverte jusqu'à ce que chaque pile ait été remise, que cela prenne un échange ou quatre. Si vos sacs sont pleins alors qu'il y a quelque chose à remettre, la remise passe en premier parce qu'elle fait de la place.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Au <a href="#set-automation">niveau d'automatisation 3</a>, les piles sont placées pour vous dans la fenêtre d'échange ; sinon la barre propose un bouton pour le faire.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-prices">
+    <h3 id="mage-prices"><a href="#mage-prices">Des prix particuliers par ville et par rang</a></h3>
+    <p class="what">Fixe un prix différent pour une ville ou pour un rang d'eau ou de nourriture.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Un montant tapé pour une ville ou un rang remplace le prix normal du service pour cet élément. Vide veut dire le prix normal ; 0 veut dire gratuit.</dd></div>
+      <div><dt>Exemple</dt><dd>Les portails coûtent 20pa, mais vous tapez <code>1g</code> pour Darnassus.</dd></div>
+      <div><dt>Où le régler</dt><dd>Options du mage, section <span class="ui">Prix particuliers</span>. Écrivez <code>50s</code>, <code>1g 20s</code> ou <code>0</code>. L'eau et la nourriture sont par pile, selon le rang.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-extras">
+    <h3 id="mage-extras"><a href="#mage-extras">Les options de ravitaillement</a></h3>
+    <p class="what">Trois comportements facultatifs pour l'eau et la nourriture.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><tbody><tr><th scope="row">Ravitaillement de raid : gratuit pour ma guilde et mon raid</th><td>L'eau et la nourriture ne coûtent rien aux membres de votre guilde ou de votre raid qui sont dans votre groupe. Chaque joueur a droit à une part par session, pour qu'un seul joueur ne puisse pas vous vider.</td></tr><tr><th scope="row">Cadeau pour un gros pourboire</th><td>Un client de votre groupe qui donne un pourboire d'un montant fixé ou plus reçoit des piles supplémentaires : dans le même échange quand l'addon remplit les échanges pour vous, dans le suivant sinon.</td></tr><tr><th scope="row">M'avertir si je me déconnecte avec du stock invoqué</th><td>L'eau et la nourriture invoquées disparaissent après 15 minutes de déconnexion. L'avertissement est affiché quand le décompte de déconnexion commence.</td></tr></tbody></table></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet Mage, <span class="ui">Options de ravitaillement</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Ravitaillement de raid : désactivé (part de 2 piles chacun). Cadeau : désactivé (2 piles pour un pourboire à partir de 1 po). Avertissement de déconnexion : activé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-findme">
+    <h3 id="mage-findme"><a href="#mage-findme">Me trouver</a></h3>
+    <p class="what">Dit à votre groupe où vous vous tenez.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous cliquez sur <span class="ui">Me trouver</span> sur la barre de portails ou tapez <code>/magebff find</code>.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Place une marque de raid au-dessus de votre tête et dit votre zone et votre sous-zone dans le chat de groupe, avec un repère de carte quand le client les gère et des coordonnées sinon.</dd></div>
+      <div><dt>Où le régler</dt><dd>Options du mage, section <span class="ui">Me trouver et minuteur de portail</span> : <span class="ui">Marque</span>, <span class="ui">Ajouter un repère de carte à la ligne</span>, <span class="ui">Donner ma position au message d'invitation avec {where}</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Repère de carte : activé. Position dans le chuchotement d'invitation : désactivé.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Jamais automatique. Vous devez être dans un groupe, et en raid seul le chef ou un assistant peut poser une marque. Le repère de carte n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-guide">
+    <h3 id="mage-guide"><a href="#mage-guide">Le guide du mage et ce qu'il faut apprendre ensuite</a></h3>
+    <p class="what">Une référence des rangs d'invocation pour WoW Forever, et un rappel quand un nouveau sort est disponible.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>L'onglet <span class="ui">Guide du mage</span> liste chaque rang de <span class="ui">Eau invoquée</span> et de <span class="ui">Nourriture invoquée</span> avec le niveau auquel vous l'apprenez et le niveau qu'il faut à un client pour l'utiliser, les <span class="ui">Gemmes de mana</span>, et des choses facultatives <span class="ui">À collectionner</span> avec la provenance de chacune. Les lignes vertes, vous les avez ; les lignes grises ne sont pas encore à votre niveau. Un clic sur une ligne donne son lien Wowhead à copier.</p><p><span class="ui">À apprendre ensuite</span> dans l'onglet Mage dit ce qui vient ensuite, par exemple « Portail : Darnassus dans 3 niveaux ». À chaque niveau gagné, l'addon affiche ce que votre maître peut maintenant vous apprendre.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Options du mage : <span class="ui">Me dire ce que le maître propose à chaque niveau</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Un addon ne peut pas ouvrir une page web : les liens sont donc donnés sous forme de texte à copier.</dd></div>
+    </dl>
+  </article>
 </section>
 
-<section aria-labelledby="wip">
+<section class="docs-section" id="enchanting" aria-labelledby="enchanting-h">
+  <h2 id="enchanting-h">Enchantement <span class="tag t-ench">BFF_Enchanting</span></h2>
+  <p class="section-intro">Les commandes d'enchantement comparées à votre propre livre de recettes. Actif pour un personnage qui connaît l'Enchantement.</p>
+  <article class="entry" aria-labelledby="ench-book">
+    <h3 id="ench-book"><a href="#ench-book">La lecture de votre livre d'Enchantement</a></h3>
+    <p class="what">Apprend quels enchantements vous pouvez lancer d'après votre propre fenêtre de métier.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous ouvrez votre livre d'Enchantement. Une recette que vous apprenez chez le maître ou par une formule est ajoutée aussitôt, livre ouvert ou non.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Enregistre vos recettes par personnage, avec leurs composants, pour que les demandes soient reconnues livre fermé. Les recettes sont ajoutées et actualisées, jamais retirées. L'addon affiche combien il en a lu, par exemple « BFF a lu 42 enchantements dans votre livre d'Enchantement. » Les bâtonnets, les baguettes et les huiles sont laissés de côté : seuls les enchantements posés sur un objet sont un service.</dd></div>
+      <div><dt>Où le régler</dt><dd>Ouvrez le livre une fois. Jusque-là, l'onglet Enchantement affiche « Ouvrez une fois votre livre d'Enchantement pour que BFF puisse lire vos recettes. »</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Ce que vous pouvez lancer vient toujours de votre propre livre. L'addon embarque une liste des noms d'enchantements classiques uniquement pour pouvoir nommer un enchantement que vous n'avez pas appris quand quelqu'un le demande.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-matching">
+    <h3 id="ench-matching"><a href="#ench-matching">Faire correspondre une demande à un enchantement</a></h3>
+    <p class="what">Lit une demande en emplacement, effet, palier et valeur, et trouve la recette qui convient.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Un nom de recette comme « Enchantement de bracelets (Force supérieure) » et une demande comme « +7 force brassards » sont lus de la même façon : ils peuvent donc être comparés quelle que soit la formulation. La reconnaissance gère les formes courtes des paliers (« gr str », « sup striking »), les enchantements connus par leur propre nom (« WTB crusader »), les enchantements donnés en lien, et un nombre qui est de l'argent plutôt qu'une caractéristique. En anglais et en français.</p><p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez. Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p></dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Otto : <code>cherche enchanteur +7 force brassards</code></p></div><p>Associé à Enchantement de bracelets (Force supérieure), s'il est dans votre livre.</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Les lignes qui vendent ou recrutent, et les lignes qui parlent d'acheter une formule, des composants ou un bâtonnet, ou de désenchantement, ne sont pas lues comme des demandes d'enchantement.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-orders">
+    <h3 id="ench-orders"><a href="#ench-orders">Les commandes d'enchantement</a></h3>
+    <p class="what">Suit les enchantements que chaque client attend.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client avec une commande d'enchantement est prêt.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>L'étape suivante est d'ouvrir un échange, parce que le client doit poser l'objet dans la fenêtre d'échange. Quand l'échange s'ouvre, l'addon affiche une ligne qui dit quoi lancer. Vous lancez l'enchantement vous-même. Quand l'échange se termine, les enchantements lancés pendant celui-ci sont marqués comme faits, et un sort différent de celui du ticket clôt quand même une ligne d'enchantement ouverte, sous son vrai nom.</p><p>L'onglet Enchantement liste les <span class="ui">Commandes d'enchantement en cours</span> de tous les clients. Dans la fenêtre de discussion d'un client, <span class="ui">+ Enchant.</span> ouvre une liste, avec recherche, des enchantements que vous connaissez ; un clic en ajoute un à sa commande, et la liste reste ouverte pour en ajouter plusieurs.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Enchantement</span>, vue <span class="ui">Commandes et livre</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'enchantement lui-même n'est jamais lancé pour vous. Le lancer depuis les boutons à côté de la fenêtre d'échange n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-mats">
+    <h3 id="ench-mats"><a href="#ench-mats">Le calcul des composants et « Demander les compos »</a></h3>
+    <p class="what">Calcule ce qu'il faut pour une commande, ce que le client a remis, et ce qui manque encore.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client apporte ses propres composants pour un enchantement.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Compte ce qu'il faut pour la commande, ce qui a été reçu dans les échanges terminés et ce qui se trouve dans la fenêtre d'échange en ce moment. Survolez une ligne de commande pour voir le nécessaire, le reçu, le manquant et le coût. Le bouton de demande de composants envoie une ligne qui ne nomme que les composants encore manquants : dans le chat de groupe quand le client est dans votre groupe, sinon en chuchotement.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">[Groupe] Vous : <code>&hellip; 2 Grand éclat brillant, 1 Orbe de piété</code></span></p><p><span class="c-note">Seul ce qui manque encore est nommé.</span></p></div></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Seul ce qu'utilisent les enchantements ouverts du client est compté comme composants ; tout ce qu'il remet d'autre est traité comme un paiement en nature.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-partial">
+    <h3 id="ench-partial"><a href="#ench-partial">Les réponses partielles</a></h3>
+    <p class="what">Dit quelle partie d'une demande vous pouvez faire quand vous ne pouvez pas tout faire.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client demande plusieurs enchantements et seuls certains sont dans votre livre.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>L'unique chuchotement nomme les deux : ce que vous pouvez faire et ce que vous ne pouvez pas.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">À Otto : <code>salut Otto, je peux faire brassards +7 force, pas cape +5 résistance - je t'invite, vos compos, pourboire bienvenu</code></span></p><p><span class="c-note">Modèle : <code>salut {name}, {partial} - je t'invite, {price}</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>La fenêtre Textes : <span class="ui">Invitation quand seule une partie de la demande est possible</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-prices">
+    <h3 id="ench-prices"><a href="#ench-prices">Comment les enchantements sont tarifés</a></h3>
+    <p class="what">Fixe une règle générale pour les enchantements et, là où vous le voulez, un tarif ou un prix par enchantement.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p><span class="ui">Comment je vends mes enchantements</span> vaut <span class="ui">Leurs compos, pourboire seul</span>, <span class="ui">Leurs compos + mon tarif</span> ou <span class="ui">Mes compos + mon tarif</span>. Chaque enchantement peut avoir son propre tarif (quand le client apporte les composants) et son propre prix complet (quand vous utilisez les vôtres) ; vide veut dire la règle générale.</p><p>Pour vos propres composants, l'addon a besoin du prix des composants. Si l'addon Auctionator est chargé, les prix viennent de son dernier scan et vous ne tapez un prix que pour ce qu'il ne connaît pas. Sinon, vous tapez ce que chaque composant vous coûte. Les composants que vous avez fournis sont inscrits comme un coût dans les Recettes.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Avec <span class="ui">Donner les deux prix : leurs compos, ou les miens</span> activé et le coût connu, un client qui n'a pas dit qui apporte les composants lit : <code>vos compos, pourboire bienvenu. mes compos : 4po 50pa</code>.</dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet Enchantement : la règle et les champs par enchantement dans <span class="ui">Commandes et livre</span> ; <span class="ui">Prix des composants</span>, <span class="ui">Mon tarif en plus de mes compos :</span> et les interrupteurs dans <span class="ui">Prix et options</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les enchantements commencent sur les composants du client. Donner les deux prix : désactivé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-stars">
+    <h3 id="ench-stars"><a href="#ench-stars">Enchantements étoilés, décochés et lançables</a></h3>
+    <p class="what">Marque quels enchantements vous mettez en avant, lesquels vous ne vendez pas, et lesquels vous pouvez lancer tout de suite.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Chaque ligne de <span class="ui">Mes enchantements</span> a une étoile, une case à cocher, le nombre de fois où vous pouvez le lancer avec le contenu de vos sacs, ses composants, combien de fois vous l'avez lancé pour un client et combien de fois il a été demandé. Un clic sur une ligne met le lien de l'enchantement dans la ligne de chat.</p><ul><li><strong>Étoile.</strong> Les enchantements étoilés sont nommés, sous forme de liens, partout où le texte de votre annonce contient <code>{featured}</code>.</li><li><strong>Décocher.</strong> Un enchantement que vous connaissez mais ne voulez pas vendre. Ses demandes sont traitées comme celles d'un enchantement que vous ne pouvez pas faire.</li></ul><p>L'onglet liste aussi <span class="ui">Demandés, pas dans votre livre :</span> pour que vous voyiez quoi apprendre.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet Enchantement. Cherchez dans la liste comme le ferait un client : <code>4% speed</code>, <code>crus</code>, <code>15 agi</code>. Options : <span class="ui">N'annoncer que ce que je peux lancer maintenant</span> et <span class="ui">N'inviter automatiquement que pour les enchantements étoilés</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Les deux options désactivées.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-booklink">
+    <h3 id="ench-booklink"><a href="#ench-booklink">Votre livre d'Enchantement en lien dans l'annonce</a></h3>
+    <p class="what">Permet aux clients de cliquer sur un lien de votre annonce pour parcourir tous les enchantements que vous connaissez.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une annonce qui inclut l'enchantement est construite.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>L'annonce affiche [Enchantement] en lien cliquable à la place du mot « enchantements ». Le lien est celui enregistré la dernière fois que votre livre était ouvert. <code>{book}</code> place ce même lien n'importe où dans un texte. Le bouton du livre dans l'onglet Enchantement met le lien dans la ligne de chat que vous êtes en train d'écrire.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">[Commerce] Vous : <code>Vends [Enchantement] (vos compos, pourboire bienvenu) ! /w moi ce qu'il vous faut</code></span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Onglet Enchantement &gt; <span class="ui">Prix et options</span> &gt; <span class="ui">Lier mon livre d'Enchantement dans mon annonce</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Activé.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple. Savoir si le canal Commerce l'affiche comme un lien n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-shopping">
+    <h3 id="ench-shopping"><a href="#ench-shopping">La liste de courses</a></h3>
+    <p class="what">Calcule quoi acheter pour les enchantements pour lesquels vous voulez des composants.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Sous <span class="ui">Enchantements pour lesquels je veux des compos</span>, vous fixez combien de lancers de chaque enchantement vous voulez. Le côté droit liste ce que cela vous fait acheter : nécessaire, dans les sacs, à acheter, et le coût quand les prix sont connus. <span class="ui">Tout chercher à l'hôtel des ventes</span> cherche les composants : par Auctionator quand il est chargé, sinon le premier nom va dans le champ de recherche. <span class="ui">Lancer sur mon équipement</span> affiche un bouton pour cet enchantement au milieu de l'écran : cliquez dessus, puis sur l'objet sur votre personnage ou dans vos sacs.</dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet Enchantement, vue liste de courses.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'hôtel des ventes doit être ouvert pour chercher.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-town">
+    <h3 id="ench-town"><a href="#ench-town">Le filtre de ville</a></h3>
+    <p class="what">Empêche une invitation automatique quand le client veut un enchanteur ailleurs.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Une demande nomme une ville où vous n'êtes pas.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Liste la demande sur le Comptoir mais n'invite personne. Vous pouvez toujours l'accepter à la main.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p>[Commerce] Anna : <code>cherche enchanteur à IF</code></p></div><p>Vous êtes à Hurlevent : la demande est listée, personne n'est invité.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Onglet Enchantement &gt; <span class="ui">Prix et options</span> &gt; <span class="ui">Pas d'invitation s'ils citent une ville où je ne suis pas</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Activé.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" id="professions" aria-labelledby="professions-h">
+  <h2 id="professions-h">Métiers <span class="tag t-prof">BFF_Professions</span></h2>
+  <p class="section-intro">Un seul moteur pour tous les métiers d'artisanat sauf l'Enchantement, qui a son propre module.</p>
+  <article class="entry" aria-labelledby="prof-engine">
+    <h3 id="prof-engine"><a href="#prof-engine">La lecture de vos fenêtres de métier</a></h3>
+    <p class="what">Apprend vos recettes d'après la fenêtre de métier que vous ouvrez, quelle qu'elle soit.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous ouvrez l'une de vos propres fenêtres de métier. Une recette que vous apprenez est ajoutée aussitôt.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><p>Enregistre les recettes par personnage et par métier, avec les composants et ce que chacune fabrique. Les noms des recettes viennent de votre propre livre, parce que les noms de WoW Forever peuvent différer des anciens. Les demandes sont reconnues dans cet ordre de confiance : un lien de chat (exact), puis les noms et descriptions de vos recettes lues, puis les surnoms intégrés.</p><p>Des lots de surnoms sont fournis pour l'Alchimie, la Forge, la Cuisine, l'Ingénierie, le Travail du cuir et la Couture. Chaque métier que vous avez devient un service à part, avec un interrupteur et un prix.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Ouvrez la fenêtre une fois. Jusque-là, l'onglet affiche « Ouvrez une fois une fenêtre de métier pour que BFF puisse lire vos recettes. »</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Une fenêtre de métier qui n'est pas la vôtre (un lien, celle de la guilde, celle d'un PNJ) n'est pas lue.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-selling">
+    <h3 id="prof-selling"><a href="#prof-selling">Trois façons de vendre</a></h3>
+    <p class="what">Vend une fabrication sur les composants du client, sur les vôtres, ou comme objets finis sortis de vos sacs.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Pour chaque métier, vous choisissez <span class="ui">Leurs compos, pourboire seul</span>, <span class="ui">Leurs compos + mon tarif</span> ou <span class="ui">De mon étal, un prix pièce</span>. Chaque recette peut être réglée à part : auto (la règle du métier), les leurs, les miens ou stock, avec un tarif par pièce ou un prix complet par pièce. Avec vos composants et sans prix tapé, le prix est le coût des composants plus le tarif du métier.</p><p>L'étagère de stock liste chaque objet fini à vous dans les sacs, avec sa quantité et son prix. Décochez une recette que vous connaissez mais ne voulez pas vendre ; ses demandes sont alors traitées comme celles d'une recette que vous ne pouvez pas faire.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Métiers</span>. Cliquez sur une recette pour fixer le prix des composants, la fabriquer ou prendre une commande.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Ce que dit le client sur qui apporte les composants l'emporte sur le réglage de la recette, qui l'emporte sur la règle du métier.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-orders">
+    <h3 id="prof-orders"><a href="#prof-orders">Les commandes et la file de fabrication</a></h3>
+    <p class="what">Une seule liste de tout ce qu'il vous reste à fabriquer ou à remettre.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p><span class="ui">Commandes et file de fabrication</span> réunit les commandes ouvertes de chaque client et vos commandes en lot : pour qui c'est, combien de pièces restent à remettre, combien de fabrications restent à faire, et ce qui manque dans vos sacs (« À acheter pour la file : &hellip; »). L'étape suivante d'un ticket est de remettre ce qui est fabriqué ou en stock, sinon de fabriquer, sinon, pour une commande sur les composants du client, d'ouvrir un échange pour qu'il puisse y poser les composants.</p><p><span class="ui">Meilleur profit d'abord</span> trie les recettes par le prix de vente d'une fabrication moins le coût de ses composants, avec les prix d'Auctionator ou ceux que vous avez tapés.</p></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Le jeu ne fabrique que depuis la fenêtre de métier ouverte et seulement sur un clic : <span class="ui">Fabriquer</span> demande donc que cette fenêtre soit ouverte sur le bon métier. La fabrication ne démarre pas en combat, pendant un temps de recharge ou sans composants.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-trade">
+    <h3 id="prof-trade"><a href="#prof-trade">Le contrôle des composants à l'échange</a></h3>
+    <p class="what">Compare ce que le client a posé dans la fenêtre d'échange avec ce que demande sa commande.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un échange est ouvert avec un client dont la commande est sur ses composants.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Lit les deux côtés de la fenêtre et signale ce qui manque et ce qui n'est pas le bon objet. Les <a href="#cust-guards">alertes d'échange</a> du cœur utilisent la même liste.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-cooldowns">
+    <h3 id="prof-cooldowns"><a href="#prof-cooldowns">Le suivi des temps de recharge</a></h3>
+    <p class="what">Se souvient des fabrications à temps de recharge de chaque personnage du compte.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Vous fabriquez quelque chose qui a un temps de recharge, comme une transmutation.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd>Commence à le suivre. L'onglet Métiers liste chaque temps de recharge suivi, ce personnage en premier et le plus proche en premier. Quand l'un d'eux se termine, une ligne apparaît dans votre propre fenêtre de chat, une fois.</dd></div>
+      <div><dt>Où le régler</dt><dd>Onglet Métiers &gt; <span class="ui">Avis de recharge</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Activé.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'avis est local : rien n'est dit à personne d'autre.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-batch">
+    <h3 id="prof-batch"><a href="#prof-batch">Les commandes en lot avec un acompte</a></h3>
+    <p class="what">Prend une commande plus importante, à retirer plus tard.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Pour une recette sélectionnée, vous remplissez <span class="ui">Commande pour :</span>, <span class="ui">Qté</span>, <span class="ui">Acompte</span> et <span class="ui">Dû (h)</span>, puis cliquez sur <span class="ui">Ajouter</span>. La commande rejoint la file de fabrication. Ce qui reste à payer au retrait est le prix du lot moins l'acompte. Ce que vous remettez dans les échanges suivants est déduit de la commande.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">À Anna : <code>salut Anna, ta commande (&hellip;) est prête à récupérer</code></span></p><p><span class="c-note">Envoyé de lui-même seulement si vous avez coché ce message.</span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Le chuchotement de retrait est <span class="ui">When a batch order (deposit, due time) is ready for pickup</span> dans la fenêtre Textes.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Chuchotement de retrait : désactivé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-alts">
+    <h3 id="prof-alts"><a href="#prof-alts">Les recettes de vos autres personnages</a></h3>
+    <p class="what">Sait ce que vos autres personnages peuvent fabriquer.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Chaque personnage publie un petit catalogue de ses recettes pour le compte. Avec l'option activée, les demandes pour des choses que seul un autre de vos personnages fabrique sont aussi affichées, avec le nom de ce personnage.</dd></div>
+      <div><dt>Exemple</dt><dd><div class="chat"><p><span class="c-me">À Otto : <code>salut Otto, c'est mon autre perso qui fait &hellip;, une minute je change</code></span></p><p><span class="c-note">Facultatif, et seulement à quelqu'un qui vous a écrit, jamais à un inconnu du chat public.</span></p></div></dd></div>
+      <div><dt>Où le régler</dt><dd>Onglet Métiers &gt; <span class="ui">Répondre pour mes autres personnages</span>. Le chuchotement est <span class="ui">When they ask for something only one of my other characters makes</span> dans la fenêtre Textes.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Chuchotement : désactivé.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" id="settings" aria-labelledby="settings-h">
+  <h2 id="settings-h">Réglages et données <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">La configuration de l'addon, ce qu'il peut faire seul, et ce qu'il enregistre.</p>
+  <article class="entry" aria-labelledby="set-setup">
+    <h3 id="set-setup"><a href="#set-setup">La première configuration</a></h3>
+    <p class="what">Trois écrans qui rendent une nouvelle installation fonctionnelle.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>La première fois que vous vous connectez avec l'addon, ou quand vous la relancez.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><ol><li>Ce que vous vendez.</li><li>Vos prix.</li><li>Ce que l'addon peut faire de lui-même, et si vous travaillez depuis les conversations ou depuis le Comptoir.</li></ol><p>Chaque réponse s'applique aussitôt et peut être changée plus tard dans les Réglages.</p></dd></div>
+      <div><dt>Où le régler</dt><dd><code>/bff setup</code>, ou Réglages &gt; Général &gt; <span class="ui">Répondre à nouveau aux premières questions</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Si aucun module n'est actif pour le personnage, la configuration le dit : installez ou activez un module, ou connectez-vous avec un personnage qui peut vendre quelque chose.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-automation">
+    <h3 id="set-automation"><a href="#set-automation">Les niveaux d'automatisation</a></h3>
+    <p class="what">Un seul choix qui fixe ce que l'addon fait sans vous.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><tbody><tr><th scope="row">1. Seulement afficher</th><td>Les demandes apparaissent sur le Comptoir. Rien n'est chuchoté et personne n'est invité tant que vous ne cliquez pas.</td></tr><tr><th scope="row">2. Répondre et inviter pour moi</th><td>Les clients sont invités et reçoivent le prix. Vous appuyez sur une touche pour les servir.</td></tr><tr><th scope="row">3. Remplir aussi les échanges</th><td>Comme ci-dessus, et leur eau, leur nourriture ou leurs marchandises sont placées dans la fenêtre d'échange.</td></tr></tbody></table><p>Une boutique fermée, ou un personnage marqué absent, se comporte comme au niveau 1 quel que soit votre choix.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation, sous <span class="ui">Ce que BFF peut faire tout seul</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Niveau 2.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>À tous les niveaux, lancer un sort, ouvrir un échange et retirer un joueur demandent votre appui de touche ou votre clic. Une lecture faible d'un message ne déclenche jamais d'invitation ni de chuchotement.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-sections">
+    <h3 id="set-sections"><a href="#set-sections">L'onglet Réglages</a></h3>
+    <p class="what">De courtes sections au lieu d'une longue page, avec un champ de recherche.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Dix sections : Général, Ce que je vends, Écoute, Annonce, Automatisation, File d'attente, Apparence, Données, Postes, Langue. Chacune montre les quelques options que la plupart des gens changent et replie le reste sous <span class="ui">Plus d'options</span>. Chaque option est une phrase simple avec un exemple dans son infobulle. Les changements s'appliquent aussitôt. Chaque section a un bouton <span class="ui">Valeurs par défaut</span> qui ne réinitialise que cette section.</p><p><span class="ui">Chercher une option</span> trouve une option par un mot de sa phrase ou de son exemple et y va directement.</p></dd></div>
+      <div><dt>Exemple</dt><dd>Tapez <code>son</code> dans le champ de recherche et appuyez sur Entrée pour aller à <span class="ui">Son à chaque nouvelle demande</span>.</dd></div>
+      <div><dt>Où le régler</dt><dd>L'onglet <span class="ui">Réglages</span>, ou <code>/bff settings</code>. <code>/bff settings look</code> ouvre directement une section d'après le début de son nom.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-look">
+    <h3 id="set-look"><a href="#set-look">L'apparence</a></h3>
+    <p class="what">Couleur, taille et comportement des fenêtres de l'addon.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Utilise le cadre de fenêtre, les onglets, les boutons et les polices du jeu.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Apparence : <span class="ui">Couleur d'accent</span>, <span class="ui">Taille de la fenêtre</span>, <span class="ui">Opacité de la fenêtre</span>, <span class="ui">Verrouiller la fenêtre à sa place</span>, <span class="ui">Remettre la fenêtre au milieu, à sa taille habituelle</span> (aussi <code>/bff reset</code>). Réglages &gt; Général : <span class="ui">Cacher la fenêtre pendant que je suis en combat</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Accent or, taille 100 %, entièrement opaque, non verrouillée. Pas cachée en combat.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-stations">
+    <h3 id="set-stations"><a href="#set-stations">Les postes</a></h3>
+    <p class="what">Des configurations enregistrées entre lesquelles vous passez en un clic.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Un poste retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. <span class="ui">Utiliser</span> passe à ce poste, <span class="ui">Mettre à jour</span> enregistre votre configuration actuelle par-dessus, <span class="ui">Supprimer</span> le retire sans changer votre configuration actuelle.</dd></div>
+      <div><dt>Exemple</dt><dd>« Stand de portails » active les portails et désactive tout le reste en un clic.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Postes, ou la liste <span class="ui">Poste</span> du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, tapez un nom et cliquez sur <span class="ui">Enregistrer comme nouveau poste</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Une nouvelle installation commence avec <span class="ui">Stand de portails</span>, <span class="ui">Établi d'enchantement</span> et <span class="ui">Ravitaillement de raid</span>, chacun seulement si un module qui vend son service est installé.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Douze postes au plus. Les postes sont communs au compte ; en utiliser un ne change que les interrupteurs du personnage actuel.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-share">
+    <h3 id="set-share"><a href="#set-share">Partager une configuration avec un autre joueur</a></h3>
+    <p class="what">Exporte vos prix, vos messages et vos interrupteurs en une ligne de texte.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Cliquez sur <span class="ui">Exporter</span> et copiez le texte avec Ctrl+C. L'autre joueur le colle et clique sur <span class="ui">Importer</span>. L'addon indique ce qu'il a repris, par exemple « Repris : 3 prix, 5 messages, et les interrupteurs. »</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Données &gt; <span class="ui">Partager ma configuration avec un autre joueur (export, import)</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Les clients et les gains n'en font jamais partie. Lire un texte partagé n'exécute jamais de code : chaque champ est vérifié avant d'être repris, et un texte abîmé est refusé.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-data">
+    <h3 id="set-data"><a href="#set-data">Ce qui est enregistré, et comment le supprimer</a></h3>
+    <p class="what">Tout ce que l'addon garde se trouve dans les fichiers de variables sauvegardées du jeu, sur votre ordinateur.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><p>Réglages &gt; Données affiche le compte de ce qui est enregistré : clients, paiements, jours de totaux, conversations. Chaque sorte a son propre bouton de suppression, à cliquer deux fois pour confirmer :</p><table class="vals"><tbody><tr><th scope="row">Contacts sans achat</th><td>Ceux qui ont été invités ou vous ont chuchoté sans jamais acheter, payer ni recevoir de note.</td></tr><tr><th scope="row">Tous les clients</th><td>Toutes les fiches, notes, étiquettes et blocages. Les paiements restent dans Recettes.</td></tr><tr><th scope="row">Conversations</th><td>Toutes les conversations enregistrées. Les fiches et paiements restent.</td></tr><tr><th scope="row">Historique des paiements</th><td>Tous les paiements enregistrés et les totaux par jour. Les fiches restent, avec leurs totaux à zéro.</td></tr><tr><th scope="row">Tout</th><td>Réglages, prix, messages, clients et paiements : retour à une installation neuve. L'interface se recharge.</td></tr></tbody></table></dd></div>
+      <div class="limits"><dt>Limites</dt><dd>L'addon fait le ménage à la connexion : au plus 1 500 fiches clients, 500 paiements, 120 jours de totaux et 40 conversations. Les contacts sans achat sont retirés après deux semaines.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-scope">
+    <h3 id="set-scope"><a href="#set-scope">Par personnage et par compte</a></h3>
+    <p class="what">Dit quelles données appartiennent à un personnage et lesquelles sont communes.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Ce que vous vendez, vos prix, vos recettes et votre stock appartiennent au personnage. Les clients, les joueurs bloqués et les gains sont communs à tous vos personnages. <span class="ui">Copier ce que vend un autre personnage et ses prix</span> démarre un deuxième personnage avec la configuration du premier, y compris les quantités de stock cibles et le niveau d'automatisation.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Ce que je vends &gt; <span class="ui">Copier depuis</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-log">
+    <h3 id="set-log"><a href="#set-log">Le journal des actions</a></h3>
+    <p class="what">Une liste de ce que l'addon a fait, pour remonter à la source d'un problème.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Note les invitations, les chuchotements, les sorts et les échanges avec l'heure, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ».</dd></div>
+      <div><dt>Où le régler</dt><dd><code>/bff log</code>, ou Réglages &gt; Général &gt; <span class="ui">Voir ce que l'addon a fait (invitations, chuchotements, échanges)</span>. Réglages &gt; Données &gt; <span class="ui">Garder les 100 dernières lignes du journal à la déconnexion</span>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>300 lignes par session.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-language">
+    <h3 id="set-language"><a href="#set-language">La langue</a></h3>
+    <p class="what">Les fenêtres de l'addon sont en anglais ou en français.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Les fenêtres suivent la langue du jeu. Vous pouvez choisir l'autre ; le changement s'applique après le rechargement de l'interface.</dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Langue &gt; <span class="ui">Langue des fenêtres de l'addon</span>, puis <span class="ui">Recharger maintenant</span>. La langue dans laquelle les clients reçoivent les réponses est un <a href="#chats-language">réglage séparé</a>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd><span class="ui">Suivre le jeu</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-commands">
+    <h3 id="set-commands"><a href="#set-commands">Les commandes slash</a></h3>
+    <p class="what">Toutes les commandes qu'ajoute l'addon.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd><table class="vals"><tbody><tr><th scope="row"><code>/bff</code></th><td>Ouvrir ou fermer la fenêtre.</td></tr><tr><th scope="row"><code>/bff open</code>, <code>/bff close</code></th><td>Ouvrir ou fermer la boutique. Aussi <code>on</code> et <code>off</code>.</td></tr><tr><th scope="row"><code>/bff shop</code></th><td>Afficher ou masquer le bouton boutique ouverte/fermée.</td></tr><tr><th scope="row"><code>/bff bar</code></th><td>Afficher ou masquer la barre à une touche.</td></tr><tr><th scope="row"><code>/bff ad</code></th><td>Envoyer la prochaine annonce.</td></tr><tr><th scope="row"><code>/bff texts</code></th><td>Ouvrir la fenêtre Textes. Aussi <code>messages</code>.</td></tr><tr><th scope="row"><code>/bff test &lt;message&gt;</code></th><td>Montrer comment une ligne du chat est lue.</td></tr><tr><th scope="row"><code>/bff settings [section]</code></th><td>Ouvrir les Réglages, éventuellement à une section. Aussi <code>options</code>.</td></tr><tr><th scope="row"><code>/bff setup</code></th><td>De nouveau les premières questions.</td></tr><tr><th scope="row"><code>/bff log</code></th><td>Ouvrir le journal des actions.</td></tr><tr><th scope="row"><code>/bff news</code></th><td>Ce qui a changé dans cette version. S'ouvre aussi une fois après une mise à jour.</td></tr><tr><th scope="row"><code>/bff reset</code></th><td>Remettre la fenêtre à sa taille et sa place par défaut.</td></tr><tr><th scope="row"><code>/bff help</code></th><td>Un court rappel des commandes.</td></tr><tr><th scope="row"><code>/magebff</code></th><td>Options du mage. <code>/magebff bar</code>, <code>/magebff find</code>, <code>/magebff restock</code>.</td></tr></tbody></table></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" aria-labelledby="wip">
   <h2 id="wip">Construit, pas encore essayé en jeu</h2>
   <div class="panel">
   <p>Ces fonctions sont construites mais pas encore essayées dans le vrai jeu. Dites-nous comment elles se comportent chez vous.</p>
   <ul>
     <li>Transformer un groupe plein en raid pour continuer à inviter.</li>
-    <li>L'ouverture de coffres et le service « venir à vous » par parchemin pour les mages.</li>
+    <li>L'ouverture de coffres et le service « venir à vous » par parchemin pour les mages.</li>
     <li>Lancer un enchantement depuis les boutons à côté de la fenêtre d'échange.</li>
-    <li>Les liens cliquables de sorts et d'enchantements dans les annonces : le canal Commerce les affiche-t-il comme des liens ?</li>
-    <li>Le repère de carte dans la ligne « me trouver ».</li>
+    <li>Les liens cliquables de sorts et d'enchantements dans les annonces : le canal Commerce les affiche-t-il comme des liens ?</li>
+    <li>Le repère de carte dans la ligne « me trouver ».</li>
   </ul>
   </div>
 </section>
+</div>
+</div>
 </div>
 </main>
 <footer class="site-footer">
