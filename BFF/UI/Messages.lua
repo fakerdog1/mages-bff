@@ -18,7 +18,7 @@ ns.AddStrings("frFR", {
 	["Your own words, in any language or alphabet, separated by commas (50 at most)."] = "Vos propres mots, dans n'importe quelle langue ou alphabet, séparés par des virgules (50 au plus).",
 	["A public line with one of these counts as asking:"] = "Une ligne publique avec l'un de ces mots compte comme une demande :",
 	["A line with one of these is never a request:"] = "Une ligne avec l'un de ces mots n'est jamais une demande :",
-	["Quick replies"] = "Réponses rapides",
+	["Quick replies"] = "Réponses rapides", ["You often type:"] = "Vous tapez souvent :",
 	["The buttons in the conversation window. An empty box removes its button."] = "Les boutons de la fenêtre de conversation. Une case vide retire son bouton.",
 	["Whisper tabs"] = "Onglets de chuchotement",
 	["While the shop is open, close the game's whisper tabs that have been quiet for"] = "Quand la boutique est ouverte, fermer les onglets de chuchotement du jeu restés silencieux depuis",
@@ -245,7 +245,36 @@ local function build(parent)
 		if type(ns.db.quick) == "table" then ns.db.quick[page.lang] = nil end
 		refresh()
 	end)
-	y = y - 20 - 3 * 24 - 10
+	y = y - 20 - 3 * 24 - 4
+	-- lines you keep typing yourself, offered as quick replies: a click puts one in the first free box (or the last)
+	page.learned = note("", y, 0)
+	page.suggest = {}
+	for i = 1, 3 do
+		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		b:SetSize(150, 20)
+		b:SetPoint("TOPLEFT", 130 + (i - 1) * 154, y + 3)
+		local fs = b.GetFontString and b:GetFontString()
+		if fs and fs.SetWordWrap then fs:SetWordWrap(false) end
+		b:SetScript("OnClick", function(self)
+			if not self.line then return end
+			local lang = page.lang
+			if type(ns.db.quick) ~= "table" then ns.db.quick = {} end
+			local own = ns.db.quick[lang] or {}
+			ns.db.quick[lang] = own
+			local slot = ns.QUICK_MAX
+			for n = 1, ns.QUICK_MAX do
+				if own[n] == nil then own[n] = ns.QUICK_DEFAULTS[lang][n] or "" end
+			end
+			for n = ns.QUICK_MAX, 1, -1 do
+				if own[n] == "" then slot = n end
+			end
+			own[slot] = self.line
+			ns.Signal("DESK_CHANGED")
+			refresh()
+		end)
+		page.suggest[i] = b
+	end
+	y = y - 28
 
 	-- Whisper tab cleanup
 	y = UI.Section(f, L["Whisper tabs"], y)
@@ -291,6 +320,16 @@ function refresh()
 		if text == nil or text == false then text = ns.QUICK_DEFAULTS[page.lang][i] or "" end
 		if not b:HasFocus() then b:SetText(text) end
 	end
+	local often = ns.Chats.Suggestions(page.lang, 3)
+	page.learned:SetText(#often > 0 and L["You often type:"] or "")
+	for i, b in ipairs(page.suggest) do
+		local v = often[i]
+		b:SetShown(v ~= nil)
+		if v then
+			b.line = v.text
+			b:SetText(v.text)
+		end
+	end
 	local tabs = ns.Chats.TabSettings()
 	page.tabsOn:SetChecked(tabs.on and true or false)
 	if not page.tabsMin:HasFocus() then page.tabsMin:SetText(tostring(tabs.minutes)) end
@@ -328,10 +367,10 @@ local function open()
 		scroll:SetPoint("TOPLEFT", 14, -38)
 		scroll:SetPoint("BOTTOMRIGHT", -34, 12)
 		local child = CreateFrame("Frame", nil, scroll)
-		child:SetSize(WIN_W - 56, 32 + (#LIST + 12) * ROW_H + 8 + 138 + 126 + 60)
+		child:SetSize(WIN_W - 56, 32 + (#LIST + 12) * ROW_H + 8 + 138 + 154 + 60)
 		scroll:SetScrollChild(child)
 		build(child)
-		child:SetHeight(32 + #LIST * ROW_H + 8 + 138 + 126 + 60) -- the modules' own messages are in the list by now
+		child:SetHeight(32 + #LIST * ROW_H + 8 + 138 + 154 + 60) -- the modules' own messages are in the list by now
 		if ns.Look then ns.Look.Apply(win) end
 	end
 	win:Show()

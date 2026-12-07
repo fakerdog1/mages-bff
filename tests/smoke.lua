@@ -673,6 +673,9 @@ BFF.UI.ShowPage("messages")
 check("texts open in their own window", BFFTexts ~= nil and BFFTexts.shown ~= false, true)
 BFFTexts:Hide()
 db.missCharge = true
+for _ = 1, 3 do BFF.Chats.Send("Zed Marlow", "brt, 1 min") end
+check("a line typed three times is offered as a quick reply", (BFF.Chats.Suggestions(locale == "frFR" and "fr" or "en", 3)[1] or {}).text, "brt, 1 min")
+BFF.Texts.Open() BFFTexts:Hide()
 check("from stays an origin", M.pickDest(BFF.Text.normalize("port from sw to if"), false, nil, can), "IF")
 local invitesBefore = #invites
 trade("LF port SW - DARN", "Rolf")

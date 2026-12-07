@@ -559,6 +559,8 @@ BFF.RegisterModule({
 	buildPage = buildPage,
 	-- with the trade open and their lockbox in it: the unlock scroll is the next thing to click
 	tradeStep = function(t)
+		local gift = M.giftStep and M.giftStep(t)
+		if gift then return gift end
 		if not (M.wantsBoxTrade and M.wantsBoxTrade(t) and M.scrollCount and M.scrollCount("lockbox") > 0) then return nil end
 		return { kind = "item", itemUse = "item:" .. M.SCROLL.lockbox.item, icon = M.SCROLL.lockbox.icon, service = "lockbox",
 			text = L["Unlock %s's box: click here, then the box in the bottom slot"]:format(t.short) }

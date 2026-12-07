@@ -101,9 +101,42 @@ function Ch.Read(key)
 	end
 end
 -- Sends a whisper you typed yourself. It is logged when the game confirms it.
+-- Short lines you type to customers yourself are counted (per language, 40 at most), so the Texts window can offer
+-- the ones you keep typing as quick replies.
+function Ch.Typed(text, lang)
+	local db = ns.db
+	text = (text or ""):gsub("^%s+", ""):gsub("%s+$", "")
+	if not db or #text < 2 or #text > 40 or text:find("|", 1, true) then return end
+	lang = lang == "fr" and "fr" or "en"
+	if type(db.typed) ~= "table" then db.typed = {} end
+	local list = db.typed[lang] or {}
+	db.typed[lang] = list
+	local key = text:lower()
+	list[key] = { n = (list[key] and list[key].n or 0) + 1, text = text, at = time and time() or 0 }
+	local count, oldestKey, oldest = 0, nil, nil
+	for k, v in pairs(list) do
+		count = count + 1
+		if not oldest or v.at < oldest then oldestKey, oldest = k, v.at end
+	end
+	if count > 40 and oldestKey then list[oldestKey] = nil end
+end
+-- Up to `max` lines typed three times or more that are not quick replies yet, most used first.
+function Ch.Suggestions(lang, max)
+	lang = lang == "fr" and "fr" or "en"
+	local have, out = {}, {}
+	for _, q in ipairs(ns.Quick(lang)) do have[q:lower()] = true end
+	for k, v in pairs(ns.db and type(ns.db.typed) == "table" and ns.db.typed[lang] or {}) do
+		if v.n >= 3 and not have[k] then out[#out + 1] = v end
+	end
+	table.sort(out, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.text < b.text end)
+	while #out > (max or 3) do table.remove(out) end
+	return out
+end
 function Ch.Send(name, text)
 	if type(text) ~= "string" or text:gsub("%s", "") == "" then return end
 	if not SendChatMessage then return end
+	local t = ns.Desk and ns.Desk.FindByUnitName and ns.Desk.FindByUnitName(name)
+	Ch.Typed(text, (t and t.lang) or ns.Lang())
 	-- 255 letters can be more than 255 bytes: cut between words, never inside a character or a link
 	for _, piece in ipairs(ns.Text.split(text, 255)) do pcall(SendChatMessage, piece, "WHISPER", nil, name) end
 end
