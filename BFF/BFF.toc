@@ -9,6 +9,8 @@
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
 ## AddonCompartmentFunc: BFF_OnAddonCompartmentClick
 ## X-License: MIT
+## X-Website: https://wow-bff.com
+## X-Wago-ID: bGoYBk60
 
 Core\NS.lua
 Locales\frFR.lua
