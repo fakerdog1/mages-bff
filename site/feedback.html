@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback and bug reports: Mage's BFF</title>
+<meta name="description" content="How to report a bug or ask for a feature in Mage's BFF, and what to include.">
+<link rel="canonical" href="https://wow-bff.com/feedback.html">
+<link rel="alternate" hreflang="en" href="https://wow-bff.com/feedback.html">
+<link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/feedback.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Mage's BFF</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="feedback.html" aria-current="page">Feedback</a></li>
+        <li class="lang"><a href="fr/feedback.html" lang="fr" hreflang="fr" title="Version française de cette page">Français</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section aria-labelledby="top">
+  <h1 id="top">Feedback</h1>
+  <p class="lead">The addon is in beta and being play-tested. Bug reports and requests are the most useful thing you can send.</p>
+</section>
+
+<section aria-labelledby="bug">
+  <h2 id="bug">Reporting a bug</h2>
+  <p>A report that includes these four things can usually be acted on straight away.</p>
+  <div class="card">
+    <ol>
+      <li><strong>What you did.</strong> The steps, in order. For example: "A player whispered 'port SW', I pressed the next-action key twice."</li>
+      <li><strong>What happened,</strong> and what you expected instead.</li>
+      <li><strong>The error text, if there was one.</strong> Type <kbd>/console scriptErrors 1</kbd> in chat once so the game shows Lua errors, repeat the steps, and copy the whole error message.</li>
+      <li><strong>The action log.</strong> Type <kbd>/bff log</kbd> and copy the lines around the time of the problem.</li>
+    </ol>
+  </div>
+  <p style="margin-top:1rem">It also helps to say:</p>
+  <ul>
+    <li>the addon version (currently 0.3.0) and your game language, English or French;</li>
+    <li>your class and the service involved: portals, food and water, enchanting, or another profession;</li>
+    <li>the exact chat line the addon read wrongly, if the problem is a request it missed or misunderstood;</li>
+    <li>which other addons you run, if the problem goes away when they are off.</li>
+  </ul>
+  <p class="muted">The action log and chat lines can contain the names of other players. Remove them if you prefer before sending.</p>
+</section>
+
+<section aria-labelledby="ask">
+  <h2 id="ask">Asking for something</h2>
+  <p>Describe the situation in the game rather than the solution: what you were selling, what the customer did, and what you had to do by hand. One request per message is easiest to follow up.</p>
+  <p>Before asking, check the <a href="features.html#wip">list of things not yet tried in the game</a>. It may already be on the way.</p>
+</section>
+
+<section aria-labelledby="contact">
+  <h2 id="contact">Where to send it</h2>
+  <!-- FEEDBACK-CONTACT -->
+  <div class="placeholder" id="feedback-contact">
+    <p><strong>There is no contact channel yet.</strong> A way to send reports will be added to this page. Until then, please keep your notes, the error text and the log lines so you can send them once it is available.</p>
+  </div>
+  <!-- /FEEDBACK-CONTACT -->
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="fr/feedback.html" lang="fr" hreflang="fr">Français</a></li>
+      </ul>
+    </nav>
+    <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
+    <p>Free software under the MIT licence. Version 0.3.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>This site uses no cookies, no trackers and no external resources.</p>
+  </div>
+</footer>
+</body>
+</html>

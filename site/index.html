@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mage's BFF: a free seller's addon for WoW Forever</title>
+<meta name="description" content="Mage's BFF is a free addon suite for sellers on WoW Forever: portals, food and water, enchanting and other professions. Queue, customer chats, earnings. English and French.">
+<link rel="canonical" href="https://wow-bff.com/">
+<link rel="alternate" hreflang="en" href="https://wow-bff.com/">
+<link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Mage's BFF</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li class="lang"><a href="fr/index.html" lang="fr" hreflang="fr" title="Version française de cette page">Français</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section aria-labelledby="top">
+  <h1 id="top">Mage's BFF</h1>
+  <p class="lead">A free addon suite for people who sell services on WoW Forever (client 1.60.1): portals, food and water, enchanting and other professions.</p>
+  <p class="lead">It hears requests in chat, keeps a queue, tells you the next thing to do, and talks to your customers without spamming them.</p>
+  <div class="actions">
+    <a class="btn" href="downloads/mages-bff-0.3.0.zip" download>Download version 0.3.0 (zip)</a>
+    <span class="small muted">Free. MIT licence. English and French.</span>
+  </div>
+  <div class="notice" role="note">
+    <p><strong>This is a beta.</strong> The addon is new and is being play-tested. Some things will not work as intended yet. If something breaks, please <a href="feedback.html">tell us what happened</a>.</p>
+  </div>
+</section>
+
+<section aria-labelledby="who">
+  <h2 id="who">Who it is for</h2>
+  <ul>
+    <li>Mages who open portals and hand out food and water for a tip or a fixed price.</li>
+    <li>Enchanters who take orders from chat and want the materials counted for them.</li>
+    <li>Crafters in other professions who sell from their recipe book or from stock.</li>
+  </ul>
+  <p>You do not need to be a mage. Each service has its own switch, so you turn on only what you sell.</p>
+</section>
+
+<section aria-labelledby="key">
+  <h2 id="key">What it does</h2>
+  <ul class="grid">
+    <li><article class="card"><h3>Hears requests in chat</h3><p>It reads the channels you choose and picks out people asking for a portal, water, food, an enchant or a craft. Sale adverts, group searches and guild recruiting are ignored.</p></article></li>
+    <li><article class="card"><h3>Keeps a queue</h3><p>Every customer gets a place and a stage: on the way, waiting for materials, ready, waiting for payment, done. Someone who is still running to you does not block the line.</p></article></li>
+    <li><article class="card"><h3>Shows the next action</h3><p>Each customer has a small chat window with their messages and the next thing to do. One bound key does the next step: cast the portal, conjure, open the trade.</p></article></li>
+    <li><article class="card"><h3>Speaks without spamming</h3><p>One whisper per visit. Everything after that is short party chat. Every text can be edited or switched off, and requests in French get a French answer.</p></article></li>
+    <li><article class="card"><h3>Tracks customers and earnings</h3><p>A card per customer with visits, payments, tags and your notes. An earnings tab with every payment, gold per hour and totals.</p></article></li>
+    <li><article class="card"><h3>Knows what you can do</h3><p>It reads your own spells and profession books. Portals you have not learned, missing runes and empty stock are shown with the reason, and stay out of your advert.</p></article></li>
+  </ul>
+  <p style="margin-top:1rem"><a href="features.html">See the full feature list</a></p>
+</section>
+
+<!-- ADS-SLOT -->
+
+<section aria-labelledby="install">
+  <h2 id="install">Install</h2>
+  <div class="card">
+    <ol>
+      <li><a href="downloads/mages-bff-0.3.0.zip" download>Download the zip</a> and unpack it. It contains four folders: <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> and <code>BFF_Professions</code>.</li>
+      <li>Copy the four folders into <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li>
+      <li>Restart the game.</li>
+      <li>Type <kbd>/bff</kbd> in chat. The first time, a short setup asks what you sell, your prices, and how much the addon may do on its own.</li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="addons">
+  <h2 id="addons">The four addons</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th scope="col">Addon</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>BFF</code></th><td>The core: desk and queue, customers, earnings, adverts, chat windows, settings.</td></tr>
+        <tr><th scope="row"><code>BFF_Mage</code></th><td>Portals, teleports, food and water, the portal bar, the mage guide.</td></tr>
+        <tr><th scope="row"><code>BFF_Enchanting</code></th><td>Enchant orders read from your own enchanting book.</td></tr>
+        <tr><th scope="row"><code>BFF_Professions</code></th><td>One engine for every other profession.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="cmds">
+  <h2 id="cmds">Slash commands</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><kbd>/bff</kbd></th><td>Opens the main window.</td></tr>
+        <tr><th scope="row"><kbd>/bff setup</kbd></th><td>Runs the first-run questions again.</td></tr>
+        <tr><th scope="row"><kbd>/bff texts</kbd></th><td>Shows every text the addon sends, so you can edit or switch off each one.</td></tr>
+        <tr><th scope="row"><kbd>/bff log</kbd></th><td>Shows the action log: invites, trades, whispers and blocked calls. Useful when reporting a bug.</td></tr>
+        <tr><th scope="row"><kbd>/magebff</kbd></th><td>Opens the mage options. <kbd>/magebff help</kbd> lists the rest.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="fr/index.html" lang="fr" hreflang="fr">Français</a></li>
+      </ul>
+    </nav>
+    <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
+    <p>Free software under the MIT licence. Version 0.3.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>This site uses no cookies, no trackers and no external resources.</p>
+  </div>
+</footer>
+</body>
+</html>

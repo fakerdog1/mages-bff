@@ -1,4 +1,5 @@
 -- Alchemy words: potions, elixirs, flasks, transmutes. English and French nicknames.
+-- Spot-checked 2026-12-07 against Wowhead Classic: the main potions, elixirs, flasks and Arcanite Bar IDs are right.
 -- Rows: "name as in the old game|item ID|nickname|nickname...". Item IDs are those of the original game (1.12);
 -- they are UNVERIFIED for WoW Forever: a row whose ID is not found in the book is matched by its name instead.
 local ADDON, X = ...
