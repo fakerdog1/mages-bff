@@ -22,7 +22,7 @@ function A.Tokens(lang, only)
 	lang = lang or ns.Lang()
 	local v = {}
 	for _, m in ipairs(ns.ActiveModules()) do
-		if m.tokens and (not only or m.id == only) then
+		if m.tokens and (not only or m.id == only or (type(only) == "table" and only[m.id])) then
 			local ok, more = pcall(m.tokens, lang)
 			if ok and type(more) == "table" then
 				for k, x in pairs(more) do v[k] = x end
@@ -161,17 +161,57 @@ function A.SetChannel(i, channel)
 end
 
 -- The advert whose turn it is: index and entry, or nil when none is saved (the "ad" message is used then).
--- Adverts that are switched off, or about something not on sale now, are passed over.
+-- Two ways to advertise (the Adverts tab):
+--   "simple" (the default): one text, the things to include ticked, one channel; optionally one advert per thing,
+--            sent in turn. Nothing to save or manage.
+--   "own":   the saved adverts above, each with its own words, channel and subject.
+function A.Mode()
+	local m = ns.db.ad.mode
+	if m == "simple" or m == "own" then return m end
+	return #A.List() > 0 and "own" or "simple"
+end
+function A.SetMode(m) ns.db.ad.mode = (m == "own") and "own" or "simple" ns.db.ad.turn = 1 end
+function A.Simple()
+	local ad = ns.db.ad
+	if type(ad.simple) ~= "table" then ad.simple = {} end
+	if type(ad.simple.include) ~= "table" then ad.simple.include = {} end
+	return ad.simple
+end
+-- The adverts of the simple way, made on the spot: { text = , module = id | set of ids | nil, channel = , made = true }.
+function A.SimpleAds(lang)
+	lang = lang or ns.Lang()
+	local s, out = A.Simple(), {}
+	local text = ns.Msg(ns.db.ad.key or "ad", lang)
+	local channel = tostring(ns.db.ad.channel or "trade"):lower()
+	local set, all, any = {}, true, false
+	for _, sc in ipairs(A.Scopes()) do
+		if sc[1] then
+			if s.include[sc[1]] == false then all = false
+			elseif ns.Desk.Offer(lang, sc[1]) ~= "" then
+				set[sc[1]], any = true, true
+				if s.split then out[#out + 1] = { text = text, module = sc[1], channel = channel, made = true } end
+			end
+		end
+	end
+	if not s.split and any then out[1] = { text = text, module = (not all) and set or nil, channel = channel, made = true } end
+	return out
+end
+-- The adverts that can go out now, in order: saved ones that apply, or the simple ones.
+function A.Ready()
+	if A.Mode() == "simple" then return A.SimpleAds() end
+	local out = {}
+	for _, ad in ipairs(A.List()) do
+		if A.Usable(ad) then out[#out + 1] = ad end
+	end
+	return out
+end
+-- The advert whose turn it is: its place among those that can go out, and the advert. Nil when none applies.
 function A.Next()
-	local list = A.List()
+	local list = A.Ready()
 	if #list == 0 then return nil end
 	local i = tonumber(ns.db.ad.turn) or 1
 	if i < 1 or i > #list then i = 1 end
-	for n = 0, #list - 1 do
-		local k = (i - 1 + n) % #list + 1
-		if A.Usable(list[k]) then return k, list[k] end
-	end
-	return nil
+	return i, list[i]
 end
 
 -- The text that would be sent now. `template` = a text to try (the editor's preview); otherwise the saved advert
@@ -180,9 +220,8 @@ function A.Text(lang, template, only)
 	lang = lang or ns.Lang()
 	if not template then
 		local _, ad = A.Next()
-		if not ad and #A.List() > 0 then return nil end -- adverts are saved, none of them applies now
-		template = ad and ad.text or ns.Msg(ns.db.ad.key or "ad", lang)
-		only = ad and ad.module or nil
+		if not ad then return nil end -- nothing that applies now
+		template, only = ad.text, ad.module
 	end
 	local v = A.Tokens(lang, only)
 	if v.offer == "" then return nil end
@@ -257,10 +296,11 @@ function A.Send()
 	end
 	for _, piece in ipairs(pieces) do SendChatMessage(piece, kind, nil, id) end
 	last = GetTime()
-	local r = ad or resultsOf(where)
+	local saved = ad and not ad.made and ad or nil
+	local r = saved or resultsOf(where)
 	r.sent = (r.sent or 0) + 1
-	lastAd = { ad = ad, channel = where, at = last }
-	if index then ns.db.ad.turn = index % #A.List() + 1 end
+	lastAd = { ad = saved, channel = where, at = last }
+	if index then ns.db.ad.turn = index % math.max(1, #A.Ready()) + 1 end
 	ns.Signal("DESK_CHANGED")
 	return true
 end

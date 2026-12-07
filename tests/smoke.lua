@@ -686,6 +686,28 @@ BFF.Chats.Keep(false)
 check("switched off: nothing in the saved file", BFFDB.chatLog, nil)
 BFF.Chats.Keep(true)
 
+step("Simple adverts, the shop button")
+advance(400)
+local A = BFF.Advert
+db.ads, db.ad.mode = {}, nil
+check("simple by default", A.Mode(), "simple")
+local everything = A.Text()
+A.Simple().include.enchanting = false
+check("unticked things leave the advert", A.Text() ~= nil and #A.Text() < #everything, true)
+A.Simple().include.enchanting = nil
+A.Simple().split = true
+check("one advert per thing", #A.Ready() >= 2, true)
+A.Simple().split = nil
+BFF.ToggleWindow() BFF.UI.ShowPage("adverts")
+A.SetMode("own") BFF.UI.Refresh() A.SetMode("simple") BFF.UI.Refresh()
+BFF.ToggleWindow()
+check("shop button is there", BFFShopButton ~= nil and BFFShopButton.shown ~= false, true)
+local was = db.open
+BFFShopButton.scripts.OnClick(BFFShopButton, "LeftButton")
+check("one click flips the shop", db.open, not was)
+BFFShopButton.scripts.OnClick(BFFShopButton, "LeftButton")
+check("and back", db.open, was)
+
 step("Closed shop and level 1 only show")
 BFF.Desk.SetOpen(false)
 local before = #sentChat

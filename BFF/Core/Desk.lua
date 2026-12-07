@@ -123,7 +123,7 @@ end
 function D.Offer(lang, only)
 	local parts = {}
 	for _, m in ipairs(ns.ActiveModules()) do
-		if m.offer and (not only or m.id == only) then
+		if m.offer and (not only or m.id == only or (type(only) == "table" and only[m.id])) then
 			local ok, s = pcall(m.offer, lang)
 			if ok and s and s ~= "" then parts[#parts + 1] = s end
 		end

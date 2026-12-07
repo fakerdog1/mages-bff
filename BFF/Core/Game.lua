@@ -275,6 +275,8 @@ SlashCmdList["BFF"] = function(input)
 		ns.Advert.Send()
 	elseif cmd == "texts" or cmd == "messages" then
 		if ns.Texts then ns.Texts.Open() end
+	elseif cmd == "shop" then
+		if ns.ShopButton then ns.ShopButton.Toggle() end
 	elseif cmd == "bar" then
 		ns.Bar.Toggle()
 	elseif cmd == "reset" then

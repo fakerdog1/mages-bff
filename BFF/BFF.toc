@@ -53,3 +53,4 @@ UI\Picker.lua
 UI\Alert.lua
 UI\Welcome.lua
 UI\Minimap.lua
+UI\ShopButton.lua
