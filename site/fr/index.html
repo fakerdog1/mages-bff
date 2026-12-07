@@ -27,85 +27,84 @@
   </div>
 </header>
 <main id="main">
-<div class="wrap">
-<section aria-labelledby="top">
-  <h1 id="top">Mage's BFF</h1>
-  <p class="lead">Une suite d'addons gratuite pour celles et ceux qui vendent leurs services sur WoW Forever (client 1.60.1) : portails, nourriture et eau, enchantement et autres métiers.</p>
-  <p class="lead">Elle repère les demandes dans le chat, tient une file d'attente, vous indique la prochaine chose à faire et parle à vos clients sans les inonder de messages.</p>
-  <div class="actions">
-    <a class="btn" href="../downloads/mages-bff-0.3.0.zip" download>Télécharger la version 0.3.0 (zip)</a>
-    <span class="small muted">Gratuit. Licence MIT. En français et en anglais.</span>
-  </div>
-  <div class="notice" role="note">
-    <p><strong>C'est une version bêta.</strong> L'addon est récent et encore en cours de test en jeu. Tout ne fonctionne pas encore comme prévu. Si quelque chose casse, <a href="../fr/feedback.html">dites-nous ce qui s'est passé</a>.</p>
+<section class="hero" aria-labelledby="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Addon gratuit pour WoW Forever</p>
+      <h1 id="top">Tenez votre boutique de portails et d'enchantements depuis le chat.</h1>
+      <p class="lead">Mage's BFF repère les demandes dans le chat, met vos clients en file et vous présente le prochain clic. Un seul chuchotement par client, jamais un mur de spam.</p>
+      <div class="actions">
+        <a class="btn" href="../downloads/mages-bff-0.3.0.zip" download>Télécharger la 0.3.0</a>
+        <a class="btn-ghost" href="../fr/features.html">Voir toutes les fonctions</a>
+      </div>
+      <ul class="facts"><li>Gratuit, licence MIT</li><li>Français et anglais</li><li>Client 1.60.1</li></ul>
+      <div class="notice" role="note"><p><strong>Bêta.</strong> L'addon est récent et encore en cours de test en jeu. Si quelque chose casse, <a href="../fr/feedback.html">dites-nous ce qui s'est passé</a>.</p></div>
+    </div>
+    <figure class="scene">
+      <div class="stage" aria-hidden="true">
+        <div class="g-log">
+          <p class="c-trade">[2. Commerce] [Nora Vale] : cherche portail Hurlevent et 2 eaux svp<span class="g-flag hit">demande</span></p>
+          <p class="c-trade">[2. Commerce] [Thom Reed] : un enchanteur ? force bracelets, mes compos<span class="g-flag hit">demande</span></p>
+          <p class="c-trade g-ignored">[2. Commerce] [Guildy] : &lt;Aube&gt; recrute toutes classes<span class="g-flag skip">ignoré</span></p>
+        </div>
+        <div class="g-coin"><i></i>OUVERT</div>
+        <div class="g-win">
+          <div class="g-title"><b>1</b>Nora Vale<span>×</span></div>
+          <div class="g-lines">
+            <p class="c-trade">[Nora Vale] : cherche portail Hurlevent et 2 eaux svp</p>
+            <p class="c-wh">À [Nora Vale] : je vous invite : portail pour Hurlevent et 2 eaux, pourboire bienvenu</p>
+            <p class="c-party">[Groupe] [Nora Vale] : j'arrive</p>
+          </div>
+          <ul class="g-todo"><li class="done">Invitée</li><li class="now">Invoquer de l'eau ×2</li><li>Portail : Hurlevent</li></ul>
+          <div class="g-btn">Invocation d'eau</div>
+        </div>
+        <div class="g-win">
+          <div class="g-title"><b>2</b>Thom Reed<span>×</span></div>
+          <div class="g-lines">
+            <p class="c-trade">[Thom Reed] : un enchanteur ? force bracelets, mes compos</p>
+            <p class="c-wh">À [Thom Reed] : Bracelets - Force, vos composants, pourboire bienvenu. Je vous invite</p>
+          </div>
+          <ul class="g-todo"><li class="done">Invité</li><li class="now">En attente de ses composants</li><li>Enchanter : Bracelets - Force</li></ul>
+          <div class="g-btn wait">En attente : en route</div>
+        </div>
+      </div>
+      <figcaption>Dessiné pour cette page d'après les fenêtres de l'addon. Ce n'est pas une capture d'écran.</figcaption>
+    </figure>
   </div>
 </section>
+<div class="wrap">
+<section aria-labelledby="how">
+  <h2 id="how">Le déroulé d'une vente</h2>
+  <p class="sub">Les quatre mêmes étapes pour un portail, une pile d'eau ou un enchantement.</p>
+  <ol class="steps"><li><h3>Quelqu'un demande dans le chat</h3><p>L'addon lit les canaux que vous choisissez et repère la demande. Annonces de vente, recherches de groupe et recrutement de guilde sont laissés de côté.</p></li><li><h3>Il reçoit un seul chuchotement</h3><p>Ce que vous pouvez faire et le prix, puis l'invitation. Une demande en français reçoit une réponse en français.</p></li><li><h3>Sa fenêtre montre le prochain clic</h3><p>Chaque client a une petite fenêtre de discussion, avec sa place dans la file et ce qu'il reste à faire pour lui.</p></li><li><h3>Échange, paiement, noté</h3><p>Le paiement s'ajoute à la fiche du client et à vos gains, avec l'or par heure.</p></li></ol>
+</section>
 
-<section aria-labelledby="who">
-  <h2 id="who">Pour qui</h2>
-  <ul>
-    <li>Les mages qui ouvrent des portails et distribuent eau et nourriture contre un pourboire ou un prix fixe.</li>
-    <li>Les enchanteurs qui prennent des commandes dans le chat et veulent que les composants soient comptés pour eux.</li>
-    <li>Les artisans des autres métiers qui vendent à partir de leur livre de recettes ou de leur stock.</li>
-  </ul>
-  <p>Pas besoin d'être mage. Chaque service a son interrupteur : vous n'activez que ce que vous vendez.</p>
+<section aria-labelledby="sell">
+  <h2 id="sell">Ce que vous pouvez vendre</h2>
+  <p class="sub">Pas besoin d'être mage. Chaque service a son interrupteur : vous n'activez que ce que vous vendez.</p>
+  <ul class="trades"><li class="k-mage"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portails et téléportations, runes comptées</li><li>Eau et nourriture, invoquées à la demande</li><li>Une barre de portails qui montre ce que vous pouvez lancer</li><li>Un retardataire qui rate le portail en reçoit un nouveau</li></ul></li><li class="k-ench"><h3>Enchantement</h3><p class="addon">BFF_Enchanting</p><ul><li>Commandes comparées à votre propre livre d'enchantement</li><li>Composants comptés dans vos sacs et les siens</li><li>Votre livre en lien dans l'annonce</li><li>Ses composants ou les vôtres, chacun avec son prix</li></ul></li><li class="k-prof"><h3>Autres métiers</h3><p class="addon">BFF_Professions</p><ul><li>Un seul moteur pour tous les autres métiers</li><li>Fabriquez depuis votre livre de recettes ou vendez votre stock</li><li>Les recettes qui donnent encore des points sont signalées</li><li>Fabrications à temps de recharge suivies</li></ul></li></ul>
 </section>
 
 <section aria-labelledby="key">
-  <h2 id="key">Ce que fait l'addon</h2>
-  <ul class="grid">
-    <li><article class="card"><h3>Il repère les demandes</h3><p>Il lit les canaux que vous choisissez et relève les joueurs qui demandent un portail, de l'eau, de la nourriture, un enchantement ou un objet. Les annonces de vente, les recherches de groupe et le recrutement de guilde sont ignorés.</p></article></li>
-    <li><article class="card"><h3>Il tient la file d'attente</h3><p>Chaque client a une place et une étape : en route, en attente de ses composants, prêt, en attente de paiement, servi. Un client qui court encore vers vous ne bloque pas les autres.</p></article></li>
-    <li><article class="card"><h3>Il montre la prochaine action</h3><p>Chaque client a sa petite fenêtre de discussion, avec ses messages et la prochaine chose à faire. Une seule touche lance l'étape suivante : ouvrir le portail, invoquer, ouvrir l'échange.</p></article></li>
-    <li><article class="card"><h3>Il parle sans spammer</h3><p>Un seul chuchotement par visite. Le reste passe en quelques mots dans le chat de groupe. Chaque texte peut être modifié ou désactivé, et une demande en français reçoit une réponse en français.</p></article></li>
-    <li><article class="card"><h3>Il suit clients et gains</h3><p>Une fiche par client : visites, paiements, étiquettes et vos notes. Un onglet des gains avec chaque paiement, l'or par heure et les totaux.</p></article></li>
-    <li><article class="card"><h3>Il sait ce que vous pouvez faire</h3><p>Il lit vos sorts et vos livres de métier. Les portails pas encore appris, les runes manquantes et le stock vide sont affichés avec la raison, et ne figurent pas dans votre annonce.</p></article></li>
-  </ul>
-  <p style="margin-top:1rem"><a href="../fr/features.html">Voir la liste complète des fonctions</a></p>
+  <h2 id="key">Ce que l'addon fait pour vous</h2>
+  <ul class="points"><li><h3>Il repère les demandes</h3><p>Portail, eau, nourriture, enchantement ou objet, dans les canaux que vous choisissez. Une demande incertaine est affichée, mais ne déclenche ni invitation ni chuchotement.</p></li><li><h3>Il tient la file d'attente</h3><p>Chaque client a une place et une étape : en route, en attente de ses composants, prêt, en attente de paiement, servi. Un client qui court encore vers vous ne bloque pas les autres.</p></li><li><h3>Il montre la prochaine action</h3><p>Une fenêtre par client, avec ses messages et la prochaine chose à faire. Un clic ou une touche suffit : lancer, invoquer, ouvrir l'échange.</p></li><li><h3>Il parle sans spammer</h3><p>Un seul chuchotement par visite, puis quelques mots dans le chat de groupe. Chaque texte envoyé peut être modifié ou désactivé.</p></li><li><h3>Il suit clients et gains</h3><p>Une fiche par client : visites, paiements, étiquettes et vos notes. Chaque paiement est listé, avec les totaux et l'or par heure.</p></li><li><h3>Il sait ce que vous pouvez faire</h3><p>Il lit vos sorts et vos livres de métier. Portails pas encore appris, runes manquantes et stock vide ne figurent pas dans votre annonce.</p></li></ul>
+  <p class="more"><a href="../fr/features.html">Voir la liste complète des fonctions</a></p>
 </section>
 
 <!-- ADS-SLOT -->
 
-<section aria-labelledby="install">
+<section class="install" aria-labelledby="install">
   <h2 id="install">Installation</h2>
-  <div class="card">
-    <ol>
-      <li><a href="../downloads/mages-bff-0.3.0.zip" download>Téléchargez le zip</a> et décompressez-le. Il contient quatre dossiers : <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> et <code>BFF_Professions</code>.</li>
-      <li>Copiez les quatre dossiers dans <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li>
-      <li>Relancez le jeu.</li>
-      <li>Tapez <kbd>/bff</kbd> dans le chat. La première fois, une courte configuration vous demande ce que vous vendez, vos prix et ce que l'addon peut faire tout seul.</li>
-    </ol>
-  </div>
-</section>
-
-<section aria-labelledby="addons">
-  <h2 id="addons">Les quatre addons</h2>
-  <div class="card table-wrap">
-    <table>
-      <thead><tr><th scope="col">Addon</th><th scope="col">Son rôle</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><code>BFF</code></th><td>Le cœur : comptoir et file d'attente, clients, gains, annonces, fenêtres de discussion, réglages.</td></tr>
-        <tr><th scope="row"><code>BFF_Mage</code></th><td>Portails, téléportations, nourriture et eau, barre de portails, guide du mage.</td></tr>
-        <tr><th scope="row"><code>BFF_Enchanting</code></th><td>Les commandes d'enchantement, lues dans votre propre livre d'enchantement.</td></tr>
-        <tr><th scope="row"><code>BFF_Professions</code></th><td>Un seul moteur pour tous les autres métiers.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section aria-labelledby="cmds">
-  <h2 id="cmds">Commandes</h2>
-  <div class="card table-wrap">
-    <table>
-      <thead><tr><th scope="col">Commande</th><th scope="col">Effet</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><kbd>/bff</kbd></th><td>Ouvre la fenêtre principale.</td></tr>
-        <tr><th scope="row"><kbd>/bff setup</kbd></th><td>Relance les questions du premier démarrage.</td></tr>
-        <tr><th scope="row"><kbd>/bff texts</kbd></th><td>Affiche tous les textes que l'addon envoie, pour les modifier ou les désactiver un par un.</td></tr>
-        <tr><th scope="row"><kbd>/bff log</kbd></th><td>Affiche le journal des actions : invitations, échanges, chuchotements et appels bloqués. Utile pour signaler un bug.</td></tr>
-        <tr><th scope="row"><kbd>/magebff</kbd></th><td>Ouvre les options du mage. <kbd>/magebff help</kbd> liste le reste.</td></tr>
-      </tbody>
-    </table>
+  <p class="sub">Quatre dossiers, un redémarrage.</p>
+  <div class="cols">
+    <div class="card"><ol><li><a href="../downloads/mages-bff-0.3.0.zip" download>Téléchargez le zip</a> et décompressez-le. Il contient quatre dossiers : <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> et <code>BFF_Professions</code>.</li><li>Copiez les quatre dossiers dans <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li><li>Relancez le jeu.</li><li>Tapez <kbd>/bff</kbd> dans le chat. Une courte configuration vous demande ce que vous vendez, vos prix et ce que l'addon peut faire tout seul.</li></ol></div>
+    <div class="card table-wrap">
+      <h3 id="cmds">Commandes</h3>
+      <table aria-labelledby="cmds">
+        <thead><tr><th scope="col">Commande</th><th scope="col">Effet</th></tr></thead>
+        <tbody><tr><th scope="row"><kbd>/bff</kbd></th><td>Ouvre la fenêtre principale.</td></tr><tr><th scope="row"><kbd>/bff shop</kbd></th><td>Affiche ou masque le bouton boutique ouverte/fermée.</td></tr><tr><th scope="row"><kbd>/bff texts</kbd></th><td>Tous les textes que l'addon envoie, à modifier ou désactiver.</td></tr><tr><th scope="row"><kbd>/bff setup</kbd></th><td>Relance les questions du premier démarrage.</td></tr><tr><th scope="row"><kbd>/bff log</kbd></th><td>Le journal des actions. Utile pour signaler un bug.</td></tr><tr><th scope="row"><kbd>/magebff</kbd></th><td>Ouvre les options du mage.</td></tr></tbody>
+      </table>
+    </div>
   </div>
 </section>
 </div>

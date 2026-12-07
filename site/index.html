@@ -27,85 +27,84 @@
   </div>
 </header>
 <main id="main">
-<div class="wrap">
-<section aria-labelledby="top">
-  <h1 id="top">Mage's BFF</h1>
-  <p class="lead">A free addon suite for people who sell services on WoW Forever (client 1.60.1): portals, food and water, enchanting and other professions.</p>
-  <p class="lead">It hears requests in chat, keeps a queue, tells you the next thing to do, and talks to your customers without spamming them.</p>
-  <div class="actions">
-    <a class="btn" href="downloads/mages-bff-0.3.0.zip" download>Download version 0.3.0 (zip)</a>
-    <span class="small muted">Free. MIT licence. English and French.</span>
-  </div>
-  <div class="notice" role="note">
-    <p><strong>This is a beta.</strong> The addon is new and is being play-tested. Some things will not work as intended yet. If something breaks, please <a href="feedback.html">tell us what happened</a>.</p>
+<section class="hero" aria-labelledby="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Free addon for WoW Forever</p>
+      <h1 id="top">Run your portal and enchant shop from chat.</h1>
+      <p class="lead">Mage's BFF picks requests out of chat, lines your customers up, and puts the next click in front of you. One whisper per customer, never a wall of spam.</p>
+      <div class="actions">
+        <a class="btn" href="downloads/mages-bff-0.3.0.zip" download>Download 0.3.0</a>
+        <a class="btn-ghost" href="features.html">See every feature</a>
+      </div>
+      <ul class="facts"><li>Free, MIT licence</li><li>English and French</li><li>Client 1.60.1</li></ul>
+      <div class="notice" role="note"><p><strong>Beta.</strong> The addon is new and still being play-tested. If something breaks, <a href="feedback.html">tell us what happened</a>.</p></div>
+    </div>
+    <figure class="scene">
+      <div class="stage" aria-hidden="true">
+        <div class="g-log">
+          <p class="c-trade">[2. Trade] [Nora Vale]: LF port SW and 2 water pls<span class="g-flag hit">request</span></p>
+          <p class="c-trade">[2. Trade] [Thom Reed]: any enchanter? bracer str, my mats<span class="g-flag hit">request</span></p>
+          <p class="c-trade g-ignored">[2. Trade] [Guildy]: &lt;Dawn&gt; recruiting all classes<span class="g-flag skip">ignored</span></p>
+        </div>
+        <div class="g-coin"><i></i>OPEN</div>
+        <div class="g-win">
+          <div class="g-title"><b>1</b>Nora Vale<span>×</span></div>
+          <div class="g-lines">
+            <p class="c-trade">[Nora Vale]: LF port SW and 2 water pls</p>
+            <p class="c-wh">To [Nora Vale]: inviting you: portal to Stormwind and 2 water, tips welcome</p>
+            <p class="c-party">[Party] [Nora Vale]: omw</p>
+          </div>
+          <ul class="g-todo"><li class="done">Invited</li><li class="now">Conjure water ×2</li><li>Portal: Stormwind</li></ul>
+          <div class="g-btn">Conjure Water</div>
+        </div>
+        <div class="g-win">
+          <div class="g-title"><b>2</b>Thom Reed<span>×</span></div>
+          <div class="g-lines">
+            <p class="c-trade">[Thom Reed]: any enchanter? bracer str, my mats</p>
+            <p class="c-wh">To [Thom Reed]: Bracer - Strength, your mats, tips welcome. Inviting you</p>
+          </div>
+          <ul class="g-todo"><li class="done">Invited</li><li class="now">Waiting for their materials</li><li>Enchant Bracer - Strength</li></ul>
+          <div class="g-btn wait">Waiting: on the way</div>
+        </div>
+      </div>
+      <figcaption>Drawn for this page from the addon's own windows. Not a screenshot.</figcaption>
+    </figure>
   </div>
 </section>
+<div class="wrap">
+<section aria-labelledby="how">
+  <h2 id="how">How a sale goes</h2>
+  <p class="sub">The same four steps for a portal, a stack of water or an enchant.</p>
+  <ol class="steps"><li><h3>Someone asks in chat</h3><p>The addon reads the channels you pick and spots the request. Sale adverts, group searches and guild recruiting are left alone.</p></li><li><h3>They get one whisper</h3><p>It says what you can do and the price, then invites them. Requests in French get a French answer.</p></li><li><h3>Their window shows the next click</h3><p>Each customer has a small chat window with their place in line and what is left to do for them.</p></li><li><h3>Trade, paid, logged</h3><p>The payment lands on the customer's card and in your earnings, with gold per hour.</p></li></ol>
+</section>
 
-<section aria-labelledby="who">
-  <h2 id="who">Who it is for</h2>
-  <ul>
-    <li>Mages who open portals and hand out food and water for a tip or a fixed price.</li>
-    <li>Enchanters who take orders from chat and want the materials counted for them.</li>
-    <li>Crafters in other professions who sell from their recipe book or from stock.</li>
-  </ul>
-  <p>You do not need to be a mage. Each service has its own switch, so you turn on only what you sell.</p>
+<section aria-labelledby="sell">
+  <h2 id="sell">What you can sell</h2>
+  <p class="sub">You do not need to be a mage. Each service has its own switch, so you turn on only what you sell.</p>
+  <ul class="trades"><li class="k-mage"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portals and teleports, with the runes counted</li><li>Food and water, conjured to order</li><li>A portal bar that shows what you can cast now</li><li>A late joiner who misses the portal gets a new one</li></ul></li><li class="k-ench"><h3>Enchanting</h3><p class="addon">BFF_Enchanting</p><ul><li>Orders matched against your own enchanting book</li><li>Materials counted in your bags and theirs</li><li>Your book linked in the advert</li><li>Their materials or yours, each with its own price</li></ul></li><li class="k-prof"><h3>Other professions</h3><p class="addon">BFF_Professions</p><ul><li>One engine for every other profession</li><li>Craft from your recipe book or sell from stock</li><li>Recipes that still give skill are marked</li><li>Cooldown crafts tracked</li></ul></li></ul>
 </section>
 
 <section aria-labelledby="key">
-  <h2 id="key">What it does</h2>
-  <ul class="grid">
-    <li><article class="card"><h3>Hears requests in chat</h3><p>It reads the channels you choose and picks out people asking for a portal, water, food, an enchant or a craft. Sale adverts, group searches and guild recruiting are ignored.</p></article></li>
-    <li><article class="card"><h3>Keeps a queue</h3><p>Every customer gets a place and a stage: on the way, waiting for materials, ready, waiting for payment, done. Someone who is still running to you does not block the line.</p></article></li>
-    <li><article class="card"><h3>Shows the next action</h3><p>Each customer has a small chat window with their messages and the next thing to do. One bound key does the next step: cast the portal, conjure, open the trade.</p></article></li>
-    <li><article class="card"><h3>Speaks without spamming</h3><p>One whisper per visit. Everything after that is short party chat. Every text can be edited or switched off, and requests in French get a French answer.</p></article></li>
-    <li><article class="card"><h3>Tracks customers and earnings</h3><p>A card per customer with visits, payments, tags and your notes. An earnings tab with every payment, gold per hour and totals.</p></article></li>
-    <li><article class="card"><h3>Knows what you can do</h3><p>It reads your own spells and profession books. Portals you have not learned, missing runes and empty stock are shown with the reason, and stay out of your advert.</p></article></li>
-  </ul>
-  <p style="margin-top:1rem"><a href="features.html">See the full feature list</a></p>
+  <h2 id="key">What it does for you</h2>
+  <ul class="points"><li><h3>Hears requests in chat</h3><p>Portal, water, food, an enchant or a craft, in the channels you choose. A weak match is shown but never triggers an invite or a whisper.</p></li><li><h3>Keeps a queue</h3><p>Every customer has a place and a stage: on the way, waiting for materials, ready, waiting for payment, done. Someone still running to you does not block the line.</p></li><li><h3>Shows the next action</h3><p>One window per customer, with their messages and the next thing to do. One click or one bound key does it: cast, conjure, open the trade.</p></li><li><h3>Speaks without spamming</h3><p>One whisper per visit, then short party chat. Every text the addon sends can be edited or switched off.</p></li><li><h3>Tracks customers and earnings</h3><p>A card per customer with visits, payments, tags and your notes. Every payment listed, with totals and gold per hour.</p></li><li><h3>Knows what you can do</h3><p>It reads your own spells and profession books. Portals you have not learned, missing runes and empty stock stay out of your advert.</p></li></ul>
+  <p class="more"><a href="features.html">See the full feature list</a></p>
 </section>
 
 <!-- ADS-SLOT -->
 
-<section aria-labelledby="install">
+<section class="install" aria-labelledby="install">
   <h2 id="install">Install</h2>
-  <div class="card">
-    <ol>
-      <li><a href="downloads/mages-bff-0.3.0.zip" download>Download the zip</a> and unpack it. It contains four folders: <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> and <code>BFF_Professions</code>.</li>
-      <li>Copy the four folders into <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li>
-      <li>Restart the game.</li>
-      <li>Type <kbd>/bff</kbd> in chat. The first time, a short setup asks what you sell, your prices, and how much the addon may do on its own.</li>
-    </ol>
-  </div>
-</section>
-
-<section aria-labelledby="addons">
-  <h2 id="addons">The four addons</h2>
-  <div class="card table-wrap">
-    <table>
-      <thead><tr><th scope="col">Addon</th><th scope="col">What it is</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><code>BFF</code></th><td>The core: desk and queue, customers, earnings, adverts, chat windows, settings.</td></tr>
-        <tr><th scope="row"><code>BFF_Mage</code></th><td>Portals, teleports, food and water, the portal bar, the mage guide.</td></tr>
-        <tr><th scope="row"><code>BFF_Enchanting</code></th><td>Enchant orders read from your own enchanting book.</td></tr>
-        <tr><th scope="row"><code>BFF_Professions</code></th><td>One engine for every other profession.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section aria-labelledby="cmds">
-  <h2 id="cmds">Slash commands</h2>
-  <div class="card table-wrap">
-    <table>
-      <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
-      <tbody>
-        <tr><th scope="row"><kbd>/bff</kbd></th><td>Opens the main window.</td></tr>
-        <tr><th scope="row"><kbd>/bff setup</kbd></th><td>Runs the first-run questions again.</td></tr>
-        <tr><th scope="row"><kbd>/bff texts</kbd></th><td>Shows every text the addon sends, so you can edit or switch off each one.</td></tr>
-        <tr><th scope="row"><kbd>/bff log</kbd></th><td>Shows the action log: invites, trades, whispers and blocked calls. Useful when reporting a bug.</td></tr>
-        <tr><th scope="row"><kbd>/magebff</kbd></th><td>Opens the mage options. <kbd>/magebff help</kbd> lists the rest.</td></tr>
-      </tbody>
-    </table>
+  <p class="sub">Four folders, one restart.</p>
+  <div class="cols">
+    <div class="card"><ol><li><a href="downloads/mages-bff-0.3.0.zip" download>Download the zip</a> and unpack it. It holds four folders: <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> and <code>BFF_Professions</code>.</li><li>Copy the four folders into <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li><li>Restart the game.</li><li>Type <kbd>/bff</kbd> in chat. A short setup asks what you sell, your prices, and how much the addon may do on its own.</li></ol></div>
+    <div class="card table-wrap">
+      <h3 id="cmds">Slash commands</h3>
+      <table aria-labelledby="cmds">
+        <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+        <tbody><tr><th scope="row"><kbd>/bff</kbd></th><td>Opens the main window.</td></tr><tr><th scope="row"><kbd>/bff shop</kbd></th><td>Shows or hides the shop open/closed button.</td></tr><tr><th scope="row"><kbd>/bff texts</kbd></th><td>Every text the addon sends, to edit or switch off.</td></tr><tr><th scope="row"><kbd>/bff setup</kbd></th><td>Runs the first-run questions again.</td></tr><tr><th scope="row"><kbd>/bff log</kbd></th><td>The action log. Useful when reporting a bug.</td></tr><tr><th scope="row"><kbd>/magebff</kbd></th><td>Opens the mage options.</td></tr></tbody>
+      </table>
+    </div>
   </div>
 </section>
 </div>
