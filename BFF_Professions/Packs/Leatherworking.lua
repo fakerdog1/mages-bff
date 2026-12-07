@@ -1,4 +1,4 @@
--- Leatherworking words. Item IDs are those of the original game (1.12), UNVERIFIED for WoW Forever.
+-- Leatherworking words. Item IDs are those of the original game (1.12). Item IDs checked against Wowhead Classic on 2026-12-07 (all rows confirmed).
 local ADDON, X = ...
 X.AddPack({
 	prof = 165,
@@ -22,5 +22,5 @@ X.AddPack({
 	"black dragonscale leggings|15052|black dragonscale legs",
 	"stormshroud pants|15057|stormshroud",
 	"molten helm|16983|molten helm",
-	"chromatic cloak|15141|chromatic cloak",
+	"chromatic cloak|18509|chromatic cloak",
 })
