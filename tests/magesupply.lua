@@ -487,4 +487,20 @@ fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 10059)
 check("a portal for nobody is not", #costs, 1)
 BFF.Customers.Cost = cost
 
+-- The client can hide mana from addons: a "secret" number cannot be compared or added. It is treated as unknown.
+do
+	local boom = function() error("attempt to compare a secret number value") end
+	local SECRET = setmetatable({}, { __lt = boom, __le = boom, __add = boom, __eq = boom })
+	local was, wasMax = UnitPower, UnitPowerMax
+	issecretvalue = function(v) return rawequal(v, SECRET) end
+	UnitPower = function() return SECRET end
+	UnitPowerMax = function() return SECRET end
+	local ok, p = pcall(M.plan)
+	check("hidden mana does not break the plan", ok, true)
+	check("hidden mana is unknown", ok and p.manaHave, nil)
+	check("hidden mana never says drink", ok and p.drink, false)
+	check("plan lines with hidden mana", (pcall(M.planLines)), true)
+	UnitPower, UnitPowerMax, issecretvalue = was, wasMax, nil
+end
+
 print(("\nmagesupply ok (%s): %d checks"):format(locale, checks))

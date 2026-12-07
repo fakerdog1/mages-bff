@@ -108,7 +108,8 @@ local function secureButton(name, parent, w, h)
 	b:SetScript("PostClick", function(self, _, down)
 		local r = self.recipe
 		if down or not (r and r.id) then return end
-		if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then return end
+		local free = pcall(function() if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then error("busy") end end)
+		if not free then return end -- casting, targeting, or the game hides it: do not start a second craft
 		call(C_TradeSkillUI and C_TradeSkillUI.CraftRecipe, r.id)
 	end)
 	b:SetScript("OnEnter", function(self)
