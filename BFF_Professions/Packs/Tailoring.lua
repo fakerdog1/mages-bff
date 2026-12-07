@@ -1,4 +1,5 @@
 -- Tailoring words: bags, cloth armour, cooldown cloth. Item IDs are those of the original game (1.12), UNVERIFIED
+-- Spot-checked 2026-12-07 against Wowhead Classic: Mooncloth, Mooncloth Bag, Runecloth Bag, Bottomless Bag are right.
 -- for WoW Forever: a row whose ID is not in the book is matched by its name instead.
 local ADDON, X = ...
 X.AddPack({

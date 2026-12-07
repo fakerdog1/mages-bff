@@ -15,3 +15,5 @@ No code or data from Enchanting4Ever (all rights reserved) is used.
 - Enchant and recipe names are read from the player's own profession windows in game, not shipped
 - Profession word lists (`BFF_Professions/Packs`) use original-game item IDs written from memory; they are a
   fallback only and are marked as unverified in each file
+- Auctionator API signature: Auctionator source (fork etkr/Auctionator)
+- Recipe difficulty field (`relativeDifficulty`): Blizzard API docs, `forever` branch of Gethe/wow-ui-source

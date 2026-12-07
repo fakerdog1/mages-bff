@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonctions de Mage's BFF</title>
+<meta name="description" content="Ce que fait Mage's BFF aujourd'hui : comptoir et file d'attente, discussions, clients et gains, annonces, mage, enchantement, métiers, réglages et données.">
+<link rel="canonical" href="https://wow-bff.com/fr/features.html">
+<link rel="alternate" hreflang="en" href="https://wow-bff.com/features.html">
+<link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/features.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../fr/index.html"><img src="../favicon.svg" alt="" width="32" height="32">Mage's BFF</a>
+    <nav class="site-nav" aria-label="Principal">
+      <ul>
+        <li><a href="../fr/index.html">Accueil</a></li>
+        <li><a href="../fr/features.html" aria-current="page">Fonctions</a></li>
+        <li><a href="../fr/feedback.html">Retours</a></li>
+        <li class="lang"><a href="../features.html" lang="en" hreflang="en" title="English version of this page">English</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section aria-labelledby="top">
+  <h1 id="top">Fonctions</h1>
+  <p class="lead">Ce que contient la version 0.3.0 aujourd'hui, classé selon l'endroit où vous le trouvez dans l'addon.</p>
+  <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
+  <nav aria-label="Groupes de fonctions">
+  <ul class="toc">
+    <li><a href="#desk">Comptoir et file d'attente</a></li>
+    <li><a href="#chats">Discussions</a></li>
+    <li><a href="#customers">Clients et gains</a></li>
+    <li><a href="#adverts">Annonces</a></li>
+    <li><a href="#mage">Mage</a></li>
+    <li><a href="#enchanting">Enchantement</a></li>
+    <li><a href="#professions">Métiers</a></li>
+    <li><a href="#settings">Réglages et données</a></li>
+  </ul>
+  </nav>
+</section>
+
+<section class="feature-group" id="desk" aria-labelledby="desk-h">
+  <h2 id="desk-h">Comptoir et file d'attente <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Une fenêtre, un onglet par comptoir.</strong> Ouvrez-la avec <kbd>/bff</kbd> ou le bouton de la minicarte, qui affiche le nombre de personnes en attente.</li>
+      <li><strong>Les demandes repérées dans le chat.</strong> Portail, eau, nourriture, enchantement, potion, artisanat, question de prix, « inv », remerciement. Commerce, Général, dire, crier, chuchotement et groupe ont chacun leur interrupteur.</li>
+      <li><strong>Un filtre pour ce qui n'est pas une demande.</strong> Annonces de vente, recherches de groupe, recrutement et lignes trop longues sont écartés. Vous pouvez ajouter vos propres mots déclencheurs et mots à ignorer.</li>
+      <li><strong>Un verdict pour chaque demande.</strong> Faisable tout de suite, faisable avec leurs composants, en rupture, verrouillé (avec la raison) ou non compris. Une correspondance douteuse est affichée mais ne déclenche jamais d'invitation ni de chuchotement.</li>
+      <li><strong>Une seule commande pour une demande mixte.</strong> « Port to IF, 2 water and bracer str » devient un client avec trois lignes. Le portail passe en dernier, puisque le client repart par là.</li>
+      <li><strong>Les répétitions sont gérées.</strong> Un joueur qui répète sa ligne n'est pas invité deux fois. « Thx, got one » clôt sa demande. Les vieilles demandes s'effacent après dix minutes.</li>
+      <li><strong>Une étape pour chaque client.</strong> En route, en attente de ses composants, prêt, en cours, en attente de paiement, servi.</li>
+      <li><strong>Personne ne bloque la file.</strong> La touche d'action choisit toujours un client prêt. Celui qui court encore vers vous est sauté jusqu'à son arrivée, et mis de côté s'il ne vient pas.</li>
+      <li><strong>L'ordre reste entre vos mains.</strong> Servir en premier, mettre en attente ou faire glisser la liste. Les habitués peuvent passer devant, et personne n'attend plus longtemps que la limite que vous fixez.</li>
+      <li><strong>Une touche pour la prochaine action.</strong> Une petite barre déplaçable annonce ce que la touche va faire avant que vous n'appuyiez : ouvrir le prochain portail, invoquer quand le stock baisse, ouvrir le prochain échange, retirer du groupe les clients servis.</li>
+      <li><strong>Boutique ouverte ou fermée, et un interrupteur par service.</strong> Vendez des portails mais pas d'eau, ou seulement des enchantements, sans toucher au reste.</li>
+      <li><strong>Fonctionne fenêtre fermée.</strong> Un son et une petite fenêtre avec Inviter, Discuter et Ignorer signalent une nouvelle demande. Rien n'est envoyé tant que le jeu vous marque absent.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="chats" aria-labelledby="chats-h">
+  <h2 id="chats-h">Discussions <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Une petite fenêtre de discussion par client.</strong> Ses chuchotements et les vôtres au même endroit, un champ pour répondre, et la prochaine action pour ce client.</li>
+      <li><strong>Un seul chuchotement par visite.</strong> Ensuite, l'addon passe par de courts messages dans le chat de groupe. Il n'annonce rien quand un portail s'ouvre.</li>
+      <li><strong>Tous les textes sont modifiables.</strong> <kbd>/bff texts</kbd> liste chaque message que l'addon peut envoyer, avec des champs comme le nom, la ville, le service et le prix. Chacun a sa case à cocher.</li>
+      <li><strong>Les chuchotements sont espacés.</strong> Une minute chargée ne déclenche pas la limite anti-flood du jeu, et un long message est découpé sans couper un lien en deux.</li>
+      <li><strong>Une question de prix reçoit le prix.</strong> Une réponse au plus par joueur toutes les deux minutes. Il existe aussi de courtes réponses à « que vendez-vous », « où êtes-vous » et « pouvez-vous faire X ».</li>
+      <li><strong>Messages de file et d'occupation.</strong> « Vous êtes troisième, environ une minute. » « Je termine une commande, deux minutes. » Envoyés seulement quand l'attente est réelle.</li>
+      <li><strong>La langue du client.</strong> Une demande en français reçoit le texte français, une demande en anglais le texte anglais.</li>
+      <li><strong>Un simple merci.</strong> Après un pourboire ou un paiement, l'addon remercie dans le chat de groupe. Il ne réclame jamais de pourboire.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="customers" aria-labelledby="customers-h">
+  <h2 id="customers-h">Clients et gains <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Une fiche par client.</strong> Visites, achats, paiements, première et dernière visite, étiquettes et votre note. Créée au premier contact, elle gère les noms en deux mots de WoW Forever.</li>
+      <li><strong>Étiquettes.</strong> Habitué, gros pourboire, membre de guilde, ami, mauvais payeur. Certaines sont posées par règle, d'autres à la main ; les prix et l'ordre de la file peuvent en dépendre.</li>
+      <li><strong>Clients de retour.</strong> Salués par leur nom. Survolez n'importe quel joueur pour voir ses visites et le total payé.</li>
+      <li><strong>Liste noire et joueurs bloqués.</strong> Un joueur qui prend un service et part sans payer peut être mis sur liste noire depuis une fenêtre ; un paiement ultérieur l'en retire. Les joueurs bloqués ne sont jamais affichés.</li>
+      <li><strong>Vos prix, à votre façon.</strong> Gratuit, pourboire seul, prix fixe, prix fixe avec pourboire facultatif, ou composants du client avec pourboire ou frais. Paiement avant ou après, pour chaque service.</li>
+      <li><strong>Les paiements sont comparés au prix.</strong> Part fixe atteinte : payé. En dessous : signalé comme incomplet. Sur un service au pourboire, personne n'est jamais marqué impayé.</li>
+      <li><strong>Un seul devis pour une commande mixte.</strong> Le devis donné à un client reste le même pour cette visite, même si vous changez vos prix entre-temps.</li>
+      <li><strong>Contrôle des échanges.</strong> L'addon note ce que chacun a proposé une fois l'échange terminé. Il prévient si l'or baisse avant que vous n'acceptiez, si les composants ne sont pas le bon objet ou la bonne quantité, ou si le joueur n'a aucune commande.</li>
+      <li><strong>Onglet des gains.</strong> Chaque paiement avec le client et le service, l'or par heure de la session, les totaux depuis le début, la répartition par service, ville et heure, et un objectif de session facultatif.</li>
+      <li><strong>Recherche, export, import.</strong> Retrouvez un client par nom, dernière visite ou total payé. La liste des clients s'exporte et s'importe sous forme de texte.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="adverts" aria-labelledby="adverts-h">
+  <h2 id="adverts-h">Annonces <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Rédigées d'après la situation du moment.</strong> Les portails que vous connaissez, les runes qu'il vous reste, votre rang d'eau et de nourriture.</li>
+      <li><strong>Plus de stock, plus d'annonce.</strong> Sans runes, les portails disparaissent du texte.</li>
+      <li><strong>Tient sur une ligne de chat.</strong> Un compteur en direct par rapport à la limite de 255 caractères. Les liens restent entiers ; le texte se raccourcit s'il ne tient pas.</li>
+      <li><strong>Un clic, avec une sécurité.</strong> Le bouton affiche les minutes écoulées depuis votre dernière annonce et bloque un second envoi pendant 30 secondes.</li>
+      <li><strong>Le canal de votre choix.</strong> Commerce, Général, Dire ou Crier.</li>
+      <li><strong>Annonces enregistrées.</strong> Gardez plusieurs textes et envoyez-les à tour de rôle. L'addon compte les demandes reçues dans les minutes qui suivent chaque annonce.</li>
+    </ul>
+  </div>
+</section>
+<!-- ADS-SLOT -->
+<section class="feature-group" id="mage" aria-labelledby="mage-h">
+  <h2 id="mage-h">Mage <span class="tag">BFF_Mage</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Les demandes comprises ville par ville.</strong> Des listes d'alias et de fautes de frappe pour chaque destination. « From Org » est lu comme l'endroit où se trouve le joueur, pas sa destination. Une demande sans ville reçoit la liste des villes que vous pouvez ouvrir.</li>
+      <li><strong>Barre de portails.</strong> Un bouton par portail (un clic droit lance la téléportation pour vous) et par sort d'invocation. Les portails indisponibles restent visibles et grisés, et l'infobulle dit pourquoi. Chaque ville peut avoir son raccourci clavier.</li>
+      <li><strong>Des réponses honnêtes.</strong> Une demande pour un portail que vous n'avez pas appris reçoit une seule réponse courte, avec ce que vous pouvez ouvrir à la place.</li>
+      <li><strong>Portails partagés.</strong> Plusieurs clients pour la même ville reçoivent un seul portail, pour une seule rune. Un compteur affiche les secondes restantes et qui ne l'a pas encore pris.</li>
+      <li><strong>Pourboire avant ou après.</strong> Soit le portail attend le paiement, soit l'échange est proposé après le portail.</li>
+      <li><strong>Compteur de runes.</strong> Rune des portails et rune de téléportation sur la barre, avec une alerte quand il en reste peu. À zéro, les demandes de portail ne sont plus prises. L'achat automatique de runes chez le marchand existe et est désactivé par défaut.</li>
+      <li><strong>Eau et nourriture.</strong> Deux produits distincts, avec les rangs lus dans les sorts que vous connaissez. Gardez jusqu'à six piles prêtes ; la touche d'action invoque quand vous en avez moins.</li>
+      <li><strong>Quantités et niveaux.</strong> « 2 stacks », « 40 water », « 3x food » sont lus comme des quantités ; « lvl 45 » non. L'addon choisit le meilleur rang utilisable au niveau du client.</li>
+      <li><strong>Grosses commandes.</strong> Une commande qui dépasse les six emplacements d'échange est suivie sur plusieurs échanges. Un planificateur indique les lancers nécessaires, le mana nécessaire et les places libres dans les sacs.</li>
+      <li><strong>Guide du mage.</strong> Niveau, coût chez le maître et composant pour chaque téléportation, portail et rang d'invocation sur WoW Forever, ce que vous pouvez apprendre ensuite, et un rappel à chaque niveau gagné.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="enchanting" aria-labelledby="enchanting-h">
+  <h2 id="enchanting-h">Enchantement <span class="tag">BFF_Enchanting</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Il lit votre propre livre d'enchantement.</strong> Ouvrez le livre une fois ; l'addon garde vos recettes pour chaque personnage, et la reconnaissance fonctionne livre fermé. Aucune liste de recettes n'est fournie.</li>
+      <li><strong>Reconnaissance des demandes.</strong> Par emplacement, caractéristique, valeur et palier. Gère les fautes de frappe, « OH » pour la main gauche, « gr » pour supérieur, ainsi que les enchantements et formules donnés en lien.</li>
+      <li><strong>Commandes.</strong> Plusieurs enchantements par client, avec les quantités. Un sort lancé dans la fenêtre d'échange coche sa ligne.</li>
+      <li><strong>Calcul des composants.</strong> Nécessaires, reçus en échange, encore manquants. « Demander les composants » chuchote la commande et seulement ce qui manque encore.</li>
+      <li><strong>Réponses partielles.</strong> « Je peux faire les brassards, pas la cape. »</li>
+      <li><strong>Favoris et composants en sac.</strong> Marquez d'une étoile les enchantements à mettre dans l'annonce. Ceux que vous pouvez lancer tout de suite avec le contenu de vos sacs sont signalés.</li>
+      <li><strong>Liste de courses.</strong> Les enchantements pour lesquels vous cherchez des composants, avec une recherche à l'hôtel des ventes.</li>
+      <li><strong>Filtre de ville.</strong> Pas d'invitation automatique quand le message cite une ville où vous n'êtes pas.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="professions" aria-labelledby="professions-h">
+  <h2 id="professions-h">Métiers <span class="tag">BFF_Professions</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Un seul moteur pour tous les métiers.</strong> Il lit la fenêtre de métier que vous ouvrez, comme le fait l'addon d'enchantement. Les noms des recettes viennent de votre propre livre.</li>
+      <li><strong>Fabriquer à la demande ou vendre du stock.</strong> Le client apporte les composants et paie des frais ou un pourboire, ou vous vendez des objets finis depuis une étagère de stock avec quantités et prix.</li>
+      <li><strong>Contrôle de l'échange.</strong> Compare ce que le client a déposé dans la fenêtre d'échange avec ce que demande la commande.</li>
+      <li><strong>Suivi des temps de recharge.</strong> Transmutations et autres fabrications à temps de recharge, pour chaque personnage.</li>
+      <li><strong>Commandes en lot.</strong> Des commandes plus importantes avec un acompte, une échéance et un chuchotement quand elles sont prêtes à être retirées.</li>
+      <li><strong>Recettes de vos autres personnages.</strong> L'addon se souvient de ce que vos rerolls savent fabriquer.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="settings" aria-labelledby="settings-h">
+  <h2 id="settings-h">Réglages et données <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Configuration en trois écrans.</strong> Ce que vous vendez (déjà coché d'après vos sorts et métiers), vos prix, et ce que l'addon peut faire tout seul. Relancez-la avec <kbd>/bff setup</kbd>.</li>
+      <li><strong>Trois niveaux d'automatisation par service.</strong> Me montrer seulement. Répondre et inviter pour moi. Remplir aussi les échanges pour moi.</li>
+      <li><strong>Les réglages restent avec leur comptoir.</strong> Pas de longue page unique. Chaque page montre les quelques options que la plupart des gens changent, le reste est replié, et chacune a son bouton « Valeurs par défaut ». Un champ de recherche mène droit à une option.</li>
+      <li><strong>Seulement ce qui vous concerne.</strong> Pas d'onglet Alchimie sans alchimie, pas de villes de la Horde pour un mage de l'Alliance.</li>
+      <li><strong>L'apparence du jeu.</strong> Cadre, onglets et boutons standards. Se ferme avec Échap, suit l'échelle de votre interface, et vous pouvez régler la couleur d'accent, la taille et l'opacité.</li>
+      <li><strong>Par personnage et par compte.</strong> Sorts, recettes et stock appartiennent au personnage. Clients, liste noire et gains sont communs à tous vos personnages.</li>
+      <li><strong>Postes.</strong> Des préréglages enregistrés, comme un stand de portails ou un établi d'enchantement : quels services écoutent, quelle annonce est chargée, quels boutons s'affichent.</li>
+      <li><strong>Vos données restent sur votre ordinateur.</strong> Tout est conservé dans les fichiers de variables sauvegardées du jeu. Une configuration (prix, messages, options) s'exporte en texte pour qu'un ami puisse l'importer.</li>
+      <li><strong>Journal des actions.</strong> <kbd>/bff log</kbd> affiche chaque invitation, échange, chuchotement et appel bloqué, pour remonter à la source d'un problème.</li>
+      <li><strong>Français et anglais.</strong> L'addon suit la langue du jeu, et vous pouvez en choisir une autre.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="wip">
+  <h2 id="wip">Construit, pas encore essayé en jeu</h2>
+  <div class="panel">
+  <p>Ces fonctions sont construites mais pas encore essayées dans le vrai jeu. Dites-nous comment elles se comportent chez vous.</p>
+  <ul>
+    <li>Transformer un groupe plein en raid pour continuer à inviter.</li>
+    <li>L'ouverture de coffres et le service « venir à vous » par parchemin pour les mages.</li>
+    <li>Lancer un enchantement depuis les boutons à côté de la fenêtre d'échange.</li>
+    <li>Les liens cliquables de sorts et d'enchantements dans les annonces : le canal Commerce les affiche-t-il comme des liens ?</li>
+    <li>Le repère de carte dans la ligne « me trouver », et le nettoyage des onglets de chuchotement inactifs.</li>
+    <li>Les listes de mots pour la forge, le travail du cuir, l'ingénierie et la cuisine quand votre livre n'a pas été lu. Les noms de votre propre livre passent toujours en premier.</li>
+  </ul>
+  </div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Pied de page">
+      <ul>
+        <li><a href="../fr/index.html">Accueil</a></li>
+        <li><a href="../fr/features.html">Fonctions</a></li>
+        <li><a href="../fr/feedback.html">Retours</a></li>
+        <li><a href="../features.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+    <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.3.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
+  </div>
+</footer>
+</body>
+</html>

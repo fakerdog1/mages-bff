@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features of Mage's BFF</title>
+<meta name="description" content="What Mage's BFF does today: desk and queue, customer chats, customers and earnings, adverts, mage, enchanting, professions, settings and data.">
+<link rel="canonical" href="https://wow-bff.com/features.html">
+<link rel="alternate" hreflang="en" href="https://wow-bff.com/features.html">
+<link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/features.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Mage's BFF</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html" aria-current="page">Features</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li class="lang"><a href="fr/features.html" lang="fr" hreflang="fr" title="Version française de cette page">Français</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="wrap">
+<section aria-labelledby="top">
+  <h1 id="top">Features</h1>
+  <p class="lead">What is in version 0.3.0 today, grouped by where you find it in the addon.</p>
+  <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
+  <nav aria-label="Feature groups">
+  <ul class="toc">
+    <li><a href="#desk">Desk and queue</a></li>
+    <li><a href="#chats">Chats</a></li>
+    <li><a href="#customers">Customers and earnings</a></li>
+    <li><a href="#adverts">Adverts</a></li>
+    <li><a href="#mage">Mage</a></li>
+    <li><a href="#enchanting">Enchanting</a></li>
+    <li><a href="#professions">Professions</a></li>
+    <li><a href="#settings">Settings and data</a></li>
+  </ul>
+  </nav>
+</section>
+
+<section class="feature-group" id="desk" aria-labelledby="desk-h">
+  <h2 id="desk-h">Desk and queue <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>One window, a tab per desk.</strong> Open it with <kbd>/bff</kbd> or the minimap button, which shows how many people are waiting.</li>
+      <li><strong>Requests picked out of chat.</strong> Portal, water, food, enchant, potion, craft, a price question, "inv", thanks. Trade, General, say, yell, whisper and party each have their own switch.</li>
+      <li><strong>A filter for what is not a request.</strong> Sale adverts, group searches, recruiting and long lines are dropped. You can add your own trigger words and ignore words.</li>
+      <li><strong>A verdict for every request.</strong> Can do now, can do with their materials, out of stock, locked (with the reason), or not understood. A weak match is shown but never triggers an invite or a whisper.</li>
+      <li><strong>One ticket for a mixed request.</strong> "Port to IF, 2 water and bracer str" becomes one customer with three lines. The portal comes last, because the customer leaves through it.</li>
+      <li><strong>Repeats are handled.</strong> A player repeating the same line is not invited twice. "Thx, got one" closes their request. Old requests fade after ten minutes.</li>
+      <li><strong>A stage for each customer.</strong> On the way, waiting for their materials, ready for you, in progress, waiting for payment, done.</li>
+      <li><strong>Nobody blocks the line.</strong> The next-action key always picks a customer who is ready. Someone still running to you is skipped until they arrive, and parked if they never do.</li>
+      <li><strong>You stay in charge of the order.</strong> Serve next, hold, or drag the list. Regulars can go first, and nobody is passed over for longer than a limit you set.</li>
+      <li><strong>One key for the next action.</strong> A small movable bar shows what the key will do before you press it: cast the next portal, conjure when stock is low, open the next trade, remove served customers from the group.</li>
+      <li><strong>Shop open or closed, and a switch per service.</strong> Sell portals but not water, or enchants only, without changing anything else.</li>
+      <li><strong>Works with the window closed.</strong> A sound and a small pop-up with Invite, Chat and Dismiss tell you about a new request. Nothing is sent while the game marks you as away.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="chats" aria-labelledby="chats-h">
+  <h2 id="chats-h">Chats <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>A small chat window per customer.</strong> Their whispers and yours in one place, a box to answer, and the next action for that customer.</li>
+      <li><strong>One whisper per visit.</strong> After that the addon uses short party chat. It does not announce anything when a portal opens.</li>
+      <li><strong>Every text is yours to edit.</strong> <kbd>/bff texts</kbd> lists every message the addon can send, with fields such as name, city, service and price. Each one has its own tick box.</li>
+      <li><strong>Whispers are spaced out.</strong> A busy minute does not trip the game's flood limit, and a long message is split without cutting a link in half.</li>
+      <li><strong>Price questions get the price.</strong> At most one answer per player every two minutes. There are also short answers for "what do you sell", "where are you" and "can you do X".</li>
+      <li><strong>Queue and busy messages.</strong> "You are third, about a minute." "Finishing an order, two minutes." Sent only when the wait is real.</li>
+      <li><strong>The customer's language.</strong> A French request gets the French text, an English one the English.</li>
+      <li><strong>A plain thank-you.</strong> After a tip or payment the addon says thanks in party chat. It never asks for a tip.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="customers" aria-labelledby="customers-h">
+  <h2 id="customers-h">Customers and earnings <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>A card per customer.</strong> Visits, what they bought, what they paid, first and last seen, tags and your note. Created at first contact, and handles the two-word names WoW Forever uses.</li>
+      <li><strong>Tags.</strong> Regular, big tipper, guildmate, friend, slow payer. Some are set by rule, some by hand, and prices or queue order can follow them.</li>
+      <li><strong>Returning customers.</strong> Greeted by name. Hover any player to see their visits and total paid.</li>
+      <li><strong>Blacklist and block list.</strong> Someone who takes a service and leaves without paying can be blacklisted from a pop-up; a later payment clears it. Blocked players are never shown.</li>
+      <li><strong>Prices your way.</strong> Free, tips only, fixed price, fixed price plus optional tip, or the customer's materials plus a tip or a fee. Pay first or pay after, per service.</li>
+      <li><strong>Payments are checked against the price.</strong> Fixed part met: paid. Below it: flagged as short. On tips-only services nobody is ever marked unpaid.</li>
+      <li><strong>One quote for a mixed order.</strong> The quote given to a customer stays the same for that visit even if you change your prices meanwhile.</li>
+      <li><strong>Trade checks.</strong> The addon records what each side offered once the trade completes. It warns when the gold drops before you accept, when the materials are the wrong item or count, or when the trade partner has no order.</li>
+      <li><strong>Earnings tab.</strong> Every payment with customer and service, gold per hour for the session, all-time totals, breakdowns by service, city and hour, and an optional session goal.</li>
+      <li><strong>Search, export, import.</strong> Find a customer by name, last visit or total paid. The customer list can be exported and imported as text.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="adverts" aria-labelledby="adverts-h">
+  <h2 id="adverts-h">Adverts <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Built from what is true now.</strong> The portals you know, the runes you have left, your water and food rank.</li>
+      <li><strong>Out of stock leaves the advert.</strong> No runes, no portals in the text.</li>
+      <li><strong>Fits in one chat line.</strong> A live count against the 255-character limit. Links stay whole; the text shortens when it would not fit.</li>
+      <li><strong>One click, with a guard.</strong> The button shows the minutes since your last advert and blocks a second post for 30 seconds.</li>
+      <li><strong>Your choice of channel.</strong> Trade, General, Say or Yell.</li>
+      <li><strong>Saved adverts.</strong> Keep several texts and send them in turn. The addon counts the requests that arrive in the minutes after each advert.</li>
+    </ul>
+  </div>
+</section>
+<!-- ADS-SLOT -->
+<section class="feature-group" id="mage" aria-labelledby="mage-h">
+  <h2 id="mage-h">Mage <span class="tag">BFF_Mage</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Requests understood per city.</strong> Alias and typo lists for each destination. "From Org" is read as where they are, not where they want to go. A request with no city gets the list of cities you can open.</li>
+      <li><strong>Portal bar.</strong> A button for every portal (right-click casts the teleport for yourself) and each conjure spell. Portals you cannot open stay visible and dimmed, and the tooltip says why. Each city can have its own key binding.</li>
+      <li><strong>Honest answers.</strong> A request for a portal you have not learned gets one short reply with what you can open instead.</li>
+      <li><strong>Shared portals.</strong> Several customers for the same city get one portal and use one rune. A clock shows the seconds left and who has not taken it yet.</li>
+      <li><strong>Tip first or tip after.</strong> Either the portal waits for the payment, or the trade is offered after the portal.</li>
+      <li><strong>Rune count.</strong> Rune of Portals and Rune of Teleportation on the bar, with a warning when low. At zero, portal requests are not taken. Buying runes automatically at the vendor is available and off by default.</li>
+      <li><strong>Water and food.</strong> Separate products, with ranks read from the spells you know. Keep up to six stacks ready; the next-action key conjures when you hold fewer.</li>
+      <li><strong>Amounts and levels.</strong> "2 stacks", "40 water", "3x food" are read as amounts; "lvl 45" is not. The addon picks the best rank the customer's level can use.</li>
+      <li><strong>Big orders.</strong> An order larger than the six trade slots is tracked across several trades. A planner shows casts needed, mana needed and free bag slots.</li>
+      <li><strong>Mage guide.</strong> Level, trainer cost and reagent for every teleport, portal and conjure rank on WoW Forever, what you can learn next, and a reminder on level-up.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="enchanting" aria-labelledby="enchanting-h">
+  <h2 id="enchanting-h">Enchanting <span class="tag">BFF_Enchanting</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Reads your own enchanting book.</strong> Open the book once; the addon keeps your recipes per character, so matching works with the book closed. No recipe list is shipped.</li>
+      <li><strong>Request matching.</strong> By slot, stat, number and tier. Handles typos, "OH" for off-hand, "gr" for greater, and linked enchants or formulas.</li>
+      <li><strong>Orders.</strong> Several enchants per customer, with quantities. A cast in the trade window marks its line done.</li>
+      <li><strong>Material maths.</strong> Needed, received in trades, still missing. "Ask for mats" whispers the order and only what is still short.</li>
+      <li><strong>Partial answers.</strong> "I can do the bracer, not the cloak."</li>
+      <li><strong>Favourites and materials on hand.</strong> Star the enchants you want to advertise. Enchants you can cast right now from your bags are marked.</li>
+      <li><strong>Shopping list.</strong> Enchants you want materials for, with an auction house search.</li>
+      <li><strong>Town filter.</strong> No automatic invite when the message names a town you are not in.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="professions" aria-labelledby="professions-h">
+  <h2 id="professions-h">Professions <span class="tag">BFF_Professions</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>One engine for every profession.</strong> It scans whichever profession window you open, the same way the Enchanting addon does. Recipe names come from your own book.</li>
+      <li><strong>Sell crafts or sell from stock.</strong> The customer brings materials and pays a fee or a tip, or you sell finished items from a stock shelf with counts and prices.</li>
+      <li><strong>Trade check.</strong> Compares what the customer put in the trade window with what the order needs.</li>
+      <li><strong>Cooldown tracker.</strong> Transmutes and other cooldown crafts, per character.</li>
+      <li><strong>Batch orders.</strong> Larger orders with a deposit, a due time and a whisper when they are ready to collect.</li>
+      <li><strong>Recipes on your other characters.</strong> The addon remembers what your alts can make.</li>
+    </ul>
+  </div>
+</section>
+<section class="feature-group" id="settings" aria-labelledby="settings-h">
+  <h2 id="settings-h">Settings and data <span class="tag">BFF</span></h2>
+  <div class="card">
+    <ul>
+      <li><strong>Setup in three screens.</strong> What you sell (already ticked from your spells and professions), your prices, and how much the addon may do on its own. Run it again with <kbd>/bff setup</kbd>.</li>
+      <li><strong>Three automation levels per service.</strong> Show me only. Reply and invite for me. Also fill trades for me.</li>
+      <li><strong>Settings sit with their desk.</strong> No single long page. Each page shows the few options most people change, the rest are folded away, and each has a "Back to defaults" button. A search box jumps to an option.</li>
+      <li><strong>Only what applies to you.</strong> No Alchemy tab without alchemy, no Horde cities for an Alliance mage.</li>
+      <li><strong>The game's own look.</strong> Standard window frame, tabs and buttons. Closes with Esc, follows your UI scale, and you can set accent colour, scale and opacity.</li>
+      <li><strong>Per character and per account.</strong> Spells, recipes and stock belong to the character. Customers, blacklist and earnings are shared by all your characters.</li>
+      <li><strong>Stations.</strong> Saved presets such as a portal stand or an enchant bench: which services listen, which advert is loaded, which buttons show.</li>
+      <li><strong>Your data stays on your computer.</strong> Everything is kept in the game's saved-variables files. A setup (prices, messages, options) can be exported as text for a friend to import.</li>
+      <li><strong>Action log.</strong> <kbd>/bff log</kbd> shows every invite, trade, whisper and blocked call, so a problem can be traced.</li>
+      <li><strong>English and French.</strong> The addon follows the game's language and you can override it.</li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="wip">
+  <h2 id="wip">Built, not yet tried in the game</h2>
+  <div class="panel">
+  <p>These are built but have not yet been tried in the real game. Tell us how they behave for you.</p>
+  <ul>
+    <li>Turning a full group into a raid to keep inviting.</li>
+    <li>Lockbox opening and the "come to you" scroll service for mages.</li>
+    <li>Casting an enchant from the buttons beside the trade window.</li>
+    <li>Clickable spell and enchant links in adverts: whether Trade chat shows them as links.</li>
+    <li>The map pin in the "find me" line, and the clean-up of quiet whisper tabs.</li>
+    <li>Word lists for blacksmithing, leatherworking, engineering and cooking when your book has not been scanned. Names from your own book are always used first.</li>
+  </ul>
+  </div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="features.html">Features</a></li>
+        <li><a href="feedback.html">Feedback</a></li>
+        <li><a href="fr/features.html" lang="fr" hreflang="fr">Français</a></li>
+      </ul>
+    </nav>
+    <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
+    <p>Free software under the MIT licence. Version 0.3.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>This site uses no cookies, no trackers and no external resources.</p>
+  </div>
+</footer>
+</body>
+</html>

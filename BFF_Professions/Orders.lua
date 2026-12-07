@@ -21,12 +21,15 @@ X.MAX_ORDERS, X.MAX_COSTS, X.MAX_MISSED = 40, 300, 60
 -- ---------------------------------------------------------------------------------------------
 -- Material prices and profit
 -- Auctionator's public API (guarded: the addon may be missing, old, or have no price for the item).
--- The name Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID) -> copper | nil could NOT be re-checked on
--- the web when this was written; if it differs, auctionPrice returns nil and the typed prices are used.
+-- Auctionator.API.v1.GetAuctionPriceByItemID(callerID, itemID) -> copper | nil: confirmed 2026-12-07 from the
+-- Auctionator source (fork etkr/Auctionator). callerID is any non-empty string; itemID must be a number or the
+-- call raises an error, hence the tonumber and the guarded call. Whether Auctionator has a Forever build is unknown.
 local function auctionPrice(item)
 	local api = Auctionator and Auctionator.API and Auctionator.API.v1
 	local fn = type(api) == "table" and api.GetAuctionPriceByItemID or nil
-	local p = call(fn, "BFF_Professions", item)
+	local id = tonumber(item)
+	if not fn or not id then return nil end
+	local p = call(fn, "BFF_Professions", id)
 	return type(p) == "number" and p > 0 and p or nil
 end
 X.auctionPrice = auctionPrice

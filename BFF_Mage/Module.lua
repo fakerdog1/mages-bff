@@ -288,7 +288,7 @@ function M.PortalSpell(code)
 end
 
 -- Rune of Portals: 20 silver at a reagent vendor. That is the Classic price: wowhead.com/forever item=17032 lists
--- the vendors but no price, and the game API gives no buy price away from a merchant. Unverified for Forever.
+-- the vendors but no price, and the game API gives no buy price away from a merchant. Confirmed 2026-12-07: 20s in Classic (warcraft.wiki.gg, which lists the rune for Classic and Forever alike).
 M.RUNE_PORTALS_PRICE = 2000
 local function onSpell(spellID)
 	local code = PORTAL_OF[spellID]
