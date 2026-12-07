@@ -10,14 +10,15 @@
 <link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/features.html">
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/docs.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">Mage's BFF</a>
+    <a class="brand" href="index.html"><img src="favicon.png" alt="" width="32" height="32">Mage's BFF</a>
     <nav class="site-nav" aria-label="Main">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -29,154 +30,1039 @@
   </div>
 </header>
 <main id="main">
-<div class="wrap">
+<div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">What is in version 0.3.0 today, grouped by where you find it in the addon.</p>
+  <p class="lead">A reference for version 0.3.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
-  <nav aria-label="Feature groups">
-  <ul class="toc">
-    <li><a href="#desk">Desk and queue</a></li>
-    <li><a href="#chats">Chats</a></li>
-    <li><a href="#customers">Customers and earnings</a></li>
-    <li><a href="#adverts">Adverts</a></li>
-    <li><a href="#mage">Mage</a></li>
-    <li><a href="#enchanting">Enchanting</a></li>
-    <li><a href="#professions">Professions</a></li>
-    <li><a href="#settings">Settings and data</a></li>
-  </ul>
-  </nav>
 </section>
 
-<section class="feature-group" id="desk" aria-labelledby="desk-h">
-  <h2 id="desk-h">Desk and queue <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>One window, a tab per desk.</strong> Open it with <kbd>/bff</kbd> or the minimap button, which shows how many people are waiting.</li>
-      <li><strong>Requests picked out of chat.</strong> Portal, water, food, enchant, potion, craft, a price question, "inv", thanks. Trade, General, say, yell, whisper and party each have their own switch.</li>
-      <li><strong>A filter for what is not a request.</strong> Sale adverts, group searches, recruiting and long lines are dropped. You can add your own trigger words and ignore words.</li>
-      <li><strong>A verdict for every request.</strong> Can do now, can do with their materials, out of stock, locked (with the reason), or not understood. A weak match is shown but never triggers an invite or a whisper.</li>
-      <li><strong>One ticket for a mixed request.</strong> "Port to IF, 2 water and bracer str" becomes one customer with three lines. The portal comes last, because the customer leaves through it.</li>
-      <li><strong>Repeats are handled.</strong> A player repeating the same line is not invited twice. "Thx, got one" closes their request. Old requests fade after ten minutes.</li>
-      <li><strong>A stage for each customer.</strong> On the way, waiting for their materials, ready for you, in progress, waiting for payment, done.</li>
-      <li><strong>Nobody blocks the line.</strong> The next-action key always picks a customer who is ready. Someone still running to you is skipped until they arrive, and parked if they never do.</li>
-      <li><strong>You stay in charge of the order.</strong> Serve next, hold, or drag the list. Regulars can go first, and nobody is passed over for longer than a limit you set.</li>
-      <li><strong>One key for the next action.</strong> A small movable bar shows what the key will do before you press it: cast the next portal, conjure when stock is low, open the next trade, remove served customers from the group.</li>
-      <li><strong>Shop open or closed, and a switch per service.</strong> Sell portals but not water, or enchants only, without changing anything else.</li>
-      <li><strong>Works with the window closed.</strong> A sound and a small pop-up with Invite, Chat and Dismiss tell you about a new request. Nothing is sent while the game marks you as away.</li>
-    </ul>
-  </div>
+<div class="docs">
+<nav class="docs-nav" aria-label="On this page">
+  <p class="docs-nav-title">On this page</p>
+  <ol>
+    <li><a href="#concepts">Concepts</a></li>
+    <li><a href="#desk">Desk and queue</a>
+      <ol>
+        <li><a href="#desk-window">The window and its tabs</a></li>
+        <li><a href="#desk-listening">Listening to chat</a></li>
+        <li><a href="#desk-reading">How a chat line is read</a></li>
+        <li><a href="#desk-words">Your own trigger and ignore words</a></li>
+        <li><a href="#desk-verdict">The verdict: can you do it?</a></li>
+        <li><a href="#desk-ticket">One ticket per customer</a></li>
+        <li><a href="#desk-stages">Stages</a></li>
+        <li><a href="#desk-order">Serving order</a></li>
+        <li><a href="#desk-noshow">Customers who never arrive</a></li>
+        <li><a href="#desk-bar">The one-key bar</a></li>
+        <li><a href="#desk-shop">Shop open or closed</a></li>
+        <li><a href="#desk-away">Away from keyboard</a></li>
+        <li><a href="#desk-services">A switch and a price per service</a></li>
+        <li><a href="#desk-alert">Sound and pop-up for a new request</a></li>
+        <li><a href="#desk-group">Invites and the group</a></li>
+        <li><a href="#desk-missed">A portal the customer missed</a></li>
+      </ol>
+    </li>
+    <li><a href="#chats">Chats</a>
+      <ol>
+        <li><a href="#chats-windows">Chat windows</a></li>
+        <li><a href="#chats-mode">From the Desk or from chats</a></li>
+        <li><a href="#chats-one-whisper">One whisper per visit</a></li>
+        <li><a href="#chats-texts">The Texts window</a></li>
+        <li><a href="#chats-quick">Quick replies and "You often type"</a></li>
+        <li><a href="#chats-pacing">Whisper pacing and long lines</a></li>
+        <li><a href="#chats-answers">Answers to questions</a></li>
+        <li><a href="#chats-queue-msgs">Optional party lines and notices</a></li>
+        <li><a href="#chats-language">The customer's language</a></li>
+        <li><a href="#chats-thanks">Thank-you after payment</a></li>
+        <li><a href="#chats-whisper-tabs">Whisper tab cleanup</a></li>
+      </ol>
+    </li>
+    <li><a href="#customers">Customers and earnings</a>
+      <ol>
+        <li><a href="#cust-card">Customer cards</a></li>
+        <li><a href="#cust-tags">Tags and customer rules</a></li>
+        <li><a href="#cust-returning">Returning customers</a></li>
+        <li><a href="#cust-block">Blocking and unpaid orders</a></li>
+        <li><a href="#cust-pricing">Pricing modes</a></li>
+        <li><a href="#cust-quote">One quote per visit</a></li>
+        <li><a href="#cust-payment">Payments checked against the price</a></li>
+        <li><a href="#cust-guards">Trade warnings</a></li>
+        <li><a href="#cust-earnings">The Earnings tab</a></li>
+        <li><a href="#cust-export">Search, sort, export and import</a></li>
+      </ol>
+    </li>
+    <li><a href="#adverts">Adverts</a>
+      <ol>
+        <li><a href="#ads-list">My adverts</a></li>
+        <li><a href="#ads-builder">The advert builder</a></li>
+        <li><a href="#ads-items">Adverts for single items</a></li>
+        <li><a href="#ads-preview">People will read</a></li>
+        <li><a href="#ads-macro">Advertise from your action bars</a></li>
+        <li><a href="#ads-fit">Fitting in one chat line</a></li>
+        <li><a href="#ads-results">What an advert brought in</a></li>
+        <li><a href="#ads-market">The market panel</a></li>
+      </ol>
+    </li>
+    <li><a href="#mage">Mage</a>
+      <ol>
+        <li><a href="#mage-reading">Reading portal requests</a></li>
+        <li><a href="#mage-tab">The Mage tab</a></li>
+        <li><a href="#mage-bar">The portal bar</a></li>
+        <li><a href="#mage-shared">Shared portals</a></li>
+        <li><a href="#mage-clock">The portal clock</a></li>
+        <li><a href="#mage-runes">Rune count and vendor restock</a></li>
+        <li><a href="#mage-supply">Water and food requests</a></li>
+        <li><a href="#mage-stock">Stock and the conjure plan</a></li>
+        <li><a href="#mage-big">Orders larger than one trade</a></li>
+        <li><a href="#mage-prices">Own prices per city and per rank</a></li>
+        <li><a href="#mage-extras">Supply options</a></li>
+        <li><a href="#mage-findme">Find me</a></li>
+        <li><a href="#mage-guide">Mage guide and what to learn next</a></li>
+      </ol>
+    </li>
+    <li><a href="#enchanting">Enchanting</a>
+      <ol>
+        <li><a href="#ench-book">Reading your Enchanting book</a></li>
+        <li><a href="#ench-matching">Matching a request to an enchant</a></li>
+        <li><a href="#ench-orders">Enchant orders</a></li>
+        <li><a href="#ench-mats">Material maths and "Ask for mats"</a></li>
+        <li><a href="#ench-partial">Partial answers</a></li>
+        <li><a href="#ench-prices">How enchants are priced</a></li>
+        <li><a href="#ench-stars">Starred, unticked and castable enchants</a></li>
+        <li><a href="#ench-booklink">Your Enchanting book as a link in the advert</a></li>
+        <li><a href="#ench-shopping">Shopping list</a></li>
+        <li><a href="#ench-town">Town filter</a></li>
+      </ol>
+    </li>
+    <li><a href="#professions">Professions</a>
+      <ol>
+        <li><a href="#prof-engine">Reading your profession windows</a></li>
+        <li><a href="#prof-selling">Three ways to sell</a></li>
+        <li><a href="#prof-orders">Orders and the craft queue</a></li>
+        <li><a href="#prof-trade">Trade check for materials</a></li>
+        <li><a href="#prof-cooldowns">Cooldown tracker</a></li>
+        <li><a href="#prof-batch">Batch orders with a deposit</a></li>
+        <li><a href="#prof-alts">Recipes on your other characters</a></li>
+      </ol>
+    </li>
+    <li><a href="#settings">Settings and data</a>
+      <ol>
+        <li><a href="#set-setup">First-run setup</a></li>
+        <li><a href="#set-automation">Automation levels</a></li>
+        <li><a href="#set-sections">The Settings tab</a></li>
+        <li><a href="#set-look">Look</a></li>
+        <li><a href="#set-stations">Stations</a></li>
+        <li><a href="#set-share">Share a setup with another player</a></li>
+        <li><a href="#set-data">What is stored, and deleting it</a></li>
+        <li><a href="#set-scope">Per character and per account</a></li>
+        <li><a href="#set-log">Action log</a></li>
+        <li><a href="#set-language">Language</a></li>
+        <li><a href="#set-commands">Slash commands</a></li>
+      </ol>
+    </li>
+    <li><a href="#wip">Not yet tried in the game</a></li>
+  </ol>
+</nav>
+
+<div class="docs-body">
+<section class="docs-section" id="concepts" aria-labelledby="concepts-h">
+  <h2 id="concepts-h">Concepts</h2>
+  <p class="section-intro">The words the rest of this page uses.</p>
+  <dl class="terms">
+    <div id="c-request"><dt>Request</dt><dd>A chat line in which a player asks for something you sell. The addon reads it and lists it on the Desk. Nothing is agreed yet.</dd></div>
+    <div id="c-customer"><dt>Customer, ticket</dt><dd>A player you deal with. Everything one customer wants during one visit is kept together as one <em>ticket</em>, from the first chat line to served and paid. A customer also has a <em>card</em> that is kept between sessions.</dd></div>
+    <div id="c-line"><dt>Line</dt><dd>One thing a customer wants: a portal to Stormwind, two stacks of water, one enchant. A ticket has one or more lines.</dd></div>
+    <div id="c-stage"><dt>Stage</dt><dd>Where a ticket stands: asking, coming, waiting, ready, working, payment, done. See <a href="#desk-stages">Stages</a>.</dd></div>
+    <div id="c-queue"><dt>Queue</dt><dd>The tickets you have taken on, in the order they will be served.</dd></div>
+    <div id="c-desk"><dt>The Desk</dt><dd>The first tab of the window. It shows the queue and, under it, the requests heard in chat that you have not taken yet.</dd></div>
+    <div id="c-shop"><dt>Shop open, shop closed</dt><dd>Open: the addon may answer and invite for you. Closed: it only lists requests and stays silent.</dd></div>
+    <div id="c-next"><dt>Next action</dt><dd>The single most useful thing to do right now: cast a portal, conjure, open a trade, remove served customers from the group. One key does it.</dd></div>
+    <div id="c-module"><dt>Module</dt><dd>The suite is four addons. <span class="tag t-core">BFF</span> is the core: desk, queue, chats, customers, earnings, adverts, settings. <span class="tag t-mage">BFF_Mage</span>, <span class="tag t-ench">BFF_Enchanting</span> and <span class="tag t-prof">BFF_Professions</span> each add the services of one trade. A module is only active for a character that can use it.</dd></div>
+  </dl>
 </section>
-<section class="feature-group" id="chats" aria-labelledby="chats-h">
-  <h2 id="chats-h">Chats <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>A small chat window per customer.</strong> Their whispers and yours in one place, a box to answer, and the next action for that customer.</li>
-      <li><strong>One whisper per visit.</strong> After that the addon uses short party chat. It does not announce anything when a portal opens.</li>
-      <li><strong>Every text is yours to edit.</strong> <kbd>/bff texts</kbd> lists every message the addon can send, with fields such as name, city, service and price. Each one has its own tick box.</li>
-      <li><strong>Whispers are spaced out.</strong> A busy minute does not trip the game's flood limit, and a long message is split without cutting a link in half.</li>
-      <li><strong>Price questions get the price.</strong> At most one answer per player every two minutes. There are also short answers for "what do you sell", "where are you" and "can you do X".</li>
-      <li><strong>Queue and busy messages.</strong> "You are third, about a minute." "Finishing an order, two minutes." Sent only when the wait is real.</li>
-      <li><strong>The customer's language.</strong> A French request gets the French text, an English one the English.</li>
-      <li><strong>A plain thank-you.</strong> After a tip or payment the addon says thanks in party chat. It never asks for a tip.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="desk" aria-labelledby="desk-h">
+  <h2 id="desk-h">Desk and queue <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">How a line in chat becomes a customer, how customers are ordered, and how you serve them with one key.</p>
+  <article class="entry" aria-labelledby="desk-window">
+    <h3 id="desk-window"><a href="#desk-window">The window and its tabs</a></h3>
+    <p class="what">One window holds everything, with a tab for each part of the addon.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Opens one window with these tabs: <span class="ui">Desk</span>, <span class="ui">Customers</span>, <span class="ui">Earnings</span>, <span class="ui">Adverts</span>, <span class="ui">Settings</span>. Each module you can use adds its own tab after the Desk: <span class="ui">Mage</span>, <span class="ui">Enchanting</span>, <span class="ui">Professions</span>, and for mages <span class="ui">Mage guide</span>.</p><p>The window is dragged by its title and resized by the grip in its bottom right corner. Both are remembered.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><p><code>/bff</code> opens or closes the window. So does a left click on the minimap button; a right click on it opens Settings, and dragging moves it round the minimap. You can also bind a key: <span class="ui">Open or close the window</span> under Options &gt; Keybindings &gt; BFF.</p><p>The minimap button shows a small number when requests are waiting. Hide it with Settings &gt; General &gt; <span class="ui">Show the minimap button</span>.</p><p><code>/bff reset</code> puts the window back in the middle at its usual size.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Minimap button shown.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-listening">
+    <h3 id="desk-listening"><a href="#desk-listening">Listening to chat</a></h3>
+    <p class="what">Chooses which chat channels the addon reads for requests.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Every time a line is said in a channel you listen to.</dd></div>
+      <div><dt>What the addon does</dt><dd>Reads the line and, if it asks for something you sell, puts it on the Desk as a request. Whispers and your group's chat are read more loosely than public channels: there the line does not need an asking word such as "LF" or "WTB".</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Anna: <code>LF port to SW</code></p></div><p>Anna appears on the Desk under <span class="ui">Asking in chat</span> with a portal to Stormwind.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><p>Settings &gt; Listening, one tick box per source:</p><ul><li><span class="ui">I listen to the Trade channel</span></li><li><span class="ui">I listen to the General channel</span></li><li><span class="ui">I listen to whispers</span></li><li><span class="ui">I listen to my group</span></li><li><span class="ui">I listen to Say and Yell</span></li><li><span class="ui">I listen to the other channels</span></li></ul><p>The last two are under <span class="ui">More options</span>.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>All six on.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>A public line longer than 140 characters is never read as a request: lines that long are adverts or group posts. A link counts as its visible name, not its hidden code.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-reading">
+    <h3 id="desk-reading"><a href="#desk-reading">How a chat line is read</a></h3>
+    <p class="what">Turns one chat line into what the player wants, and says how sure the reading is.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The core knows the words every service shares (asking, selling, "inv", prices, thanks, a level such as "lvl 45"). Each module adds the words of its own services. A line can come out as:</p><ul><li>one or more things the player wants (see <a href="#c-line">line</a>);</li><li>a request for an invite;</li><li>a question about the price;</li><li>in a whisper: "what do you sell", "where are you" or "can you do X";</li><li>thanks;</li><li>"no longer needs it", from a player who already has a request with you.</li></ul><p>A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a "?" and the addon never invites or whispers for it on its own.</p></dd></div>
+      <div><dt>Example</dt><dd><p>Type <code>/bff test LF port to SW</code>. The addon prints how it reads that line, once as a public line and once as a whisper: what is wanted, whether you can do it, "(not sure)" for a weak reading, and the language it detected.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><code>/bff test &lt;message&gt;</code> shows the reading of any line without sending anything.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The addon reads English and French wording. Other languages are covered only by the words you add yourself (see <a href="#desk-words">your own words</a>).</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-words">
+    <h3 id="desk-words"><a href="#desk-words">Your own trigger and ignore words</a></h3>
+    <p class="what">Adds words in any language or alphabet that make a line count as a request, or stop it from ever being one.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Two lists. A public line containing a trigger word counts as asking. A line containing an ignore word is never a request. Words are matched as whole words, in any alphabet.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window (<code>/bff texts</code>), section <span class="ui">Words</span>: <span class="ui">A public line with one of these counts as asking:</span> and <span class="ui">A line with one of these is never a request:</span>. Separate words with commas.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>50 words per list.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-verdict">
+    <h3 id="desk-verdict"><a href="#desk-verdict">The verdict: can you do it?</a></h3>
+    <p class="what">Every thing a customer asks for is judged against what your character can do right now.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>When a request arrives, and again whenever something changes: a rune was used, a spell was learned, the customer named a city.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Shows one of these next to each line:</p><table class="vals"><tbody><tr><th scope="row">Yes</th><td>You can do it now.</td></tr><tr><th scope="row">No reagent</th><td>You know the spell but have no rune.</td></tr><tr><th scope="row">Need materials</th><td>You know the recipe but the materials are missing.</td></tr><tr><th scope="row">Visit your trainer</th><td>You are high enough to learn it but have not yet.</td></tr><tr><th scope="row">At level <i>N</i></th><td>You get it at that level.</td></tr><tr><th scope="row">Other faction</th><td>It is the other faction's city.</td></tr><tr><th scope="row">Nobody can</th><td>It does not exist in the game.</td></tr><tr><th scope="row">?</th><td>Not known to the addon.</td></tr></tbody></table><p>Only lines with the verdict Yes are served. If someone whispers for something you cannot do, they get one short answer with the reason and no invite.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>Otto whispers: <code>port to darn pls</code></p><p><span class="c-me">To Otto: <code>sorry Otto, can't do a portal to Darnassus: I get it at level 50</code></span></p><p><span class="c-note">The text is the template <code>sorry {name}, can't do {service}: {reason}</code>; the level comes from your character.</span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The answer text is <span class="ui">When someone whispers for something I can't do</span> in the Texts window.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-ticket">
+    <h3 id="desk-ticket"><a href="#desk-ticket">One ticket per customer</a></h3>
+    <p class="what">Everything one player asks for is kept together as a single order.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>When a player's first request arrives, and each time they write again.</dd></div>
+      <div><dt>What the addon does</dt><dd><ul><li>A message asking for several things becomes one ticket with several lines.</li><li>A follow-up message updates the open order. A new wish for the same service replaces the open one: "sw" and then "actually IF" is one portal, not two.</li><li>Something a customer says in your group, such as "and 2 stacks of water", is added to their order.</li><li>"thx, got one" or "nvm" from a player who was only asking closes their request without a word.</li><li>A request nobody took is removed after ten minutes. A served ticket leaves the list five minutes after it finished, once the customer has left your group.</li></ul></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Anna: <code>Port to IF, 2 water and bracer str</code></p></div><p>One customer, three lines: a portal to Ironforge, two stacks of water and a strength enchant on bracers. The mage module serves the water first and the portal last, because the customer leaves through it.</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>"nvm" only cancels a request you have not taken yet. An order you already accepted is left alone.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-stages">
+    <h3 id="desk-stages"><a href="#desk-stages">Stages</a></h3>
+    <p class="what">Each ticket is at one stage, and the stage decides whether the customer can be served now.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><tbody><tr><th scope="row">Asking</th><td>Seen in chat, nothing agreed yet. Listed under <span class="ui">Asking in chat</span>.</td></tr><tr><th scope="row">Coming</th><td>Invited or told to come, not next to you yet.</td></tr><tr><th scope="row">Waiting</th><td>You need something from them first: materials, a city name, or the payment up front.</td></tr><tr><th scope="row">Ready</th><td>You can serve them now.</td></tr><tr><th scope="row">Working</th><td>Being served.</td></tr><tr><th scope="row">Payment</th><td>Served, payment still open.</td></tr><tr><th scope="row">Done</th><td>Served and settled.</td></tr></tbody></table><p>Only a ready ticket can be picked as the next one to serve. A customer who is still on the way, or fetching materials, never blocks the people behind them.</p><p>The Desk tab groups rows as <span class="ui">Serving now</span>, <span class="ui">Waiting their turn</span> and <span class="ui">Asking in chat</span>.</p></dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-order">
+    <h3 id="desk-order"><a href="#desk-order">Serving order</a></h3>
+    <p class="what">Decides who is served next, with rules you can set and an order you can always override by hand.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Ready tickets are ordered like this:</p><ol><li>the customer you marked <span class="ui">Serve next</span> (one at a time);</li><li>anyone who has been ready longer than your waiting limit;</li><li>customers with a priority tag;</li><li>quick jobs before long ones, if that rule is on;</li><li>order of arrival, or the order you set by dragging.</li></ol><p>Tickets you put on <span class="ui">Hold</span> come last and keep their order.</p></dd></div>
+      <div><dt>Example</dt><dd>With <span class="ui">Quick jobs first</span> on, a portal is served before a six-enchant order that arrived earlier.</dd></div>
+      <div><dt>Where to change it</dt><dd><p>On a Desk row: <span class="ui">Serve next</span>, <span class="ui">Hold</span> / <span class="ui">Resume</span>, or drag the row up or down. The order you drag wins over the rules.</p><p>Settings &gt; Queue: <span class="ui">Quick jobs first</span>, <span class="ui">Nobody waits longer than</span> (no limit, 2, 3, 5, 10 or 15 min), <span class="ui">Customers I tagged 'regular' go first</span>.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Quick jobs first: off. Waiting limit: no limit. Regulars first: on.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-noshow">
+    <h3 id="desk-noshow"><a href="#desk-noshow">Customers who never arrive</a></h3>
+    <p class="what">Stops an invited customer who does not show up from holding up the queue.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>An invited customer has not reached you after five minutes.</dd></div>
+      <div><dt>What the addon does</dt><dd>Puts the ticket on hold: they keep their order and the others go ahead. After another five minutes without them, the ticket is removed. The action log notes "did not show up: set aside".</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">To Anna: <code>Anna, I've moved on to the next customer - whisper me when you're here</code></span></p><p><span class="c-note">Sent only if you ticked this message.</span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The whisper is <span class="ui">When an invited customer never arrived and was parked (off unless ticked)</span> in the Texts window.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Parking: always. Whisper: off.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-bar">
+    <h3 id="desk-bar"><a href="#desk-bar">The one-key bar</a></h3>
+    <p class="what">A small movable bar that shows the next thing to do and does it when you press one key.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The first line is what your key will do. The lines under it are what comes after; click any of them to do it out of turn. The order is:</p><ol><li>what can be done right now: a portal whose travellers have all paid, a conjure, handing an order over;</li><li>collecting money for a shared portal, and other payments;</li><li>portals still waiting for someone's payment, with an <span class="ui">Open anyway</span> button;</li><li>housekeeping: removing served customers from the group, keeping stock.</li></ol><p>With nothing to do it says <span class="ui">Listening for customers</span> or <span class="ui">Shop closed</span>. Spells are cast through the game's own secure buttons.</p></dd></div>
+      <div><dt>Example</dt><dd>The bar reads "Open trade with Anna". You press your key: the trade window opens with Anna. The next line moves up.</dd></div>
+      <div><dt>Where to change it</dt><dd><p>Bind the key under Options &gt; Keybindings &gt; BFF: <span class="ui">Do the next thing (portal, conjure, trade)</span>. Without a key, click the button.</p><p>Drag the bar to move it. Right-click it for <span class="ui">Full size</span>, <span class="ui">Small (one line)</span>, <span class="ui">Shrink while there is nothing to do</span>, <span class="ui">Stay on screen when the shop is closed</span> and <span class="ui">Hide this bar</span>. <code>/bff bar</code> shows or hides it.</p><p>The same options are in Settings: <span class="ui">Show the one-key bar</span> (General), <span class="ui">Small one-key bar (one line)</span>, <span class="ui">Shrink the bar while there is nothing to do</span> and <span class="ui">Keep the bar on screen when the shop is closed</span> (Look).</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Shown, full size, shrinks when idle, hidden while the shop is closed.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The addon never casts, trades or removes anyone by itself. The game only allows these from a key press or a click, so each step needs one.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-shop">
+    <h3 id="desk-shop"><a href="#desk-shop">Shop open or closed</a></h3>
+    <p class="what">One switch that decides whether the addon acts for you or only watches.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Open: the addon works at your <a href="#set-automation">automation level</a>. Closed: requests are still listed on the Desk, but nothing is whispered and nobody is invited.</p><p>A small button stays on screen and says whether the shop is open: green OPEN or red CLOSED. Click it to open or close, drag it to move it, right-click it for the window.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><p>The shop button, <code>/bff open</code> and <code>/bff close</code>, or the <span class="ui">Shop: open</span> button on the Desk.</p><p>Hide or show the button with Settings &gt; Look &gt; <span class="ui">Show the shop open/closed button</span> or <code>/bff shop</code>.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Shop open. Button shown.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-away">
+    <h3 id="desk-away"><a href="#desk-away">Away from keyboard</a></h3>
+    <p class="what">Keeps the addon quiet while the game marks you as away.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>The game flags your character as AFK.</dd></div>
+      <div><dt>What the addon does</dt><dd>Keeps listing requests but does nothing on its own: no invite, no whisper. It carries on when you are back.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-services">
+    <h3 id="desk-services"><a href="#desk-services">A switch and a price per service</a></h3>
+    <p class="what">Turns each thing you sell on or off without changing anything else.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Each service has its own switch. Off: requests for it are still listed, but nobody is answered or invited for it, and it leaves your advert.</dd></div>
+      <div><dt>Example</dt><dd>Untick Water to stop answering water requests while you keep selling portals.</dd></div>
+      <div><dt>Where to change it</dt><dd><p>The Desk tab has a row of your services with an ON / OFF switch each; click the price to change it.</p><p>Settings &gt; What I sell has the full row per service: <span class="ui">I sell: &hellip;</span>, <span class="ui">How this is priced</span>, <span class="ui">Amount</span>, <span class="ui">pay first</span> and <span class="ui">Say the price my way:</span>. See <a href="#cust-pricing">pricing modes</a>.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Every service of an active module is on, priced <span class="ui">Tips only</span>. Enchants start on the customer's materials.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-alert">
+    <h3 id="desk-alert"><a href="#desk-alert">Sound and pop-up for a new request</a></h3>
+    <p class="what">Tells you about a new request when the window is closed.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A new request arrives.</dd></div>
+      <div><dt>What the addon does</dt><dd>Plays a short sound. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: <span class="ui">Invite</span>, <span class="ui">Chat</span>, <span class="ui">Dismiss</span>. The card goes away on its own after 12 seconds.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; General: <span class="ui">Sound on a new request</span> and <span class="ui">Pop up new requests</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Both on.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-group">
+    <h3 id="desk-group"><a href="#desk-group">Invites and the group</a></h3>
+    <p class="what">Invites customers, and clears served customers out of your group to make room.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A request you can serve arrives (automation level 2 or 3), or you click <span class="ui">Invite</span>.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Invites the player and tells them what they get and the price. After a customer is served, they stay in the group for a set time so they can take the portal. Then the one-key bar offers <span class="ui">Remove served customers from the group</span>; your next key press does it. When someone else leads the group, the bar offers <span class="ui">Leave the group: everyone is served</span> instead.</p><p>If the group is full, the customer is whispered that they will be invited in a moment.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Automation: <span class="ui">Whisper the customer when inviting them</span>, <span class="ui">Remove served customers from my group</span>, <span class="ui">Served customers stay in my group for</span> (10 sec to 5 min).</dd></div>
+      <div class="default"><dt>Default</dt><dd>Whisper on invite: on. Remove served customers: on, after 45 sec.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>You must be the group leader to invite; otherwise the addon prints "You can't invite: you are not the group leader." Removing a player always needs your key press. Turning a full party into a raid is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-missed">
+    <h3 id="desk-missed"><a href="#desk-missed">A portal the customer missed</a></h3>
+    <p class="what">Puts a cast back on your list when a customer was covered by it but did not take it.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A portal closes (it stays open one minute) and a customer it was meant for is still standing next to you.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>A customer who joins while your portal is still open is covered by it: no second cast is asked for. When the portal closes, the addon checks who it covered. Anyone still in the group and still visible next to you did not take it. Their portal line opens again, the one-key bar asks for the cast again, and what they already paid stays on their order.</p></dd></div>
+      <div><dt>Example</dt><dd><p>Otto stands there until your portal closes. The addon prints one of:</p><div class="chat"><p><code>Otto did not take a portal to Stormwind before it closed: it is back on your list. They are not charged again.</code></p><p><code>Otto did not take a portal to Stormwind before it closed: it is back on your list, and 20s was added to what they owe.</code></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Queue &gt; <span class="ui">Charge again when a customer misses what I cast for them</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Off: the second portal is on you.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>If the game cannot tell whether the customer is still near you, the addon assumes they took the portal and does nothing. A customer who left the group counts as gone.</dd></div>
+    </dl>
+  </article>
 </section>
-<section class="feature-group" id="customers" aria-labelledby="customers-h">
-  <h2 id="customers-h">Customers and earnings <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>A card per customer.</strong> Visits, what they bought, what they paid, first and last seen, tags and your note. Created at first contact, and handles the two-word names WoW Forever uses.</li>
-      <li><strong>Tags.</strong> Regular, big tipper, guildmate, friend, slow payer. Some are set by rule, some by hand, and prices or queue order can follow them.</li>
-      <li><strong>Returning customers.</strong> Greeted by name. Hover any player to see their visits and total paid.</li>
-      <li><strong>Blacklist and block list.</strong> Someone who takes a service and leaves without paying can be blacklisted from a pop-up; a later payment clears it. Blocked players are never shown.</li>
-      <li><strong>Prices your way.</strong> Free, tips only, fixed price, fixed price plus optional tip, or the customer's materials plus a tip or a fee. Pay first or pay after, per service.</li>
-      <li><strong>Payments are checked against the price.</strong> Fixed part met: paid. Below it: flagged as short. On tips-only services nobody is ever marked unpaid.</li>
-      <li><strong>One quote for a mixed order.</strong> The quote given to a customer stays the same for that visit even if you change your prices meanwhile.</li>
-      <li><strong>Trade checks.</strong> The addon records what each side offered once the trade completes. It warns when the gold drops before you accept, when the materials are the wrong item or count, or when the trade partner has no order.</li>
-      <li><strong>Earnings tab.</strong> Every payment with customer and service, gold per hour for the session, all-time totals, breakdowns by service, city and hour, and an optional session goal.</li>
-      <li><strong>Search, export, import.</strong> Find a customer by name, last visit or total paid. The customer list can be exported and imported as text.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="chats" aria-labelledby="chats-h">
+  <h2 id="chats-h">Chats <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">What the addon says for you, where it says it, and the windows that keep each customer's conversation in one place.</p>
+  <article class="entry" aria-labelledby="chats-windows">
+    <h3 id="chats-windows"><a href="#chats-windows">Chat windows</a></h3>
+    <p class="what">A small window per customer with their conversation, their order and the buttons to act on it.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click <span class="ui">Chat</span> on a Desk row, a pop-up or a customer card. With <span class="ui">From chats</span> chosen, a window also opens on its own when a customer is invited or whispers you.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Each customer gets a separate window. The windows stand in one row, first customer on the left, wrapping to a second row at the edge of the screen. Dragging any window moves the whole row, so they never end up scattered. Up to six windows are open at once; a customer without a window shows an unread count on the Desk.</p><p>A window shows:</p><ul><li>the title with the customer's place in the queue, for example "2. Anna", and "is next" for the first;</li><li>what they want and where their order stands;</li><li>their whispers, your whispers and what was said in group chat, newest at the bottom;</li><li>the same buttons as their Desk row: <span class="ui">Invite</span>, <span class="ui">Dismiss</span>, <span class="ui">Serve next</span>, <span class="ui">Hold</span>, and <span class="ui">+ Enchant</span> when the Enchanting module is active;</li><li>a next-action button that does the next thing for this customer: cast, open the trade, or put their order in it;</li><li>when the customer wants more than one thing, one row per thing, marked "next" or "to do". Clicking a row does that thing now, whatever the queue would have done first;</li><li>what they owe or have paid, and their visits and total from their card;</li><li>your quick replies, and a box to type in;</li><li>two small buttons for <span class="ui">Smaller chat windows</span> and <span class="ui">Larger chat windows</span>.</li></ul><p>A window closes when its customer, having been in your group, leaves it. It does not close while you are typing to them. The conversation can be opened again from their card.</p><p>Conversations are kept between sessions, so tomorrow you still see what a customer ordered today.</p></dd></div>
+      <div><dt>Example</dt><dd>Anna asked for water and a portal. Her window lists two rows. You click the portal row to open the portal before handing over the water.</dd></div>
+      <div><dt>Where to change it</dt><dd><p>Settings &gt; Look:</p><ul><li><span class="ui">Customer conversations</span>: <span class="ui">Separate windows</span> or <span class="ui">One window with tabs</span> (a single larger window with a strip of names, four at most);</li><li><span class="ui">Chat window size</span> (80% to 200%) and <span class="ui">Chat text size</span> (Small, Medium, Large);</li><li><span class="ui">Open customer chats during combat</span>;</li><li><span class="ui">Keep a customer's chat tab after they leave the group</span>.</li></ul><p>Settings &gt; Data &gt; <span class="ui">Keep conversations between sessions</span>.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Separate windows, 100%, Medium text. Not opened during combat: a window that wanted to open during a fight opens when the fight ends. Closed when the customer leaves the group. Conversations kept between sessions.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>At most 40 conversations of 60 lines each are kept. Deleting customer data in Settings &gt; Data deletes the conversations too.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-mode">
+    <h3 id="chats-mode"><a href="#chats-mode">From the Desk or from chats</a></h3>
+    <p class="what">Chooses whether conversation windows open on their own.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><tbody><tr><th scope="row">From the Desk</th><td>One list of everyone: serving, waiting, asking. Nothing opens on its own; you click <span class="ui">Chat</span> on a row when you want the conversation.</td></tr><tr><th scope="row">From chats</th><td>A conversation window opens for each customer when they are invited or whisper you. Their order, the buttons to act on it and the enchant list are in that window.</td></tr></tbody></table></dd></div>
+      <div><dt>Where to change it</dt><dd>The third screen of the setup, or Settings &gt; General &gt; <span class="ui">How I like to work</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>From the Desk.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-one-whisper">
+    <h3 id="chats-one-whisper"><a href="#chats-one-whisper">One whisper per visit</a></h3>
+    <p class="what">Limits what the addon whispers to a customer to a single message.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>The addon accepts a customer.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Sends one whisper: the invite, or the one answer that replaces it. Everything after that is said in party chat, and only once the customer is in your group. If they are not in the group, it is not said at all. A customer who is already in your group is answered in party chat and never whispered.</p><p>If the invite whisper is switched off, the customer is invited without a word and gets the price once in party chat when they join.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">To Anna: <code>hey Anna, inviting you for a portal to Stormwind - tips welcome</code></span></p><p><span class="c-note">Template: <code>hey {name}, inviting you for {service} - {price}</code>. Anna gets no second whisper this visit.</span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Automation &gt; <span class="ui">Whisper the customer when inviting them</span>. The texts are in the Texts window.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>At <a href="#set-automation">automation level 1</a> nothing is whispered unless you click a button. Whispers you type yourself are not limited.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-texts">
+    <h3 id="chats-texts"><a href="#chats-texts">The Texts window</a></h3>
+    <p class="what">Lists every line the addon may say for you, so you can reword or silence each one.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Each row shows where the line is said (Whisper, Party or Advert), when it is said, a tick box to switch it on or off, a box to reword it, a <span class="ui">Default</span> button, and under the box the line as a customer would read it (<span class="ui">They read</span>) with a count against the 255-character limit.</p><p>Words in braces are filled in when the line is sent: <code>{name}</code> the player, <code>{service}</code> what they get, <code>{price}</code> how it is priced, <code>{dests}</code> the cities you can open, <code>{offer}</code> everything you sell with prices, <code>{reason}</code> why something cannot be done. Other lines use <code>{dest}</code>, <code>{gold}</code>, <code>{pos}</code> and <code>{zone}</code>.</p><p>English and French are edited separately with the <span class="ui">Editing: English</span> / <span class="ui">Editing: French</span> button. Modules add their own rows.</p><p>The same window holds your <a href="#desk-words">trigger and ignore words</a>, your <a href="#chats-quick">quick replies</a> and the <a href="#chats-whisper-tabs">whisper tab cleanup</a>.</p></dd></div>
+      <div><dt>Example</dt><dd>Change the invite whisper from <code>hey {name}, inviting you for {service} - {price}</code> to <code>{name}: invite sent, {price}</code>. The line under the box shows how a customer reads it.</dd></div>
+      <div><dt>Where to change it</dt><dd><code>/bff texts</code> (also <code>/bff messages</code>), or Settings &gt; General &gt; <span class="ui">Edit every text the addon sends</span> &gt; <span class="ui">Open the texts</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Rows marked "off unless ticked" are off. The others are on.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-quick">
+    <h3 id="chats-quick"><a href="#chats-quick">Quick replies and "You often type"</a></h3>
+    <p class="what">Puts the short lines you type all day on buttons in the conversation window.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click a quick-reply button in a customer's chat window.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Sends that line to the customer: in party chat when they are in your group, whispered otherwise. The buttons are in the customer's language.</p><p>The addon also counts the short lines you type to customers yourself. A line you have typed three times or more, and that is not a quick reply yet, is offered in the Texts window after <span class="ui">You often type:</span>. Up to three suggestions are shown. A click puts one in the first empty quick-reply box, or the last box if none is empty.</p></dd></div>
+      <div><dt>Example</dt><dd>You keep typing <code>meet me at the bank</code>. It appears as a suggestion; one click makes it a quick-reply button.</dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window, section <span class="ui">Quick replies</span>. An empty box removes its button.</dd></div>
+      <div class="default"><dt>Default</dt><dd>English: <code>omw</code>, <code>one sec</code>, <code>which city?</code>, <code>thanks!</code>, <code>trade me</code>, <code>come to me pls</code>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Six quick replies per language. A separate chat window shows the first three.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-pacing">
+    <h3 id="chats-pacing"><a href="#chats-pacing">Whisper pacing and long lines</a></h3>
+    <p class="what">Keeps the addon inside the game's chat limits.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>The addon has several lines to send, or one line longer than the game accepts.</dd></div>
+      <div><dt>What the addon does</dt><dd>Sends one line every 0.6 seconds, so a busy minute does not trip the game's flood limit. A line over 255 bytes goes out as several, cut between words and never inside a link, a colour code or a character.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-answers">
+    <h3 id="chats-answers"><a href="#chats-answers">Answers to questions</a></h3>
+    <p class="what">Answers a whispered question that comes without an order.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Someone whispers you a price question such as "how much?" and nothing else. With the optional answers ticked: "what do you sell", "where are you" or "can you do X".</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Whispers one answer. For a price question that is your whole offer with prices. Each player gets at most one such answer every two minutes.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>Otto whispers: <code>how much?</code></p><p><span class="c-me">To Otto: <code>hey Otto, portals to Stormwind / Ironforge (20s + tip if you like), water &amp; food (tips welcome) - whisper me what you need</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window: <span class="ui">When someone asks my prices</span>, <span class="ui">When someone asks what I sell (off unless ticked)</span>, <span class="ui">When someone asks where I am (off unless ticked)</span>, and the two <span class="ui">When someone asks whether I can do something &hellip;</span> rows.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Price answer: on. The other answers: off.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Sent only at automation level 2 or 3 with the shop open. These answers are only ever whispers, and each counts as that customer's one whisper.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-queue-msgs">
+    <h3 id="chats-queue-msgs"><a href="#chats-queue-msgs">Optional party lines and notices</a></h3>
+    <p class="what">Extra lines you can switch on if you want the addon to say more.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Each of these is off until you tick it in the Texts window:</p><ul><li><span class="ui">When I start casting a portal</span>: <code>opening portal to {dest}</code> in party chat;</li><li><span class="ui">Their place in the queue when they join behind others</span>: <code>{name}, you're number {pos}, won't be long</code>, once;</li><li><span class="ui">When someone whispers a request while I am finishing an order</span>: <code>hey {name}, finishing an order, two minutes</code>, once per order, as their one whisper;</li><li><span class="ui">Invite for a returning customer who always wants the same thing</span>;</li><li><span class="ui">When a profession says their order is ready</span>.</li></ul></dd></div>
+      <div class="default"><dt>Default</dt><dd>All off. Without them the addon says nothing when a portal opens.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-language">
+    <h3 id="chats-language"><a href="#chats-language">The customer's language</a></h3>
+    <p class="what">Answers each customer in English or French.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A request is read.</dd></div>
+      <div><dt>What the addon does</dt><dd>Detects French from words in the line; everything else counts as English. The customer gets your text for that language.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Language &gt; <span class="ui">Customers are answered in</span>: <span class="ui">their language</span>, <span class="ui">always English</span> or <span class="ui">always French</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>their language.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-thanks">
+    <h3 id="chats-thanks"><a href="#chats-thanks">Thank-you after payment</a></h3>
+    <p class="what">Says thanks once a customer has paid or tipped.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A trade with money completes.</dd></div>
+      <div><dt>What the addon does</dt><dd>Says <code>thank you!</code> in party chat after a short pause, so it does not read like a machine.</dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window, row <span class="ui">After they pay</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The addon never asks for a tip, and nobody is marked unpaid for not tipping.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="chats-whisper-tabs">
+    <h3 id="chats-whisper-tabs"><a href="#chats-whisper-tabs">Whisper tab cleanup</a></h3>
+    <p class="what">Closes the game's own temporary whisper tabs once they have gone quiet.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>The shop is open and a whisper tab has been quiet for the number of minutes you set.</dd></div>
+      <div><dt>What the addon does</dt><dd>Closes that tab. Never a tab with unread messages, never the one you are typing in, never in combat.</dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window, section <span class="ui">Whisper tabs</span>: tick <span class="ui">While the shop is open, close the game's whisper tabs that have been quiet for</span> and type the minutes.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Off. 5 minutes.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>This relies on parts of the game client that have not been confirmed on WoW Forever. If they are missing, nothing is closed.</dd></div>
+    </dl>
+  </article>
 </section>
-<section class="feature-group" id="adverts" aria-labelledby="adverts-h">
-  <h2 id="adverts-h">Adverts <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Built from what is true now.</strong> The portals you know, the runes you have left, your water and food rank.</li>
-      <li><strong>Out of stock leaves the advert.</strong> No runes, no portals in the text.</li>
-      <li><strong>Fits in one chat line.</strong> A live count against the 255-character limit. Links stay whole; the text shortens when it would not fit.</li>
-      <li><strong>One click, with a guard.</strong> The button shows the minutes since your last advert and blocks a second post for 30 seconds.</li>
-      <li><strong>Your choice of channel.</strong> Trade, General, Say or Yell.</li>
-      <li><strong>Saved adverts.</strong> Keep several texts and send them in turn. The addon counts the requests that arrive in the minutes after each advert.</li>
-    </ul>
-  </div>
+
+<section class="docs-section" id="customers" aria-labelledby="customers-h">
+  <h2 id="customers-h">Customers and earnings <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">A card for everyone you deal with, how prices and payments work, and the record of what you earned.</p>
+  <article class="entry" aria-labelledby="cust-card">
+    <h3 id="cust-card"><a href="#cust-card">Customer cards</a></h3>
+    <p class="what">Keeps a card per customer that survives between sessions.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>First contact: you invited someone, or they whispered you for something.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Creates a card straight away, so the player can be found, noted, tagged and talked to before any money changes hands. The Customers tab lists everyone on the left and shows the selected card on the right: visits, total paid, first and last seen, their usual order, tags, <span class="ui">How I treat them</span>, <span class="ui">My note (shown on the Desk and in the chat window)</span>, and their payments.</p><p>WoW Forever names have two words and the game does not always write them the same way ("Anna", "Anna Stone", "Anna-Market"). The addon matches a name in full first and then by its first word, so one player is one card and one conversation.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Customers</span> tab. Buttons on a card: <span class="ui">Chat</span>, <span class="ui">Invite</span>, <span class="ui">Block</span>, <span class="ui">Delete</span> (click twice).</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>At most 1,500 cards. Contacts who never bought, paid, or got a note or tag are removed on their own after two weeks.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-tags">
+    <h3 id="cust-tags"><a href="#cust-tags">Tags and customer rules</a></h3>
+    <p class="what">Labels on a card that can change the price or the place in the queue.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Seven tags. Five can be set by rule and are worked out again whenever something changes: <span class="ui">Regular</span>, <span class="ui">Big tipper</span>, <span class="ui">Guildmate</span>, <span class="ui">Friend</span>, <span class="ui">Slow payer</span>. Two are set by hand only: <span class="ui">Free of charge</span> and <span class="ui">Pays first</span>. A tag you set by hand sticks: a rule never changes it.</p><p>A tag can carry a price deal: the normal price, nothing, or 10%, 20%, 25% or 50% less. A customer tagged <span class="ui">Free of charge</span> pays nothing.</p></dd></div>
+      <div><dt>Example</dt><dd>Anna reaches three visits and gets <span class="ui">Regular</span> by rule. With <span class="ui">Customers I tagged 'regular' go first</span> on, she is served before strangers who asked earlier.</dd></div>
+      <div><dt>Where to change it</dt><dd>Tags are set on the card. The rules are in the <span class="ui">Customer rules</span> dialog on the Customers tab: <span class="ui">Regular after this many visits</span>, <span class="ui">Big tipper when the average tip per visit is at least</span>, and the deal per tag.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Regular after 3 visits. Big tipper from an average tip of 50s per visit.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-returning">
+    <h3 id="cust-returning"><a href="#cust-returning">Returning customers</a></h3>
+    <p class="what">Shows what you know about a player wherever you meet them.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You hover a player anywhere in the game, or a known customer writes to you.</dd></div>
+      <div><dt>What the addon does</dt><dd>Adds one line to the game's own tooltip: visits, total paid, tags, what they owe (in red) and whether they are blocked. The chat window and the Desk row show the same card details and your note.</dd></div>
+      <div><dt>Example</dt><dd>With the optional greeting on, a customer whose last three visits were all a portal to Stormwind is invited with their usual order ("Stormwind again?").</dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Customer rules</span> dialog: <span class="ui">Show the customer card in player tooltips</span> and <span class="ui">Greet a returning customer with their usual order ("Stormwind again?")</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Tooltip line: on. Greeting with the usual order: off.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-block">
+    <h3 id="cust-block"><a href="#cust-block">Blocking and unpaid orders</a></h3>
+    <p class="what">Deals with a customer who leaves without paying a fixed price.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer leaves your group while still owing a fixed price.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Prints "Otto left owing 20s." and offers a choice: block them, <span class="ui">Not now</span>, or <span class="ui">They paid another way</span> (the debt is forgotten and nothing is added to your earnings). A blocked player's requests are never shown and they are never invited or answered.</p><p>If a blocked player later pays what they owed, the addon asks whether to unblock them.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><span class="ui">Block</span> / <span class="ui">Unblock</span> on the customer's card. On a Desk row, Shift-click the remove button to never show that player again.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Only a fixed price can be owed. Tips are never chased, so on tips-only services nobody is ever marked as owing.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-pricing">
+    <h3 id="cust-pricing"><a href="#cust-pricing">Pricing modes</a></h3>
+    <p class="what">Each service has a pricing mode; the wording, the quote and the payment check follow from it.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><thead><tr><th>Mode</th><th>The customer pays</th><th>They read</th></tr></thead><tbody><tr><th scope="row">Free</th><td>Nothing.</td><td><code>free</code></td></tr><tr><th scope="row">Tips only</th><td>Nothing; a tip is welcome.</td><td><code>tips welcome</code></td></tr><tr><th scope="row">Fixed price</th><td>The amount.</td><td><code>20s</code></td></tr><tr><th scope="row">Price + optional tip</th><td>The amount; a tip on top is welcome.</td><td><code>20s + tip if you like</code></td></tr><tr><th scope="row">Their materials, tips only</th><td>Brings the materials; a tip is welcome.</td><td><code>your mats, tips welcome</code></td></tr><tr><th scope="row">Their materials + my fee</th><td>Brings the materials and pays the amount.</td><td><code>your mats + 50s</code></td></tr><tr><th scope="row">My materials + my fee</th><td>Your material cost plus the amount.</td><td><code>my mats: 4g 50s</code></td></tr></tbody></table><p><span class="ui">pay first</span> on: the customer pays before being served. Off: you serve first and the one-key bar offers the trade after.</p><p><span class="ui">Say the price my way:</span> replaces the addon's wording with your own for the language you play in. Write <code>{price}</code> where the amount should go.</p></dd></div>
+      <div><dt>Example</dt><dd>Type <code>20s, tips welcome :)</code> and customers read that instead of <code>20s + tip if you like</code>.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; What I sell, per service. Amounts are written like <code>20s</code>, <code>1g 50s</code> or <code>2g</code>. Modules can add a price per item: per city and rank (Mage), per enchant, per recipe.</dd></div>
+      <div class="default"><dt>Default</dt><dd><span class="ui">Tips only</span> for a new service.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Not every mode is offered for every service; each module lists the modes that make sense for it.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-quote">
+    <h3 id="cust-quote"><a href="#cust-quote">One quote per visit</a></h3>
+    <p class="what">Gives a customer one price for everything they ordered and keeps it for that visit.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer is accepted.</dd></div>
+      <div><dt>What the addon does</dt><dd>Works out the price of every line and says it as one phrase: a single wording when all lines are one kind of service, a short list otherwise. The quote stays what it was even if you change your price list while they are on their way. A line whose item changes afterwards (another city, another enchant) is quoted again.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-payment">
+    <h3 id="cust-payment"><a href="#cust-payment">Payments checked against the price</a></h3>
+    <p class="what">Records what each trade brought in and compares it with what was due.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A trade completes. Nothing is counted before that.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Records what each side handed over. The money is divided over the lines of the ticket in order, each line up to what it still costs; what is left over is the tip. The result is one of:</p><table class="vals"><tbody><tr><th scope="row">Paid</th><td>The required part is covered. Anything on top is a tip.</td></tr><tr><th scope="row">Short</th><td>Less than required. This is the only result that counts as unpaid.</td></tr><tr><th scope="row">Tipped</th><td>Nothing was required and something came.</td></tr><tr><th scope="row">None</th><td>Nothing was required and nothing came. Fine, never chased.</td></tr></tbody></table><p>One trade can settle a whole mixed order, and a tip that arrives after the portal is still added to that visit.</p></dd></div>
+      <div><dt>Example</dt><dd>Anna owes 20s for a portal and trades 50s. The addon prints "Anna paid 50s.", books 20s to the portal and 30s as a tip.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-guards">
+    <h3 id="cust-guards"><a href="#cust-guards">Trade warnings</a></h3>
+    <p class="what">Warns you, and only you, when something in a trade window looks wrong.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A trade window is open.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Shows a red line above the trade window and a raid-warning style text when:</p><ul><li><span class="ui">Gold offered goes down</span>: the gold they offer drops after it was higher;</li><li><span class="ui">Items changed after accepting</span>: they change their items after one of you accepted, or swap an item that had been lying there;</li><li><span class="ui">Wrong or missing materials</span>: the materials are the wrong item, or too few for the order. Wrong items are told as soon as they are placed; too few only once they accept;</li><li><span class="ui">Trade partner without an order</span>: the player has no order with you.</li></ul></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><code>Otto lowered the gold: 5s, it was 20s.</code></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Customer rules</span> dialog on the Customers tab, under <span class="ui">Warn me in a trade when</span>, one tick box each.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Nothing is ever said to the customer, and the addon never accepts or cancels a trade for you.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-earnings">
+    <h3 id="cust-earnings"><a href="#cust-earnings">The Earnings tab</a></h3>
+    <p class="what">Shows what came in, per payment, per order, per service and per day.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, <span class="ui">Show</span> switches between four lists:</p><table class="vals"><tbody><tr><th scope="row">Payments</th><td>Every payment with the customer and how it divides over the services. Click one to open the conversation.</td></tr><tr><th scope="row">Orders</th><td>Every finished order with its outcome: served, paid, unpaid or dismissed.</td></tr><tr><th scope="row">Breakdown</th><td>Money by service, by city or item, or by hour of the day. A tip is shared between the services of its trade.</td></tr><tr><th scope="row">Days</th><td>The last 30 days, with costs taken off for the net.</td></tr></tbody></table><p>Costs are the runes you used and the materials you supplied. A <span class="ui">Session goal</span> shows how far you are towards an amount you type in gold.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Earnings</span> tab. To take a payment out of the books (a refund, or a trade that was not a sale), right-click it twice.</dd></div>
+      <div class="default"><dt>Default</dt><dd>No session goal.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The last 500 payments are kept, and per-day totals for four months.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="cust-export">
+    <h3 id="cust-export"><a href="#cust-export">Search, sort, export and import</a></h3>
+    <p class="what">Finds a customer and moves the customer list between accounts as text.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The Customers tab has a <span class="ui">Search a name</span> box, a <span class="ui">Sorted by</span> list and a filter by tag.</p><p><span class="ui">Export customers</span> gives the list as text to copy with Ctrl+C. <span class="ui">Import customers</span> reads pasted text: a new name gets a card, a known one keeps the larger totals, tags and blocks are added, and your own note is kept. Importing the same text twice changes nothing. The result is printed as "Imported: 4 new, 2 merged, 0 skipped."</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Import reads every field as text or as a number. Nothing in the pasted text is ever run.</dd></div>
+    </dl>
+  </article>
 </section>
+
+<section class="docs-section" id="adverts" aria-labelledby="adverts-h">
+  <h2 id="adverts-h">Adverts <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">The line you post in Trade to find customers: written by you, filled in by the addon, sent only by your click.</p>
+  <article class="entry" aria-labelledby="ads-list">
+    <h3 id="ads-list"><a href="#ads-list">My adverts</a></h3>
+    <p class="what">A list of up to eight adverts, each with a name and an Active switch. The active ones take turns.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click <span class="ui">Advertise (next in turn)</span>, the Desk's Advertise button, or your own macro. Each click sends the active advert whose turn it is, then the turn moves on.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>The left side of the Adverts tab lists your adverts. Each row shows the advert's name, its channel, and whether it is <span class="ui">ACTIVE</span> or <span class="ui">resting</span>. The tick in front of a row switches it between the two. Click a row to open that advert in the builder on the right.</p><p>A resting advert is kept but never sent. An active advert about something you are not selling right now waits by itself. The advert that goes next is marked "next".</p><p><span class="ui">+ New advert</span> adds one. The first time you open the tab, one advert is made for you so there is something to look at.</p></dd></div>
+      <div><dt>Example</dt><dd>You keep a portal advert, an enchanting advert and one for a single sword. Tonight you rest the sword advert. Each click on Advertise now sends the portal advert, then the enchanting advert, then the portal advert again.</dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Adverts</span> tab, section <span class="ui">My adverts</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>One advert, active, sent in Trade.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Eight adverts at most. An advert is only ever sent by your own click or key press; the game does not let an addon post in public channels on a timer.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-builder">
+    <h3 id="ads-builder"><a href="#ads-builder">The advert builder</a></h3>
+    <p class="what">Builds the words of an advert from five choices, so you do not have to write it.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The right side of the Adverts tab is the builder for the advert picked in the list:</p><table class="vals"><tbody><tr><th scope="row">1. It starts with</th><td>WTS, Selling, Offering, Open now:, or nothing.</td></tr><tr><th scope="row">2. It advertises</th><td><span class="ui">Everything I sell</span>, or one or more of the things you sell (Mage, Enchanting, Professions), or <span class="ui">Only links</span>. What you tick is filled in with your prices and follows what is switched on at the Desk.</td></tr><tr><th scope="row">3. Links in it</th><td><span class="ui">My Enchanting book</span>, <span class="ui">My starred enchants</span>, and single items (see <a href="#ads-items">Adverts for single items</a>).</td></tr><tr><th scope="row">4. It ends with</th><td>/w me, whisper me what you need, PST, tips welcome, /w me, or nothing.</td></tr><tr><th scope="row">5. It is sent in</th><td>Trade, General, Say or Yell.</td></tr></tbody></table><p><span class="ui">Name:</span> is a name for you only; customers never see it. The large button at the top right switches the advert between <span class="ui">ACTIVE</span> and <span class="ui">resting</span>. <span class="ui">Duplicate</span> copies the advert, <span class="ui">Delete</span> removes it.</p><p><span class="ui">Or write it yourself:</span> holds the words the choices made. Type there to write your own; the advert is then marked as written by hand, and any choice above builds it again from the choices.</p></dd></div>
+      <div><dt>Example</dt><dd><p>Starts with WTS, advertises everything, ends with /w me, for a mage selling portals and water:</p><div class="chat"><p><span class="c-me">[Trade] You: <code>WTS portals to Stormwind / Ironforge (20s + tip if you like), water &amp; food (tips welcome) - /w me</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Adverts</span> tab.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The Enchanting links need the Enchanting module. In a French client the beginnings and endings are offered in French.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-items">
+    <h3 id="ads-items"><a href="#ads-items">Adverts for single items</a></h3>
+    <p class="what">Puts the link of one thing you make into an advert: a sword, a bag, an enchant.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click <span class="ui">+ An item I make...</span> in the builder, or shift-click any item or recipe (in your bags or a profession window) while the Adverts tab is open.</dd></div>
+      <div><dt>What the addon does</dt><dd><p><span class="ui">+ An item I make...</span> lists your professions, then their recipes, 18 at a time. The item you pick is added to the advert as a link. Up to four items fit in one advert; <span class="ui">Remove the last item</span> takes one out.</p><p>Tick <span class="ui">Only links</span> in step 2 for an advert that names just the item, without the rest of what you sell.</p></dd></div>
+      <div><dt>Example</dt><dd><p>A blacksmith keeps one advert per weapon, each active, and they take turns with the general advert:</p><div class="chat"><p><span class="c-me">[Trade] You: <code>Selling [Thorium Greatsword] - PST</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Adverts</span> tab, step <span class="ui">3. Links in it</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The recipe list comes from the Professions and Enchanting modules, so open your profession window once first. Whether Trade chat shows the links as clickable is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-preview">
+    <h3 id="ads-preview"><a href="#ads-preview">People will read</a></h3>
+    <p class="what">Shows the advert exactly as it will be posted.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Under the builder, <span class="ui">People will read:</span> shows the filled-in text of the advert you are building, its length, and what it has brought in. <span class="ui">Send this one now</span> sends that advert whatever the turn. After any send the buttons count down <span class="ui">Wait <i>N</i> s</span> for 30 seconds, during which another click does nothing.</p><p>The advert is built from what is true at that moment: the portals you can open, your prices, the services that are switched on. A service that is off or out of stock is not in it.</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>With nothing to sell the addon prints "Nothing to advertise: no service is ready." and sends nothing. If you are not in the chosen channel it prints that the advert was not sent.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-macro">
+    <h3 id="ads-macro"><a href="#ads-macro">Advertise from your action bars</a></h3>
+    <p class="what">A macro that sends the next active advert, to put on any action bar or key.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click the macro or press its key.</dd></div>
+      <div><dt>What the addon does</dt><dd><p><span class="ui">Button for my bars</span> makes a macro named "BFF Ad" and puts it on your cursor: drop it on an action bar. The macro's text is <code>/bff ad</code>, so you can also write that line in a macro of your own.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Adverts</span> tab, under the list. Or type <code>/bff ad</code>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The macro cannot be made during combat, and a free macro slot is needed. The 30-second wait between adverts still applies.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-fit">
+    <h3 id="ads-fit"><a href="#ads-fit">Fitting in one chat line</a></h3>
+    <p class="what">Keeps an advert within the 255 bytes the game accepts in one line.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>While you type, and when the advert is sent.</dd></div>
+      <div><dt>What the addon does</dt><dd>Shows a count under the advert you are building, for example "187 of 255". When the filled-in text is too long, the last items of the offer are dropped one by one, then the last links; a link is never cut. The count then says how many pieces were left out to fit. A long advert in your own words that still does not fit is sent as several lines, and the count says how many.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>A link counts with its hidden code, so an advert with many links fills up faster than it looks.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-results">
+    <h3 id="ads-results"><a href="#ads-results">What an advert brought in</a></h3>
+    <p class="what">Counts the requests that follow each advert.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A new request arrives within three minutes of an advert.</dd></div>
+      <div><dt>What the addon does</dt><dd>Credits the request to that advert. Under <span class="ui">People will read:</span> the tab shows how often the advert was sent and how many requests followed, for example "sent 4, requests after 3".</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Changing an advert's words starts its count again: the numbers belong to a text. The count cannot tell whether a request really came from the advert.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ads-market">
+    <h3 id="ads-market"><a href="#ads-market">The market panel</a></h3>
+    <p class="what">Shows when people ask, what they ask for, and who else is selling.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Market</span> button on the Desk, or <span class="ui">Demand by hour</span> at the bottom of the Adverts tab.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only.</dd></div>
+    </dl>
+  </article>
+</section>
+
 <!-- ADS-SLOT -->
-<section class="feature-group" id="mage" aria-labelledby="mage-h">
-  <h2 id="mage-h">Mage <span class="tag">BFF_Mage</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Requests understood per city.</strong> Alias and typo lists for each destination. "From Org" is read as where they are, not where they want to go. A request with no city gets the list of cities you can open.</li>
-      <li><strong>Portal bar.</strong> A button for every portal (right-click casts the teleport for yourself) and each conjure spell. Portals you cannot open stay visible and dimmed, and the tooltip says why. Each city can have its own key binding.</li>
-      <li><strong>Honest answers.</strong> A request for a portal you have not learned gets one short reply with what you can open instead.</li>
-      <li><strong>Shared portals.</strong> Several customers for the same city get one portal and use one rune. A clock shows the seconds left and who has not taken it yet.</li>
-      <li><strong>Tip first or tip after.</strong> Either the portal waits for the payment, or the trade is offered after the portal.</li>
-      <li><strong>Rune count.</strong> Rune of Portals and Rune of Teleportation on the bar, with a warning when low. At zero, portal requests are not taken. Buying runes automatically at the vendor is available and off by default.</li>
-      <li><strong>Water and food.</strong> Separate products, with ranks read from the spells you know. Keep up to six stacks ready; the next-action key conjures when you hold fewer.</li>
-      <li><strong>Amounts and levels.</strong> "2 stacks", "40 water", "3x food" are read as amounts; "lvl 45" is not. The addon picks the best rank the customer's level can use.</li>
-      <li><strong>Big orders.</strong> An order larger than the six trade slots is tracked across several trades. A planner shows casts needed, mana needed and free bag slots.</li>
-      <li><strong>Mage guide.</strong> Level, trainer cost and reagent for every teleport, portal and conjure rank on WoW Forever, what you can learn next, and a reminder on level-up.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="enchanting" aria-labelledby="enchanting-h">
-  <h2 id="enchanting-h">Enchanting <span class="tag">BFF_Enchanting</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Reads your own enchanting book.</strong> Open the book once; the addon keeps your recipes per character, so matching works with the book closed. No recipe list is shipped.</li>
-      <li><strong>Request matching.</strong> By slot, stat, number and tier. Handles typos, "OH" for off-hand, "gr" for greater, and linked enchants or formulas.</li>
-      <li><strong>Orders.</strong> Several enchants per customer, with quantities. A cast in the trade window marks its line done.</li>
-      <li><strong>Material maths.</strong> Needed, received in trades, still missing. "Ask for mats" whispers the order and only what is still short.</li>
-      <li><strong>Partial answers.</strong> "I can do the bracer, not the cloak."</li>
-      <li><strong>Favourites and materials on hand.</strong> Star the enchants you want to advertise. Enchants you can cast right now from your bags are marked.</li>
-      <li><strong>Shopping list.</strong> Enchants you want materials for, with an auction house search.</li>
-      <li><strong>Town filter.</strong> No automatic invite when the message names a town you are not in.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="professions" aria-labelledby="professions-h">
-  <h2 id="professions-h">Professions <span class="tag">BFF_Professions</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>One engine for every profession.</strong> It scans whichever profession window you open, the same way the Enchanting addon does. Recipe names come from your own book.</li>
-      <li><strong>Sell crafts or sell from stock.</strong> The customer brings materials and pays a fee or a tip, or you sell finished items from a stock shelf with counts and prices.</li>
-      <li><strong>Trade check.</strong> Compares what the customer put in the trade window with what the order needs.</li>
-      <li><strong>Cooldown tracker.</strong> Transmutes and other cooldown crafts, per character.</li>
-      <li><strong>Batch orders.</strong> Larger orders with a deposit, a due time and a whisper when they are ready to collect.</li>
-      <li><strong>Recipes on your other characters.</strong> The addon remembers what your alts can make.</li>
-    </ul>
-  </div>
-</section>
-<section class="feature-group" id="settings" aria-labelledby="settings-h">
-  <h2 id="settings-h">Settings and data <span class="tag">BFF</span></h2>
-  <div class="card">
-    <ul>
-      <li><strong>Setup in three screens.</strong> What you sell (already ticked from your spells and professions), your prices, and how much the addon may do on its own. Run it again with <kbd>/bff setup</kbd>.</li>
-      <li><strong>Three automation levels per service.</strong> Show me only. Reply and invite for me. Also fill trades for me.</li>
-      <li><strong>Settings sit with their desk.</strong> No single long page. Each page shows the few options most people change, the rest are folded away, and each has a "Back to defaults" button. A search box jumps to an option.</li>
-      <li><strong>Only what applies to you.</strong> No Alchemy tab without alchemy, no Horde cities for an Alliance mage.</li>
-      <li><strong>The game's own look.</strong> Standard window frame, tabs and buttons. Closes with Esc, follows your UI scale, and you can set accent colour, scale and opacity.</li>
-      <li><strong>Per character and per account.</strong> Spells, recipes and stock belong to the character. Customers, blacklist and earnings are shared by all your characters.</li>
-      <li><strong>Stations.</strong> Saved presets such as a portal stand or an enchant bench: which services listen, which advert is loaded, which buttons show.</li>
-      <li><strong>Your data stays on your computer.</strong> Everything is kept in the game's saved-variables files. A setup (prices, messages, options) can be exported as text for a friend to import.</li>
-      <li><strong>Action log.</strong> <kbd>/bff log</kbd> shows every invite, trade, whisper and blocked call, so a problem can be traced.</li>
-      <li><strong>English and French.</strong> The addon follows the game's language and you can override it.</li>
-    </ul>
-  </div>
+<section class="docs-section" id="mage" aria-labelledby="mage-h">
+  <h2 id="mage-h">Mage <span class="tag t-mage">BFF_Mage</span></h2>
+  <p class="section-intro">Portals, teleports, conjured water and food. Active for a mage character.</p>
+  <article class="entry" aria-labelledby="mage-reading">
+    <h3 id="mage-reading"><a href="#mage-reading">Reading portal requests</a></h3>
+    <p class="what">Works out which city a customer wants from the way players really write.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Knows the cities by name, by short form (SW, IF, Darn, Org, UC, TB) and by common typos, and many spellings of "portal" (port, tp, prt, protal, portail&hellip;). Then:</p><ul><li><strong>Where they are is not where they go.</strong> A city after "from" or "in" is where the player stands.</li><li><strong>A route.</strong> When two cities are joined by a dash, "to" or "&gt;", the first is where they are and the last is where they want to go.</li><li><strong>A choice.</strong> "SW or IF" means either will do: the addon picks one you can open, and not the city you are standing in.</li><li><strong>No city.</strong> The request is listed as "Portal?" and the customer is asked where to, with the list of cities you can open.</li><li><strong>Not for a mage.</strong> Lines about summons or a warlock are ignored.</li></ul></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Otto: <code>port SW - Darn</code></p></div><p>Read as a portal to Darnassus, from a player standing in Stormwind.</p><div class="chat"><p>Anna whispers: <code>portal pls</code></p><p><span class="c-me">To Anna: <code>hey Anna, where to? (Stormwind, Ironforge) - tips welcome</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The "where to" texts are <span class="ui">When they did not say which city</span> and <span class="ui">In the group, when I still need the city</span> in the Texts window.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>A whisper is read loosely, but it still has to look like a request: a short line, an asking word or a question, or a portal word next to a city.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-tab">
+    <h3 id="mage-tab"><a href="#mage-tab">The Mage tab</a></h3>
+    <p class="what">A board of every portal, teleport and conjure spell with whether you can cast it now.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Lists <span class="ui">Portals</span>, <span class="ui">Teleports (yourself only)</span> and <span class="ui">Conjuring</span> with the <a href="#desk-verdict">verdict</a> for each, and a line such as "Level 43 mage. Next portal: Darnassus at level 50." The tab also holds <span class="ui">Stock I keep ready</span>, the <span class="ui">Conjure plan</span>, <span class="ui">Supply options</span> and <span class="ui">Next to learn</span>.</p><p>A request for a portal you cannot open is still listed, with the reason. A player who whispers for it gets one short answer and no invite.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Mage</span> tab. <span class="ui">Bar and extras&hellip;</span> there, or <code>/magebff</code>, opens the mage options.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-bar">
+    <h3 id="mage-bar"><a href="#mage-bar">The portal bar</a></h3>
+    <p class="what">The mage's own action bar: one button per city, plus conjuring.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>One button per city: left click casts the portal, right click casts your own teleport. Also the best water and food rank you know, the mana gem, <span class="ui">Advertise</span> and <span class="ui">Find me</span>. The bar stays visible in combat. Each city can also be cast from a key binding.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><p>Mage options (<code>/magebff</code>, or right-click the bar's grip), section <span class="ui">Action bar</span>: <span class="ui">Show the bar</span>, <span class="ui">Lock it in place</span>, <span class="ui">Vertical</span>, <span class="ui">Hide it while the shop is closed</span>, <span class="ui">Show spells I have not learned</span> (greyed, with the reason in the tooltip), <span class="ui">Rows</span>, <span class="ui">Size</span>. <code>/magebff bar</code> shows or hides it.</p></dd></div>
+      <div class="default"><dt>Default</dt><dd>Shown, one row, horizontal, unlocked. Spells you have not learned are not shown.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The buttons are secure, so their spells cannot change during combat. A change waits for the end of the fight. This bar is separate from the <a href="#desk-bar">one-key bar</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-shared">
+    <h3 id="mage-shared"><a href="#mage-shared">Shared portals</a></h3>
+    <p class="what">Serves several customers for the same city with one portal and one rune.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Two or more customers in your group wait for the same portal.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Lists the cast once. If the portal has a fixed price, the one-key bar first opens a trade with each of them in turn ("Collect 20s from Anna", with a count such as "1 of 3 paid") and only offers the portal when all have paid. <span class="ui">Open anyway</span> stops waiting and offers the portal now; whoever has not paid is marked as owing.</p><p>A customer who joins while the portal is still open is covered by it and needs no second cast. See <a href="#desk-missed">a portal the customer missed</a>.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">[Party] You: <code>20s each before the Stormwind portal please, I'll trade you one by one</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Automation &gt; <span class="ui">Collect the price from everyone before a shared portal</span> (under More options). The party line is <span class="ui">Before a portal several people share</span> in the Texts window. Pay first or after is set per service with <span class="ui">pay first</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Collect first: on.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-clock">
+    <h3 id="mage-clock"><a href="#mage-clock">The portal clock</a></h3>
+    <p class="what">A small timer for the portal you just opened.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You open a portal.</dd></div>
+      <div><dt>What the addon does</dt><dd>Counts down the one minute the portal stays open and lists the group members who asked for that city and are still next to you ("Still here: Otto"). When they are all gone it says "Everyone who asked has left." The <span class="ui">Nudge</span> button says one short line in party chat that the portal is closing, with the names of those still here.</dd></div>
+      <div><dt>Where to change it</dt><dd>Mage options, section <span class="ui">Find me and portal clock</span>: <span class="ui">Show the portal clock</span>. Drag the clock to move it.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The nudge is only said when you click it.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-runes">
+    <h3 id="mage-runes"><a href="#mage-runes">Rune count and vendor restock</a></h3>
+    <p class="what">Tracks your Runes of Portals and Runes of Teleportation, and can buy more.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Your bags change, or you open a vendor who sells runes.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Shows both counts on the portal bar and the Mage tab. At three runes or fewer it prints a warning such as "Only 2 Runes of Portals left.", and at none "You are out of Runes of Portals." With no rune, a portal request gets the verdict <span class="ui">No reagent</span> and is not served. Each rune used for a customer is booked as a cost, so Earnings can show the net.</p><p>With restock on, opening a vendor who sells them buys runes up to your target counts and says what it bought.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Mage options, section <span class="ui">Vendor restock</span>: <span class="ui">Buy runes when a vendor sells them</span>, <span class="ui">Runes of Portals to keep</span>, <span class="ui">Runes of Teleportation to keep</span>, <span class="ui">Gold limit per visit</span>. <code>/magebff restock</code> buys now while a vendor is open.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Restock off. Targets when on: 20 Runes of Portals, 10 Runes of Teleportation, at most 5 gold per visit.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Never spends more than the gold limit in one visit. The price is read from the vendor, not assumed.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-supply">
+    <h3 id="mage-supply"><a href="#mage-supply">Water and food requests</a></h3>
+    <p class="what">Reads amounts and levels, and conjures the rank the customer can actually use.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Water and food are separate services with their own switch and price, priced per stack. From a request the addon reads:</p><ul><li><strong>Amounts.</strong> "2 stacks", "3 piles" and "2x stack" are stacks. A bare number is items: "40 water" is two stacks.</li><li><strong>Levels.</strong> "lvl 45", "level 45" or "niveau 45" is the customer's level, not an amount.</li></ul><p>When the customer's level is known, the conjure button casts the best rank that level can drink or eat. A level 20 customer cannot use level 45 water.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Anna: <code>lvl 45 need 2 stacks water</code></p></div><p>Two stacks of water, of the best rank a level 45 character can drink.</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>An order is capped at 60 stacks.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-stock">
+    <h3 id="mage-stock"><a href="#mage-stock">Stock and the conjure plan</a></h3>
+    <p class="what">Keeps water and food ready, and plans the casts for the orders on their way.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Nobody is waiting to be served and you hold fewer stacks than your target, or orders are on their way.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>The one-key bar offers "Conjure water for stock (1 of 2 stacks)". The <span class="ui">Conjure plan</span> on the Mage tab shows the casts needed per kind (ordered, for stock, in bags), the mana needed against what you have, and the free bag slots. If mana does not cover the next cast the bar says to drink first; if the bags are full it says so.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The Mage tab, <span class="ui">Stock I keep ready</span>: click a button for more stacks, right-click for fewer, 0 for never.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Water: 2 stacks. Food: 1 stack.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>0 to 6 stacks per kind. One cast is counted as one stack.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-big">
+    <h3 id="mage-big"><a href="#mage-big">Orders larger than one trade</a></h3>
+    <p class="what">Hands a big water or food order over across several trades.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>An order is larger than the six stacks one trade can carry.</dd></div>
+      <div><dt>What the addon does</dt><dd>Puts up to six stacks in each trade and keeps the count, shown as "6 of 20 given". The line stays open until every stack has been handed over, whether that takes one trade or four. If your bags are full with something to hand over, the hand-over comes first because it makes room.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>At <a href="#set-automation">automation level 3</a> the stacks are placed in the trade window for you; otherwise the bar offers a button for it.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-prices">
+    <h3 id="mage-prices"><a href="#mage-prices">Own prices per city and per rank</a></h3>
+    <p class="what">Sets a different price for one city or one water or food rank.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>An amount typed for a city or a rank replaces the service's normal price for that item. Empty means the normal price; 0 means free.</dd></div>
+      <div><dt>Example</dt><dd>Portals cost 20s, but you type <code>1g</code> for Darnassus.</dd></div>
+      <div><dt>Where to change it</dt><dd>Mage options, section <span class="ui">Own prices</span>. Write <code>50s</code>, <code>1g 20s</code> or <code>0</code>. Water and food are per stack, by rank.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-extras">
+    <h3 id="mage-extras"><a href="#mage-extras">Supply options</a></h3>
+    <p class="what">Three optional behaviours for water and food.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><tbody><tr><th scope="row">Raid supply: free for my guild and raid</th><td>Water and food cost nothing for members of your guild or raid who are in your group. Each player gets a share per session, so one player cannot empty you.</td></tr><tr><th scope="row">Gift for a big tip</th><td>A customer in your group who tips a set amount or more gets extra stacks: in the same trade when the addon fills trades for you, in the next one otherwise.</td></tr><tr><th scope="row">Warn me when I log out holding conjured stock</th><td>Conjured water and food disappear after 15 minutes logged out. The warning is printed when the logout countdown starts.</td></tr></tbody></table></dd></div>
+      <div><dt>Where to change it</dt><dd>The Mage tab, <span class="ui">Supply options</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Raid supply: off (share of 2 stacks each). Gift: off (2 stacks for a tip from 1g). Logout warning: on.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-findme">
+    <h3 id="mage-findme"><a href="#mage-findme">Find me</a></h3>
+    <p class="what">Tells your group where you are standing.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You click <span class="ui">Find me</span> on the portal bar or type <code>/magebff find</code>.</dd></div>
+      <div><dt>What the addon does</dt><dd>Puts a raid marker on your head and says your zone and subzone in party chat, with a map pin when the client has them and coordinates otherwise.</dd></div>
+      <div><dt>Where to change it</dt><dd>Mage options, section <span class="ui">Find me and portal clock</span>: <span class="ui">Marker</span>, <span class="ui">Add a map pin to the line</span>, <span class="ui">Give my place to the invite whisper as {where}</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Map pin: on. Place in the invite whisper: off.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Never automatic. You must be in a group, and in a raid only the leader or an assistant can set a marker. The map pin is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="mage-guide">
+    <h3 id="mage-guide"><a href="#mage-guide">Mage guide and what to learn next</a></h3>
+    <p class="what">A reference of conjure ranks for WoW Forever, and a reminder when a new spell is available.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>The <span class="ui">Mage guide</span> tab lists every rank of <span class="ui">Conjured water</span> and <span class="ui">Conjured food</span> with the level you learn it at and the level a customer needs to use it, the <span class="ui">Mana gems</span>, and optional things <span class="ui">Worth collecting</span> with where each comes from. Green rows you have; grey rows are not at your level yet. A click on a row gives its Wowhead link to copy.</p><p><span class="ui">Next to learn</span> on the Mage tab says what comes next, for example "Portal: Darnassus in 3 levels". On level-up the addon prints what your trainer can now teach.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Mage options: <span class="ui">Tell me what the trainer has on level up</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>An addon cannot open a web page, so links are given as text to copy.</dd></div>
+    </dl>
+  </article>
 </section>
 
-<section aria-labelledby="wip">
+<section class="docs-section" id="enchanting" aria-labelledby="enchanting-h">
+  <h2 id="enchanting-h">Enchanting <span class="tag t-ench">BFF_Enchanting</span></h2>
+  <p class="section-intro">Enchant orders matched against your own recipe book. Active for a character that knows Enchanting.</p>
+  <article class="entry" aria-labelledby="ench-book">
+    <h3 id="ench-book"><a href="#ench-book">Reading your Enchanting book</a></h3>
+    <p class="what">Learns which enchants you can cast from your own profession window.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You open your Enchanting book. A recipe you learn from the trainer or a formula is added at once, book open or not.</dd></div>
+      <div><dt>What the addon does</dt><dd>Saves your recipes per character, with their reagents, so requests are matched with the book closed. Recipes are added and refreshed, never removed. The addon prints how many it read, for example "BFF read 42 enchants from your Enchanting book." Rods, wands and oils are left out: only enchants put on an item are a service.</dd></div>
+      <div><dt>Where to change it</dt><dd>Open the book once. Until then the Enchanting tab says "Open your Enchanting book once so BFF can read your recipes."</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>What you can cast always comes from your own book. The addon carries a list of the classic enchant names only so it can name an enchant you have not learned when someone asks for it.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-matching">
+    <h3 id="ench-matching"><a href="#ench-matching">Matching a request to an enchant</a></h3>
+    <p class="what">Reads a request into slot, effect, tier and number, and finds the recipe that fits.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>A recipe name such as "Enchant Bracer - Greater Strength" and a request such as "+7 str bracer" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms ("gr str", "sup striking"), enchants known by their own name ("WTB crusader"), linked enchants, and a number that is money rather than a stat. English and French.</p><p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a "?" until you take it. A request for an enchant that names no specific one is listed as "has not said which" and the customer is asked.</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Otto: <code>LF enchanter +7 str bracer</code></p></div><p>Matched to Enchant Bracer - Greater Strength, if it is in your book.</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Lines that sell or recruit, and lines about buying a formula, materials or a rod, or about disenchanting, are not read as enchant requests.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-orders">
+    <h3 id="ench-orders"><a href="#ench-orders">Enchant orders</a></h3>
+    <p class="what">Tracks the enchants each customer is waiting for.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer with an enchant order is ready.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>The next step is to open a trade, because the customer must put the item in the trade window. When the trade opens, the addon prints one line saying what to cast. You cast the enchant yourself. When the trade completes, the enchants cast during it are marked done, and a cast that differs from the one on the ticket still closes one open enchant line under its real name.</p><p>The Enchanting tab lists <span class="ui">Enchant orders now</span> across all customers. In a customer's chat window, <span class="ui">+ Enchant</span> opens a searchable list of the enchants you know; a click adds one to their order, and it stays open so several can be added.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Enchanting</span> tab, view <span class="ui">Orders and book</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The enchant itself is never cast for you. Casting from the buttons beside the trade window is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-mats">
+    <h3 id="ench-mats"><a href="#ench-mats">Material maths and "Ask for mats"</a></h3>
+    <p class="what">Works out what an order needs, what the customer has handed over, and what is still missing.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer brings their own materials for an enchant.</dd></div>
+      <div><dt>What the addon does</dt><dd>Counts what the order needs, what was received in finished trades and what lies in the trade window now. Hover an order row to see needed, received, missing and cost. The ask-for-materials button sends one line naming only the materials still missing: in party chat when the customer is in your group, otherwise in a whisper.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">[Party] You: <code>&hellip; 2 Large Brilliant Shard, 1 Righteous Orb</code></span></p><p><span class="c-note">Only what is still short is named.</span></p></div></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Only what the customer's open enchants use is counted as materials; anything else they hand over is treated as payment in kind.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-partial">
+    <h3 id="ench-partial"><a href="#ench-partial">Partial answers</a></h3>
+    <p class="what">Says which part of a request you can do when you cannot do all of it.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer asks for several enchants and only some are in your book.</dd></div>
+      <div><dt>What the addon does</dt><dd>The one whisper names both: what you can do and what you cannot.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">To Otto: <code>hey Otto, I can do the bracer +7 strength, not the cloak +5 resistance - inviting you, your mats, tips welcome</code></span></p><p><span class="c-note">Template: <code>hey {name}, {partial} - inviting you, {price}</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The Texts window: <span class="ui">Invite when only part of what they asked can be done</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-prices">
+    <h3 id="ench-prices"><a href="#ench-prices">How enchants are priced</a></h3>
+    <p class="what">Sets a general rule for enchants and, where you want, a fee or price per enchant.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p><span class="ui">How I sell enchants</span> is one of <span class="ui">Their materials, tips only</span>, <span class="ui">Their materials + my fee</span> or <span class="ui">My materials + my fee</span>. Each enchant can have its own fee (when the customer brings the materials) and its own full price (when you use yours); empty means the general rule.</p><p>For your own materials the addon needs material prices. If the Auctionator addon is loaded, prices come from its last scan and you type a price only for what it does not know. Otherwise you type what each material costs you. Materials you supplied are booked as a cost in Earnings.</p></dd></div>
+      <div><dt>Example</dt><dd>With <span class="ui">Quote both ways: their materials, or mine</span> on and the cost known, a customer who has not said who brings the materials reads: <code>your mats, tips welcome. my mats: 4g 50s</code>.</dd></div>
+      <div><dt>Where to change it</dt><dd>The Enchanting tab: the rule and per-enchant boxes in <span class="ui">Orders and book</span>; <span class="ui">Material prices</span>, <span class="ui">My fee on top of my materials:</span> and the switches in <span class="ui">Prices and options</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Enchants start on the customer's materials. Quote both ways: off.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-stars">
+    <h3 id="ench-stars"><a href="#ench-stars">Starred, unticked and castable enchants</a></h3>
+    <p class="what">Marks which enchants you promote, which you do not sell, and which you can cast right now.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Each row of <span class="ui">My enchants</span> has a star, a tick box, how many times you can cast it with what is in your bags, its reagents, how often you cast it for a customer and how often it was requested. A click on a row puts the enchant's link in the chat line.</p><ul><li><strong>Star.</strong> Starred enchants are named, as links, wherever your advert text has <code>{featured}</code>.</li><li><strong>Untick.</strong> An enchant you know but do not want to sell. Requests for it are treated like one you cannot do.</li></ul><p>The tab also lists <span class="ui">Asked for, not in your book:</span> so you can see what to learn.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The Enchanting tab. Search the list the way a customer would: <code>4% speed</code>, <code>crus</code>, <code>15 agi</code>. Options: <span class="ui">Advertise only what I can cast now</span> and <span class="ui">Only invite on their own for starred enchants</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Both options off.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-booklink">
+    <h3 id="ench-booklink"><a href="#ench-booklink">Your Enchanting book as a link in the advert</a></h3>
+    <p class="what">Lets customers click a link in your advert to browse every enchant you know.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>An advert that includes enchanting is built.</dd></div>
+      <div><dt>What the addon does</dt><dd>The advert says [Enchanting] as a clickable link in place of the word "enchants". The link is the one saved the last time your book was open. <code>{book}</code> puts the same link anywhere in a text. The book button on the Enchanting tab puts the link in the chat line you are typing.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">[Trade] You: <code>WTS [Enchanting] (your mats, tips welcome)! /w me what you need</code></span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>Enchanting tab &gt; <span class="ui">Prices and options</span> &gt; <span class="ui">Link my Enchanting book in my advert</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>On.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-shopping">
+    <h3 id="ench-shopping"><a href="#ench-shopping">Shopping list</a></h3>
+    <p class="what">Works out what to buy for the enchants you want materials for.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Under <span class="ui">Enchants I want materials for</span> you set how many casts of each enchant you want. The right side lists what that makes you buy: needed, in bags, to buy, and the cost when prices are known. <span class="ui">Search all at the auction house</span> searches for the materials: through Auctionator when it is loaded, otherwise the first name goes into the browse box. <span class="ui">Cast on my gear</span> shows a button for that enchant in the middle of the screen: click it, then the item on your character or in your bags.</dd></div>
+      <div><dt>Where to change it</dt><dd>The Enchanting tab, shopping list view.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The auction house must be open to search.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="ench-town">
+    <h3 id="ench-town"><a href="#ench-town">Town filter</a></h3>
+    <p class="what">Stops an automatic invite when the customer wants an enchanter somewhere else.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A request names a town you are not in.</dd></div>
+      <div><dt>What the addon does</dt><dd>Lists the request on the Desk but invites nobody. You can still accept it by hand.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Anna: <code>LF enchanter in IF</code></p></div><p>You are in Stormwind: the request is listed, nobody is invited.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Enchanting tab &gt; <span class="ui">Prices and options</span> &gt; <span class="ui">No invite when they name a town I am not in</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>On.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" id="professions" aria-labelledby="professions-h">
+  <h2 id="professions-h">Professions <span class="tag t-prof">BFF_Professions</span></h2>
+  <p class="section-intro">One engine for every crafting profession except Enchanting, which has its own module.</p>
+  <article class="entry" aria-labelledby="prof-engine">
+    <h3 id="prof-engine"><a href="#prof-engine">Reading your profession windows</a></h3>
+    <p class="what">Learns your recipes from whichever profession window you open.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You open one of your own profession windows. A recipe you learn is added at once.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Saves the recipes per character and per profession, with reagents and what each makes. Recipe names come from your own book, because WoW Forever names can differ from the old ones. Requests are matched in this order of trust: a chat link (exact), then the names and descriptions of your scanned recipes, then built-in nicknames.</p><p>Nickname packs ship for Alchemy, Blacksmithing, Cooking, Engineering, Leatherworking and Tailoring. Each profession you have becomes its own service with a switch and a price.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Open the window once. Until then the tab says "Open one of your profession windows once so BFF can read your recipes."</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>A profession window that is not your own (a link, the guild's, an NPC's) is not read.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-selling">
+    <h3 id="prof-selling"><a href="#prof-selling">Three ways to sell</a></h3>
+    <p class="what">Sells a craft on the customer's materials, on yours, or as finished goods from your bags.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Per profession you choose <span class="ui">Their materials, tips only</span>, <span class="ui">Their materials + my fee</span> or <span class="ui">From my stock, one price each</span>. Each recipe can be set on its own: auto (the profession's rule), theirs, mine or stock, with a fee per piece or a full price per piece. With your materials and no typed price, the price is the material cost plus the profession's fee.</p><p>The stock shelf lists every finished thing of yours in the bags with its count and price. Untick a recipe you know but do not want to sell; requests for it are then treated like one you cannot do.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Professions</span> tab. Click a recipe to set material prices, craft it or take an order.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>What the customer says about who brings the materials wins over the recipe's setting, which wins over the profession's rule.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-orders">
+    <h3 id="prof-orders"><a href="#prof-orders">Orders and the craft queue</a></h3>
+    <p class="what">One list of everything you still have to make or hand over.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p><span class="ui">Orders and craft queue</span> combines the open orders of every customer with your batch orders: who it is for, how many pieces are still to hand over, how many makes are still to do, and what is short in your bags ("To buy for the queue: &hellip;"). The next step for a ticket is to hand over what is made or in stock, else to craft, else, for an order on their materials, to open a trade so they can put the materials in.</p><p><span class="ui">Best profit first</span> sorts recipes by the sale price of one make minus its material cost, using Auctionator prices or the ones you typed.</p></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The game only crafts from the open profession window and only from a click, so <span class="ui">Craft</span> needs that window open on the right profession. It will not start in combat, on cooldown or without materials.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-trade">
+    <h3 id="prof-trade"><a href="#prof-trade">Trade check for materials</a></h3>
+    <p class="what">Compares what the customer put in the trade window with what their order needs.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A trade is open with a customer whose order is on their materials.</dd></div>
+      <div><dt>What the addon does</dt><dd>Reads both sides of the window and reports what is missing and what is the wrong item. The core's <a href="#cust-guards">trade warnings</a> use the same list.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-cooldowns">
+    <h3 id="prof-cooldowns"><a href="#prof-cooldowns">Cooldown tracker</a></h3>
+    <p class="what">Remembers the cooldown crafts of every character on the account.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>You make something that has a cooldown, such as a transmute.</dd></div>
+      <div><dt>What the addon does</dt><dd>Starts tracking it. The Professions tab lists every tracked cooldown, this character first and the soonest first. When one comes off, a line appears in your own chat frame, once.</dd></div>
+      <div><dt>Where to change it</dt><dd>Professions tab &gt; <span class="ui">Cooldown notices</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>On.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The notice is local: nothing is said to anyone else.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-batch">
+    <h3 id="prof-batch"><a href="#prof-batch">Batch orders with a deposit</a></h3>
+    <p class="what">Takes a larger order to be collected later.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>For a selected recipe you fill in <span class="ui">Order for:</span>, <span class="ui">Qty</span>, <span class="ui">Deposit</span> and <span class="ui">Due (h)</span>, then click <span class="ui">Add order</span>. The order joins the craft queue. What is left to pay at pickup is the price of the lot minus the deposit. What you hand over in later trades is taken off the order.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">To Anna: <code>hey Anna, your order (&hellip;) is ready for pickup</code></span></p><p><span class="c-note">Sent on its own only if you ticked this message.</span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>The pickup whisper is <span class="ui">When a batch order (deposit, due time) is ready for pickup</span> in the Texts window.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Pickup whisper: off.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="prof-alts">
+    <h3 id="prof-alts"><a href="#prof-alts">Recipes on your other characters</a></h3>
+    <p class="what">Knows what your other characters can make.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Each character publishes a small catalogue of its recipes for the account. With the option on, requests for things only another character of yours makes are shown too, marked with that character's name.</dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p><span class="c-me">To Otto: <code>hey Otto, my alt makes &hellip;, give me a minute to switch</code></span></p><p><span class="c-note">Optional, and only to someone who wrote to you, never to a stranger from public chat.</span></p></div></dd></div>
+      <div><dt>Where to change it</dt><dd>Professions tab &gt; <span class="ui">Answer for my other characters</span>. The whisper is <span class="ui">When they ask for something only one of my other characters makes</span> in the Texts window.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Whisper: off.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" id="settings" aria-labelledby="settings-h">
+  <h2 id="settings-h">Settings and data <span class="tag t-core">BFF</span></h2>
+  <p class="section-intro">Setting the addon up, how much it may do alone, and what it stores.</p>
+  <article class="entry" aria-labelledby="set-setup">
+    <h3 id="set-setup"><a href="#set-setup">First-run setup</a></h3>
+    <p class="what">Three screens that get a new install working.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>The first time you log in with the addon, or when you run it again.</dd></div>
+      <div><dt>What the addon does</dt><dd><ol><li>What you sell.</li><li>Your prices.</li><li>How much the addon may do on its own, and whether you work from chats or from the Desk.</li></ol><p>Every answer applies at once and can be changed later in Settings.</p></dd></div>
+      <div><dt>Where to change it</dt><dd><code>/bff setup</code>, or Settings &gt; General &gt; <span class="ui">Answer the first-run questions again</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>If no module is active for the character, the setup says so: install or enable a module, or log in with a character that can sell something.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-automation">
+    <h3 id="set-automation"><a href="#set-automation">Automation levels</a></h3>
+    <p class="what">One choice that sets how much the addon does without you.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><tbody><tr><th scope="row">1. Show me only</th><td>Requests appear on the Desk. Nothing is whispered and nobody is invited until you click.</td></tr><tr><th scope="row">2. Reply and invite for me</th><td>Customers are invited and told the price. You press one key to serve them.</td></tr><tr><th scope="row">3. Also fill trades for me</th><td>As above, and their water, food or goods are placed in the trade window.</td></tr></tbody></table><p>A closed shop, or a character marked as away, behaves like level 1 whatever you chose.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Automation, under <span class="ui">How much BFF may do on its own</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Level 2.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>At every level, casting, opening a trade and removing a player need your key press or click. A weak reading of a message never triggers an invite or a whisper.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-sections">
+    <h3 id="set-sections"><a href="#set-sections">The Settings tab</a></h3>
+    <p class="what">Short sections instead of one long page, with a search box.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Ten sections: General, What I sell, Listening, Advert, Automation, Queue, Look, Data, Stations, Language. Each shows the few options most people change and folds the rest under <span class="ui">More options</span>. Every option is a plain sentence with an example in its tooltip. Changes apply at once. Each section has a <span class="ui">Back to defaults</span> button that resets only that section.</p><p><span class="ui">Search an option</span> finds an option by a word in its sentence or its example and jumps to it.</p></dd></div>
+      <div><dt>Example</dt><dd>Type <code>sound</code> in the search box and press Enter to go to <span class="ui">Sound on a new request</span>.</dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Settings</span> tab, or <code>/bff settings</code>. <code>/bff settings look</code> opens a section directly by the start of its name.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-look">
+    <h3 id="set-look"><a href="#set-look">Look</a></h3>
+    <p class="what">Colour, size and behaviour of the addon's windows.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Uses the game's own window frame, tabs, buttons and fonts.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Look: <span class="ui">Accent colour</span>, <span class="ui">Window size</span>, <span class="ui">Window opacity</span>, <span class="ui">Lock the window where it is</span>, <span class="ui">Put the window back in the middle at its usual size</span> (also <code>/bff reset</code>). Settings &gt; General: <span class="ui">Hide the window while I am in combat</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Gold accent, 100% size, fully opaque, not locked. Not hidden in combat.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-stations">
+    <h3 id="set-stations"><a href="#set-stations">Stations</a></h3>
+    <p class="what">Saved setups you can switch between in one click.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>A station remembers which services are on, the automation level, where the advert goes and whether the bar shows. <span class="ui">Use</span> switches to it, <span class="ui">Update</span> saves your present setup over it, <span class="ui">Delete</span> removes it without changing your current setup.</dd></div>
+      <div><dt>Example</dt><dd>"Portal stand" turns portals on and everything else off in one click.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Stations, or the <span class="ui">Station</span> list on the Desk. To add one: set your services the way you like, type a name and click <span class="ui">Save as a new station</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>A new install starts with <span class="ui">Portal stand</span>, <span class="ui">Enchant bench</span> and <span class="ui">Raid supply</span>, each only if a module that sells its service is installed.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Twelve stations at most. Stations are shared by the account; using one only changes the current character's switches.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-share">
+    <h3 id="set-share"><a href="#set-share">Share a setup with another player</a></h3>
+    <p class="what">Exports your prices, messages and switches as one line of text.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Click <span class="ui">Export</span> and copy the text with Ctrl+C. The other player pastes it and clicks <span class="ui">Import</span>. The addon reports what it took, for example "Taken: 3 prices, 5 messages, and the switches."</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Data &gt; <span class="ui">Share my setup with another player (export, import)</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Customers and earnings are never part of it. Reading a shared text never runs code: every field is checked before it is taken, and a damaged text is refused.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-data">
+    <h3 id="set-data"><a href="#set-data">What is stored, and deleting it</a></h3>
+    <p class="what">Everything the addon keeps is in the game's saved-variables files on your computer.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><p>Settings &gt; Data shows a count of what is stored: customers, payments, days of totals, conversations. Each kind has its own delete button, clicked twice to confirm:</p><table class="vals"><tbody><tr><th scope="row">Contacts who never bought</th><td>People who were invited or whispered you but never bought, paid or got a note.</td></tr><tr><th scope="row">All customers</th><td>Every customer card, note, tag and block. Payments stay in Earnings.</td></tr><tr><th scope="row">Conversations</th><td>Every saved conversation. Cards and payments stay.</td></tr><tr><th scope="row">Payment history</th><td>Every recorded payment and the per-day totals. Cards stay, with their totals set to zero.</td></tr><tr><th scope="row">Everything</th><td>Settings, prices, messages, customers and payments: back to a fresh install. The interface reloads.</td></tr></tbody></table></dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The addon trims at login: at most 1,500 customer cards, 500 payments, 120 days of totals and 40 conversations. Contacts who never bought are removed after two weeks.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-scope">
+    <h3 id="set-scope"><a href="#set-scope">Per character and per account</a></h3>
+    <p class="what">Says which data belongs to one character and which is shared.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>What you sell, your prices, your recipes and stock belong to the character. Customers, blocked players and earnings are shared by all your characters. <span class="ui">Copy what another character sells and its prices</span> starts a second character with the setup of the first, including stock targets and the automation level.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; What I sell &gt; <span class="ui">Copy from</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-log">
+    <h3 id="set-log"><a href="#set-log">Action log</a></h3>
+    <p class="what">A list of what the addon did, so a problem can be traced.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s".</dd></div>
+      <div><dt>Where to change it</dt><dd><code>/bff log</code>, or Settings &gt; General &gt; <span class="ui">See what the addon did (invites, whispers, trades)</span>. Settings &gt; Data &gt; <span class="ui">Keep the last 100 log lines when I log out</span>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>300 lines per session.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-language">
+    <h3 id="set-language"><a href="#set-language">Language</a></h3>
+    <p class="what">The addon's windows are in English or French.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>The windows follow the game's language. You can choose the other one; the change applies after the interface reloads.</dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Language &gt; <span class="ui">Language of the addon's windows</span>, then <span class="ui">Reload now</span>. The language customers are answered in is a <a href="#chats-language">separate setting</a>.</dd></div>
+      <div class="default"><dt>Default</dt><dd><span class="ui">Follow the game</span>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="set-commands">
+    <h3 id="set-commands"><a href="#set-commands">Slash commands</a></h3>
+    <p class="what">Every command the addon adds.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd><table class="vals"><tbody><tr><th scope="row"><code>/bff</code></th><td>Open or close the window.</td></tr><tr><th scope="row"><code>/bff open</code>, <code>/bff close</code></th><td>Open or close the shop. Also <code>on</code> and <code>off</code>.</td></tr><tr><th scope="row"><code>/bff shop</code></th><td>Show or hide the shop open/closed button.</td></tr><tr><th scope="row"><code>/bff bar</code></th><td>Show or hide the one-key bar.</td></tr><tr><th scope="row"><code>/bff ad</code></th><td>Send the next advert.</td></tr><tr><th scope="row"><code>/bff texts</code></th><td>Open the Texts window. Also <code>messages</code>.</td></tr><tr><th scope="row"><code>/bff test &lt;message&gt;</code></th><td>Show how a chat line is read.</td></tr><tr><th scope="row"><code>/bff settings [section]</code></th><td>Open Settings, optionally at a section. Also <code>options</code>.</td></tr><tr><th scope="row"><code>/bff setup</code></th><td>The first-run questions again.</td></tr><tr><th scope="row"><code>/bff log</code></th><td>Open the action log.</td></tr><tr><th scope="row"><code>/bff news</code></th><td>What changed in this version. It also opens once after an update.</td></tr><tr><th scope="row"><code>/bff reset</code></th><td>Put the window back to its default size and place.</td></tr><tr><th scope="row"><code>/bff help</code></th><td>A short reminder of the commands.</td></tr><tr><th scope="row"><code>/magebff</code></th><td>Mage options. <code>/magebff bar</code>, <code>/magebff find</code>, <code>/magebff restock</code>.</td></tr></tbody></table></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="docs-section" aria-labelledby="wip">
   <h2 id="wip">Built, not yet tried in the game</h2>
   <div class="panel">
   <p>These are built but have not yet been tried in the real game. Tell us how they behave for you.</p>
@@ -189,6 +1075,8 @@
   </ul>
   </div>
 </section>
+</div>
+</div>
 </div>
 </main>
 <footer class="site-footer">

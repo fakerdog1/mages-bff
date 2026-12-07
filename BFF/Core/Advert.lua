@@ -275,9 +275,16 @@ function A.Credit(now)
 	return true
 end
 
-function A.Send()
+-- Sends the advert whose turn it is; A.Send(i) sends saved advert i now, whatever the turn (its turn is not used up).
+function A.Send(i)
 	local index, ad = A.Next()
-	local text = A.Text()
+	local text
+	if i then
+		index, ad = nil, A.List()[i]
+		text = ad and A.Text(nil, ad.text, ad.module) or nil
+	else
+		text = A.Text()
+	end
 	if not text then ns.Print(L["Nothing to advertise: no service is ready."]) return false end
 	if last and GetTime() - last < A.GUARD then return false end
 	local where = tostring((ad and ad.channel) or ns.db.ad.channel or "trade"):lower()
