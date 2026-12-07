@@ -1,2 +1,2 @@
-Marcellus, by Astigmatic (Brian J. Bonislawsky). Copyright (c) 2012 Astigmatic.
-Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Bricolage Grotesque (c) The Bricolage Grotesque Project Authors; Hanken Grotesk (c) The Hanken Grotesk Project Authors.
+Both licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

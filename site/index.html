@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://wow-bff.com/">
 <link rel="alternate" hreflang="en" href="https://wow-bff.com/">
 <link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/">
+<meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
+<meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
 </head>
@@ -28,19 +30,26 @@
 </header>
 <main id="main">
 <section class="hero" aria-labelledby="top">
+  <img class="hero-art" src="img/hero.webp" alt="" width="1344" height="752" fetchpriority="high">
   <div class="wrap">
-    <div>
-      <p class="eyebrow">Free addon for WoW Forever</p>
-      <h1 id="top">Run your portal and enchant shop from chat.</h1>
-      <p class="lead">Mage's BFF picks requests out of chat, lines your customers up, and puts the next click in front of you. One whisper per customer, never a wall of spam.</p>
-      <div class="actions">
-        <a class="btn" href="downloads/mages-bff-0.3.0.zip" download>Download 0.3.0</a>
-        <a class="btn-ghost" href="features.html">See every feature</a>
-      </div>
-      <ul class="facts"><li>Free, MIT licence</li><li>English and French</li><li>Client 1.60.1</li></ul>
-      <div class="notice" role="note"><p><strong>Beta.</strong> The addon is new and still being play-tested. If something breaks, <a href="feedback.html">tell us what happened</a>.</p></div>
+    <p class="eyebrow"><b>Beta</b>Free addon for WoW Forever</p>
+    <h1 id="top">Your shop, run from chat.</h1>
+    <p class="lead">Sell portals, food, enchants and crafts on WoW Forever. Mage's BFF picks requests out of chat, lines your customers up, and puts the next click in front of you. One whisper per customer, never a wall of spam.</p>
+    <div class="actions">
+      <a class="btn" href="downloads/mages-bff-0.3.0.zip" download>Download 0.3.0</a>
+      <a class="btn-ghost" href="features.html">See every feature</a>
     </div>
+    <ul class="facts"><li>Free, MIT licence</li><li>English and French</li><li>Client 1.60.1</li></ul>
+  </div>
+</section>
+<div class="wrap">
+<section aria-labelledby="how">
+  <h2 id="how">How a sale goes</h2>
+  <p class="sub">From a line in Trade chat to gold in your bags, in four steps.</p>
+  <div class="ingame">
+    <ol class="steps"><li><h3>Someone asks in chat</h3><p>The addon reads the channels you pick and spots the request. Sale adverts, group searches and guild recruiting are left alone.</p></li><li><h3>They get one whisper</h3><p>It says what you can do and the price, then invites them. Requests in French get a French answer.</p></li><li><h3>Their window shows the next click</h3><p>Each customer has a small chat window with their place in line and what is left to do for them.</p></li><li><h3>Trade, paid, logged</h3><p>The payment lands on the customer's card and in your earnings, with gold per hour.</p></li></ol>
     <figure class="scene">
+      <img src="img/hero.webp" alt="" width="1344" height="752" loading="lazy">
       <div class="stage" aria-hidden="true">
         <div class="g-log">
           <p class="c-trade">[2. Trade] [Nora Vale]: LF port SW and 2 water pls<span class="g-flag hit">request</span></p>
@@ -72,23 +81,20 @@
     </figure>
   </div>
 </section>
-<div class="wrap">
-<section aria-labelledby="how">
-  <h2 id="how">How a sale goes</h2>
-  <p class="sub">The same four steps for a portal, a stack of water or an enchant.</p>
-  <ol class="steps"><li><h3>Someone asks in chat</h3><p>The addon reads the channels you pick and spots the request. Sale adverts, group searches and guild recruiting are left alone.</p></li><li><h3>They get one whisper</h3><p>It says what you can do and the price, then invites them. Requests in French get a French answer.</p></li><li><h3>Their window shows the next click</h3><p>Each customer has a small chat window with their place in line and what is left to do for them.</p></li><li><h3>Trade, paid, logged</h3><p>The payment lands on the customer's card and in your earnings, with gold per hour.</p></li></ol>
-</section>
 
 <section aria-labelledby="sell">
   <h2 id="sell">What you can sell</h2>
   <p class="sub">You do not need to be a mage. Each service has its own switch, so you turn on only what you sell.</p>
-  <ul class="trades"><li class="k-mage"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portals and teleports, with the runes counted</li><li>Food and water, conjured to order</li><li>A portal bar that shows what you can cast now</li><li>A late joiner who misses the portal gets a new one</li></ul></li><li class="k-ench"><h3>Enchanting</h3><p class="addon">BFF_Enchanting</p><ul><li>Orders matched against your own enchanting book</li><li>Materials counted in your bags and theirs</li><li>Your book linked in the advert</li><li>Their materials or yours, each with its own price</li></ul></li><li class="k-prof"><h3>Other professions</h3><p class="addon">BFF_Professions</p><ul><li>One engine for every other profession</li><li>Craft from your recipe book or sell from stock</li><li>Recipes that still give skill are marked</li><li>Cooldown crafts tracked</li></ul></li></ul>
+  <ul class="trades"><li class="k-mage"><img src="img/mage.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portals and teleports, with the runes counted</li><li>Food and water, conjured to order</li><li>A portal bar that shows what you can cast now</li><li>A late joiner who misses the portal gets a new one</li></ul></div></li><li class="k-ench"><img src="img/enchanting.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Enchanting</h3><p class="addon">BFF_Enchanting</p><ul><li>Orders matched against your own enchanting book</li><li>Materials counted in your bags and theirs</li><li>Your book linked in the advert</li><li>Their materials or yours, each with its own price</li></ul></div></li><li class="k-prof"><img src="img/professions.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Other professions</h3><p class="addon">BFF_Professions</p><ul><li>One engine for every other profession</li><li>Craft from your recipe book or sell from stock</li><li>Recipes that still give skill are marked</li><li>Cooldown crafts tracked</li></ul></div></li></ul>
 </section>
 
 <section aria-labelledby="key">
-  <h2 id="key">What it does for you</h2>
-  <ul class="points"><li><h3>Hears requests in chat</h3><p>Portal, water, food, an enchant or a craft, in the channels you choose. A weak match is shown but never triggers an invite or a whisper.</p></li><li><h3>Keeps a queue</h3><p>Every customer has a place and a stage: on the way, waiting for materials, ready, waiting for payment, done. Someone still running to you does not block the line.</p></li><li><h3>Shows the next action</h3><p>One window per customer, with their messages and the next thing to do. One click or one bound key does it: cast, conjure, open the trade.</p></li><li><h3>Speaks without spamming</h3><p>One whisper per visit, then short party chat. Every text the addon sends can be edited or switched off.</p></li><li><h3>Tracks customers and earnings</h3><p>A card per customer with visits, payments, tags and your notes. Every payment listed, with totals and gold per hour.</p></li><li><h3>Knows what you can do</h3><p>It reads your own spells and profession books. Portals you have not learned, missing runes and empty stock stay out of your advert.</p></li></ul>
-  <p class="more"><a href="features.html">See the full feature list</a></p>
+  <div class="band">
+    <img src="img/ledger.webp" alt="" width="1344" height="752" loading="lazy">
+    <div><h2 id="key">Tracks customers and earnings</h2><p>A card per customer with visits, payments, tags and your notes. Every payment listed, with totals and gold per hour.</p></div>
+  </div>
+  <ul class="points"><li><h3>Hears requests in chat</h3><p>Portal, water, food, an enchant or a craft, in the channels you choose. A weak match is shown but never triggers an invite or a whisper.</p></li><li><h3>Keeps a queue</h3><p>Every customer has a place and a stage: on the way, waiting for materials, ready, waiting for payment, done. Someone still running to you does not block the line.</p></li><li><h3>Shows the next action</h3><p>One window per customer, with their messages and the next thing to do. One click or one bound key does it: cast, conjure, open the trade.</p></li><li><h3>Speaks without spamming</h3><p>One whisper per visit, then short party chat. Every text the addon sends can be edited or switched off.</p></li><li><h3>Knows what you can do</h3><p>It reads your own spells and profession books. Portals you have not learned, missing runes and empty stock stay out of your advert.</p></li></ul>
+  <p class="more"><a href="features.html">See the full feature list →</a></p>
 </section>
 
 <!-- ADS-SLOT -->
@@ -106,6 +112,7 @@
       </table>
     </div>
   </div>
+  <div class="notice" role="note"><p><strong>Beta.</strong> The addon is new and still being play-tested. If something breaks, <a href="feedback.html">tell us what happened</a>.</p></div>
 </section>
 </div>
 </main>

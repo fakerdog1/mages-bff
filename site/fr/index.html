@@ -8,6 +8,8 @@
 <link rel="canonical" href="https://wow-bff.com/fr/">
 <link rel="alternate" hreflang="en" href="https://wow-bff.com/">
 <link rel="alternate" hreflang="fr" href="https://wow-bff.com/fr/">
+<meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
+<meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/site.css">
 </head>
@@ -28,19 +30,26 @@
 </header>
 <main id="main">
 <section class="hero" aria-labelledby="top">
+  <img class="hero-art" src="../img/hero.webp" alt="" width="1344" height="752" fetchpriority="high">
   <div class="wrap">
-    <div>
-      <p class="eyebrow">Addon gratuit pour WoW Forever</p>
-      <h1 id="top">Tenez votre boutique de portails et d'enchantements depuis le chat.</h1>
-      <p class="lead">Mage's BFF repère les demandes dans le chat, met vos clients en file et vous présente le prochain clic. Un seul chuchotement par client, jamais un mur de spam.</p>
-      <div class="actions">
-        <a class="btn" href="../downloads/mages-bff-0.3.0.zip" download>Télécharger la 0.3.0</a>
-        <a class="btn-ghost" href="../fr/features.html">Voir toutes les fonctions</a>
-      </div>
-      <ul class="facts"><li>Gratuit, licence MIT</li><li>Français et anglais</li><li>Client 1.60.1</li></ul>
-      <div class="notice" role="note"><p><strong>Bêta.</strong> L'addon est récent et encore en cours de test en jeu. Si quelque chose casse, <a href="../fr/feedback.html">dites-nous ce qui s'est passé</a>.</p></div>
+    <p class="eyebrow"><b>Beta</b>Addon gratuit pour WoW Forever</p>
+    <h1 id="top">Votre boutique, tenue depuis le chat.</h1>
+    <p class="lead">Vendez portails, nourriture, enchantements et objets sur WoW Forever. Mage's BFF repère les demandes dans le chat, met vos clients en file et vous présente le prochain clic. Un seul chuchotement par client, jamais un mur de spam.</p>
+    <div class="actions">
+      <a class="btn" href="../downloads/mages-bff-0.3.0.zip" download>Télécharger la 0.3.0</a>
+      <a class="btn-ghost" href="../fr/features.html">Voir toutes les fonctions</a>
     </div>
+    <ul class="facts"><li>Gratuit, licence MIT</li><li>Français et anglais</li><li>Client 1.60.1</li></ul>
+  </div>
+</section>
+<div class="wrap">
+<section aria-labelledby="how">
+  <h2 id="how">Le déroulé d'une vente</h2>
+  <p class="sub">D'une ligne dans le canal Commerce à l'or dans vos sacs, en quatre étapes.</p>
+  <div class="ingame">
+    <ol class="steps"><li><h3>Quelqu'un demande dans le chat</h3><p>L'addon lit les canaux que vous choisissez et repère la demande. Annonces de vente, recherches de groupe et recrutement de guilde sont laissés de côté.</p></li><li><h3>Il reçoit un seul chuchotement</h3><p>Ce que vous pouvez faire et le prix, puis l'invitation. Une demande en français reçoit une réponse en français.</p></li><li><h3>Sa fenêtre montre le prochain clic</h3><p>Chaque client a une petite fenêtre de discussion, avec sa place dans la file et ce qu'il reste à faire pour lui.</p></li><li><h3>Échange, paiement, noté</h3><p>Le paiement s'ajoute à la fiche du client et à vos gains, avec l'or par heure.</p></li></ol>
     <figure class="scene">
+      <img src="../img/hero.webp" alt="" width="1344" height="752" loading="lazy">
       <div class="stage" aria-hidden="true">
         <div class="g-log">
           <p class="c-trade">[2. Commerce] [Nora Vale] : cherche portail Hurlevent et 2 eaux svp<span class="g-flag hit">demande</span></p>
@@ -72,23 +81,20 @@
     </figure>
   </div>
 </section>
-<div class="wrap">
-<section aria-labelledby="how">
-  <h2 id="how">Le déroulé d'une vente</h2>
-  <p class="sub">Les quatre mêmes étapes pour un portail, une pile d'eau ou un enchantement.</p>
-  <ol class="steps"><li><h3>Quelqu'un demande dans le chat</h3><p>L'addon lit les canaux que vous choisissez et repère la demande. Annonces de vente, recherches de groupe et recrutement de guilde sont laissés de côté.</p></li><li><h3>Il reçoit un seul chuchotement</h3><p>Ce que vous pouvez faire et le prix, puis l'invitation. Une demande en français reçoit une réponse en français.</p></li><li><h3>Sa fenêtre montre le prochain clic</h3><p>Chaque client a une petite fenêtre de discussion, avec sa place dans la file et ce qu'il reste à faire pour lui.</p></li><li><h3>Échange, paiement, noté</h3><p>Le paiement s'ajoute à la fiche du client et à vos gains, avec l'or par heure.</p></li></ol>
-</section>
 
 <section aria-labelledby="sell">
   <h2 id="sell">Ce que vous pouvez vendre</h2>
   <p class="sub">Pas besoin d'être mage. Chaque service a son interrupteur : vous n'activez que ce que vous vendez.</p>
-  <ul class="trades"><li class="k-mage"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portails et téléportations, runes comptées</li><li>Eau et nourriture, invoquées à la demande</li><li>Une barre de portails qui montre ce que vous pouvez lancer</li><li>Un retardataire qui rate le portail en reçoit un nouveau</li></ul></li><li class="k-ench"><h3>Enchantement</h3><p class="addon">BFF_Enchanting</p><ul><li>Commandes comparées à votre propre livre d'enchantement</li><li>Composants comptés dans vos sacs et les siens</li><li>Votre livre en lien dans l'annonce</li><li>Ses composants ou les vôtres, chacun avec son prix</li></ul></li><li class="k-prof"><h3>Autres métiers</h3><p class="addon">BFF_Professions</p><ul><li>Un seul moteur pour tous les autres métiers</li><li>Fabriquez depuis votre livre de recettes ou vendez votre stock</li><li>Les recettes qui donnent encore des points sont signalées</li><li>Fabrications à temps de recharge suivies</li></ul></li></ul>
+  <ul class="trades"><li class="k-mage"><img src="../img/mage.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Mage</h3><p class="addon">BFF_Mage</p><ul><li>Portails et téléportations, runes comptées</li><li>Eau et nourriture, invoquées à la demande</li><li>Une barre de portails qui montre ce que vous pouvez lancer</li><li>Un retardataire qui rate le portail en reçoit un nouveau</li></ul></div></li><li class="k-ench"><img src="../img/enchanting.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Enchantement</h3><p class="addon">BFF_Enchanting</p><ul><li>Commandes comparées à votre propre livre d'enchantement</li><li>Composants comptés dans vos sacs et les siens</li><li>Votre livre en lien dans l'annonce</li><li>Ses composants ou les vôtres, chacun avec son prix</li></ul></div></li><li class="k-prof"><img src="../img/professions.webp" alt="" width="900" height="678" loading="lazy"><div class="t-body"><h3>Autres métiers</h3><p class="addon">BFF_Professions</p><ul><li>Un seul moteur pour tous les autres métiers</li><li>Fabriquez depuis votre livre de recettes ou vendez votre stock</li><li>Les recettes qui donnent encore des points sont signalées</li><li>Fabrications à temps de recharge suivies</li></ul></div></li></ul>
 </section>
 
 <section aria-labelledby="key">
-  <h2 id="key">Ce que l'addon fait pour vous</h2>
-  <ul class="points"><li><h3>Il repère les demandes</h3><p>Portail, eau, nourriture, enchantement ou objet, dans les canaux que vous choisissez. Une demande incertaine est affichée, mais ne déclenche ni invitation ni chuchotement.</p></li><li><h3>Il tient la file d'attente</h3><p>Chaque client a une place et une étape : en route, en attente de ses composants, prêt, en attente de paiement, servi. Un client qui court encore vers vous ne bloque pas les autres.</p></li><li><h3>Il montre la prochaine action</h3><p>Une fenêtre par client, avec ses messages et la prochaine chose à faire. Un clic ou une touche suffit : lancer, invoquer, ouvrir l'échange.</p></li><li><h3>Il parle sans spammer</h3><p>Un seul chuchotement par visite, puis quelques mots dans le chat de groupe. Chaque texte envoyé peut être modifié ou désactivé.</p></li><li><h3>Il suit clients et gains</h3><p>Une fiche par client : visites, paiements, étiquettes et vos notes. Chaque paiement est listé, avec les totaux et l'or par heure.</p></li><li><h3>Il sait ce que vous pouvez faire</h3><p>Il lit vos sorts et vos livres de métier. Portails pas encore appris, runes manquantes et stock vide ne figurent pas dans votre annonce.</p></li></ul>
-  <p class="more"><a href="../fr/features.html">Voir la liste complète des fonctions</a></p>
+  <div class="band">
+    <img src="../img/ledger.webp" alt="" width="1344" height="752" loading="lazy">
+    <div><h2 id="key">Il suit clients et gains</h2><p>Une fiche par client : visites, paiements, étiquettes et vos notes. Chaque paiement est listé, avec les totaux et l'or par heure.</p></div>
+  </div>
+  <ul class="points"><li><h3>Il repère les demandes</h3><p>Portail, eau, nourriture, enchantement ou objet, dans les canaux que vous choisissez. Une demande incertaine est affichée, mais ne déclenche ni invitation ni chuchotement.</p></li><li><h3>Il tient la file d'attente</h3><p>Chaque client a une place et une étape : en route, en attente de ses composants, prêt, en attente de paiement, servi. Un client qui court encore vers vous ne bloque pas les autres.</p></li><li><h3>Il montre la prochaine action</h3><p>Une fenêtre par client, avec ses messages et la prochaine chose à faire. Un clic ou une touche suffit : lancer, invoquer, ouvrir l'échange.</p></li><li><h3>Il parle sans spammer</h3><p>Un seul chuchotement par visite, puis quelques mots dans le chat de groupe. Chaque texte envoyé peut être modifié ou désactivé.</p></li><li><h3>Il sait ce que vous pouvez faire</h3><p>Il lit vos sorts et vos livres de métier. Portails pas encore appris, runes manquantes et stock vide ne figurent pas dans votre annonce.</p></li></ul>
+  <p class="more"><a href="../fr/features.html">Voir la liste complète des fonctions →</a></p>
 </section>
 
 <!-- ADS-SLOT -->
@@ -106,6 +112,7 @@
       </table>
     </div>
   </div>
+  <div class="notice" role="note"><p><strong>Bêta.</strong> L'addon est récent et encore en cours de test en jeu. Si quelque chose casse, <a href="../fr/feedback.html">dites-nous ce qui s'est passé</a>.</p></div>
 </section>
 </div>
 </main>
