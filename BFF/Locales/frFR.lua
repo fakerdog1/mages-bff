@@ -263,6 +263,7 @@ ns.AddStrings("frFR", {
 	["Small"] = "Petit", ["Medium"] = "Moyen", ["Large"] = "Grand",
 	["Example: 140% makes each customer's window, its buttons and its text larger."] = "Exemple : 140 % agrandit la fenêtre de chaque client, ses boutons et son texte.",
 	["Example: Large makes what the customer wrote easier to read without making the window bigger."] = "Exemple : Grand rend le message du client plus lisible sans agrandir la fenêtre.",
+	["Stop selling: %s"] = "Ne plus vendre : %s", ["Start selling: %s"] = "Vendre : %s",
 	["no reagent"] = "pas de composant",
 	["no mats"] = "pas de compos",
 	["trainer"] = "maître",
