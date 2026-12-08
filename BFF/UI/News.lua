@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.3.4", {
+		"Inside a dungeon or raid, group chat that the game keeps unreadable no longer raises an error.",
+	} },
 	{ "0.3.3", {
 		"Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request.",
 	} },
@@ -124,6 +127,7 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Inside a dungeon or raid, group chat that the game keeps unreadable no longer raises an error."] = "Dans un donjon ou un raid, les messages de groupe que le jeu garde illisibles ne provoquent plus d'erreur.",
 	["Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request."] = "L'annonce d'un autre vendeur, comme « portals to IF and SW - tip what you can », n'est plus listée comme une demande.",
 	["A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro."] = "Un nouvel onglet Annonces : composez chaque annonce en quelques choix, gardez-en plusieurs et marquez celles qui sont actives. « Bouton pour mes barres » crée une macro.",
 	["Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices)."] = "Prix selon le lieu : un niveau Bas, Normal ou Haut dans une capitale et hors d'une capitale (Réglages, sous vos prix).",

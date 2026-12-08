@@ -12,9 +12,18 @@ function ns.On(event, fn)
 	end
 	table.insert(handlers[event], fn)
 end
+-- Inside dungeons and raids this client hands chat over as "secret" values: text and names that may be shown but
+-- not read, compared or cut. Nothing can be done with such a line, so it is dropped before anyone looks at it.
+function ns.Secret(v)
+	return issecretvalue ~= nil and issecretvalue(v) == true
+end
 frame:SetScript("OnEvent", function(_, event, ...)
 	local list = handlers[event]
 	if not list then return end
+	if event:sub(1, 9) == "CHAT_MSG_" then
+		local text, sender = ...
+		if ns.Secret(text) or ns.Secret(sender) then return end
+	end
 	for i = 1, #list do
 		local ok, err = pcall(list[i], ...)
 		if not ok and geterrorhandler then geterrorhandler()(err) end
@@ -207,7 +216,7 @@ function ns.Coins(copper)
 end
 
 function ns.ShortName(name)
-	if type(name) ~= "string" or name == "" then return nil end
+	if ns.Secret(name) or type(name) ~= "string" or name == "" then return nil end
 	if Ambiguate then
 		local ok, n = pcall(Ambiguate, name, "none")
 		if ok and type(n) == "string" and n ~= "" then name = n end

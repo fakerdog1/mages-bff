@@ -343,4 +343,23 @@ BFF.modules.mage.buildPage(holder)
 BFF.modules.mage.refreshPage()
 check("tab block built", M.tabExtras, true)
 
+-- Chat inside a dungeon arrives as "secret" values that cannot be compared: such a line is dropped unread.
+do
+	local SECRET = setmetatable({}, { __eq = function() error("attempt to compare a secret string value") end,
+		__index = function() error("attempt to index a secret string value") end })
+	issecretvalue = function(v) return rawequal(v, SECRET) end
+	local heard, errors = 0, 0
+	local was = geterrorhandler
+	geterrorhandler = function() return function() errors = errors + 1 end end
+	BFF.On("CHAT_MSG_PARTY", function() heard = heard + 1 end)
+	fire("CHAT_MSG_PARTY", SECRET, SECRET)
+	fire("CHAT_MSG_PARTY", "sw", SECRET)
+	check("secret chat line is not handed to anyone", heard, 0)
+	check("secret chat line raises no error", errors, 0)
+	check("a secret name is no name", BFF.ShortName(SECRET), nil)
+	fire("CHAT_MSG_PARTY", "hello", "Anna")
+	check("an ordinary line still arrives", heard, 1)
+	issecretvalue, geterrorhandler = nil, was
+end
+
 print("\nALL MAGE BAR CHECKS PASSED (" .. locale .. ")")
