@@ -60,11 +60,51 @@ function Pr.setWords(lang, map)
 	end
 end
 
+-- Price levels by place. db.place = { inCity = "low"|"normal"|"high", outside = ..., low = -20, high = 25 }: in a
+-- major city and outside it the amounts of every price move by the level's percentage. A price that was already
+-- moved (a frozen quote, a customer's discount) carries placed = true and is left alone.
+Pr.LEVELS = { "low", "normal", "high" }
+Pr.LEVEL_DEFAULT = { low = -20, high = 25 }
+function Pr.place()
+	local db = ns.db
+	if not db then return {} end
+	if type(db.place) ~= "table" then db.place = {} end
+	return db.place
+end
+function Pr.percentOf(level)
+	if level ~= "low" and level ~= "high" then return 0 end
+	local v = tonumber(Pr.place()[level])
+	if not v then v = Pr.LEVEL_DEFAULT[level] end
+	return math.max(-90, math.min(500, v))
+end
+-- The level in force where we stand, and its percentage.
+function Pr.level()
+	local pl = Pr.place()
+	local inCity = ns.Place and ns.Place.InCity()
+	local level = inCity and pl.inCity or (inCity == false and pl.outside) or nil
+	if level ~= "low" and level ~= "high" then level = "normal" end
+	return level, Pr.percentOf(level)
+end
+-- An amount moved by the level: whole silver above one silver, never below one copper for a price that had one.
+function Pr.scale(amount)
+	amount = math.max(0, tonumber(amount) or 0)
+	local _, pct = Pr.level()
+	if pct == 0 or amount == 0 then return amount end
+	local v = amount * (100 + pct) / 100
+	if v >= 100 then v = math.floor(v / 100 + 0.5) * 100 else v = math.floor(v + 0.5) end
+	return math.max(1, v)
+end
+function Pr.amount(cfg)
+	local amount = math.max(0, tonumber(cfg and cfg.amount) or 0)
+	if cfg and cfg.placed then return amount end
+	return Pr.scale(amount)
+end
+
 -- What the customer must pay for qty of something priced by cfg = { mode = , amount = }. cost = our material cost
 -- per piece (own_mats only). Tips are never part of it.
 function Pr.required(cfg, qty, cost)
 	qty = math.max(1, tonumber(qty) or 1)
-	local amount = math.max(0, tonumber(cfg and cfg.amount) or 0)
+	local amount = Pr.amount(cfg)
 	local mode = cfg and cfg.mode
 	if mode == "fixed" or mode == "fixed_tip" or mode == "mats_fee" then return amount * qty end
 	if mode == "own_mats" then return (amount + math.max(0, tonumber(cost) or 0)) * qty end
@@ -96,7 +136,7 @@ function Pr.phrase(cfg, lang, qty, cost, service)
 	if mode == "mats_fee" then return w.mats .. " + " .. Pr.money(need, lang) end
 	if mode == "own_mats" then
 		if cost then return w.mine .. ": " .. Pr.money(need, lang) end
-		return w.mine .. ": " .. w.cost .. " + " .. Pr.money(Pr.required({ mode = "fixed", amount = cfg.amount }, qty), lang)
+		return w.mine .. ": " .. w.cost .. " + " .. Pr.money(Pr.required({ mode = "fixed", amount = cfg.amount, placed = cfg.placed }, qty), lang)
 	end
 	return w.tips
 end
@@ -186,9 +226,9 @@ function Pr.forCustomer(cfg, key)
 	if not deal or type(cfg) ~= "table" then return cfg end
 	if deal.kind == "free" then return { mode = "free", service = Pr.serviceOf(cfg) } end
 	local pct = math.min(100, math.max(0, tonumber(deal.pct) or 0))
-	local amount = tonumber(cfg.amount) or 0
+	local amount = Pr.amount(cfg)
 	if deal.kind ~= "percent" or pct <= 0 or amount <= 0 then return cfg end
-	return { mode = cfg.mode, amount = math.floor(amount * (100 - pct) / 100), first = cfg.first, service = Pr.serviceOf(cfg), discount = pct }
+	return { mode = cfg.mode, amount = math.floor(amount * (100 - pct) / 100), first = cfg.first, service = Pr.serviceOf(cfg), discount = pct, placed = true }
 end
 
 -- The quote given to a customer stays what it was, even when the price list changes while they are on their way.
@@ -205,7 +245,7 @@ function Pr.freeze(t, priceOf)
 			q = nil
 			if type(cfg) == "table" then
 				q = { item = l.item,
-					cfg = { mode = cfg.mode, amount = cfg.amount, first = cfg.first, service = Pr.serviceOf(cfg) or l.service } }
+					cfg = { mode = cfg.mode, amount = Pr.amount(cfg), placed = true, first = cfg.first, discount = cfg.discount, service = Pr.serviceOf(cfg) or l.service } }
 			end
 			l.quoted = q
 		end

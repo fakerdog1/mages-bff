@@ -1062,6 +1062,47 @@ function D.SetOpen(on)
 	changed()
 end
 
+-- Where we stand. A major city is one of the six capitals, known by its map number; without the map functions the
+-- game's "resting" flag stands in for it. InCity() is nil when the game does not say.
+local Place = {}
+ns.Place = Place
+Place.CAPITALS = { [1453] = true, [1454] = true, [1455] = true, [1456] = true, [1457] = true, [1458] = true }
+function Place.InCity()
+	if C_Map and C_Map.GetBestMapForUnit then
+		local ok, map = pcall(C_Map.GetBestMapForUnit, "player")
+		if ok and type(map) == "number" and not (issecretvalue and issecretvalue(map)) then
+			return Place.CAPITALS[map] == true
+		end
+	end
+	if IsResting then
+		local ok, r = pcall(IsResting)
+		if ok and not (issecretvalue and issecretvalue(r)) then return r and true or false end
+	end
+	return nil
+end
+-- The shop opens on walking into a city and closes on walking out, each only when its setting is ticked, and only
+-- at the moment of the change: opening or closing by hand in between is respected.
+function Place.Check()
+	local now = Place.InCity()
+	local was = Place.was
+	if now == nil then return end
+	Place.was = now
+	if was ~= nil and was ~= now then
+		local pl = ns.Pricing.place()
+		if now and pl.openIn and not ns.db.open then
+			D.SetOpen(true)
+			ns.Print(ns.L["You are in a city: the shop is open."])
+		elseif not now and pl.closeOut and ns.db.open then
+			D.SetOpen(false)
+			ns.Print(ns.L["You left the city: the shop is closed."])
+		end
+		changed() -- the price level may have moved with the place
+	end
+end
+for _, ev in ipairs({ "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_UPDATE_RESTING" }) do
+	ns.On(ev, function() if ns.db then Place.Check() end end)
+end
+
 ns.Listen("READY", function()
 	ns.db.rules.priorityTags = ns.db.rules.priorityTags or { regular = true }
 	q = ns.Queue.new(ns.db.rules)

@@ -365,6 +365,62 @@ local function buildSell(sec)
 	if #list == 0 then
 		note(sec, L["No service module is active for this character."] .. " " .. L["Enable BFF_Mage or BFF_Enchanting in the AddOns list, or log in with a character that can sell something."], false, nil, 44)
 	end
+	-- prices and the shop by place
+	local Pr = ns.Pricing
+	local function levels()
+		local out = {}
+		for _, lv in ipairs(Pr.LEVELS) do
+			local pct = Pr.percentOf(lv)
+			local name = lv == "low" and L["Low"] or lv == "high" and L["High"] or L["Normal"]
+			out[#out + 1] = { lv, lv == "normal" and name or ("%s (%+d%%)"):format(name, pct) }
+		end
+		return out
+	end
+	local function level(key, text, tipText)
+		return pick(sec, text, tipText, levels, function() local v = Pr.place()[key] return (v == "low" or v == "high") and v or "normal" end,
+			function(v) Pr.place()[key] = v ~= "normal" and v or nil end)
+	end
+	note(sec, nil, false, function()
+		local where = ns.Place and ns.Place.InCity()
+		local lv, pct = Pr.level()
+		local name = lv == "low" and L["Low"] or lv == "high" and L["High"] or L["Normal"]
+		return (where == nil and L["Prices by place"] or where and L["Right now: in a major city"] or L["Right now: outside a major city"])
+			.. (where ~= nil and (": " .. (pct ~= 0 and ("%s (%+d%%)"):format(name, pct) or name)) or "")
+	end)
+	level("inCity", L["My prices in a major city"], L["Example: 'Low (-20%)' in Stormwind, where other sellers stand: 20s becomes 16s. A price already told to a customer does not change."])
+	level("outside", L["My prices outside a major city"], L["Example: 'High (+25%)' at a dungeon door, where you are the only one: 20s becomes 25s. Tips-only and free services stay as they are."])
+	local function percent(key, text, tipText)
+		local r = row(sec, ROW_H, text, tipText, true)
+		local box = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
+		box:SetSize(54, 20)
+		box:SetPoint("RIGHT", -4, 0)
+		box:SetAutoFocus(false)
+		if box.SetMaxLetters then box:SetMaxLetters(5) end
+		local fs = label(r, text, 4)
+		fs:SetPoint("RIGHT", box, "LEFT", -12, 0)
+		local function save(self)
+			local v = tonumber(((self:GetText() or ""):gsub("[%%%s+]", "")))
+			if v then
+				if key == "low" then v = -math.abs(v) else v = math.abs(v) end
+				Pr.place()[key] = math.max(-90, math.min(500, math.floor(v + 0.5)))
+			end
+			self:ClearFocus()
+			changed()
+			UI.Refresh()
+		end
+		box:SetScript("OnEnterPressed", save)
+		box:SetScript("OnEditFocusLost", save)
+		box:SetScript("OnEscapePressed", function(self) self:ClearFocus() UI.Refresh() end)
+		tip(box, text, tipText)
+		sec.refreshers[#sec.refreshers + 1] = function() if not box:HasFocus() then box:SetText(("%+d%%"):format(Pr.percentOf(key))) end end
+		return r
+	end
+	percent("low", L["'Low' changes my prices by"], L["Example: -20% makes 20s into 16s. Amounts above one silver are rounded to whole silver."])
+	percent("high", L["'High' changes my prices by"], L["Example: +25% makes 20s into 25s."])
+	tick(sec, L["Open the shop when I walk into a major city"], L["Example: you hearth to Ironforge and the shop opens by itself. Closing it by hand afterwards is respected."],
+		function() return Pr.place().openIn end, function(v) Pr.place().openIn = v or nil end)
+	tick(sec, L["Close the shop when I leave a major city"], L["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."],
+		function() return Pr.place().closeOut end, function(v) Pr.place().closeOut = v or nil end)
 	-- copy from another character
 	local from
 	local r = row(sec, ROW_H, L["Copy what another character sells and its prices"], L["Example: your second mage starts with the prices of the first. Stock targets and the automation level come too."], true)
@@ -949,6 +1005,18 @@ function UI.Gear(parent, sectionId, tipText)
 end
 
 ns.AddStrings("frFR", {
+	["Low"] = "Bas", ["High"] = "Haut", ["Normal"] = "Normal", ["Prices by place"] = "Prix selon le lieu",
+	["Right now: in a major city"] = "En ce moment : dans une capitale", ["Right now: outside a major city"] = "En ce moment : hors d'une capitale",
+	["My prices in a major city"] = "Mes prix dans une capitale", ["My prices outside a major city"] = "Mes prix hors d'une capitale",
+	["Example: 'Low (-20%)' in Stormwind, where other sellers stand: 20s becomes 16s. A price already told to a customer does not change."] = "Exemple : « Bas (-20%) » à Hurlevent, où d'autres vendeurs attendent : 20pa devient 16pa. Un prix déjà annoncé à un client ne change pas.",
+	["Example: 'High (+25%)' at a dungeon door, where you are the only one: 20s becomes 25s. Tips-only and free services stay as they are."] = "Exemple : « Haut (+25%) » à l'entrée d'un donjon, où vous êtes seul : 20pa devient 25pa. Les services gratuits ou au pourboire restent tels quels.",
+	["'Low' changes my prices by"] = "« Bas » change mes prix de", ["'High' changes my prices by"] = "« Haut » change mes prix de",
+	["Example: -20% makes 20s into 16s. Amounts above one silver are rounded to whole silver."] = "Exemple : -20% fait passer 20pa à 16pa. Au-dessus d'une pièce d'argent, les montants sont arrondis à l'argent entier.",
+	["Example: +25% makes 20s into 25s."] = "Exemple : +25% fait passer 20pa à 25pa.",
+	["Open the shop when I walk into a major city"] = "Ouvrir la boutique quand j'entre dans une capitale",
+	["Close the shop when I leave a major city"] = "Fermer la boutique quand je quitte une capitale",
+	["Example: you hearth to Ironforge and the shop opens by itself. Closing it by hand afterwards is respected."] = "Exemple : vous revenez à Forgefer avec votre pierre de foyer et la boutique s'ouvre seule. Si vous la fermez ensuite à la main, c'est respecté.",
+	["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."] = "Exemple : vous prenez un portail pour aller faire des quêtes et on ne vous propose plus de clients. Si vous la rouvrez ensuite à la main, c'est respecté.",
 	["General"] = "Général", ["What I sell"] = "Ce que je vends", ["Listening"] = "Écoute", ["Advert"] = "Annonce",
 	["Automation"] = "Automatisation", ["Queue"] = "File d'attente", ["Look"] = "Apparence", ["Data"] = "Données",
 	["Stations"] = "Postes", ["Language"] = "Langue", ["Search"] = "Recherche",

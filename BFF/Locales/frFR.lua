@@ -269,6 +269,8 @@ ns.AddStrings("frFR", {
 	["Click to do this one now."] = "Cliquez pour faire celui-ci maintenant.",
 	["Nothing to click here right now: it is done, or the customer is not ready for it."] = "Rien à cliquer ici pour l'instant : c'est fait, ou le client n'est pas prêt.",
 	["Larger chat windows"] = "Fenêtres de discussion plus grandes", ["Smaller chat windows"] = "Fenêtres de discussion plus petites",
+	["You are in a city: the shop is open."] = "Vous êtes dans une capitale : la boutique est ouverte.",
+	["You left the city: the shop is closed."] = "Vous avez quitté la capitale : la boutique est fermée.",
 	["no reagent"] = "pas de composant",
 	["no mats"] = "pas de compos",
 	["trainer"] = "maître",

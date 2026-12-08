@@ -590,7 +590,9 @@ local function priceOf(line)
 		local p = price()
 		local cost = p.mode ~= "free" and E.Cost and E.Cost(recipeOf(key))
 		if cost then
-			return { mode = "fixed", amount = cost + (p.mode == "own_mats" and tonumber(p.amount) or tonumber(E.opt("ownFee")) or 0) }
+			local fee = (p.mode == "own_mats" and tonumber(p.amount) or tonumber(E.opt("ownFee")) or 0)
+			local Pr = BFF.Pricing
+			return { mode = "fixed", amount = cost + (Pr and Pr.scale and Pr.scale(fee) or fee), placed = true } -- the place moves the fee, never the materials
 		end
 	end
 	return nil

@@ -762,4 +762,39 @@ BFF.Data.DeleteLedger()
 check("ledger emptied", #db.ledger, 0)
 BFF.Data.DeleteCustomers()
 check("customers emptied", next(db.customers), nil)
+-- Prices and the shop by place: a level in a major city and one outside it, and the shop that follows the city.
+do
+	local Pr, Place = BFF.Pricing, BFF.Place
+	local map = 1453 -- Stormwind
+	C_Map = C_Map or {}
+	local wasMap, wasOpen, wasPlace = C_Map.GetBestMapForUnit, BFF.db.open, BFF.db.place
+	C_Map.GetBestMapForUnit = function() return map end
+	BFF.db.place = { inCity = "low", outside = "high" }
+	check("in a city the low level applies", Pr.required({ mode = "fixed", amount = 2000 }), 1600)
+	check("the wording follows", Pr.phrase({ mode = "fixed", amount = 2000 }, "en"), "16s")
+	map = 1429 -- Elwynn Forest
+	check("outside the high level applies", Pr.required({ mode = "fixed", amount = 2000 }), 2500)
+	check("tips stay tips", Pr.required({ mode = "tips" }), 0)
+	check("a price already told is not moved again", Pr.required({ mode = "fixed", amount = 2000, placed = true }), 2000)
+	BFF.db.place.high = 50
+	check("the percentage is the seller's", Pr.required({ mode = "fixed_tip", amount = 2000 }, 2), 6000)
+	BFF.db.place = { openIn = true, closeOut = true }
+	check("no level set: the price as typed", Pr.required({ mode = "fixed", amount = 2000 }), 2000)
+	Place.was = nil
+	map = 1453 Place.Check()
+	BFF.Desk.SetOpen(false)
+	Place.Check()
+	check("closing by hand in a city is respected", BFF.db.open, false)
+	map = 1429 Place.Check()
+	map = 1455 Place.Check()
+	check("walking into a city opens the shop", BFF.db.open, true)
+	map = 1429 Place.Check()
+	check("leaving the city closes it", BFF.db.open, false)
+	BFF.db.place = {}
+	map = 1453 Place.Check()
+	check("unticked: the shop is left alone", BFF.db.open, false)
+	C_Map.GetBestMapForUnit, BFF.db.place, Place.was = wasMap, wasPlace, nil
+	BFF.Desk.SetOpen(wasOpen)
+end
+
 print("\nsmoke ok (" .. locale .. ")")

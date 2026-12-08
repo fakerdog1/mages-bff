@@ -588,7 +588,7 @@ local nPrices = 0
 for _ in pairs(BFFEnchantCharDB.matPrice) do nPrices = nPrices + 1 end
 eq("cost: typed prices are bounded, the book's own kept", { nPrices <= 80, BFFEnchantCharDB.matPrice[14344], BFFEnchantCharDB.matPrice[12811] },
 	{ true, 5000, 100000 })
-eq("price: our materials at cost", mod.priceOf(mod.Line(CRUS, "seller")), { mode = "fixed", amount = 220000 })
+eq("price: our materials at cost", mod.priceOf(mod.Line(CRUS, "seller")), { mode = "fixed", amount = 220000, placed = true })
 BFFEnchantCharDB.opt.ownFee = 5000
 eq("price: our materials at cost plus fee", mod.priceOf(mod.Line(CRUS, "seller")).amount, 225000)
 eq("price: their materials unchanged", mod.priceOf(mod.Line(CRUS, "customer")), nil)
