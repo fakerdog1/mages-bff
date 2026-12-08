@@ -550,7 +550,7 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.3.3"
+tocVersion = "0.3.4"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
