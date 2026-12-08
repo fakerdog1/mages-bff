@@ -279,3 +279,8 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
   .site-nav ul { gap: 0; }
   .site-nav a { padding-inline: 0.5rem; font-size: 0.88rem; }
 }
+
+/* "Also on CurseForge and Wago", under the download buttons */
+.also { margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--muted); }
+.also a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.also a:hover { color: var(--amber); }
