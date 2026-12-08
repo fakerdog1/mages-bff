@@ -790,7 +790,7 @@ function D.OpenAnyway(item)
 end
 -- What collecting for one shared cast looks like right now: the trades still to open, who we are waiting for.
 local function collectState(action, n)
-	if ns.db.collectFirst == false or not action.item then return nil end
+	if ns.db.collectFirst ~= true or not action.item then return nil end
 	if (skipCollect[action.item] or 0) > n then return nil end
 	local sharers = D.Sharers(action.service, action.item)
 	if #sharers < 2 then return nil end

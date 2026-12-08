@@ -497,11 +497,11 @@ entry("mage-bar", "La barre de portails",
 entry("mage-shared", "Les portails partagés",
       "Sert plusieurs clients pour la même ville avec un seul portail et une seule rune.",
       ("when", "Deux clients ou plus de votre groupe attendent le même portail."),
-      ("does", "<p>Liste le sort une seule fois. Si le portail a un prix fixe, la barre à une touche ouvre d'abord un échange avec chacun d'eux à tour de rôle (« Encaisser 20pa de Anna », avec un compteur comme « 1 sur 3 ont payé ») et ne propose le portail que lorsque tous ont payé. " + ui("Ouvrir quand même") + " cesse d'attendre et propose le portail tout de suite ; celui qui n'a pas payé est marqué comme devant le prix.</p>"
+      ("does", "<p>Liste le sort une seule fois et propose le portail tout de suite ; chaque client paie ensuite, comme pour un portail destiné à une seule personne.</p><p>Si le réglage ci-dessous est coché et que le prix est fixe, la barre à une touche ouvre d'abord un échange avec chacun d'eux à tour de rôle (« Encaisser 20pa de Anna », avec un compteur comme « 1 sur 3 ont payé ») et ne propose le portail que lorsque tous ont payé. " + ui("Ouvrir quand même") + " cesse d'attendre et propose le portail tout de suite ; celui qui n'a pas payé est marqué comme devant le prix.</p>"
                "<p>Un client qui rejoint le groupe alors que le portail est encore ouvert est couvert par lui et n'a pas besoin d'un second sort. Voir <a href=\"#desk-missed\">un portail que le client a raté</a>.</p>"),
       ("ex", chat("<span class=\"c-me\">[Groupe] Vous : <code>20pa chacun avant le portail Hurlevent svp, je vous échange un par un</code></span>")),
       ("where", "Réglages &gt; Automatisation &gt; " + ui("Encaisser tout le monde avant un portail partagé") + " (sous Plus d'options). La ligne de groupe est " + ui("Avant un portail partagé par plusieurs") + " dans la fenêtre Textes. Le paiement avant ou après se règle par service avec " + ui("payer d'abord") + "."),
-      ("default", "Encaisser d'abord : activé."))
+      ("default", "Encaisser d'abord : désactivé. Les clients sont souvent dispersés dans la ville, et attendre chacun d'eux retarde le portail."))
 
 entry("mage-clock", "Le minuteur de portail",
       "Un petit minuteur pour le portail que vous venez d'ouvrir.",
