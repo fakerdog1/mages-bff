@@ -87,6 +87,13 @@ function P.withoutLevel(t)
 	return t
 end
 
+-- Does the line name an amount of money ("can i do 30s", "15s ok?", "2g")? With a price already told, that is a
+-- counter-offer, and only the seller can answer it.
+function P.namesAmount(raw, t)
+	t = t or T.normalize(raw)
+	return (t:match(" %d+ ?[gsc] ") or t:match(" %d+ ?gold ") or t:match(" %d+ ?silver ") or t:match(" %d+ ?copper ")
+		or t:match(" %d+ ?po ") or t:match(" %d+ ?pa ") or t:match(" %d+ ?pc ")) ~= nil
+end
 -- A question about the price and nothing else: "50s?", "how much?", "c'est combien", "gratuit ?".
 function P.askingPrice(raw, t)
 	t = t or T.normalize(raw)

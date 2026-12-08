@@ -68,6 +68,8 @@ function Rp.Answer(sender, req, t)
 	if ns.Customers and ns.Customers.Blocked and ns.Customers.Blocked(id) then return false end
 	t = t or (ns.queue and ns.queue:find(id))
 	if t and t.whispered then return false end
+	-- someone with an order is never sent the general offer: we know what they want and they know the price
+	if t and req.question == "sell" and ns.Desk.Open and #ns.Desk.Open(t) > 0 then return false end
 	if not free(id) then return false end
 	local lang = req.lang == "fr" and "fr" or "en"
 	local key, text = Rp.Build(req, sender, lang, t)

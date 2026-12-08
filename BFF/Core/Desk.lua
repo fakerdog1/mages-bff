@@ -578,7 +578,23 @@ function D.Handle(sender, req, source, direct, text)
 
 	if #req.lines == 0 then
 		D.answered = D.answered or {}
-		if req.priceQuestion and D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
+		local mine = t and #D.Open(t) > 0 -- we already know what they want
+		if req.priceQuestion and mine then
+			-- Someone with an order never gets the general offer again. A named amount ("can i do 30s") is a
+			-- counter-offer: nothing is sent, the seller is told. A bare "how much?" gets the price of their own order.
+			if ns.Parser.namesAmount(text or "") then
+				if now() - (t.haggleAt or -1000) > 20 then
+					t.haggleAt, t.haggle = now(), text
+					ns.Print(ns.L["%s asks about the price: \"%s\". Nothing was answered: that one is yours."]:format(t.short or ns.FirstName(sender), tostring(text or "")))
+					if ns.db.sound and PlaySound then pcall(PlaySound, 8959) end
+				end
+				changed()
+			elseif D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
+				D.answered[key] = now()
+				ns.Whisper(sender, ns.Fill(ns.Msg("inviteParty", t.lang or lang), { name = t.short or ns.FirstName(sender),
+					service = D.Describe(D.Open(t), t.lang or lang), price = D.Quote(t, t.lang or lang) }))
+			end
+		elseif req.priceQuestion and D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
 			D.answered[key] = now()
 			ns.Whisper(sender, ns.Fill(ns.Msg("priceAnswer", lang), { name = ns.FirstName(sender), offer = D.Offer(lang) }))
 		elseif req.invite then

@@ -271,6 +271,7 @@ ns.AddStrings("frFR", {
 	["Larger chat windows"] = "Fenêtres de discussion plus grandes", ["Smaller chat windows"] = "Fenêtres de discussion plus petites",
 	["You are in a city: the shop is open."] = "Vous êtes dans une capitale : la boutique est ouverte.",
 	["You left the city: the shop is closed."] = "Vous avez quitté la capitale : la boutique est fermée.",
+	["%s asks about the price: \"%s\". Nothing was answered: that one is yours."] = "%s pose une question sur le prix : « %s ». Rien n'a été répondu : à vous de le faire.",
 	["no reagent"] = "pas de composant",
 	["no mats"] = "pas de compos",
 	["trainer"] = "maître",
