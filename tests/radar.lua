@@ -475,5 +475,19 @@ do
 	eq("a stranger still gets the general offer", sent[#sent] and sent[#sent].text:find("whisper me", 1, true) ~= nil, true)
 end
 
+-- Another mage's advert is not a request.
+do
+	advance(200)
+	for i, line in ipairs({ "portals to if and sw from danrassus - tip what you can", "Portals to IF and SW from Darnassus - tip what you can",
+		"ports to SW / IF, tip appreciated", "mage services: portals for tip", "free portals to sw from if" }) do
+		trade(line, "Rival" .. i)
+		eq("a seller's advert is not listed: " .. line, ticket("Rival" .. i), nil)
+	end
+	trade("LF portal to SW, will tip", "Buyer")
+	eq("a buyer who promises a tip still is", ticket("Buyer") ~= nil, true)
+	trade("port to if pls, tipping 50s", "Buyertwo")
+	eq("and one who names the tip", ticket("Buyertwo") ~= nil, true)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

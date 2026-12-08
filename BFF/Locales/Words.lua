@@ -12,6 +12,12 @@ P.AddWords("ask", { "cherche", "recherche", "ch", "rech", "besoin", "qqn", "qqun
 -- A sale advert or a group search: the line is not a request for us.
 P.AddWords("reject", { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank",
 	"healer", "healers", "heals", "dps", "guild", "recruit", "recruiting", "whisper", "tips" })
+-- how sellers talk about tips and about what they have: "portals to IF and SW from Darnassus - tip what you can"
+P.AddWords("reject", { "tip what you", "tip what u", "tip what ya", "for tip", "tip only", "tip appreciated", "tip welcome",
+	"tip if you", "your tip", "donation", "donations", "portals to", "portals from", "portals for", "ports to", "ports from",
+	"porting", "free port", "free ports", "free portal", "free portals", "portal service", "mage services", "mage service" })
+P.AddWords("reject", { "portails vers", "portails pour", "portails depuis", "tp vers", "service de portail", "service mage",
+	"portail gratuit", "portails gratuits", "don libre" })
 P.AddWords("reject", { "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde", "soigneur", "heal",
 	"pourboire", "pourboires", "mp moi", "chuchotez" })
 
