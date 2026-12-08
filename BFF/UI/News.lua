@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.3.3", {
+		"Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request.",
+	} },
 	{ "0.3.2", {
 		"A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro.",
 		"Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices).",
@@ -46,7 +49,7 @@ function N.Seen() ns.db.seenVersion = N.Version() end
 local frame
 local function build()
 	local f = CreateFrame("Frame", "BFFNews", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-	f:SetSize(520, 330)
+	f:SetSize(640, 460)
 	f:SetPoint("CENTER", 0, 60)
 	f:SetFrameStrata("DIALOG")
 	f:EnableMouse(true)
@@ -56,9 +59,18 @@ local function build()
 	end
 	f.bffTitle = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	f.bffTitle:SetPoint("TOP", 0, -18)
-	f.text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	f.text:SetPoint("TOPLEFT", 24, -50)
-	f.text:SetPoint("RIGHT", -24, 0)
+	-- the list scrolls (wheel or bar) when it is longer than the window
+	local scroll = CreateFrame("ScrollFrame", "BFFNewsScroll", f, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 20, -48)
+	scroll:SetPoint("BOTTOMRIGHT", -40, 48)
+	local body = CreateFrame("Frame", nil, scroll)
+	body:SetSize(576, 10)
+	if scroll.SetScrollChild then scroll:SetScrollChild(body) end
+	f.scroll, f.body = scroll, body
+	f.text = body:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.text:SetPoint("TOPLEFT", 4, -2)
+	f.text:SetWidth(568)
+	if f.text.SetWordWrap then f.text:SetWordWrap(true) end
 	f.text:SetJustifyH("LEFT")
 	f.text:SetJustifyV("TOP")
 	f.text:SetSpacing(4)
@@ -86,10 +98,14 @@ function N.Open()
 	for _, v in ipairs(N.CHANGES) do
 		lines[#lines + 1] = "|cffffd100" .. v[1] .. "|r"
 		for _, c in ipairs(v[2]) do lines[#lines + 1] = "  -  " .. L[c] end
-		if #lines > 14 then break end
+		lines[#lines + 1] = ""
 	end
 	frame.bffTitle:SetText(L["BFF %s: what's new"]:format(N.Version()))
 	frame.text:SetText(table.concat(lines, "\n"))
+	local h = frame.text.GetStringHeight and frame.text:GetStringHeight() or 0
+	if not h or h < 20 then h = #lines * 18 end
+	frame.body:SetHeight(h + 8)
+	if frame.scroll.SetVerticalScroll then frame.scroll:SetVerticalScroll(0) end
 	frame.never:SetChecked(ns.db.newsOff and true or false)
 	frame:Show()
 	N.Seen()
@@ -108,6 +124,7 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request."] = "L'annonce d'un autre vendeur, comme « portals to IF and SW - tip what you can », n'est plus listée comme une demande.",
 	["A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro."] = "Un nouvel onglet Annonces : composez chaque annonce en quelques choix, gardez-en plusieurs et marquez celles qui sont actives. « Bouton pour mes barres » crée une macro.",
 	["Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices)."] = "Prix selon le lieu : un niveau Bas, Normal ou Haut dans une capitale et hors d'une capitale (Réglages, sous vos prix).",
 	["The shop can open when you walk into a major city and close when you leave. Both are off until ticked."] = "La boutique peut s'ouvrir quand vous entrez dans une capitale et se fermer quand vous la quittez. Les deux sont désactivés tant qu'ils ne sont pas cochés.",
