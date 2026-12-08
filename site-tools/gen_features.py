@@ -813,8 +813,8 @@ CONCEPTS = [
     ("c-module", "Module", "The suite is four addons. <span class=\"tag t-core\">BFF</span> is the core: desk, queue, chats, customers, earnings, adverts, settings. <span class=\"tag t-mage\">BFF_Mage</span>, <span class=\"tag t-ench\">BFF_Enchanting</span> and <span class=\"tag t-prof\">BFF_Professions</span> each add the services of one trade. A module is only active for a character that can use it."),
 ]
 
-HEAD = open("/tmp/claude-1000/s/126655096776/scratchpad/features_head.html").read()
-FOOT = open("/tmp/claude-1000/s/126655096776/scratchpad/features_foot.html").read()
+HEAD = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features_head.html"), encoding="utf-8").read()
+FOOT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features_foot.html"), encoding="utf-8").read()
 
 o = [HEAD]
 o.append('''<main id="main">
