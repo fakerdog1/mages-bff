@@ -141,6 +141,10 @@ local function addLead(text, sender, source, direct)
 	local q = ns.Desk.Queue and ns.queue
 	local had = q and key and q:find(key) or nil
 	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead")
+	-- a customer with an order who names an amount ("can i do 30s", with or without a question mark) is bargaining
+	if not req and direct and had and ns.Parser.namesAmount(text) then
+		req = { lines = {}, priceQuestion = true, lang = had.lang }
+	end
 	if not req then return end
 	if req.cancel then
 		-- served elsewhere: the lead goes, nothing is said. (An order we already took is left alone.)

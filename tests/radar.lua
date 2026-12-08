@@ -452,5 +452,28 @@ do
 	IsInInstance = nil
 end
 
+-- Someone who was told the price of their order is never sent the general offer again.
+do
+	BFFDB.listen.whisper = true
+	advance(200)
+	whisper("port to sw pls", "Haggler")
+	local t = ticket("Haggler")
+	eq("the haggler has an order", t ~= nil and #BFF.Desk.Open(t) > 0, true)
+	local n = #sent
+	whisper("can i do 30s", "Haggler")
+	eq("a counter-offer is not answered by the addon", #sent, n)
+	eq("the seller is told about it", ticket("Haggler").haggle, "can i do 30s")
+	advance(200)
+	n = #sent
+	whisper("how much?", "Haggler")
+	local last = sent[#sent]
+	eq("a bare price question is answered", #sent, n + 1)
+	eq("with the price of their own order, not the general offer", last and last.text:find("whisper me", 1, true) == nil and last.text:find("Stormwind", 1, true) ~= nil, true)
+	advance(200)
+	n = #sent
+	whisper("how much?", "Stranger")
+	eq("a stranger still gets the general offer", sent[#sent] and sent[#sent].text:find("whisper me", 1, true) ~= nil, true)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)
