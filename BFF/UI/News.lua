@@ -7,6 +7,15 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.3.2", {
+		"A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro.",
+		"Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices).",
+		"The shop can open when you walk into a major city and close when you leave. Both are off until ticked.",
+		"A shop OPEN/CLOSED button stays on screen. Chat windows stack down the right side.",
+		"A shared portal is opened straight away and paid afterwards. Collecting first is a tick in Settings > Automation.",
+		"A customer who already has an order is not sent the general offer again; a counter-offer such as 'can i do 30s' is left for you to answer.",
+		"Inside a dungeon or raid, group chat no longer creates requests.",
+	} },
 	{ "0.3.0", {
 		"Each character has its own setup: what it sells, its prices and how much the addon does alone. Customers and earnings stay shared.",
 		"Settings are sorted in short sections, with a search box. A gear on a tab opens its section.",
@@ -99,6 +108,13 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro."] = "Un nouvel onglet Annonces : composez chaque annonce en quelques choix, gardez-en plusieurs et marquez celles qui sont actives. « Bouton pour mes barres » crée une macro.",
+	["Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices)."] = "Prix selon le lieu : un niveau Bas, Normal ou Haut dans une capitale et hors d'une capitale (Réglages, sous vos prix).",
+	["The shop can open when you walk into a major city and close when you leave. Both are off until ticked."] = "La boutique peut s'ouvrir quand vous entrez dans une capitale et se fermer quand vous la quittez. Les deux sont désactivés tant qu'ils ne sont pas cochés.",
+	["A shop OPEN/CLOSED button stays on screen. Chat windows stack down the right side."] = "Un bouton boutique OUVERTE/FERMÉE reste à l'écran. Les fenêtres de discussion s'empilent sur le côté droit.",
+	["A shared portal is opened straight away and paid afterwards. Collecting first is a tick in Settings > Automation."] = "Un portail partagé est ouvert tout de suite et payé ensuite. Encaisser d'abord est une case dans Réglages > Automatisation.",
+	["A customer who already has an order is not sent the general offer again; a counter-offer such as 'can i do 30s' is left for you to answer."] = "Un client qui a déjà une commande ne reçoit plus l'offre générale ; une contre-proposition comme « can i do 30s » vous est laissée.",
+	["Inside a dungeon or raid, group chat no longer creates requests."] = "Dans un donjon ou un raid, le chat de groupe ne crée plus de demandes.",
 	["Do not show this again after updates"] = "Ne plus afficher après les mises à jour",
 	["Got it"] = "Compris",
 	["BFF %s: what's new"] = "BFF %s : les nouveautés",
