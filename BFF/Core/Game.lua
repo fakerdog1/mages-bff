@@ -37,7 +37,7 @@ ns.DEFAULTS = {
 	prices = {},        -- service id -> { mode = , amount = copper, first = pay before service }
 	sell = {},          -- service id -> false when switched off
 	rules = {},         -- queue rules: quickFirst, priorityTags, maxWait
-	msg = { en = {}, fr = {} }, msgOff = {}, msgOn = {}, collectFirst = true, kickDelay = 45, noShow = 300, -- the player's own message texts
+	msg = { en = {}, fr = {} }, msgOff = {}, msgOn = {}, collectFirst = false, kickDelay = 45, noShow = 300, -- the player's own message texts
 	ad = { channel = "trade" },
 	ignore = {},
 	customers = {},
@@ -177,6 +177,10 @@ ns.On("ADDON_LOADED", function(name)
 	if name ~= ADDON then return end
 	BFFDB = type(BFFDB) == "table" and BFFDB or {}
 	BFFCharDB = type(BFFCharDB) == "table" and BFFCharDB or {}
+	-- 0.3.2: collecting from everyone before a shared portal is now off unless ticked (customers are scattered
+	-- across the city, and waiting for all of them holds the portal up). A setup saved before that is switched once.
+	if BFFDB.collectFirst ~= nil and not BFFDB.collectV2 then BFFDB.collectFirst = false end
+	BFFDB.collectV2 = true
 	fill(BFFDB, ns.DEFAULTS)
 	ns.db, ns.char = BFFDB, BFFCharDB
 	ns.ApplyLanguage()

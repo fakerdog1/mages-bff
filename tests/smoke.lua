@@ -236,6 +236,8 @@ check("trade offered", BFF.Desk.NextAction().kind, "trade")
 leave("Gus")
 check("owes on the card", db.customers.gus.owes, 2000)
 
+check("collecting before a shared portal is off unless ticked", BFFDB.collectFirst, false)
+BFFDB.collectFirst = true -- ticked for the next two scenes
 step("Hana, Ivo, Olga: one portal for three, gold collected first")
 advance(70) -- the portal opened for Gus has closed
 trade("LF portal to SW", "Hana")

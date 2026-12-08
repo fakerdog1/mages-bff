@@ -515,12 +515,12 @@ local function buildAuto(sec)
 		delays, function() return tonumber(ns.db.kickDelay) or 45 end, function(v) ns.db.kickDelay = v end, false, 110)
 	sec.refreshers[#sec.refreshers + 1] = function() kick.drop:SetEnabled(ns.db.autoKick and true or false) end
 	tick(sec, L["Collect the price from everyone before a shared portal"], L["When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid."],
-		function() return ns.db.collectFirst ~= false end, function(on) ns.db.collectFirst = on end, true)
+		function() return ns.db.collectFirst == true end, function(on) ns.db.collectFirst = on end, true)
 	tick(sec, L["Turn my party into a raid when it is full"], L["Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited."],
 		function() return ns.db.autoRaid end, function(on) ns.db.autoRaid = on end, true)
 	finish(sec, function()
 		local db = ns.db
-		db.auto, db.autoKick, db.kickDelay, db.collectFirst, db.autoRaid, db.msgOff.invite = 2, true, 45, true, false, nil
+		db.auto, db.autoKick, db.kickDelay, db.collectFirst, db.autoRaid, db.msgOff.invite = 2, true, 45, false, false, nil
 	end)
 end
 

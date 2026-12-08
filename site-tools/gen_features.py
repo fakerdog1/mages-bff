@@ -495,11 +495,11 @@ entry("mage-bar", "The portal bar",
 entry("mage-shared", "Shared portals",
       "Serves several customers for the same city with one portal and one rune.",
       ("when", "Two or more customers in your group wait for the same portal."),
-      ("does", "<p>Lists the cast once. If the portal has a fixed price, the one-key bar first opens a trade with each of them in turn (\"Collect 20s from Anna\", with a count such as \"1 of 3 paid\") and only offers the portal when all have paid. " + ui("Open anyway") + " stops waiting and offers the portal now; whoever has not paid is marked as owing.</p>"
+      ("does", "<p>Lists the cast once and offers the portal straight away; each customer pays afterwards, as with a portal for one.</p><p>With the setting below ticked and a fixed price, the one-key bar first opens a trade with each of them in turn (\"Collect 20s from Anna\", with a count such as \"1 of 3 paid\") and only offers the portal when all have paid. " + ui("Open anyway") + " stops waiting and offers the portal now; whoever has not paid is marked as owing.</p>"
                "<p>A customer who joins while the portal is still open is covered by it and needs no second cast. See <a href=\"#desk-missed\">a portal the customer missed</a>.</p>"),
       ("ex", chat("<span class=\"c-me\">[Party] You: <code>20s each before the Stormwind portal please, I'll trade you one by one</code></span>")),
       ("where", "Settings &gt; Automation &gt; " + ui("Collect the price from everyone before a shared portal") + " (under More options). The party line is " + ui("Before a portal several people share") + " in the Texts window. Pay first or after is set per service with " + ui("pay first") + "."),
-      ("default", "Collect first: on."))
+      ("default", "Collect first: off. Customers are often scattered across the city, and waiting for every one of them holds the portal up."))
 
 entry("mage-clock", "The portal clock",
       "A small timer for the portal you just opened.",
