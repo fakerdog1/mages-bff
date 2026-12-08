@@ -163,6 +163,14 @@ local function addLead(text, sender, source, direct)
 end
 R.AddLead = addLead
 
+-- Are we inside a dungeon, raid, battleground or arena?
+function R.InInstance()
+	if not IsInInstance then return false end
+	local ok, inside, kind = pcall(IsInInstance)
+	if not ok or (issecretvalue and (issecretvalue(inside) or issecretvalue(kind))) then return false end
+	return inside and kind ~= "none" and kind ~= nil and true or false
+end
+
 local function channelKind(name)
 	name = tostring(name or ""):lower()
 	if name:find("trade", 1, true) or name:find("commerce", 1, true) then return "trade" end
@@ -178,10 +186,22 @@ ns.Listen("READY", function()
 		local kind = channelKind(name)
 		if listen[kind] then addLead(text, sender, tostring(name), false) end
 	end)
-	ns.On("CHAT_MSG_SAY", function(text, sender) if listen.say then addLead(text, sender, L["Say"], false) end end)
-	ns.On("CHAT_MSG_YELL", function(text, sender) if listen.say then addLead(text, sender, L["Yell"], false) end end)
+	-- Inside a dungeon, raid or battleground the group is not a queue of customers: "sw" there is a boss or a plan.
+	-- What is said nearby or in the group makes no new request; only someone already on the Desk is still heard.
+	local function known(sender)
+		local key = ns.KeyOf(sender)
+		return ns.queue ~= nil and key ~= nil and ns.queue:find(key) ~= nil
+	end
+	local function near(text, sender, source)
+		if listen.say and not (R.InInstance() and not known(sender)) then addLead(text, sender, source, false) end
+	end
+	ns.On("CHAT_MSG_SAY", function(text, sender) near(text, sender, L["Say"]) end)
+	ns.On("CHAT_MSG_YELL", function(text, sender) near(text, sender, L["Yell"]) end)
 	ns.On("CHAT_MSG_WHISPER", function(text, sender) if listen.whisper then addLead(text, sender, L["Whisper"], true) end end)
-	local function group(text, sender) if listen.group then addLead(text, sender, L["Group"], true) end end
+	local function group(text, sender)
+		if listen.group and not (R.InInstance() and not known(sender)) then addLead(text, sender, L["Group"], true) end
+	end
+	R.Group = group
 	ns.On("CHAT_MSG_PARTY", group)
 	ns.On("CHAT_MSG_PARTY_LEADER", group)
 	ns.On("CHAT_MSG_RAID", group)

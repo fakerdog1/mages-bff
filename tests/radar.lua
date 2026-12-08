@@ -435,5 +435,22 @@ BFFDB.ui.chatWindows = "tabs"
 BFF.ChatWindows.Open("Lou-Market")
 eq("chat window has quick buttons", #BFFChat.quick, 6)
 
+-- Inside a dungeon the group's chat makes no new request; someone already on the Desk is still heard.
+do
+	BFFDB.listen.group = true
+	local inside = true
+	IsInInstance = function() return inside, inside and "party" or "none" end
+	fire("CHAT_MSG_PARTY", "sw", "Dungeonmate-Market") advance(2)
+	eq("party chat in a dungeon is not a request", ticket("Dungeonmate"), nil)
+	inside = false
+	fire("CHAT_MSG_PARTY", "port sw pls", "Dungeonmate-Market") advance(2)
+	eq("outside it is", ticket("Dungeonmate") ~= nil, true)
+	inside = true
+	local before = #ticket("Dungeonmate").lines
+	fire("CHAT_MSG_PARTY", "and 2 water", "Dungeonmate-Market") advance(2)
+	eq("a customer already on the Desk is still heard inside", #ticket("Dungeonmate").lines >= before, true)
+	IsInInstance = nil
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)
