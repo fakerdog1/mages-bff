@@ -385,7 +385,7 @@ entry("cust-earnings", "L'onglet Recettes",
                "<p>Les coûts sont les runes que vous avez utilisées et les composants que vous avez fournis. Un " + ui("Objectif de la session") + " montre où vous en êtes par rapport à un montant que vous tapez en or.</p>"),
       ("where", "L'onglet " + ui("Recettes") + ". Pour sortir un paiement des comptes (un remboursement, ou un échange qui n'était pas une vente), faites deux fois un clic droit dessus."),
       ("default", "Pas d'objectif de session."),
-      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois. L'analyse ne connaît que les coûts que l'addon enregistre lui-même : une rune par portail vendu et les composants d'enchantement que vous avez fournis. Le temps d'ouverture de la boutique est compté à partir de la version 0.4.1."))
+      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois. L'analyse ne connaît que les coûts que l'addon enregistre lui-même : une rune par portail vendu et les composants d'enchantement que vous avez fournis. Le temps d'ouverture de la boutique est compté à partir de la version 0.4.0."))
 
 entry("cust-export", "Recherche, tri, export et import",
       "Retrouve un client et transfère la liste des clients d'un compte à l'autre sous forme de texte.",
@@ -747,9 +747,9 @@ entry("set-look", "L'apparence",
 
 entry("set-stations", "Les préréglages",
       "Des configurations enregistrées entre lesquelles vous passez en un clic.",
-      ("does", "Un préréglage est une copie enregistrée de votre configuration ; rien ne tourne tout seul. Il retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. Chaque préréglage montre ce qu'il contient sous son nom, et celui qui est utilisé est marqué. " + ui("Utiliser") + " passe à ce préréglage, " + ui("Mettre à jour") + " remplace son contenu par les réglages du moment, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle."),
+      ("does", "Un préréglage est une copie enregistrée de votre configuration ; rien ne tourne tout seul. Il retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. Chaque préréglage se modifie sur place : son nom est un champ où vous tapez, chaque service a une icône sur laquelle cliquer pour l'activer ou le désactiver dans ce préréglage, et une liste règle son niveau d'automatisation. Celui qui est utilisé est marqué, et le modifier change votre configuration aussitôt. " + ui("Utiliser") + " passe à un préréglage, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle. " + ui("Partager ma configuration") + " crée un texte avec vos prix, messages, interrupteurs et tous vos préréglages, qu'un ami importe dans Réglages &gt; Données."),
       ("ex", "« Stand de portails » active les portails et désactive tout le reste en un clic."),
-      ("where", "Réglages &gt; Préréglages, ou la liste " + ui("Préréglage") + " du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, tapez un nom et cliquez sur " + ui("Enregistrer comme nouveau préréglage") + "."),
+      ("where", "Réglages &gt; Préréglages, ou la liste " + ui("Préréglage") + " du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, cliquez sur " + ui("Enregistrer comme nouveau préréglage") + " ; sans nom, il porte celui de ce qui est activé, comme « Portails + Enchantements »."),
       ("default", "Une nouvelle installation commence avec " + ui("Stand de portails") + ", " + ui("Établi d'enchantement") + " et " + ui("Ravitaillement de raid") + ", chacun seulement si un module qui vend son service est installé."),
       ("limits", "Douze préréglages au plus. Ils sont communs au compte ; en utiliser un ne change que les interrupteurs du personnage actuel. Avant la 0.4.1, ils s'appelaient des postes."))
 
@@ -861,7 +861,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -874,7 +874,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

@@ -253,7 +253,21 @@ for _, s in ipairs(St.List()) do names[#names + 1] = s.name end
 check("three starting stations", #names, 3)
 db.sell.portal, db.sell.water, db.sell.food, db.auto, db.ad.channel, db.ui.bar = true, false, false, 1, "say", false
 check("save", St.Save("  My corner  ").name, "My corner")
-check("no name refused", St.Save("   "), nil)
+do -- without a name: called after what is on; then edited in place
+	local auto = St.Save("   ")
+	check("no name: called after what is on", auto.name, locale == "frFR" and "Portails" or "Portals")
+	check("set a service in the preset", St.SetSell(auto.name, "water", true) and St.Get(auto.name).sell.water, true)
+	check("it is the one in use: the live setup follows", db.sell.water, true)
+	check("set its automation", St.SetAuto(auto.name, 3) and db.auto, 3)
+	check("rename", St.Rename(auto.name, "Portals + Water"), true)
+	check("renamed: still the one in use", St.Current(), "Portals + Water")
+	check("a name already taken is refused", select(2, St.Rename("Portals + Water", "My corner")), "taken")
+	St.SetSell("My corner", "food", true)
+	check("another preset: the live setup does not move", db.sell.food, false)
+	St.SetSell("My corner", "food", false)
+	St.Delete("Portals + Water")
+	db.sell.water, db.auto = false, 1
+end
 db.sell.portal, db.sell.water, db.auto, db.ad.channel, db.ui.bar = false, true, 3, "trade", true
 check("apply", St.Apply("My corner"), true)
 check("services back", tostring(db.sell.portal) .. tostring(db.sell.water), "truefalse")
@@ -308,6 +322,22 @@ check("option", db.kickDelay, 90)
 check("queue rule", db.rules.maxWait, 300)
 check("queue told", BFF.queue.rules.quickFirst, true)
 check("counted", what.prices > 0 and what.messages == 1, true)
+do -- the whole setup travels: per-service approach, pauses, presets
+	db.approach = { enchant = "whisper" }
+	db.declineQuiet, db.whisperQuiet = 300, 600
+	St.Save("Friend's raid")
+	local n0 = #St.List()
+	local all = Sh.Export()
+	db.approach, db.declineQuiet, db.whisperQuiet = nil, nil, nil
+	St.Delete("Friend's raid")
+	local ok2, got = Sh.Import(all)
+	check("whole setup: imported", ok2, true)
+	check("whole setup: approach", db.approach.enchant, "whisper")
+	check("whole setup: pauses", db.declineQuiet + db.whisperQuiet, 900)
+	check("whole setup: presets", (St.Get("Friend's raid") ~= nil) and #St.List() == n0 and got.presets == n0, true)
+	db.approach, db.declineQuiet, db.whisperQuiet = nil, nil, nil
+	St.Delete("Friend's raid")
+end
 check("not ours", select(2, Sh.Import("hello")), "prefix")
 check("newer version", select(2, Sh.Import("BFF2:abcd:0000")), "version")
 check("cut short", select(2, Sh.Import(text:sub(1, #text - 30))), "damaged")
@@ -550,13 +580,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.4.1"
+tocVersion = "0.4.2"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.4.1"
+tocVersion = "0.4.2"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")

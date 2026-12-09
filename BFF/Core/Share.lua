@@ -119,6 +119,13 @@ function Sh.Snapshot()
 		ad = { channel = db.ad.channel }, rules = { quickFirst = db.rules.quickFirst and true or false, maxWait = tonumber(db.rules.maxWait) or 0 },
 		opts = {} }
 	for k in pairs(OPTS) do data.opts[k] = db[k] end
+	-- the whole setup: what is done on a public request per service, the two pauses, and every preset
+	data.approach = copy(db.approach or {})
+	data.declineQuiet, data.whisperQuiet = tonumber(db.declineQuiet), tonumber(db.whisperQuiet)
+	data.presets = {}
+	for i, s in ipairs((ns.Stations and ns.Stations.List()) or {}) do
+		data.presets[i] = { name = s.name, sell = copy(s.sell or {}), auto = tonumber(s.auto) or 2, channel = s.channel, bars = copy(s.bars or {}) }
+	end
 	return data
 end
 function Sh.Export()
@@ -188,6 +195,27 @@ function Sh.Read(text)
 	local auto = tonumber(data.auto)
 	clean.auto = auto and math.max(1, math.min(3, math.floor(auto))) or nil
 	if type(data.ad) == "table" and CHANNELS[data.ad.channel] then clean.channel = data.ad.channel end
+	local HOW = { whisper = true, invite = true, nothing = true }
+	clean.approach, n = {}, 0
+	for id, how in pairs(type(data.approach) == "table" and data.approach or {}) do
+		if isId(id) and HOW[how] and n < 200 then clean.approach[id] = how n = n + 1 end
+	end
+	for _, k in ipairs({ "declineQuiet", "whisperQuiet" }) do
+		local v = tonumber(data[k])
+		if v then clean[k] = math.max(0, math.min(3600, math.floor(v))) end
+	end
+	clean.presets = {}
+	for i = 1, 12 do
+		local p = type(data.presets) == "table" and data.presets[i]
+		if type(p) == "table" and type(p.name) == "string" then
+			local name = p.name:gsub("[%c|]", ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 30)
+			local level = tonumber(p.auto)
+			if name ~= "" then
+				clean.presets[#clean.presets + 1] = { name = name, sell = flags(p.sell), bars = flags(p.bars, 10),
+					auto = level and math.max(1, math.min(3, math.floor(level))) or 2, channel = CHANNELS[p.channel] and p.channel or "trade" }
+			end
+		end
+	end
 	if type(data.rules) == "table" then
 		if type(data.rules.quickFirst) == "boolean" then clean.rules.quickFirst = data.rules.quickFirst end
 		local wait = tonumber(data.rules.maxWait)
@@ -203,7 +231,22 @@ function Sh.Import(text)
 		if ns.Log then ns.Log("error", "import: " .. tostring(why)) end
 		return false, why
 	end
-	local db, count = ns.db, { prices = 0, messages = 0 }
+	local db, count = ns.db, { prices = 0, messages = 0, presets = 0 }
+	db.approach = {}
+	for id, how in pairs(data.approach) do db.approach[id] = how end
+	if data.declineQuiet then db.declineQuiet = data.declineQuiet end
+	if data.whisperQuiet then db.whisperQuiet = data.whisperQuiet end
+	-- their presets: one of the same name is replaced, the others are added while there is room
+	if ns.Stations then
+		local mine = ns.Stations.List()
+		for _, p in ipairs(data.presets) do
+			local at
+			for i, s in ipairs(mine) do if s.name == p.name then at = i end end
+			if at then mine[at] = p count.presets = count.presets + 1
+			elseif #mine < ns.Stations.MAX then mine[#mine + 1] = p count.presets = count.presets + 1 end
+		end
+		ns.Signal("STATIONS_CHANGED")
+	end
 	for id, p in pairs(data.prices) do db.prices[id] = p count.prices = count.prices + 1 end
 	for id, on in pairs(data.sell) do db.sell[id] = on end
 	for _, lang in ipairs({ "en", "fr" }) do

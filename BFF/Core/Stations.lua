@@ -59,7 +59,10 @@ end
 -- Saves the present setup under `name` (a new station, or over the one with that name). Returns it, or nil and why.
 function St.Save(name)
 	name = tostring(name or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 30)
-	if name == "" then return nil, "name" end
+	if name == "" then
+		if #list() >= St.MAX then return nil, "full" end
+		name = St.AutoName()
+	end
 	local s = find(name)
 	if not s then
 		if #list() >= St.MAX then return nil, "full" end
@@ -96,6 +99,58 @@ function St.Apply(name)
 	ns.Signal("STATIONS_CHANGED")
 	ns.Signal("DESK_CHANGED")
 	return true
+end
+
+-- Changing a preset in place. When it is the one in use, the change is made to the live setup too.
+local function live(s) return ns.me and ns.me.station == s.name end
+function St.SetSell(name, id, on)
+	local s = find(name)
+	if not s then return false end
+	s.sell = s.sell or {}
+	s.sell[id] = on and true or false
+	if live(s) then ns.db.sell[id] = s.sell[id] ns.Signal("DESK_CHANGED") end
+	ns.Signal("STATIONS_CHANGED")
+	return true
+end
+function St.SetAuto(name, level)
+	local s = find(name)
+	if not s then return false end
+	s.auto = math.max(1, math.min(3, tonumber(level) or 2))
+	if live(s) then ns.db.auto = s.auto ns.Signal("DESK_CHANGED") end
+	ns.Signal("STATIONS_CHANGED")
+	return true
+end
+-- Returns true, or false and why: "name" (empty) or "taken".
+function St.Rename(name, new)
+	local s = find(name)
+	new = tostring(new or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 30)
+	if not s or new == "" then return false, "name" end
+	if new == name then return true end
+	if find(new) then return false, "taken" end
+	s.name = new
+	-- every character that was using it keeps using it
+	for _, c in pairs(ns.db.chars or {}) do
+		if type(c) == "table" and c.station == name then c.station = new end
+	end
+	if ns.me and ns.me.station == name then ns.me.station = new end
+	ns.Signal("STATIONS_CHANGED")
+	return true
+end
+-- A name made of what is on right now: "Portals + Enchants". For a preset saved without a name.
+function St.AutoName()
+	local on = {}
+	for _, id in ipairs(ns.moduleOrder) do
+		local m = ns.modules[id]
+		local ok, usable = true, true
+		if m.usable then ok, usable = pcall(m.usable) end
+		for _, sv in ipairs((ok and usable and m.services) or {}) do
+			if ns.db.sell[sv.id] ~= false then on[#on + 1] = ns.Tr(tostring(sv.title or sv.id)) end
+		end
+	end
+	local base = (#on > 0 and table.concat(on, " + ") or L["Preset"]):sub(1, 26)
+	local name, n = base, 1
+	while find(name) do n = n + 1 name = base .. " " .. n end
+	return name
 end
 
 -- What a preset holds, in words: "Portals, Water · Reply and invite for me". Without a preset: what is set now.
