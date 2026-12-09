@@ -435,7 +435,7 @@ local function buildSell(sec)
 			ns.db.net = on and true or false
 			if on then ns.Net.Join() else ns.Net.Leave() end
 		end)
-	tick(sec, L["Open the shop when I walk into a major city"], L["Example: you hearth to Ironforge and the shop opens by itself. Closing it by hand afterwards is respected."],
+	tick(sec, L["Remind me to open the shop after 5 minutes in a major city"], L["Example: you hearth to Ironforge with the shop closed: five minutes later one line in chat reminds you, without a sound. The shop never opens by itself."],
 		function() return Pr.place().openIn end, function(v) Pr.place().openIn = v or nil end)
 	tick(sec, L["Close the shop when I leave a major city"], L["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."],
 		function() return Pr.place().closeOut end, function(v) Pr.place().closeOut = v or nil end)
@@ -483,6 +483,8 @@ local function buildSell(sec)
 end
 
 local function buildListen(sec)
+	tick(sec, L["Tell me about requests while the shop is closed"], L["Off: a closed shop is silent, no sound and no pop-up; requests are still listed in the window. On: the sound and the pop-up come as usual, and you decide."],
+		function() return ns.db.ui.closedAlerts == true end, function(on) ns.db.ui.closedAlerts = on or nil end)
 	local LISTEN = {
 		{ "trade", "I listen to the Trade channel", "Example: 'LF port to SW' said in Trade is read.", false },
 		{ "general", "I listen to the General channel", "Example: 'any mage for water?' said in General is read.", false },
@@ -1129,9 +1131,9 @@ ns.AddStrings("frFR", {
 	["'Low' changes my prices by"] = "« Bas » change mes prix de", ["'High' changes my prices by"] = "« Haut » change mes prix de",
 	["Example: -20% makes 20s into 16s. Amounts above one silver are rounded to whole silver."] = "Exemple : -20% fait passer 20pa à 16pa. Au-dessus d'une pièce d'argent, les montants sont arrondis à l'argent entier.",
 	["Example: +25% makes 20s into 25s."] = "Exemple : +25% fait passer 20pa à 25pa.",
-	["Open the shop when I walk into a major city"] = "Ouvrir la boutique quand j'entre dans une capitale",
+	["Remind me to open the shop after 5 minutes in a major city"] = "Me rappeler d'ouvrir la boutique après 5 minutes dans une capitale",
 	["Close the shop when I leave a major city"] = "Fermer la boutique quand je quitte une capitale",
-	["Example: you hearth to Ironforge and the shop opens by itself. Closing it by hand afterwards is respected."] = "Exemple : vous revenez à Forgefer avec votre pierre de foyer et la boutique s'ouvre seule. Si vous la fermez ensuite à la main, c'est respecté.",
+	["Example: you hearth to Ironforge with the shop closed: five minutes later one line in chat reminds you, without a sound. The shop never opens by itself."] = "Exemple : vous revenez à Forgefer avec la boutique fermée : cinq minutes plus tard, une ligne dans le chat vous le rappelle, sans son. La boutique ne s'ouvre jamais seule.",
 	["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."] = "Exemple : vous prenez un portail pour aller faire des quêtes et on ne vous propose plus de clients. Si vous la rouvrez ensuite à la main, c'est respecté.",
 	["General"] = "Général", ["What I sell"] = "Ce que je vends", ["Listening"] = "Écoute", ["Advert"] = "Annonce",
 	["Automation"] = "Automatisation", ["Queue"] = "File d'attente", ["Look"] = "Apparence", ["Data"] = "Données",

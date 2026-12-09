@@ -34,6 +34,16 @@ local function placeOf(t)
 	return nil
 end
 
+-- "Open trade" sits right after the customer's name. It is a secure button, so it is anchored to the window
+-- (the game refuses to anchor one to a text) and cannot be moved during a fight: then it waits for the next paint.
+local function placeTrade(f)
+	if not f.trade or (InCombatLockdown and InCombatLockdown()) then return end
+	local w = f.title.GetStringWidth and f.title:GetStringWidth() or 0
+	if not w or w <= 0 then w = 108 end
+	f.trade:ClearAllPoints()
+	f.trade:SetPoint("LEFT", f, "TOPLEFT", 12 + w + 12, (f.titleY or -34) - 8)
+end
+
 local function paint(f)
 	-- plain text, newest at the bottom; the mouse wheel steps back through older lines
 	local all, out = Ch.Lines(f.key), {}
@@ -123,8 +133,12 @@ local function paint(f)
 		local kind = (a and a.kind == "spell" and a.spell) and "spell" or nil
 		local spell, item, unit = kind and a.spell or nil, nil, nil
 		if a and a.kind == "item" and a.itemUse then kind, item, unit = "item", a.itemUse, a.unit end
+		local macro = a and a.macro or nil -- an enchant cast inside the open trade: "/cast <its name>"
+		if macro then kind = "macro" end
 		local b = f.next
-		if b:GetAttribute("type") ~= kind or b:GetAttribute("spell") ~= spell or b:GetAttribute("item") ~= item or b:GetAttribute("unit") ~= unit then
+		if b:GetAttribute("type") ~= kind or b:GetAttribute("spell") ~= spell or b:GetAttribute("item") ~= item or b:GetAttribute("unit") ~= unit
+			or b:GetAttribute("macrotext") ~= macro then
+			b:SetAttribute("macrotext", macro)
 			b:SetAttribute("type", kind)
 			b:SetAttribute("spell", spell)
 			b:SetAttribute("item", item)
@@ -162,7 +176,11 @@ local function paint(f)
 			local kind = (act and act.kind == "spell" and act.spell) and "spell" or nil
 			local spell, item, unit = kind and act.spell or nil, nil, nil
 			if act and act.kind == "item" and act.itemUse then kind, item, unit = "item", act.itemUse, act.unit end
-			if row:GetAttribute("type") ~= kind or row:GetAttribute("spell") ~= spell or row:GetAttribute("item") ~= item or row:GetAttribute("unit") ~= unit then
+			local macro = act and act.macro or nil
+			if macro then kind = "macro" end
+			if row:GetAttribute("type") ~= kind or row:GetAttribute("spell") ~= spell or row:GetAttribute("item") ~= item or row:GetAttribute("unit") ~= unit
+				or row:GetAttribute("macrotext") ~= macro then
+				row:SetAttribute("macrotext", macro)
 				row:SetAttribute("type", kind)
 				row:SetAttribute("spell", spell)
 				row:SetAttribute("item", item)
@@ -211,6 +229,7 @@ local function paint(f)
 	end
 	local pos = placeOf(t)
 	f.title:SetText((pos and ("|cffffd100" .. pos .. ".|r ") or "") .. f.short .. (pos == 1 and ("  |cff40e659" .. L["is next"] .. "|r") or ""))
+	placeTrade(f)
 	f.sub:SetText(sub)
 	if f:IsShown() then Ch.Read(f.key) end
 end
@@ -313,7 +332,10 @@ local function build(name, compact, slot)
 	-- out of the group with one click (the game allows removing only from a click); shown while they are in it
 	f.trade = CreateFrame("Button", name and (name .. "Trade") or nil, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
 	f.trade:SetSize(88, 18)
-	f.trade:SetPoint("LEFT", f.title, "RIGHT", 12, 0)
+	-- a secure button may be anchored only to a frame, never to a text: it is placed against the window and
+	-- moved next to the name by placeTrade whenever the name changes
+	f.titleY = -34 + up
+	f.trade:SetPoint("LEFT", f, "TOPLEFT", 120, f.titleY - 8)
 	f.trade:RegisterForClicks("AnyUp", "AnyDown")
 	f.trade:SetText(L["Open trade"])
 	f.trade:HookScript("OnEnter", function(self)
@@ -370,7 +392,12 @@ local function build(name, compact, slot)
 	nb.text:SetPoint("RIGHT", -4, 0)
 	nb.text:SetJustifyH("LEFT")
 	nb.text:SetWordWrap(false)
-	nb:SetScript("PostClick", function(self)
+	nb:SetScript("PostClick", function(self, _, down)
+		-- a cast started by the button itself: its module looks at the result when the button is released
+		if f.action and f.action.afterClick then
+			if not down then pcall(f.action.afterClick, f.action) end
+			return
+		end
 		local now = GetTime() -- a click arrives twice (down and up): act once
 		if now - (self.last or 0) < 0.5 then return end
 		self.last = now
@@ -406,7 +433,11 @@ local function build(name, compact, slot)
 		row.label:SetPoint("RIGHT", row.state, "LEFT", -6, 0)
 		row.label:SetJustifyH("LEFT")
 		row.label:SetWordWrap(false)
-		row:SetScript("PostClick", function(self)
+		row:SetScript("PostClick", function(self, _, down)
+			if self.action and self.action.afterClick then
+				if not down then pcall(self.action.afterClick, self.action) end
+				return
+			end
 			local now = GetTime()
 			if now - (self.last or 0) < 0.5 then return end
 			self.last = now

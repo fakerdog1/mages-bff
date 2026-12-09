@@ -7,6 +7,17 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.7", {
+		"The shop never opens by itself any more. Closed in a major city for 5 minutes: one line in chat reminds you, without a sound. The setting is under Settings > What I sell; untick it for no reminder.",
+	} },
+	{ "0.4.6", {
+		"Enchanting in the trade window: once the customer puts their item in the bottom slot, the next-action button of their conversation becomes 'Enchant: what they ordered'. Click it, then click their item. With several enchants ordered, each row can be clicked.",
+		"A closed shop is silent: no sound and no pop-up. To be told anyway: Settings > Listening > Tell me about requests while the shop is closed.",
+		"No sound or pop-up for a public request you cannot serve, such as an enchant you do not have. The pop-up now says why the addon left a request to you (you are AFK, they declined a moment ago...).",
+	} },
+	{ "0.4.5", {
+		"Fixed: an error that stopped conversation windows from opening on a whisper or an invite (0.4.4). Update and all is well.",
+	} },
 	{ "0.4.4", {
 		"New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers.",
 		"The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers.",
@@ -161,6 +172,11 @@ end)
 ns.AddStrings("frFR", {
 	["New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers."] = "Nouveau : les vendeurs qui ont l'addon s'entraident. On vous chuchote une demande que vous ne pouvez pas faire : un vendeur de votre zone qui le peut reçoit la demande, et chuchote à l'acheteur « Mara m'a dit que tu cherches un portail pour Darnassus ». Rien n'apparaît dans le chat, personne ne doit rien. Recettes > Recommandations liste qui a passé qui. Interrupteur : Réglages > Automatisation > Travailler avec les autres vendeurs BFF.",
 	["The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers."] = "Le panneau Marché montre ce que les autres vendeurs avec l'addon ont entendu dans les autres zones pendant la dernière heure. Seuls des nombres sont partagés : jamais les prix, les recettes, les conversations ni vos clients.",
+	["Fixed: an error that stopped conversation windows from opening on a whisper or an invite (0.4.4). Update and all is well."] = "Corrigé : une erreur qui empêchait les fenêtres de conversation de s'ouvrir sur un chuchotement ou une invitation (0.4.4). Mettez à jour et tout va bien.",
+	["Enchanting in the trade window: once the customer puts their item in the bottom slot, the next-action button of their conversation becomes 'Enchant: what they ordered'. Click it, then click their item. With several enchants ordered, each row can be clicked."] = "Enchanter dans la fenêtre d'échange : dès que le client place son objet dans l'emplacement du bas, le bouton d'action de sa conversation devient « Enchanter : ce qu'il a commandé ». Cliquez-le, puis cliquez son objet. Avec plusieurs enchantements commandés, chaque ligne est cliquable.",
+	["A closed shop is silent: no sound and no pop-up. To be told anyway: Settings > Listening > Tell me about requests while the shop is closed."] = "Une boutique fermée reste silencieuse : ni son ni fenêtre. Pour être prévenu quand même : Réglages > Écoute > Me signaler les demandes quand la boutique est fermée.",
+	["No sound or pop-up for a public request you cannot serve, such as an enchant you do not have. The pop-up now says why the addon left a request to you (you are AFK, they declined a moment ago...)."] = "Ni son ni fenêtre pour une demande publique que vous ne pouvez pas servir, comme un enchantement que vous n'avez pas. La fenêtre dit maintenant pourquoi l'addon vous laisse décider (vous êtes AFK, invitation refusée il y a un instant...).",
+	["The shop never opens by itself any more. Closed in a major city for 5 minutes: one line in chat reminds you, without a sound. The setting is under Settings > What I sell; untick it for no reminder."] = "La boutique ne s'ouvre plus jamais seule. Fermée dans une capitale pendant 5 minutes : une ligne dans le chat vous le rappelle, sans son. Le réglage est dans Réglages > Ce que je vends ; décochez-le pour ne pas avoir de rappel.",
 	["An Open trade button next to the name in a conversation: open the trade while the portal is casting."] = "Un bouton Échanger à côté du nom dans une conversation : ouvrez l'échange pendant que le portail s'incante.",
 	["Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it."] = "Partager ma configuration emporte maintenant tout : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Les clients et les recettes n'en font jamais partie.",
 	["The Share my setup button is at the top of Settings > Presets."] = "Le bouton Partager ma configuration est en haut de Réglages > Préréglages.",

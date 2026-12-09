@@ -18,6 +18,7 @@ BFF.AddStrings("frFR", {
 	["Enchant my gear"] = "Enchanter mon équipement",
 	["Click, then click the item on your character or in your bags."] = "Cliquez, puis cliquez l'objet sur votre personnage ou dans vos sacs.",
 	["Not in combat."] = "Pas en combat.",
+	["Enchant: %s"] = "Enchanter : %s", ["then click their item"] = "puis cliquez leur objet",
 	["BFF: start order"] = "BFF : nouvelle commande", ["BFF: invite"] = "BFF : inviter", ["BFF: send my book"] = "BFF : envoyer mon livre",
 	["BFF: ignore"] = "BFF : ignorer", ["BFF will not read %s any more."] = "BFF ne lira plus %s.",
 })
@@ -84,6 +85,47 @@ end
 local function castName(recipe)
 	return (recipe.id and E.spellName(recipe.id)) or recipe.name
 end
+-- After the click that ran "/cast <enchant>" (the key or mouse button released): without the materials the customer
+-- is told what is missing; when the macro started nothing, the recipe is asked for by its ID.
+function E.AfterCastClick(r)
+	if not (r and r.id) then return end
+	if E.missing and #E.missing(r) > 0 then
+		local tr = BFF.Trade and BFF.Trade.Current and BFF.Trade.Current()
+		if E.SayMissing then E.SayMissing(r, tr and tr.ticket or nil) end
+		return
+	end
+	local free = pcall(function() if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then error("busy") end end)
+	if not free then return end -- casting, targeting, or the game hides it: do not start a second craft
+	call(C_TradeSkillUI and C_TradeSkillUI.CraftRecipe, r.id)
+end
+-- Casting one line of an order from a conversation window or the one-key bar, while the trade is open: the same
+-- click as a button of the fast-enchant bar. The user then clicks the item in the bottom slot of the trade window.
+function E.CastAction(t, line)
+	local recipe = line and line.item and recipeOf(line.item)
+	if not recipe then return nil end
+	local what = E.say(line.item, BFF.Lang())
+	return { kind = "cast", macro = "/cast " .. castName(recipe), recipe = recipe, icon = E.spellIcon(recipe.id),
+		service = E.SERVICE, item = line.item, ticket = t, line = line,
+		text = L["Enchant: %s"]:format(what:sub(1, 1):upper() .. what:sub(2)) .. "  |cff999999" .. L["then click their item"] .. "|r",
+		afterClick = function() E.AfterCastClick(recipe) end }
+end
+-- The next thing inside an open trade with this customer: cast what they ordered for the item they put in the
+-- bottom slot (or their first open enchant when the item fits none of them). No item there yet: nothing to cast.
+function E.TradeCast(t)
+	local slot, link = E.TradeSlot()
+	if not link then return nil end
+	local first
+	for _, l in ipairs(t and t.lines or {}) do
+		if l.service == E.SERVICE and l.module == E.MODULE and not l.done and l.item then
+			local r = recipeOf(l.item)
+			if r then
+				if slot and fits(r, slot) then return E.CastAction(t, l) end
+				first = first or l
+			end
+		end
+	end
+	return first and E.CastAction(t, first) or nil
+end
 local function secureButton(name, parent, w, h)
 	local ok, b = pcall(CreateFrame, "Button", name, parent, "SecureActionButtonTemplate")
 	if not ok or not b then return nil end
@@ -107,17 +149,8 @@ local function secureButton(name, parent, w, h)
 	hl:SetBlendMode("ADD")
 	-- the fall-back: the macro started nothing (no cast, no glowing cursor), so ask for the recipe itself
 	b:SetScript("PostClick", function(self, _, down)
-		local r = self.recipe
-		if down or not (r and r.id) then return end
-		-- no materials: nothing can be cast, so the customer is told what is missing instead
-		if E.missing and #E.missing(r) > 0 then
-			local tr = BFF.Trade and BFF.Trade.Current and BFF.Trade.Current()
-			if E.SayMissing then E.SayMissing(r, tr and tr.ticket or nil) end
-			return
-		end
-		local free = pcall(function() if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then error("busy") end end)
-		if not free then return end -- casting, targeting, or the game hides it: do not start a second craft
-		call(C_TradeSkillUI and C_TradeSkillUI.CraftRecipe, r.id)
+		if down then return end
+		E.AfterCastClick(self.recipe)
 	end)
 	b:SetScript("OnEnter", function(self)
 		local r = self.recipe
