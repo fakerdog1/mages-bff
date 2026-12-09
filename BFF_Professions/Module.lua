@@ -182,6 +182,30 @@ local MODULE = {
 	verdict = verdict,
 	priceOf = priceOf,
 	needsAnswer = function(line) return line.module == X.MODULE and line.item == nil and "whatCraft" or false end,
+	-- "Share my setup": per recipe what is offered, the fee, the price and whose materials; shelf prices, typed
+	-- costs and the switches. Not the recipe books, the orders or the counts.
+	exportSettings = function()
+		local d, out = X.db(), {}
+		for _, k in ipairs({ "off", "fee", "price", "way", "cost", "opt" }) do out[k] = d[k] end
+		out.shelf = {}
+		for id, s in pairs(d.shelf) do
+			if type(s) == "table" and s.price then out.shelf[id] = { price = s.price } end
+		end
+		return out
+	end,
+	importSettings = function(t)
+		local d = X.db()
+		for _, k in ipairs({ "off", "fee", "price", "way", "cost", "opt" }) do
+			if type(t[k]) == "table" then d[k] = t[k] end
+		end
+		for id, s in pairs(type(t.shelf) == "table" and t.shelf or {}) do
+			if type(s) == "table" and tonumber(s.price) then
+				d.shelf[id] = type(d.shelf[id]) == "table" and d.shelf[id] or {}
+				d.shelf[id].price = tonumber(s.price)
+			end
+		end
+		if X.forget then X.forget() end
+	end,
 	effort = function(line)
 		local e = line.item and X.recipe(line.item)
 		return e and (20 + 3 * math.ceil((line.qty or 1) / e.makes)) or 30

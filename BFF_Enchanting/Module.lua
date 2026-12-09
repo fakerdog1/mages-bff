@@ -1118,6 +1118,20 @@ BFF.RegisterModule({
 	verdict = verdict,
 	priceOf = priceOf,
 	needsAnswer = function(line) return line.item == nil and "whatEnchant" or false end,
+	-- "Share my setup": the switches, fees and prices per enchant, the stars, what is not offered, typed material
+	-- prices. Not the recipe book, nor the counts of what was cast and asked.
+	exportSettings = function()
+		local d, out = db(), {}
+		for _, k in ipairs({ "opt", "star", "off", "fee", "price", "want", "matPrice" }) do out[k] = d[k] end
+		return out
+	end,
+	importSettings = function(t)
+		local d = db()
+		for _, k in ipairs({ "opt", "star", "off", "fee", "price", "want", "matPrice" }) do
+			if type(t[k]) == "table" then d[k] = t[k] end
+		end
+		BFF.Signal("DESK_CHANGED")
+	end,
 	effort = function() return 45 end,
 	describe = describe,
 	short = short,
