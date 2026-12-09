@@ -12,11 +12,15 @@ ns.AddStrings("frFR", {
 	["Other sellers, last 15 minutes"] = "Autres vendeurs, 15 dernières minutes",
 	["%dh to %dh: %d requests"] = "%dh à %dh : %d demandes",
 	["Showing: %s"] = "Affiché : %s",
+	["Asked elsewhere, last hour"] = "Demandé ailleurs, dernière heure",
+	["%d other sellers with BFF heard from"] = "%d autres vendeurs avec BFF entendus",
+	["Nothing heard from other zones yet."] = "Rien entendu des autres zones pour l'instant.",
+	["Off: Settings > Automation > Work with other BFF sellers."] = "Désactivé : Réglages > Automatisation > Travailler avec les autres vendeurs BFF.",
 })
 local P = {}
 ns.DemandPanel = P
 
-local W, H, BAR_W, BAR_H = 420, 380, 14, 110
+local W, H, BAR_W, BAR_H = 420, 440, 14, 110
 local frame
 local shown -- service filter, nil = everything
 
@@ -57,6 +61,15 @@ local function paint()
 	local top = {}
 	for _, row in ipairs(D.Top(6, shown)) do top[#top + 1] = itemLabel(row) .. " |cff999999" .. row.count .. "|r" end
 	frame.top:SetText(table.concat(top, "    "))
+	-- what sellers with the addon hear in other zones (Core/Net.lua)
+	local pooled, online = {}, 0
+	if ns.Net and ns.Net.Enabled() then
+		local list
+		list, online = ns.Net.Pooled(6)
+		for _, row in ipairs(list) do pooled[#pooled + 1] = itemLabel(row) .. " |cff999999" .. row.count .. "|r" end
+	end
+	frame.pooledHead:SetText(L["Asked elsewhere, last hour"] .. "  |cff999999" .. L["%d other sellers with BFF heard from"]:format(online) .. "|r")
+	frame.pooled:SetText(#pooled > 0 and table.concat(pooled, "    ") or ("|cff999999" .. (ns.Net and ns.Net.Enabled() and L["Nothing heard from other zones yet."] or L["Off: Settings > Automation > Work with other BFF sellers."]) .. "|r"))
 	local sellers = {}
 	for _, r in ipairs(ns.Watch.Rows()) do
 		local price = r.low and ("  " .. ns.Coins(r.low) .. ((r.high ~= r.low) and (" - " .. ns.Coins(r.high)) or "")) or ""
@@ -142,6 +155,7 @@ local function build()
 			local hd = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 			hd:SetPoint("TOPLEFT", 14, y)
 			hd:SetText(heading)
+			f.lastHead = hd
 			yy = y - 18
 		end
 		local fs = f:CreateFontString(nil, "OVERLAY", font)
@@ -153,7 +167,9 @@ local function build()
 	end
 	f.total = text(base - 20, "GameFontHighlightSmall")
 	f.top = text(base - 42, "GameFontHighlightSmall", L["Asked most"])
-	f.sellers = text(base - 96, "GameFontHighlightSmall", L["Other sellers, last 15 minutes"])
+	f.pooled = text(base - 96, "GameFontHighlightSmall", " ")
+	f.pooledHead = f.lastHead
+	f.sellers = text(base - 150, "GameFontHighlightSmall", L["Other sellers, last 15 minutes"])
 	f:SetScript("OnShow", paint)
 	f:Hide()
 end

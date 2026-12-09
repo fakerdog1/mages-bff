@@ -877,4 +877,96 @@ do
 	fresh("Elsa") fresh("Egon")
 end
 
+do
+	step("Sellers helping sellers: referral out, referral in, shared demand")
+	local N, D = BFF.Net, BFF.Desk
+	local function j(...) local o = {} for i = 1, select("#", ...) do o[i] = tostring((select(i, ...))) end return table.concat(o, ",") end
+	local function fresh(who) local t = ticket(who) if t then D.Dismiss(t) end end
+	local sentNet = {}
+	function GetChannelName(name) return name == "BFFnet" and 5 or 0 end
+	C_ChatInfo = { SendAddonMessage = function(prefix, text, kind, target) sentNet[#sentNet + 1] = prefix .. "|" .. text .. "|" .. kind .. "|" .. tostring(target) end }
+	local function net(text, who) fire("CHAT_MSG_ADDON", "BFF", text, "CHANNEL", who .. "-Market") end
+	local function last() return sentNet[#sentNet] or "" end
+	BFF.db.open = true
+	advance(10)
+	-- out: a whisper for a city we cannot open, another seller answers
+	local before = #sentChat
+	fire("CHAT_MSG_WHISPER", "port to darnassus pls", "Nora-Market")
+	check("the plain sorry at once, and the other sellers are asked", j(last():match("^BFF|1%^Q%^%d+%^portal%^DN%^Ironforge|CHANNEL|5$") ~= nil, #sentChat - before), j(true, 1))
+	local id = last():match("%^Q%^(%d+)%^")
+	net("1^A^" .. id, "Mara")
+	advance(5)
+	check("the customer hears nothing more, and no seller is named", j(#sentChat - before, sentChat[#sentChat].text:find("Mara", 1, true) == nil), j(1, true))
+	check("the seller's addon is told", last():match("^BFF|1%^R%^Mara%-Market%^Nora%-Market%^portal%^DN|") ~= nil, true)
+	check("noted as sent", j(N.Referrals()[1].dir, N.Referrals()[1].seller, N.Referrals()[1].customer), j("out", "Mara-Market", "Nora-Market"))
+	fresh("Nora")
+	-- out: nobody answers
+	before = #sentChat
+	fire("CHAT_MSG_WHISPER", "port to darnassus pls", "Nils-Market")
+	advance(5)
+	check("no answer: the plain sorry, once, nothing passed on", j(#sentChat - before, last():find("^R^", 1, true) == nil), j(1, true))
+	fresh("Nils")
+	-- in: asked for something we can do, here
+	local n = #sentNet
+	net("1^Q^777^portal^SW^Ironforge", "Mara")
+	advance(3)
+	check("we can: answered", last(), "BFF|1^A^777|CHANNEL|5")
+	n = #sentNet
+	net("1^Q^778^portal^SW^Stormwind", "Mara")
+	net("1^Q^779^portal^DN^Ironforge", "Mara")
+	advance(3)
+	check("another zone, or a city we cannot open: silent", #sentNet, n)
+	net("1^R^Polymorph^Quirin-Market^portal^IF", "Mara")
+	check("a referral for something we were not asked: ignored", ticket("Quirin"), nil)
+	net("1^Q^780^portal^SW^Ironforge", "Mara")
+	advance(3)
+	net("1^R^Someone^Quirin-Market^portal^SW", "Mara")
+	check("a referral for another seller: not ours", ticket("Quirin"), nil)
+	net("1^R^Polymorph^Quirin-Market^portal^SW", "Mara")
+	advance(2)
+	local t = ticket("Quirin")
+	check("the customer is on the Desk", j(t ~= nil, t and t.lines[1].service, t and t.lines[1].item), j(true, "portal", "SW"))
+	check("noted as received", j(N.Referrals()[1].dir, N.Referrals()[1].seller), j("in", "Mara-Market"))
+	check("the buyer is told who sent us", sentChat[#sentChat].text, locale == "frFR" and "salut Quirin, Mara m'a dit que tu cherches un portail pour Hurlevent - je t'invite, 20pa + pourboire si vous voulez"
+		or "hey Quirin, Mara told me you need a portal to Stormwind - inviting you, 20s + tip if you like")
+	fresh("Quirin")
+	-- two-word names, as on Forever: the seller, the customer and "me" all carry both words
+	net("1^Q^790^portal^SW^Ironforge", "Mara Stone")
+	advance(3)
+	fire("CHAT_MSG_ADDON", "BFF", "1^R^Polymorph Grey^Tessa Vale^portal^SW", "CHANNEL", "Mara Stone")
+	advance(2)
+	t = ticket("Tessa Vale")
+	check("two-word customer from a two-word seller", j(t ~= nil, t and t.name, N.Referrals()[1].seller), j(true, "Tessa Vale", "Mara Stone"))
+	fresh("Tessa Vale")
+	before = #sentChat
+	fire("CHAT_MSG_WHISPER", "port to darnassus pls", "Una Reed")
+	fire("CHAT_MSG_ADDON", "BFF", "1^A^" .. last():match("%^Q%^(%d+)%^"), "CHANNEL", "Mara Stone")
+	advance(5)
+	check("both whole names are passed on", last():match("%^R%^Mara Stone%^Una Reed%^") ~= nil, true)
+	fresh("Una Reed")
+	net("1^R^Polymorph^Quentin-Market^portal^SW", "Mara")
+	check("one question, one referral", ticket("Quentin"), nil)
+	-- switched off: deaf and mute
+	BFF.db.net = false
+	n = #sentNet
+	net("1^Q^781^portal^SW^Ironforge", "Mara")
+	advance(3)
+	check("off: no answer", #sentNet, n)
+	BFF.db.net = nil
+	-- shared demand: zones add up, sellers in one zone do not
+	net("1^D^Stormwind^portal:IF=4,enchant:x=2", "Mara")
+	net("1^D^Stormwind^portal:IF=3", "Milo")
+	net("1^D^Darnassus^portal:IF=1", "Mona")
+	net("1^D^Ironforge^portal:SW=9", "Mina")
+	local list, online = N.Pooled(6)
+	check("asked elsewhere", j(list[1].key, list[1].count, list[2].key, #list, online), j("portal:IF", 5, "enchant:x", 2, 5))
+	N.recent = {}
+	trade("WTB portal to stormwind", "Olaf")
+	N.Tell()
+	advance(3)
+	check("our own count goes out without a name", last(), "BFF|1^D^Ironforge^portal:SW=1|CHANNEL|5")
+	fresh("Olaf")
+	GetChannelName, C_ChatInfo = nil, nil
+end
+
 print("\nsmoke ok (" .. locale .. ")")

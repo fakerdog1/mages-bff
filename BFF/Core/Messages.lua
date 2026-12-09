@@ -8,6 +8,7 @@ local ADDON, ns = ...
 ns.MSG_DEFAULTS = {
 	en = {
 		invite = "hey {name}, inviting you for {service} - {price}",
+		inviteReferred = "hey {name}, {seller} told me you need {service} - inviting you, {price}",
 		invitePartial = "hey {name}, {partial} - inviting you, {price}",
 		invitePartialParty = "{name}: {partial}, {price}",
 		whereTo = "hey {name}, where to? ({dests}) - {price}",
@@ -39,6 +40,7 @@ ns.MSG_DEFAULTS = {
 	},
 	fr = {
 		invite = "salut {name}, je t'invite pour {service} - {price}",
+		inviteReferred = "salut {name}, {seller} m'a dit que tu cherches {service} - je t'invite, {price}",
 		invitePartial = "salut {name}, {partial} - je t'invite, {price}",
 		invitePartialParty = "{name} : {partial}, {price}",
 		whereTo = "salut {name}, tu vas où ? ({dests}) - {price}",

@@ -465,6 +465,13 @@ entry("ads-market", "Le panneau du marché",
       ("where", "Le bouton " + ui("Marché") + " du Comptoir, ou " + ui("Demande par heure") + " en bas de l'onglet Annonces."),
       ("limits", "La demande est comptée d'après les demandes que votre propre addon a entendues, et gardée 30 jours. Les annonces des autres vendeurs ne sont gardées que pour la session."))
 
+entry("ads-network", "Les vendeurs s'entraident",
+      "Les copies de l'addon se passent les demandes qu'elles ne peuvent pas servir, et partagent ce qui est demandé.",
+      ("when", "On vous chuchote une demande que vous ne pouvez pas faire, par exemple un portail que vous n'avez pas appris, et un autre vendeur avec l'addon est dans votre zone, boutique ouverte, et capable de le faire."),
+      ("does", "<p>L'acheteur reçoit votre court « désolé » habituel. En arrière-plan, votre addon demande aux autres qui peut, et passe la demande au premier qui répond. Elle apparaît sur le Comptoir de ce vendeur, et son addon invite ou chuchote selon ses propres réglages, avec une ligne comme « salut Nora, Mara m'a dit que tu cherches un portail pour Darnassus ».</p><p>Toutes les cinq minutes, chaque addon partage aussi le nombre de demandes entendues autour de lui. Le panneau du marché montre ce qui a été demandé dans les autres zones pendant la dernière heure.</p>"),
+      ("where", ui("Réglages") + " &gt; " + ui("Automatisation") + " &gt; " + ui("Travailler avec les autres vendeurs BFF") + ", activé par défaut. " + ui("Recettes") + " &gt; " + ui("Recommandations") + " liste qui a passé qui."),
+      ("limits", "Les addons se parlent par un canal de discussion caché ; rien n'apparaît dans le chat de qui que ce soit. Envoyé : le service demandé, votre zone, des nombres, et le nom du seul acheteur au seul vendeur qui le prend. Jamais envoyé : prix, recettes, conversations, votre liste de clients. Une recommandation est un service : rien n'est dû et rien n'est compté comme une dette. Seules les demandes qu'on vous chuchote sont passées, et seulement dans une même zone."))
+
 # ------------------------------------------------------------------------------------------------ Mage
 section("mage", "Mage", "BFF_Mage", "t-mage",
         "Portails, téléportations, eau et nourriture invoquées. Actif pour un personnage mage.")
@@ -861,7 +868,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.3, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.4, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -874,7 +881,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.3 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.4 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

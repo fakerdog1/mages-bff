@@ -113,7 +113,7 @@ Sh.Encode, Sh.Decode = b64, unb64
 -- ---- what is shared, and the check of every field on the way in
 -- Account settings carried whole by "Share my setup". Data (customers, ledger, days, orders, costs, demand,
 -- conversations, blocked players) is never in this list.
-Sh.FULL = { "ad", "ads", "look", "phrases", "place", "priceFor", "tagRules", "words", "keepChats", "logKeep" } -- not the languages: those are the reader's own
+Sh.FULL = { "ad", "ads", "look", "phrases", "place", "priceFor", "tagRules", "words", "keepChats", "logKeep", "net" } -- not the languages: those are the reader's own
 Sh.FULL_UI = { "style", "barSize", "bar", "barIdleMini", "chatScale", "custSort" } -- no positions: screens differ
 -- A copy of something a stranger wrote: only plain values, texts without colour codes, links or control
 -- characters, nothing deeper than eight levels, at most 8000 values in all.
