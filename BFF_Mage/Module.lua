@@ -295,7 +295,7 @@ local function onSpell(spellID)
 	if not code then return nil end
 	-- a portal opened for a customer cost us a rune: booked for the net income
 	if BFF.Customers and BFF.Customers.Cost and BFF.Desk.Sharers and #BFF.Desk.Sharers("portal", code) > 0 then
-		BFF.Customers.Cost(M.RUNE_PORTALS_PRICE, "rune")
+		BFF.Customers.Cost(M.RUNE_PORTALS_PRICE, "rune", "portal")
 	end
 	-- lasts: the portal stays open a minute; who joins meanwhile is covered, who misses it gets it again
 	return { service = "portal", item = code, lasts = M.PORTAL_LASTS or 60 }

@@ -376,15 +376,16 @@ entry("cust-guards", "Les alertes d'échange",
 
 entry("cust-earnings", "L'onglet Recettes",
       "Montre ce qui est rentré, par paiement, par commande, par service et par jour.",
-      ("does", "<p>Le haut de l'onglet montre ce qui est rentré aujourd'hui, cette semaine et au total, et ce qui reste après les coûts. En dessous, " + ui("Afficher") + " bascule entre quatre listes :</p>"
+      ("does", "<p>Le haut de l'onglet montre ce qui est rentré aujourd'hui, cette semaine et au total, et ce qui reste après les coûts. En dessous, " + ui("Afficher") + " bascule entre cinq vues :</p>"
                "<table class=\"vals\"><tbody><tr><th scope=\"row\">Paiements</th><td>Chaque paiement avec le client et sa répartition sur les services. Cliquez sur l'un d'eux pour ouvrir la conversation.</td></tr>"
+               "<tr><th scope=\"row\">Analyse de l'activité</th><td>Sur les 7, 30 ou 120 derniers jours : recettes, coûts, bénéfice et marge, l'évolution par rapport aux jours d'avant, le paiement moyen, le bénéfice par jour travaillé et par heure d'ouverture de la boutique. Un graphique des bénéfices et pertes jour par jour, le bénéfice par service, les meilleures ventes, les meilleurs jours et heures, les clients revenus et ce que les commandes impayées ont laissé sur la table.</td></tr>"
                "<tr><th scope=\"row\">Commandes</th><td>Chaque commande terminée avec son issue : servie, payée, impayée ou renvoyée.</td></tr>"
                "<tr><th scope=\"row\">Répartition</th><td>L'argent par service, par ville ou objet, ou par heure de la journée. Un pourboire est partagé entre les services de son échange.</td></tr>"
                "<tr><th scope=\"row\">Jours</th><td>Les 30 derniers jours, coûts déduits pour le net.</td></tr></tbody></table>"
                "<p>Les coûts sont les runes que vous avez utilisées et les composants que vous avez fournis. Un " + ui("Objectif de la session") + " montre où vous en êtes par rapport à un montant que vous tapez en or.</p>"),
       ("where", "L'onglet " + ui("Recettes") + ". Pour sortir un paiement des comptes (un remboursement, ou un échange qui n'était pas une vente), faites deux fois un clic droit dessus."),
       ("default", "Pas d'objectif de session."),
-      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois."))
+      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois. L'analyse ne connaît que les coûts que l'addon enregistre lui-même : une rune par portail vendu et les composants d'enchantement que vous avez fournis. Le temps d'ouverture de la boutique est compté à partir de la version 0.4.0."))
 
 entry("cust-export", "Recherche, tri, export et import",
       "Retrouve un client et transfère la liste des clients d'un compte à l'autre sous forme de texte.",
@@ -859,7 +860,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.3.4, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -872,7 +873,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.3.4 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

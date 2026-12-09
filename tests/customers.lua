@@ -46,6 +46,7 @@ function time() return 1796600000 + clock end
 function date(f, at)
 	if f == "%H:%M" then return "12:00" end
 	if f == "%H" then return "12" end
+	if f == "%w" then return os.date("!%w", at or time()) end
 	if at then return os.date("!%Y-%m-%d", at) end
 	return os.date("!%Y-%m-%d", time())
 end
@@ -524,5 +525,99 @@ check("orders kept until then", #C.Orders() > 0, true)
 BFF.Data.DeleteLedger()
 check("orders gone", #C.Orders(), 0)
 check("costs gone", C.Costs(), 0)
+
+step("The books: profit by service, by day, and the figures")
+local Bk, An = BFF.Books, BFF.Analysis
+local function dayAgo(n) return date("%Y-%m-%d", time() - n * 86400) end
+local function svc(r, id)
+	for i, s in ipairs(r.services) do
+		if s.id == id then return s, i end
+	end
+end
+C.Payment("ann", "Ann", 3000, 500, "portal", { { "portal", "SW", 2500 } })
+C.Cost(2000, "rune", "portal")
+C.Payment("bob", "Bob", 10000, 0, "mixed", { { "enchant", 123, 6000 }, { "water", nil, 4000 } })
+C.Cost(4500, "materials", "enchant")
+C.Payment("cy", "Cy", 700, 700)
+local r = Bk.Report(7)
+check("seven days", #r.days, 7)
+check("income", r.income, 13700)
+check("costs", r.cost, 6500)
+check("profit", r.profit, 7200)
+check("payments", r.payments, 3)
+check("average payment", r.perPayment, 4567)
+check("tips", r.tips, 1200)
+check("one day worked", r.active, 1)
+check("three payers", r.payers, 3)
+check("most profitable first", r.services[1].id, "water")
+check("portal income with its tip", svc(r, "portal").income, 3000)
+check("portal cost", svc(r, "portal").cost, 2000)
+check("portal profit", svc(r, "portal").profit, 1000)
+check("portal per sale", svc(r, "portal").each, 1000)
+check("enchant profit", svc(r, "enchant").profit, 1500)
+check("a tip without an order", svc(r, "?").income, 700)
+check("best seller", r.items[1].id, "enchant: 123")
+check("hour of the day", r.hours[12].n, 3)
+check("no time open yet", r.perHour, nil)
+db.open = true
+Bk.Tick(3600)
+check("profit per hour open", Bk.Report(7).perHour, 7200)
+-- a cost booked the old way (kind only) lands on the service of that kind
+C.Cost(500, "rune")
+check("old-style rune cost is the portal's", svc(Bk.Report(7), "portal").cost, 2500)
+-- an older day whose payments are no longer kept, and a loss on it
+db.days[dayAgo(3)] = { gold = 5000, customers = 2 }
+db.costs[dayAgo(3)] = { total = 6000, what = { rune = 6000 } }
+db.days[dayAgo(10)] = { gold = 1000, customers = 1 }
+r = Bk.Report(7)
+check("older income is not itemised", svc(r, Bk.UNSORTED).income, 5000)
+check("old costs sorted by kind", svc(r, "portal").cost, 8500)
+check("portal now loses", svc(r, "portal").profit, -5500)
+check("two days worked", r.active, 2)
+check("weakest day is the loss", r.worst.day, dayAgo(3))
+check("its loss", r.worst.profit, -1000)
+check("best day is today", r.best.day, dayAgo(0))
+check("running total starts with the loss", r.days[4].run, -1000)
+check("running total ends at the profit", r.days[7].run, r.profit)
+check("the period before", r.prev.income, 1000)
+check("profit per day worked", r.perDay, math.floor(r.profit / 2 + 0.5))
+-- removing a payment takes it out of the day's own record too
+C.RemovePayment(1)
+r = Bk.Report(7)
+check("tip removed", svc(r, "?"), nil)
+check("income after the removal", r.income, 18000)
+-- the payments have left the list of the last 500: the day still knows what each service brought in
+local keep = db.ledger
+db.ledger = {}
+r = Bk.Report(7)
+check("portal income from the day's record", svc(r, "portal").income, 3000)
+check("sales from the day's record", svc(r, "enchant").n, 1)
+check("payments from the day's record", r.payments, 2)
+db.ledger = keep
+-- an unpaid order counts as money left on the table
+table.insert(C.Orders(), 1, { at = time(), key = "dan", name = "Dan", outcome = "unpaid", due = 2000, paid = 500 })
+r = Bk.Report(7)
+check("unpaid orders", r.orders.unpaid >= 1, true)
+check("left on the table", r.lost >= 1500, true)
+check("thirty days hold the older day too", Bk.Report(30).income, 19000)
+check("a loss shows a minus", An.Money(-150):find("-", 1, true) ~= nil, true)
+
+step("The analysis draws for every period")
+BFF.UI.ShowPage("ledger")
+for _, span in ipairs({ 7, 30, 120 }) do
+	BFF.UI.LedgerView("analysis", span)
+	check("report of " .. span .. " days", An.report.span, span)
+end
+check("analysis shown", An.frame.shown, true)
+check("a line about customers", #An.text > 0, true)
+for _, f in ipairs(frames) do
+	if f.scripts.OnEnter then f.scripts.OnEnter(f) end
+end
+BFF.UI.LedgerView("payments")
+check("analysis hidden again", An.frame.shown, false)
+BFF.Data.DeleteLedger()
+BFF.UI.LedgerView("analysis", 30)
+check("an empty period draws", Bk.Report(30).income, 0)
+BFF.UI.LedgerView("payments")
 
 print(("\ncustomers ok (%s): %d checks"):format(locale, passed))

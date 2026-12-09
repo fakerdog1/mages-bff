@@ -75,6 +75,7 @@ function C.Payment(key, name, copper, tip, what, parts)
 	local day = C.Day()
 	day.gold = (day.gold or 0) + copper
 	day.tips = (day.tips or 0) + (tip or 0)
+	if ns.Books then ns.Books.Booked(log[1], 1) end
 	retag(key)
 	if owed and owed > 0 then ns.Signal("CUSTOMER_SETTLED", key, c.name, copper, C.Blocked(key)) end
 	ns.session.gold = ns.session.gold + copper
@@ -95,6 +96,7 @@ function C.RemovePayment(index)
 	if day then
 		day.gold = math.max(0, (day.gold or 0) - (e.copper or 0))
 		day.tips = math.max(0, (day.tips or 0) - (e.tip or 0))
+		if ns.Books and day.income then ns.Books.Booked(e, -1) end
 	end
 	retag(e.key)
 	if e.day == today() then ns.session.gold = math.max(0, ns.session.gold - (e.copper or 0)) end
@@ -306,8 +308,9 @@ if MD and MD.en and MD.fr then
 end
 
 -- ---------------------------------------------------------------------------------------------
--- Costs: runes used, materials we supplied. db.costs[day] = { total = copper, what = { rune = copper } }.
-function C.Cost(copper, what)
+-- Costs: runes used, materials we supplied. db.costs[day] = { total = copper, what = { rune = copper },
+-- by = { portal = copper } }: by kind, and by the service that caused them (for the profit of each service).
+function C.Cost(copper, what, service)
 	copper = math.floor(tonumber(copper) or 0)
 	if copper <= 0 then return end
 	local all, day = saved("costs"), today()
@@ -322,6 +325,9 @@ function C.Cost(copper, what)
 		for _ in pairs(d.what) do n = n + 1 end
 		if n >= 12 then what = "other" end
 	end
+	if type(d.by) ~= "table" then d.by = ns.Books and ns.Books.CostsOf(d) or {} end -- earlier costs of today, sorted by kind
+	service = tostring(service or (ns.Books and ns.Books.COST_SERVICE[what]) or "?")
+	d.by[service] = (d.by[service] or 0) + copper
 	d.total = d.total + copper
 	d.what[what] = (d.what[what] or 0) + copper
 	ns.session.costs = (ns.session.costs or 0) + copper

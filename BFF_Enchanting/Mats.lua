@@ -161,7 +161,7 @@ function E.consume(t, line)
 	if not recipe then return end
 	if not E.customerBrings(line) then
 		local cost = E.Cost(recipe)
-		if cost and BFF.Customers and BFF.Customers.Cost then BFF.Customers.Cost(cost, "materials") end
+		if cost and BFF.Customers and BFF.Customers.Cost then BFF.Customers.Cost(cost, "materials", E.SERVICE) end
 		return
 	end
 	if not t.enchGot then return end

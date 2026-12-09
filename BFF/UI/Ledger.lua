@@ -182,7 +182,18 @@ VIEWS.days = {
 		return e.day == today and L["Today"] or e.day, tostring(d.customers or 0), table.concat(parts, ", "), money, "", e.frac
 	end,
 }
-local ORDER = { "payments", "orders", "breakdown", "days" }
+-- The analysis draws itself (UI/Analysis.lua): figures, graphs and tables in a page that scrolls.
+VIEWS.analysis = {
+	title = "Business analysis",
+	custom = true,
+	cols = {},
+	status = function() return L["Income, costs and profit over the period chosen. Scroll for the rest."] end,
+	sub = ns.Analysis.SPANS,
+	subGet = function() return ns.Analysis.span end,
+	subSet = function(v) ns.Analysis.span = v end,
+	list = function() return {} end,
+}
+local ORDER = { "payments", "analysis", "orders", "breakdown", "days" }
 
 local function build(parent)
 	local f = CreateFrame("Frame", nil, parent)
@@ -258,7 +269,12 @@ local function build(parent)
 	page.goal.text:SetJustifyH("LEFT")
 	page.goal.text:SetWordWrap(false)
 
+	ns.Analysis.Build(f)
+	ns.Analysis.frame:SetPoint("TOPLEFT", 0, -82)
+	ns.Analysis.frame:SetPoint("BOTTOMRIGHT", 0, 0)
+	ns.Analysis.frame:Hide()
 	local strip = f:CreateTexture(nil, "BACKGROUND")
+	page.strip = strip
 	strip:SetPoint("TOPLEFT", 0, -82)
 	strip:SetPoint("TOPRIGHT", 0, -82)
 	strip:SetHeight(20)
@@ -411,6 +427,9 @@ local function refresh()
 			page.heads[i]:SetText(L[c[1]])
 		end
 	end
+	page.strip:SetShown(not v.custom)
+	ns.Analysis.frame:SetShown(v.custom == true)
+	if v.custom then ns.Analysis.Refresh(w, h - 82) end
 	local list = v.list()
 	local fit = math.max(1, math.floor((h - TOP) / ROW_H))
 	wheel(page.frame, TOP)
@@ -447,7 +466,7 @@ local function refresh()
 			end
 		end
 	end
-	page.empty:SetShown(#list == 0)
+	page.empty:SetShown(#list == 0 and not v.custom)
 	page.empty:SetText(L[v.empty])
 	page.hidden = math.max(0, #list - fit - off)
 end
