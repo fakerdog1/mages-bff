@@ -688,7 +688,7 @@ local function buildData(sec)
 	msg:SetJustifyH("LEFT")
 	msg:SetWordWrap(false)
 	local WHY = { empty = "Paste a setup text in the box first.", prefix = "This is not a BFF setup text.",
-		version = "This setup was made by a newer version of BFF.", damaged = "The text is incomplete or was changed on the way.",
+		version = "This setup was made by a newer version of BFF. Update your addon to import it.", damaged = "The text is incomplete or was changed on the way.",
 		size = "The text is too long to be a setup." }
 	local export = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
 	export:SetSize(100, 22)
@@ -706,7 +706,13 @@ local function buildData(sec)
 	import:SetPoint("LEFT", export, "RIGHT", 6, 0)
 	twice(import, L["Import"], function()
 		if not Sh then return end
-		local ok, what = Sh.Import(box:GetText())
+		local ok, what, madeBy = Sh.Import(box:GetText())
+		if not ok and what == "version" then
+			-- say what to do about it, and which version when the text tells
+			msg:SetText("|cffff4c4c" .. (madeBy and L["This setup was made with BFF %s. Update your addon to %s or higher to import it."]:format(madeBy, madeBy)
+				or L["This setup was made by a newer version of BFF. Update your addon to import it."]) .. "|r")
+			return
+		end
 		if ok then msg:SetText("|cff40ff40" .. L["Taken: %d prices, %d messages, %d presets, and the switches."]:format(what.prices, what.messages, what.presets or 0) .. "|r")
 		else msg:SetText("|cffff4c4c" .. L[WHY[what] or WHY.damaged] .. "|r") end
 	end)
@@ -720,6 +726,13 @@ local function buildStations(sec)
 	local St = ns.Stations
 	if not St then note(sec, L["This part of the addon is not loaded."]) finish(sec) return end
 	note(sec, L["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."], false, nil, 34)
+	local share = action(sec, L["Share my whole setup with a friend"], L["Share my setup"],
+		L["Makes one text holding your whole setup: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import. Customers, earnings and conversations are never part of it."],
+		function()
+			UI.SettingsSection("data")
+			if page.exportButton and page.exportButton:GetScript("OnClick") then page.exportButton:GetScript("OnClick")(page.exportButton) end
+		end)
+	page.shareSetup = share.button
 	local listRow = row(sec, 24, L["My presets"], L["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."])
 	local lines = {}
 	local LINE_H = 50 -- the name with Use and Delete, and under it the switches of what the preset holds
@@ -860,13 +873,6 @@ local function buildStations(sec)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 	tip(save, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."] .. " " .. L["Without a name it is called after what is on, such as 'Portals + Enchants'."])
 	page.stationBox, page.stationSave = box, save
-	local share = action(sec, L["Share my whole setup with a friend"], L["Share my setup"],
-		L["Makes one text holding your prices, messages, switches and every preset. Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import to get your full setup. Customers and earnings are never part of it."],
-		function()
-			UI.SettingsSection("data")
-			if page.exportButton and page.exportButton:GetScript("OnClick") then page.exportButton:GetScript("OnClick")(page.exportButton) end
-		end)
-	page.shareSetup = share.button
 	finish(sec, function() St.Seed() end)
 end
 
@@ -1195,13 +1201,14 @@ ns.AddStrings("frFR", {
 	["Example: click Export, copy the text with Ctrl+C and send it to a friend; they paste it here and click Import. Prices, messages and switches come across; customers and earnings never do."] = "Exemple : cliquez Exporter, copiez le texte avec Ctrl+C et envoyez-le à un ami ; il le colle ici et clique Importer. Les prix, messages et interrupteurs passent ; les clients et les gains, jamais.",
 	["Paste a setup text in the box first."] = "Collez d'abord un texte de configuration dans la case.",
 	["This is not a BFF setup text."] = "Ce n'est pas un texte de configuration BFF.",
-	["This setup was made by a newer version of BFF."] = "Cette configuration vient d'une version plus récente de BFF.",
+	["This setup was made by a newer version of BFF. Update your addon to import it."] = "Cette configuration vient d'une version plus récente de BFF. Mettez votre addon à jour pour l'importer.",
+	["This setup was made with BFF %s. Update your addon to %s or higher to import it."] = "Cette configuration a été faite avec BFF %s. Mettez votre addon à jour en %s ou plus pour l'importer.",
 	["The text is incomplete or was changed on the way."] = "Le texte est incomplet ou a été modifié en route.",
 	["The text is too long to be a setup."] = "Le texte est trop long pour être une configuration.",
 	["Export"] = "Exporter", ["Import"] = "Importer", ["Copy it with Ctrl+C."] = "Copiez-le avec Ctrl+C.",
 	["Taken: %d prices, %d messages, %d presets, and the switches."] = "Repris : %d prix, %d messages, %d préréglages, et les interrupteurs.",
 	["Share my whole setup with a friend"] = "Partager toute ma configuration avec un ami", ["Share my setup"] = "Partager ma configuration",
-	["Makes one text holding your prices, messages, switches and every preset. Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import to get your full setup. Customers and earnings are never part of it."] = "Crée un texte contenant vos prix, messages, interrupteurs et tous vos préréglages. Copiez-le avec Ctrl+C et envoyez-le à un ami ; il le colle dans Réglages > Données et clique sur Importer pour obtenir toute votre configuration. Les clients et les recettes n'en font jamais partie.",
+	["Makes one text holding your whole setup: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import. Customers, earnings and conversations are never part of it."] = "Crée un texte contenant toute votre configuration : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Copiez-le avec Ctrl+C et envoyez-le à un ami ; il le colle dans Réglages > Données et clique sur Importer. Les clients, les recettes et les conversations n'en font jamais partie.",
 	["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."] = "Un préréglage est une copie enregistrée de votre configuration, pour passer d'une façon de vendre à l'autre en un clic. Rien ne tourne tout seul. Il garde : les services activés, ce que l'addon fait seul, où va votre annonce et si la barre est affichée.",
 	["My presets"] = "Mes préréglages",
 	["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."] = "Exemple : « Stand de portails » active les portails et coupe l'eau en un clic ; « Ravitaillement de raid » active tout.",

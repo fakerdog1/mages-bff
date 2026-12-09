@@ -747,7 +747,7 @@ entry("set-look", "L'apparence",
 
 entry("set-stations", "Les préréglages",
       "Des configurations enregistrées entre lesquelles vous passez en un clic.",
-      ("does", "Un préréglage est une copie enregistrée de votre configuration ; rien ne tourne tout seul. Il retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. Chaque préréglage se modifie sur place : son nom est un champ où vous tapez, chaque service a une icône sur laquelle cliquer pour l'activer ou le désactiver dans ce préréglage, et une liste règle son niveau d'automatisation. Celui qui est utilisé est marqué, et le modifier change votre configuration aussitôt. " + ui("Utiliser") + " passe à un préréglage, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle. " + ui("Partager ma configuration") + " crée un texte avec vos prix, messages, interrupteurs et tous vos préréglages, qu'un ami importe dans Réglages &gt; Données."),
+      ("does", "Un préréglage est une copie enregistrée de votre configuration ; rien ne tourne tout seul. Il retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. Chaque préréglage se modifie sur place : son nom est un champ où vous tapez, chaque service a une icône sur laquelle cliquer pour l'activer ou le désactiver dans ce préréglage, et une liste règle son niveau d'automatisation. Celui qui est utilisé est marqué, et le modifier change votre configuration aussitôt. " + ui("Utiliser") + " passe à un préréglage, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle. " + ui("Partager ma configuration") + ", en haut de la section, crée un texte avec toute votre configuration, qu'un ami importe dans Réglages &gt; Données : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module. Les clients, les recettes et les conversations n'en font jamais partie, et l'ami a besoin de la version 0.4.3 ou plus."),
       ("ex", "« Stand de portails » active les portails et désactive tout le reste en un clic."),
       ("where", "Réglages &gt; Préréglages, ou la liste " + ui("Préréglage") + " du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, cliquez sur " + ui("Enregistrer comme nouveau préréglage") + " ; sans nom, il porte celui de ce qui est activé, comme « Portails + Enchantements »."),
       ("default", "Une nouvelle installation commence avec " + ui("Stand de portails") + ", " + ui("Établi d'enchantement") + " et " + ui("Ravitaillement de raid") + ", chacun seulement si un module qui vend son service est installé."),
@@ -861,7 +861,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.3, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -874,7 +874,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.3 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

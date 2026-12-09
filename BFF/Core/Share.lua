@@ -2,7 +2,10 @@
 -- The text is "BFF1:" + data in a web-safe base64 + ":" + a checksum. Reading it never runs code: a small parser
 -- of our own reads tables, texts, numbers and yes/no, and every field is checked before it is taken.
 local ADDON, ns = ...
-local Sh = { VERSION = 1, PREFIX = "BFF1:", MAX = 60000 }
+-- Format 2 (addon 0.4.3) carries the whole setup. An addon that only knows format 1 sees the "BFF2:" and says the
+-- text comes from a newer version, in place of taking half of it without a word. From format 2 on the text ends
+-- with the version of the addon that wrote it, so a reader that is too old can say which version is needed.
+local Sh = { VERSION = 2, PREFIX = "BFF2:", MAX = 120000, READS = { [1] = true, [2] = true } }
 ns.Share = Sh
 
 -- ---- serializer: {key value ...}, s<len>:<text>, n<number>;, T, F
@@ -10,7 +13,7 @@ local function ser(v, out, depth)
 	local t = type(v)
 	if t == "table" then
 		out[#out + 1] = "{"
-		if depth < 6 then
+		if depth < 10 then
 			local keys = {}
 			for k in pairs(v) do
 				if type(k) == "string" or type(k) == "number" then keys[#keys + 1] = k end
@@ -37,7 +40,7 @@ end
 local function parse(s, i, depth)
 	local c = s:sub(i, i)
 	if c == "{" then
-		if depth > 8 then return nil, "depth" end
+		if depth > 12 then return nil, "depth" end
 		local t, n = {}, 0
 		i = i + 1
 		while true do
@@ -108,6 +111,28 @@ end
 Sh.Encode, Sh.Decode = b64, unb64
 
 -- ---- what is shared, and the check of every field on the way in
+-- Account settings carried whole by "Share my setup". Data (customers, ledger, days, orders, costs, demand,
+-- conversations, blocked players) is never in this list.
+Sh.FULL = { "ad", "ads", "look", "phrases", "place", "priceFor", "tagRules", "words", "keepChats", "logKeep" } -- not the languages: those are the reader's own
+Sh.FULL_UI = { "style", "barSize", "bar", "barIdleMini", "chatScale", "custSort" } -- no positions: screens differ
+-- A copy of something a stranger wrote: only plain values, texts without colour codes, links or control
+-- characters, nothing deeper than eight levels, at most 8000 values in all.
+local function safe(v, depth, budget)
+	local t = type(v)
+	if t == "string" then return (v:gsub("[%c|]", ""):sub(1, 400)) end
+	if t == "number" then return (v == v and v > -1e12 and v < 1e12) and v or nil end
+	if t == "boolean" then return v end
+	if t ~= "table" or depth > 8 then return nil end
+	local out = {}
+	for k, x in pairs(v) do
+		budget.n = budget.n - 1
+		if budget.n < 0 then break end
+		if type(k) == "number" or (type(k) == "string" and #k <= 60 and not k:find("[%c|]")) then out[k] = safe(x, depth + 1, budget) end
+	end
+	return out
+end
+Sh.Safe = safe
+
 local OPTS = { autoKick = "boolean", autoRaid = "boolean", sound = "boolean", collectFirst = "boolean", kickDelay = "number", noShow = "number" }
 local LISTEN = { trade = true, general = true, other = true, say = true, whisper = true, group = true }
 local CHANNELS = { trade = true, general = true, say = true, yell = true }
@@ -122,6 +147,20 @@ function Sh.Snapshot()
 	-- the whole setup: what is done on a public request per service, the two pauses, and every preset
 	data.approach = copy(db.approach or {})
 	data.declineQuiet, data.whisperQuiet = tonumber(db.declineQuiet), tonumber(db.whisperQuiet)
+	-- Everything else that is a setting, as it is saved: adverts, own price wordings, prices by place, the look,
+	-- the tag rules, own words, and this character's module settings (the mage's own prices and bar, enchanting
+	-- fees and stars, profession prices). Never customers, payments, conversations or window positions.
+	data.full = { core = {}, ui = {}, mods = {} }
+	for _, k in ipairs(Sh.FULL) do data.full.core[k] = copy(rawget(db, k)) end
+	if type(data.full.core.ad) == "table" then data.full.core.ad.results = nil end
+	for _, k in ipairs(Sh.FULL_UI) do data.full.ui[k] = db.ui and db.ui[k] end
+	data.full.mage = copy(db.mage)
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.id and m.exportSettings then
+			local ok, t = pcall(m.exportSettings)
+			if ok and type(t) == "table" then data.full.mods[m.id] = copy(t) end
+		end
+	end
 	data.presets = {}
 	for i, s in ipairs((ns.Stations and ns.Stations.List()) or {}) do
 		data.presets[i] = { name = s.name, sell = copy(s.sell or {}), auto = tonumber(s.auto) or 2, channel = s.channel, bars = copy(s.bars or {}) }
@@ -132,7 +171,7 @@ function Sh.Export()
 	local out = {}
 	ser(Sh.Snapshot(), out, 0)
 	local raw = table.concat(out)
-	return Sh.PREFIX .. b64(raw) .. ":" .. checksum(raw)
+	return Sh.PREFIX .. b64(raw) .. ":" .. checksum(raw) .. ":" .. tostring(ns.VERSION or "")
 end
 
 local function isId(k) return type(k) == "string" and #k <= 40 and k:match("^[%w_:%.%-]+$") ~= nil end
@@ -144,21 +183,24 @@ local function flags(src, max)
 	end
 	return out
 end
--- Reads a shared text. Returns the checked data, or nil and a reason ("prefix", "damaged", "version", ...).
+-- Reads a shared text. Returns the checked data, or nil and a reason ("prefix", "damaged", "version", ...). With
+-- "version" comes the addon version that wrote the text, when the text says it.
 function Sh.Read(text)
 	if type(text) ~= "string" then return nil, "empty" end
 	text = text:gsub("%s+", "")
 	if text == "" then return nil, "empty" end
 	if #text > Sh.MAX then return nil, "size" end
 	if text:sub(1, 3) ~= "BFF" then return nil, "prefix" end
-	if text:sub(1, #Sh.PREFIX) ~= Sh.PREFIX then return nil, "version" end
-	local body, sum = text:match("^BFF1:([%w%-_]+):(%x+)$")
+	local format = tonumber(text:match("^BFF(%d+):"))
+	if not format then return nil, "prefix" end
+	if not Sh.READS[format] then return nil, "version", text:match(":(%d+%.%d+%.%d+)$") end
+	local body, sum = text:match("^BFF%d+:([%w%-_]+):(%x+):?[%d%.]*$")
 	if not body then return nil, "damaged" end
 	local raw = unb64(body)
 	if not raw or checksum(raw) ~= sum:lower() then return nil, "damaged" end
 	local data, at = parse(raw, 1, 0)
 	if type(data) ~= "table" or at ~= #raw + 1 then return nil, "damaged" end
-	if data.v ~= Sh.VERSION then return nil, "version" end
+	if data.v ~= format then return nil, "version" end
 
 	local modes = {}
 	for _, m in ipairs((ns.Pricing and ns.Pricing.MODES) or {}) do modes[m] = true end
@@ -216,6 +258,7 @@ function Sh.Read(text)
 			end
 		end
 	end
+	if type(data.full) == "table" then clean.full = safe(data.full, 0, { n = 8000 }) end
 	if type(data.rules) == "table" then
 		if type(data.rules.quickFirst) == "boolean" then clean.rules.quickFirst = data.rules.quickFirst end
 		local wait = tonumber(data.rules.maxWait)
@@ -226,12 +269,33 @@ end
 
 -- Reads and applies. Returns true and a count of what was taken, or false and a reason.
 function Sh.Import(text)
-	local data, why = Sh.Read(text)
+	local data, why, madeBy = Sh.Read(text)
 	if not data then
 		if ns.Log then ns.Log("error", "import: " .. tostring(why)) end
-		return false, why
+		return false, why, madeBy
 	end
 	local db, count = ns.db, { prices = 0, messages = 0, presets = 0 }
+	-- the rest of the setup: a value replaces ours only when it is of the kind we hold there (or we hold nothing)
+	local full = data.full
+	if type(full) == "table" then
+		local function take(dst, k, v)
+			if v == nil then return end
+			local mine = (dst == db) and rawget(db, k) or dst[k]
+			if mine == nil or type(mine) == type(v) then dst[k] = v end
+		end
+		for _, k in ipairs(Sh.FULL) do take(db, k, type(full.core) == "table" and full.core[k] or nil) end
+		db.ui = type(db.ui) == "table" and db.ui or {}
+		for _, k in ipairs(Sh.FULL_UI) do take(db.ui, k, type(full.ui) == "table" and full.ui[k] or nil) end
+		if type(full.mage) == "table" and (db.mage == nil or type(db.mage) == "table") then
+			db.mage = db.mage or {}
+			for k, v in pairs(full.mage) do take(db.mage, k, v) end
+		end
+		for id, t in pairs(type(full.mods) == "table" and full.mods or {}) do
+			local m = ns.modules[id]
+			if m and m.importSettings and type(t) == "table" then pcall(m.importSettings, t) end
+		end
+		count.full = true
+	end
 	db.approach = {}
 	for id, how in pairs(data.approach) do db.approach[id] = how end
 	if data.declineQuiet then db.declineQuiet = data.declineQuiet end

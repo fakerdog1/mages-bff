@@ -745,7 +745,7 @@ entry("set-look", "Look",
 
 entry("set-stations", "Presets",
       "Saved setups you can switch between in one click.",
-      ("does", "A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset is edited in place: its name is a field you type in, every service has an icon you click to switch it on or off in that preset, and a list sets its automation level. The one in use is marked, and editing it changes your setup at once. " + ui("Use") + " switches to a preset, " + ui("Delete") + " removes it without changing your current setup. " + ui("Share my setup") + " makes one text with your prices, messages, switches and every preset for a friend to import under Settings &gt; Data."),
+      ("does", "A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset is edited in place: its name is a field you type in, every service has an icon you click to switch it on or off in that preset, and a list sets its automation level. The one in use is marked, and editing it changes your setup at once. " + ui("Use") + " switches to a preset, " + ui("Delete") + " removes it without changing your current setup. " + ui("Share my setup") + ", at the top of the section, makes one text with your whole setup for a friend to import under Settings &gt; Data: prices, messages, adverts, every switch and preset, and each module's own settings. Customers, earnings and conversations are never part of it, and the friend needs version 0.4.3 or higher."),
       ("ex", "\"Portal stand\" turns portals on and everything else off in one click."),
       ("where", "Settings &gt; Presets, or the " + ui("Preset") + " list on the Desk. To add one: set your services the way you like, click " + ui("Save as a new preset") + "; without a name it is called after what is on, such as \"Portals + Enchants\"."),
       ("default", "A new install starts with " + ui("Portal stand") + ", " + ui("Enchant bench") + " and " + ui("Raid supply") + ", each only if a module that sells its service is installed."),
@@ -823,7 +823,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.2: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.3: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

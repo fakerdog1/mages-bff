@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.3", {
+		"Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it.",
+		"The Share my setup button is at the top of Settings > Presets.",
+		"A setup text made by a newer version says so and asks you to update, instead of 'the text is damaged'. A friend needs 0.4.3 or higher to import a setup made with it.",
+	} },
 	{ "0.4.2", {
 		"Presets are edited in place: type your own name, switch each service on or off with its icon, and choose the automation level. Editing the preset in use changes your setup at once.",
 		"A new preset no longer needs a name: it is called after what is on, such as 'Portals + Enchants'.",
@@ -149,6 +154,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it."] = "Partager ma configuration emporte maintenant tout : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Les clients et les recettes n'en font jamais partie.",
+	["The Share my setup button is at the top of Settings > Presets."] = "Le bouton Partager ma configuration est en haut de Réglages > Préréglages.",
+	["A setup text made by a newer version says so and asks you to update, instead of 'the text is damaged'. A friend needs 0.4.3 or higher to import a setup made with it."] = "Un texte de configuration fait par une version plus récente le dit et vous demande de mettre à jour, au lieu de « le texte est abîmé ». Un ami a besoin de la 0.4.3 ou plus pour importer une configuration faite avec elle.",
 	["Presets are edited in place: type your own name, switch each service on or off with its icon, and choose the automation level. Editing the preset in use changes your setup at once."] = "Les préréglages se modifient sur place : tapez le nom de votre choix, activez ou désactivez chaque service avec son icône et choisissez le niveau d'automatisation. Modifier le préréglage utilisé change votre configuration aussitôt.",
 	["A new preset no longer needs a name: it is called after what is on, such as 'Portals + Enchants'."] = "Un nouveau préréglage n'a plus besoin de nom : il porte celui de ce qui est activé, comme « Portails + Enchantements ».",
 	["Share my setup (Settings > Presets) makes one text with your prices, messages, switches, pauses and every preset. A friend pastes it under Settings > Data and clicks Import."] = "Partager ma configuration (Réglages > Préréglages) crée un texte avec vos prix, messages, interrupteurs, pauses et tous vos préréglages. Un ami le colle dans Réglages > Données et clique sur Importer.",

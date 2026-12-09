@@ -303,8 +303,9 @@ db.prices.portal = { mode = "fixed_tip", amount = 2000, first = true }
 db.msg.en.invite = "hi {name}, come over: é ü | x"
 db.msgOff.thanks, db.msgOn.openingParty, db.listen.say, db.kickDelay, db.rules.quickFirst, db.rules.maxWait = true, true, false, 90, true, 300
 local text = Sh.Export()
-check("version prefix", text:sub(1, 5), "BFF1:")
-check("safe characters only", text:match("^[%w%-_:]+$") ~= nil, true)
+check("version prefix", text:sub(1, 5), "BFF2:")
+check("ends with the version that wrote it", text:match(":([%d%.]+)$"), ns.VERSION)
+check("safe characters only", text:match("^[%w%-_:%.]+$") ~= nil, true)
 check("base64 round trip", Sh.Decode(Sh.Encode("a\0b\255cd")), "a\0b\255cd")
 db.prices.portal = { mode = "tips" }
 db.msg.en.invite, db.msgOff.thanks, db.msgOn.openingParty, db.listen.say, db.kickDelay = nil, nil, nil, true, 45
@@ -327,21 +328,52 @@ do -- the whole setup travels: per-service approach, pauses, presets
 	db.declineQuiet, db.whisperQuiet = 300, 600
 	St.Save("Friend's raid")
 	local n0 = #St.List()
+	-- everything else that is a setting, and what a module holds
+	db.ads = { { name = "Evening", text = "WTS |cffff0000ports|r" } }
+	db.place = { city = "high" }
+	db.ui.style, db.ui.main = "gold", { x = 10 }
+	db.mage = db.mage or {}
+	db.mage.priceFor = { SW = 1500 }
+	local modSaved = { fee = { ["weapon:crusader:"] = 5000 }, star = { ["weapon:crusader:"] = true } }
+	local modGot
+	ns.modules.sharetest = { id = "sharetest", exportSettings = function() return modSaved end, importSettings = function(t) modGot = t end }
+	ns.moduleOrder[#ns.moduleOrder + 1] = "sharetest"
 	local all = Sh.Export()
+	db.ads, db.place, db.ui.style, db.ui.main.x, db.mage.priceFor = nil, nil, nil, 99, nil
 	db.approach, db.declineQuiet, db.whisperQuiet = nil, nil, nil
 	St.Delete("Friend's raid")
 	local ok2, got = Sh.Import(all)
 	check("whole setup: imported", ok2, true)
 	check("whole setup: approach", db.approach.enchant, "whisper")
 	check("whole setup: pauses", db.declineQuiet + db.whisperQuiet, 900)
+	check("everything: adverts, without colour codes", db.ads[1].name .. "/" .. db.ads[1].text, "Evening/WTS cffff0000portsr")
+	check("everything: prices by place", db.place.city, "high")
+	check("everything: the look, not the window positions", db.ui.style .. db.ui.main.x, "gold99")
+	check("everything: the mage's own prices", db.mage.priceFor.SW, 1500)
+	check("everything: a module's settings", modGot and modGot.fee["weapon:crusader:"] == 5000 and modGot.star["weapon:crusader:"], true)
+	db.customers.zed = { paid = 5 }
+	check("everything: never the customers", Sh.Export():find(Sh.Encode("zed"), 1, true), nil)
+	db.customers.zed = nil
+	-- a wrong kind of value is not taken
+	db.place = { city = "low" }
+	local snap = Sh.Snapshot
+	Sh.Snapshot = function() local d = snap() d.full.core.place = "oops" return d end
+	local bad = Sh.Export()
+	Sh.Snapshot = snap
+	Sh.Import(bad)
+	check("everything: a value of the wrong kind is left out", type(db.place) == "table" and db.place.city, "low")
+	ns.modules.sharetest, ns.moduleOrder[#ns.moduleOrder] = nil, nil
+	db.ads, db.place, db.ui.style, db.ui.main, db.mage.priceFor = nil, nil, nil, nil, nil
 	check("whole setup: presets", (St.Get("Friend's raid") ~= nil) and #St.List() == n0 and got.presets == n0, true)
 	db.approach, db.declineQuiet, db.whisperQuiet = nil, nil, nil
 	St.Delete("Friend's raid")
 end
 check("not ours", select(2, Sh.Import("hello")), "prefix")
-check("newer version", select(2, Sh.Import("BFF2:abcd:0000")), "version")
+check("newer version", select(2, Sh.Import("BFF3:abcd:0000")), "version")
+check("newer version: says which one", select(3, Sh.Import("BFF3:abcd:0000:0.9.0")), "0.9.0")
+check("the version at the end may be missing", Sh.Import((text:gsub(":[%d%.]+$", ""))), true)
 check("cut short", select(2, Sh.Import(text:sub(1, #text - 30))), "damaged")
-check("one letter changed", select(2, Sh.Import((text:gsub("^(BFF1:....).", "%1" .. (text:sub(10, 10) == "A" and "B" or "A"))))), "damaged")
+check("one letter changed", select(2, Sh.Import((text:gsub("^(BFF2:....).", "%1" .. (text:sub(10, 10) == "A" and "B" or "A"))))), "damaged")
 check("empty", select(2, Sh.Import("")), "empty")
 -- a well-formed text with hostile content: only known, well-typed fields are taken
 local function forge(raw)
@@ -497,7 +529,7 @@ gear.scripts.OnEnter(gear)
 -- share box in Data
 UI.SettingsSection("data")
 click(page.exportButton)
-check("export fills the copy box", page.shareBox.text:sub(1, 5), "BFF1:")
+check("export fills the copy box", page.shareBox.text:sub(1, 5), "BFF2:")
 db.kickDelay = 20
 click(page.exportButton)
 local exported = page.shareBox.text
@@ -580,13 +612,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.4.2"
+tocVersion = "0.4.3"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.4.2"
+tocVersion = "0.4.3"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
