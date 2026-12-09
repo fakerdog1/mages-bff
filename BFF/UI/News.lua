@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.0", {
+		"Earnings has a new view, Business analysis: income, costs, profit and margin for the last 7, 30 or 120 days, with a profit and loss graph day by day.",
+		"It also lists the profit of each service, your best sellers, the best weekdays and hours, returning customers and what unpaid orders cost you.",
+		"Profit per hour with the shop open is counted from this version on.",
+	} },
 	{ "0.3.4", {
 		"Inside a dungeon or raid, group chat that the game keeps unreadable no longer raises an error.",
 	} },
@@ -127,6 +132,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Earnings has a new view, Business analysis: income, costs, profit and margin for the last 7, 30 or 120 days, with a profit and loss graph day by day."] = "Les Recettes ont une nouvelle vue, Analyse de l'activité : recettes, coûts, bénéfice et marge sur les 7, 30 ou 120 derniers jours, avec un graphique des bénéfices et pertes jour par jour.",
+	["It also lists the profit of each service, your best sellers, the best weekdays and hours, returning customers and what unpaid orders cost you."] = "Elle liste aussi le bénéfice de chaque service, vos meilleures ventes, les meilleurs jours et heures, les clients revenus et ce que les commandes impayées vous ont coûté.",
+	["Profit per hour with the shop open is counted from this version on."] = "Le bénéfice par heure d'ouverture de la boutique est compté à partir de cette version.",
 	["Inside a dungeon or raid, group chat that the game keeps unreadable no longer raises an error."] = "Dans un donjon ou un raid, les messages de groupe que le jeu garde illisibles ne provoquent plus d'erreur.",
 	["Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request."] = "L'annonce d'un autre vendeur, comme « portals to IF and SW - tip what you can », n'est plus listée comme une demande.",
 	["A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro."] = "Un nouvel onglet Annonces : composez chaque annonce en quelques choix, gardez-en plusieurs et marquez celles qui sont actives. « Bouton pour mes barres » crée une macro.",

@@ -374,15 +374,16 @@ entry("cust-guards", "Trade warnings",
 
 entry("cust-earnings", "The Earnings tab",
       "Shows what came in, per payment, per order, per service and per day.",
-      ("does", "<p>The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, " + ui("Show") + " switches between four lists:</p>"
+      ("does", "<p>The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, " + ui("Show") + " switches between five views:</p>"
                "<table class=\"vals\"><tbody><tr><th scope=\"row\">Payments</th><td>Every payment with the customer and how it divides over the services. Click one to open the conversation.</td></tr>"
+               "<tr><th scope=\"row\">Business analysis</th><td>For the last 7, 30 or 120 days: income, costs, profit and margin, the change against the days before, average payment, profit per day worked and per hour the shop was open. A profit and loss graph day by day, profit by service, best sellers, the best weekdays and hours, returning customers and what unpaid orders left on the table.</td></tr>"
                "<tr><th scope=\"row\">Orders</th><td>Every finished order with its outcome: served, paid, unpaid or dismissed.</td></tr>"
                "<tr><th scope=\"row\">Breakdown</th><td>Money by service, by city or item, or by hour of the day. A tip is shared between the services of its trade.</td></tr>"
                "<tr><th scope=\"row\">Days</th><td>The last 30 days, with costs taken off for the net.</td></tr></tbody></table>"
                "<p>Costs are the runes you used and the materials you supplied. A " + ui("Session goal") + " shows how far you are towards an amount you type in gold.</p>"),
       ("where", "The " + ui("Earnings") + " tab. To take a payment out of the books (a refund, or a trade that was not a sale), right-click it twice."),
       ("default", "No session goal."),
-      ("limits", "The last 500 payments are kept, and per-day totals for four months."))
+      ("limits", "The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.0 on."))
 
 entry("cust-export", "Search, sort, export and import",
       "Finds a customer and moves the customer list between accounts as text.",
@@ -821,7 +822,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.3.4: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 
