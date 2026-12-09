@@ -13,9 +13,9 @@ ns.AddStrings("frFR", {
 	["What"] = "Quoi", ["Money"] = "Argent", ["Share"] = "Part", ["Day"] = "Jour", ["Customers"] = "Clients",
 	["net %s"] = "net %s", ["cost: %s"] = "coût : %s", ["other"] = "autre", ["tips and trades without an order"] = "pourboires et échanges sans commande",
 	["Session goal: %s of %s (%d%%)"] = "Objectif de la session : %s sur %s (%d%%)",
-	["No session goal. Type an amount in gold on the right."] = "Pas d'objectif de session. Tapez un montant en or à droite.",
+	["No session goal. Type an amount on the right."] = "Pas d'objectif de session. Tapez un montant à droite.",
 	["Session goal"] = "Objectif de la session",
-	["How much you want to earn this session, in gold (\"50\"), or like \"12g 50s\". Empty = no goal."] = "Ce que vous voulez gagner cette session, en or (« 50 »), ou comme « 12po 50pa ». Vide = pas d'objectif.",
+	["How much you want to earn this session. Empty = no goal."] = "Ce que vous voulez gagner cette session. Vide = pas d'objectif.",
 	["No order finished yet. Every order is listed here: served, paid, unpaid or dismissed."] = "Aucune commande terminée. Chaque commande est listée ici : servie, payée, impayée ou renvoyée.",
 	["Nothing to break down yet."] = "Rien à répartir pour l'instant.", ["No day recorded yet."] = "Aucun jour enregistré.",
 	["Click: open the conversation. Right-click: open their card."] = "Clic : ouvrir la conversation. Clic droit : ouvrir sa fiche.",
@@ -232,26 +232,12 @@ local function build(parent)
 			page.subs[id] = dd
 		end
 	end
-	page.goalBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-	page.goalBox:SetSize(64, 20)
-	page.goalBox:SetPoint("TOPRIGHT", -2, -57)
-	page.goalBox:SetAutoFocus(false)
-	local function saveGoal(self)
-		local text = (self:GetText() or ""):gsub("%s", "")
-		local copper = tonumber(text) and tonumber(text) * 10000 or ns.Pricing.parseMoney(self:GetText() or "")
-		C.SetGoal(copper)
-		self:ClearFocus()
+	page.goalBox = UI.MoneyBox(f, function(copper)
+		C.SetGoal((copper and copper > 0) and copper or nil)
 		UI.Refresh()
-	end
-	page.goalBox:SetScript("OnEnterPressed", saveGoal)
-	page.goalBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	page.goalBox:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(L["Session goal"])
-		GameTooltip:AddLine(L["How much you want to earn this session, in gold (\"50\"), or like \"12g 50s\". Empty = no goal."], 1, 1, 1, true)
-		GameTooltip:Show()
 	end)
-	page.goalBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	page.goalBox:SetPoint("TOPRIGHT", -2, -57)
+	page.goalBox:Tip(L["Session goal"], L["How much you want to earn this session. Empty = no goal."])
 	page.goal = CreateFrame("Frame", nil, f)
 	page.goal:SetHeight(18)
 	page.goal:SetPoint("TOPLEFT", 372, -58)
@@ -403,14 +389,14 @@ local function refresh()
 	local goal = C.Goal()
 	if goal then
 		local frac = math.min(1, math.max(0, net) / goal)
-		page.goal.fill:SetWidth(math.max(1, frac * math.max(1, w - 372 - 76)))
+		page.goal.fill:SetWidth(math.max(1, frac * math.max(1, w - 372 - UI.MONEY_W - 12)))
 		page.goal.fill:SetShown(frac > 0)
 		page.goal.text:SetText(L["Session goal: %s of %s (%d%%)"]:format(ns.Coins(math.max(0, net)), ns.Coins(goal), math.floor(frac * 100)))
 	else
 		page.goal.fill:Hide()
-		page.goal.text:SetText("|cff999999" .. L["No session goal. Type an amount in gold on the right."] .. "|r")
+		page.goal.text:SetText("|cff999999" .. L["No session goal. Type an amount on the right."] .. "|r")
 	end
-	if not page.goalBox:HasFocus() then page.goalBox:SetText(goal and ns.Pricing.money(goal, ns.Lang()) or "") end
+	page.goalBox:SetCopper(goal)
 
 	local v = VIEWS[page.view] or VIEWS.payments
 	page.pick.Update()

@@ -73,7 +73,24 @@ local function button(parent, width, text, onClick)
 	b:SetScript("OnClick", onClick)
 	return b
 end
--- A small box. kind "money": "50s", "1g 20s" -> copper; "number" -> a number; "text". store(value or nil).
+-- An amount of money; empty = none. store(copper or nil). Three fields (gold, silver, copper) where there is room
+-- (width nil); in a tight row the amount is shown and a click opens the three fields.
+local function money(parent, width, store)
+	local m
+	local function keep(copper)
+		copper = (copper and copper > 0) and copper or nil
+		if width then m:SetCopper(copper) else m.value = copper end
+		if store then store(copper) UI.Refresh() end
+	end
+	if width then
+		m = UI.MoneyButton(parent, width, keep)
+	else
+		m = UI.MoneyBox(parent, keep, function() UI.Refresh() end)
+		m.Show_ = function(copper) m:SetCopper(copper) end
+	end
+	return m
+end
+-- A small box. kind "number" -> a number; "text". store(value or nil).
 local function box(parent, width, kind, store)
 	local e = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
 	e:SetSize(width, 18)
@@ -81,8 +98,7 @@ local function box(parent, width, kind, store)
 	local function commit(self)
 		local text = self:GetText() or ""
 		local v
-		if kind == "money" then v = Pr.parseMoney(text)
-		elseif kind == "number" then v = tonumber(text)
+		if kind == "number" then v = tonumber(text)
 		else v = text ~= "" and text or nil end
 		if kind ~= "text" and v and v <= 0 then v = nil end
 		e.value = v
@@ -97,7 +113,7 @@ local function box(parent, width, kind, store)
 	function e.Show_(v)
 		if e.HasFocus and e:HasFocus() then return end
 		e.value = v
-		if kind == "money" then e:SetText(v and Pr.money(v, "en") or "") else e:SetText(v and tostring(v) or "") end
+		e:SetText(v and tostring(v) or "")
 	end
 	return e
 end
@@ -163,9 +179,9 @@ local function makeRow(child, i)
 		UI.Refresh()
 	end)
 	row.way:SetPoint("LEFT", COL.way, 0)
-	row.fee = box(row, 52, "money", function(c) X.db().fee[row.e.key] = c end)
+	row.fee = money(row, 56, function(c) X.db().fee[row.e.key] = c end)
 	row.fee:SetPoint("LEFT", COL.fee + 4, 0)
-	row.price = box(row, 52, "money", function(c) X.db().price[row.e.key] = c end)
+	row.price = money(row, 56, function(c) X.db().price[row.e.key] = c end)
 	row.price:SetPoint("LEFT", COL.price + 4, 0)
 	row.done = cell(COL.done, 34)
 	row.asked = cell(COL.asked, 36)
@@ -325,7 +341,7 @@ local function buildPage(f)
 	page.mode:SetPoint("LEFT", page.sell, "RIGHT", 6, 0)
 	page.feeLabel = label(body, L["Fee:"])
 	page.feeLabel:SetPoint("LEFT", page.mode, "RIGHT", 8, 0)
-	page.amount = box(body, 60, "money", function(c) cfg().amount = c BFF.Signal("DESK_CHANGED") end)
+	page.amount = money(body, nil, function(c) cfg().amount = c BFF.Signal("DESK_CHANGED") end)
 	page.amount:SetPoint("LEFT", page.feeLabel, "RIGHT", 8, 0)
 	page.says = label(body, nil, "GameFontDisableSmall")
 	page.says:SetPoint("LEFT", page.amount, "RIGHT", 10, 0)
@@ -422,7 +438,7 @@ local function buildPage(f)
 	page.selName:SetWidth(150)
 	local shelfLabel = label(det, L["Shelf price:"])
 	shelfLabel:SetPoint("TOPLEFT", 156, -3)
-	page.shelfPrice = box(det, 52, "money", function(c) local e = selected() if e and e.item then X.setShelfPrice(e.item, c) BFF.Signal("DESK_CHANGED") end end)
+	page.shelfPrice = money(det, 62, function(c) local e = selected() if e and e.item then X.setShelfPrice(e.item, c) BFF.Signal("DESK_CHANGED") end end)
 	page.shelfPrice:SetPoint("LEFT", shelfLabel, "RIGHT", 8, 0)
 	page.craftN = box(det, 26, "number")
 	page.craftN:SetPoint("LEFT", page.shelfPrice, "RIGHT", 14, 0)
@@ -439,7 +455,7 @@ local function buildPage(f)
 	page.oQty = box(det, 28, "number")
 	page.oQty:SetPoint("LEFT", page.oWho, "RIGHT", 8, 0)
 	tipOn(page.oQty, L["Qty"])
-	page.oDeposit = box(det, 48, "money")
+	page.oDeposit = money(det, 56)
 	page.oDeposit:SetPoint("LEFT", page.oQty, "RIGHT", 8, 0)
 	tipOn(page.oDeposit, L["Deposit"])
 	page.oDue = box(det, 28, "number")
@@ -448,9 +464,9 @@ local function buildPage(f)
 	page.oAdd = button(det, 70, L["Add order"], function()
 		local e = selected()
 		if not e then return end
-		local o = X.AddOrder(page.oWho:GetText(), e.key, tonumber(page.oQty:GetText()) or 1, Pr.parseMoney(page.oDeposit:GetText() or ""),
+		local o = X.AddOrder(page.oWho:GetText(), e.key, tonumber(page.oQty:GetText()) or 1, page.oDeposit:GetCopper(),
 			tonumber(page.oDue:GetText()))
-		if o then page.oWho:SetText("") page.oQty:SetText("") page.oDeposit:SetText("") page.oDue:SetText("") end
+		if o then page.oWho:SetText("") page.oQty:SetText("") page.oDeposit:SetCopper(nil) page.oDue:SetText("") end
 	end)
 	page.oAdd:SetPoint("LEFT", page.oDue, "RIGHT", 6, 0)
 	page.matLabel = label(det, L["Material prices:"], "GameFontDisableSmall")
@@ -459,7 +475,7 @@ local function buildPage(f)
 		local m = { name = label(det, nil, "GameFontHighlightSmall") }
 		m.name:SetPoint("TOPLEFT", 96 + (i - 1) * 132, -26)
 		m.name:SetWidth(74)
-		m.box = box(det, 46, "money", function(c) if m.id then X.setMatPrice(m.id, c) end end)
+		m.box = money(det, 50, function(c) if m.id then X.setMatPrice(m.id, c) end end)
 		m.box:SetPoint("LEFT", m.name, "RIGHT", 6, 0)
 		page.mats[i] = m
 	end

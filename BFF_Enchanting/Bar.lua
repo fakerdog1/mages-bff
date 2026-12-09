@@ -29,7 +29,8 @@ local function inCombat() return InCombatLockdown and InCombatLockdown() or fals
 
 local EQUIP = { INVTYPE_WRIST = "bracer", INVTYPE_CHEST = "chest", INVTYPE_ROBE = "chest", INVTYPE_CLOAK = "cloak",
 	INVTYPE_FEET = "boots", INVTYPE_HAND = "gloves", INVTYPE_SHIELD = "shield", INVTYPE_2HWEAPON = "2h",
-	INVTYPE_WEAPON = "weapon", INVTYPE_WEAPONMAINHAND = "weapon", INVTYPE_WEAPONOFFHAND = "weapon" }
+	INVTYPE_WEAPON = "weapon", INVTYPE_WEAPONMAINHAND = "weapon", INVTYPE_WEAPONOFFHAND = "weapon",
+	INVTYPE_HOLDABLE = "offhand", INVTYPE_NECK = "neck" }
 -- The enchant slot of an item link, or nil (nothing there, or nothing we enchant).
 function E.SlotOfItem(link)
 	if type(link) ~= "string" then return nil end
@@ -108,6 +109,12 @@ local function secureButton(name, parent, w, h)
 	b:SetScript("PostClick", function(self, _, down)
 		local r = self.recipe
 		if down or not (r and r.id) then return end
+		-- no materials: nothing can be cast, so the customer is told what is missing instead
+		if E.missing and #E.missing(r) > 0 then
+			local tr = BFF.Trade and BFF.Trade.Current and BFF.Trade.Current()
+			if E.SayMissing then E.SayMissing(r, tr and tr.ticket or nil) end
+			return
+		end
 		local free = pcall(function() if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then error("busy") end end)
 		if not free then return end -- casting, targeting, or the game hides it: do not start a second craft
 		call(C_TradeSkillUI and C_TradeSkillUI.CraftRecipe, r.id)

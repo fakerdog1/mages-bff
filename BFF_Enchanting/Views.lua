@@ -21,7 +21,7 @@ BFF.AddStrings("frFR", {
 	["One cast fewer."] = "Un lancer de moins.",
 	["Material prices"] = "Prix des composants", ["Options"] = "Options", ["Material"] = "Composant", ["Price each"] = "Prix pièce",
 	["Auctionator is loaded: prices come from its last scan. Type a price only for what it does not know."] = "Auctionator est chargé : les prix viennent de son dernier scan. Tapez un prix seulement pour ce qu'il ne connaît pas.",
-	["Auctionator is not loaded: type what each material costs you (50s, 1g 20s)."] = "Auctionator n'est pas chargé : tapez ce que chaque composant vous coûte (50s, 1g 20s).",
+	["Auctionator is not loaded: type what each material costs you."] = "Auctionator n'est pas chargé : tapez ce que chaque composant vous coûte.",
 	["Only invite on their own for starred enchants"] = "N'inviter automatiquement que pour les enchantements étoilés",
 	["A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it."] = "Une demande en canal public pour un enchantement sans étoile reste listée sur le Comptoir ; personne n'est invité tant que vous ne l'acceptez pas.",
 	["No invite when they name a town I am not in"] = "Pas d'invitation s'ils citent une ville où je ne suis pas",
@@ -269,9 +269,9 @@ local function buildPrices(v)
 	p.feeLabel = right:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	p.feeLabel:SetPoint("TOPLEFT", 4, y)
 	p.feeLabel:SetText(L["My fee on top of my materials:"])
-	p.fee = E.moneyBox(right, 70, function(c) db().opt.ownFee = c end)
-	p.fee:SetPoint("LEFT", p.feeLabel, "RIGHT", 10, 0)
-	E.tipOn(p.fee, L["My fee on top of my materials:"],
+	p.fee = E.moneyBox(right, nil, function(c) db().opt.ownFee = c end)
+	p.fee:SetPoint("TOPLEFT", p.feeLabel, "BOTTOMLEFT", 0, -5)
+	p.fee:Tip(L["My fee on top of my materials:"],
 		L["Added to the cost of the materials when a customer wants yours and the general rule is not \"My materials + my fee\"."])
 end
 local function priceRow(child, i)
@@ -281,14 +281,14 @@ local function priceRow(child, i)
 	row.name = text(row, "GameFontHighlightSmall", 4, 170)
 	row.have = text(row, "GameFontDisableSmall", 178, 50)
 	row.ah = text(row, "GameFontHighlightSmall", 232, 90)
-	row.box = E.moneyBox(row, 70, function(c) if row.item then E.SetPrice(row.item.id, c) end end)
+	row.box = E.moneyBox(row, 86, function(c) if row.item then E.SetPrice(row.item.id, c) end end)
 	row.box:SetPoint("LEFT", 236, 0)
 	return row
 end
 local function refreshPrices()
 	local p = view.prices
 	p.source:SetText(E.HasAuctionator() and L["Auctionator is loaded: prices come from its last scan. Type a price only for what it does not know."]
-		or L["Auctionator is not loaded: type what each material costs you (50s, 1g 20s)."])
+		or L["Auctionator is not loaded: type what each material costs you."])
 	local list = E.Reagents()
 	fit(p.scroll, #list)
 	for i, m in ipairs(list) do

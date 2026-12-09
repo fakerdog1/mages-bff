@@ -550,14 +550,68 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.4.0"
+tocVersion = "0.4.1"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.4.0"
+tocVersion = "0.4.1"
 check("do not show again", N.Due(), false)
+
+step("Money is typed in gold, silver and copper")
+do
+	local got, calls = "unset", 0
+	local m = UI.MoneyBox(UIParent, function(copper) got, calls = copper, calls + 1 end)
+	m:SetCopper(12345)
+	check("gold field", m.fields[1].text, "1")
+	check("silver field", m.fields[2].text, "23")
+	check("copper field", m.fields[3].text, "45")
+	check("reads back", m:GetCopper(), 12345)
+	m:SetCopper(2000)
+	check("20 silver: gold stays empty", m.fields[1].text, "")
+	check("20 silver: silver", m.fields[2].text, "20")
+	check("20 silver: copper stays empty", m.fields[3].text, "")
+	m:SetCopper(0)
+	check("zero is shown as 0 copper", m.fields[3].text, "0")
+	check("zero reads as zero", m:GetCopper(), 0)
+	m:SetCopper(nil)
+	check("nothing: all empty", m.fields[1].text .. m.fields[2].text .. m.fields[3].text, "")
+	check("nothing reads as nothing", m:GetCopper(), nil)
+	m.fields[1].text, m.fields[2].text = "2", "50"
+	m.fields[2].scripts.OnEnterPressed(m.fields[2])
+	check("Enter saves", got, 25000)
+	m.fields[3].text = "7"
+	m.fields[3].scripts.OnTextChanged(m.fields[3], true)
+	m.fields[3].scripts.OnEditFocusLost(m.fields[3])
+	check("leaving a changed field saves", got, 25007)
+	m.fields[3].scripts.OnEditFocusLost(m.fields[3])
+	check("leaving an unchanged field does not save again", calls, 2)
+	m.fields[1].text = "9"
+	m.fields[1].scripts.OnEscapePressed(m.fields[1])
+	check("Escape puts the value back", m:GetCopper(), nil)
+	m.fields[1].scripts.OnTabPressed(m.fields[1])
+
+	-- the compact form: the amount with its coins, a click opens the three fields
+	local saved, n = "unset", 0
+	local b = UI.MoneyButton(UIParent, 60, function(copper) saved, n = copper, n + 1 end)
+	b:SetCopper(150)
+	check("button shows coins", b.text.text, ns.Coins(150))
+	b.scripts.OnClick(b)
+	check("popup opens", BFFMoneyPopup.shown, true)
+	check("popup holds the amount", BFFMoneyPopup.box:GetCopper(), 150)
+	BFFMoneyPopup.box.fields[2].text = "3"
+	BFFMoneyPopup.box.fields[2].scripts.OnEnterPressed(BFFMoneyPopup.box.fields[2])
+	check("popup saves", saved, 350)
+	check("button updated", b:GetCopper(), 350)
+	check("popup closed", BFFMoneyPopup.shown, false)
+	b.scripts.OnClick(b)
+	for i = 1, 3 do BFFMoneyPopup.box.fields[i].text = "" end
+	BFFMoneyPopup.box.fields[1].scripts.OnEnterPressed(BFFMoneyPopup.box.fields[1])
+	check("emptied: nothing", saved, nil)
+	check("button empty", b.text.text, "")
+	check("saved twice", n, 2)
+end
 
 if locale == "frFR" then
 	-- every text of this task's files must have its French

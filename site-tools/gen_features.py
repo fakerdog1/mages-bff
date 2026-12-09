@@ -340,7 +340,7 @@ entry("cust-pricing", "Pricing modes",
                "<p>" + ui("pay first") + " on: the customer pays before being served. Off: you serve first and the one-key bar offers the trade after.</p>"
                "<p>" + ui("Say the price my way:") + " replaces the addon's wording with your own for the language you play in. Write <code>{price}</code> where the amount should go.</p>"),
       ("ex", "Type <code>20s, tips welcome :)</code> and customers read that instead of <code>20s + tip if you like</code>."),
-      ("where", "Settings &gt; What I sell, per service. Amounts are written like <code>20s</code>, <code>1g 50s</code> or <code>2g</code>. Modules can add a price per item: per city and rank (Mage), per enchant, per recipe."),
+      ("where", "Settings &gt; What I sell, per service. Amounts are typed in three fields: gold, silver and copper. Modules can add a price per item: per city and rank (Mage), per enchant, per recipe."),
       ("default", ui("Tips only") + " for a new service."),
       ("limits", "Not every mode is offered for every service; each module lists the modes that make sense for it."))
 
@@ -383,7 +383,7 @@ entry("cust-earnings", "The Earnings tab",
                "<p>Costs are the runes you used and the materials you supplied. A " + ui("Session goal") + " shows how far you are towards an amount you type in gold.</p>"),
       ("where", "The " + ui("Earnings") + " tab. To take a payment out of the books (a refund, or a trade that was not a sale), right-click it twice."),
       ("default", "No session goal."),
-      ("limits", "The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.0 on."))
+      ("limits", "The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.1 on."))
 
 entry("cust-export", "Search, sort, export and import",
       "Finds a customer and moves the customer list between accounts as text.",
@@ -585,7 +585,8 @@ entry("ench-book", "Reading your Enchanting book",
 entry("ench-matching", "Matching a request to an enchant",
       "Reads a request into slot, effect, tier and number, and finds the recipe that fits.",
       ("does", "<p>A recipe name such as \"Enchant Bracer - Greater Strength\" and a request such as \"+7 str bracer\" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms (\"gr str\", \"sup striking\"), enchants known by their own name (\"WTB crusader\"), linked enchants, and a number that is money rather than a stat. English and French.</p>"
-               "<p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a \"?\" until you take it. A request for an enchant that names no specific one is listed as \"has not said which\" and the customer is asked.</p>"),
+               "<p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a \"?\" until you take it. A request for an enchant that names no specific one is listed as \"has not said which\" and the customer is asked.</p>"
+               "<p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word (\"agily\", \"strenth\") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name no strength and the enchant comes in several, the invite links the one you have.</p>"),
       ("ex", chat("[Trade] Otto: <code>LF enchanter +7 str bracer</code>") + "<p>Matched to Enchant Bracer - Greater Strength, if it is in your book.</p>"),
       ("limits", "Lines that sell or recruit, and lines about buying a formula, materials or a rod, or about disenchanting, are not read as enchant requests."))
 
@@ -731,7 +732,7 @@ entry("set-automation", "Automation levels",
 
 entry("set-sections", "The Settings tab",
       "Short sections instead of one long page, with a search box.",
-      ("does", "<p>Ten sections: General, What I sell, Listening, Advert, Automation, Queue, Look, Data, Stations, Language. Each shows the few options most people change and folds the rest under " + ui("More options") + ". Every option is a plain sentence with an example in its tooltip. Changes apply at once. Each section has a " + ui("Back to defaults") + " button that resets only that section.</p>"
+      ("does", "<p>Ten sections: General, What I sell, Listening, Advert, Automation, Queue, Look, Data, Presets, Language. Each shows the few options most people change and folds the rest under " + ui("More options") + ". Every option is a plain sentence with an example in its tooltip. Changes apply at once. Each section has a " + ui("Back to defaults") + " button that resets only that section.</p>"
                "<p>" + ui("Search an option") + " finds an option by a word in its sentence or its example and jumps to it.</p>"),
       ("ex", "Type <code>sound</code> in the search box and press Enter to go to " + ui("Sound on a new request") + "."),
       ("where", "The " + ui("Settings") + " tab, or <code>/bff settings</code>. <code>/bff settings look</code> opens a section directly by the start of its name."))
@@ -742,13 +743,13 @@ entry("set-look", "Look",
       ("where", "Settings &gt; Look: " + ui("Accent colour") + ", " + ui("Window size") + ", " + ui("Window opacity") + ", " + ui("Lock the window where it is") + ", " + ui("Put the window back in the middle at its usual size") + " (also <code>/bff reset</code>). Settings &gt; General: " + ui("Hide the window while I am in combat") + "."),
       ("default", "Gold accent, 100% size, fully opaque, not locked. Not hidden in combat."))
 
-entry("set-stations", "Stations",
+entry("set-stations", "Presets",
       "Saved setups you can switch between in one click.",
-      ("does", "A station remembers which services are on, the automation level, where the advert goes and whether the bar shows. " + ui("Use") + " switches to it, " + ui("Update") + " saves your present setup over it, " + ui("Delete") + " removes it without changing your current setup."),
+      ("does", "A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset shows what it holds under its name, and the one in use is marked. " + ui("Use") + " switches to it, " + ui("Update") + " replaces what it holds with what is set right now, " + ui("Delete") + " removes it without changing your current setup."),
       ("ex", "\"Portal stand\" turns portals on and everything else off in one click."),
-      ("where", "Settings &gt; Stations, or the " + ui("Station") + " list on the Desk. To add one: set your services the way you like, type a name and click " + ui("Save as a new station") + "."),
+      ("where", "Settings &gt; Presets, or the " + ui("Preset") + " list on the Desk. To add one: set your services the way you like, type a name and click " + ui("Save as a new preset") + "."),
       ("default", "A new install starts with " + ui("Portal stand") + ", " + ui("Enchant bench") + " and " + ui("Raid supply") + ", each only if a module that sells its service is installed."),
-      ("limits", "Twelve stations at most. Stations are shared by the account; using one only changes the current character's switches."))
+      ("limits", "Twelve presets at most. Presets are shared by the account; using one only changes the current character's switches. Before 0.4.1 they were called stations."))
 
 entry("set-share", "Share a setup with another player",
       "Exports your prices, messages and switches as one line of text.",
@@ -822,7 +823,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

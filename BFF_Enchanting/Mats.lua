@@ -9,6 +9,8 @@ local Pr = BFF.Pricing
 BFF.AddStrings("frFR", {
 	["Not sent: nothing is missing for %s."] = "Rien envoyé : il ne manque rien pour %s.",
 	["Asked %s for: %s"] = "Demandé à %s : %s",
+	["Not cast: you are missing %s."] = "Pas lancé : il vous manque %s.",
+	["Told %s what is missing: %s"] = "Dit à %s ce qu'il manque : %s",
 	["Needs"] = "Il faut", ["received"] = "reçu", ["in the trade window"] = "dans la fenêtre d'échange",
 	["Customer is told:"] = "On dit au client :", ["Order cost (your materials):"] = "Coût de la commande (vos compos) :",
 	["Open your Enchanting book once more so BFF can link it."] = "Ouvrez encore une fois votre livre d'Enchantement pour que BFF puisse le lier.",
@@ -222,11 +224,50 @@ function E.OrderMats(t)
 	end
 	return out
 end
--- "2 Large Brilliant Shard, 1 Righteous Orb"
-function E.MatsText(list)
+-- The chat link of an item, or nil while the game has not loaded it.
+function E.ItemLink(id)
+	if not id then return nil end
+	local _, link = E.call((C_Item and C_Item.GetItemInfo) or GetItemInfo, id)
+	return (type(link) == "string" and link:find("|H", 1, true)) and link or nil
+end
+-- "2 Large Brilliant Shard, 1 Righteous Orb"; with links = true each material is its chat link when the game has it.
+function E.MatsText(list, links)
 	local parts = {}
-	for _, m in ipairs(list) do parts[#parts + 1] = m.count .. " " .. tostring(m.name) end
+	for _, m in ipairs(list) do
+		local name = (links and E.ItemLink(m.id)) or tostring(m.name or (m.id and E.itemName(m.id)) or "?")
+		parts[#parts + 1] = m.count .. " " .. name
+	end
 	return table.concat(parts, ", ")
+end
+-- You pressed an enchant you have no materials for. The customer is told what is missing, as item links: in party
+-- chat when they are in the group, in a whisper otherwise; without a customer it is only printed. Once per
+-- enchant every 20 seconds. Returns the text and "party" | "whisper" | "print", or nil when nothing was said.
+local toldAt = {}
+function E.SayMissing(recipe, t)
+	local missing = E.missing(recipe)
+	if #missing == 0 then return nil end
+	local list = {}
+	for i, m in ipairs(missing) do list[i] = { id = m.id, name = m.name, count = m.count - (m.have or 0) } end
+	local lang = t and t.lang or BFF.Lang()
+	local what = E.Link(recipe.id) or E.say(recipe.key, lang)
+	local key = tostring(t and t.key or "") .. ":" .. tostring(recipe.key)
+	local now = GetTime and GetTime() or 0
+	if toldAt[key] and now - toldAt[key] < 20 then return nil end
+	toldAt[key] = now
+	if not t then
+		BFF.Print(L["Not cast: you are missing %s."]:format(E.MatsText(list, true)))
+		return E.MatsText(list, true), "print"
+	end
+	local text = (lang == "fr" and "pour %s il me manque : %s" or "for %s i still need: %s"):format(what, E.MatsText(list, true))
+	local how = "whisper"
+	if BFF.Group and BFF.Group.UnitFor and BFF.Group.UnitFor(t.key) then
+		how = "party"
+		BFF.GroupSay(text)
+	else
+		BFF.Whisper(t.name or t.short or t.key, text)
+	end
+	BFF.Print(L["Told %s what is missing: %s"]:format(tostring(t.short), E.MatsText(list, true)))
+	return text, how
 end
 -- The one line that asks for materials, or nil when nothing is missing: only what is still short.
 function E.AskLine(t, lang)
@@ -235,9 +276,7 @@ function E.AskLine(t, lang)
 	local head
 	if lang == "fr" then head = m.received and "il manque encore : " or "compos à apporter : "
 	else head = m.received and "still missing: " or "mats to bring: " end
-	local text = head .. E.MatsText(m.short)
-	if #text > 250 then text = text:sub(1, 247) .. "..." end
-	return text
+	return head .. E.MatsText(m.short, true) -- as item links; a long line is cut between links by the sender
 end
 -- The "Ask for mats" button: party chat when the customer is in the group (the one-whisper rule), else a whisper.
 -- Returns the text and "party" | "whisper", or nil when there was nothing to ask.

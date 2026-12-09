@@ -74,6 +74,28 @@ function M.findDests(t, direct)
 			hits[#hits + 1] = { code = code, origin = namedAsOrigin(t, words), at = at }
 		end
 	end
+	if #hits > 0 then return hits end
+	-- No city in any spelling we list: one written wrongly ("stomwind", "ogrimmar", "darnasuss"). Only the long
+	-- names, one slip (two in a name of nine letters and more), the first letter right, and one city only.
+	local found, word, clash
+	for tok in t:gmatch("%a+") do
+		if #tok >= 6 then
+			for _, code in ipairs(M.DEST_ORDER) do
+				for _, w in ipairs(M.DEST[code].aliases) do
+					if #w >= 7 and not w:find(" ", 1, true) and tok:byte(1) == w:byte(1) then
+						local allowed = #w >= 9 and 2 or 1
+						if T.distance(tok, w, allowed) <= allowed then
+							if found and found ~= code then clash = true end
+							found, word = code, tok
+						end
+					end
+				end
+			end
+		end
+	end
+	if found and not clash then
+		hits[1] = { code = found, origin = namedAsOrigin(t, { word }), at = t:find(" " .. word .. " ", 1, true) or 0 }
+	end
 	return hits
 end
 

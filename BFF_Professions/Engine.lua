@@ -172,7 +172,7 @@ function X.refreshServices()
 	for _, pid in ipairs(X.myProfs()) do
 		local info = X.profInfo(pid, X.db().profs[pid].name)
 		X.services[#X.services + 1] = { id = info.service, prof = pid, title = X.profTitle(pid, X.db().profs[pid].name), icon = info.icon,
-			price = { mode = "mats_tip" }, modes = X.MODES }
+			price = { mode = "mats_tip" }, modes = X.MODES, unclear = true }
 		X.has[info.service] = pid
 	end
 	return #X.services ~= before

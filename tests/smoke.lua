@@ -799,4 +799,82 @@ do
 	BFF.Desk.SetOpen(wasOpen)
 end
 
+
+step("One choice per service for requests heard in public chat")
+do
+	local D = BFF.Desk
+	local function j(...) local o = {} for i = 1, select("#", ...) do o[i] = tostring((select(i, ...))) end return table.concat(o, ",") end
+	local function fresh(who) local t = ticket(who) if t then D.Dismiss(t) end end
+	local function heard(msg, who) local i0 = #invites trade(msg, who) return #invites - i0, ticket(who) end
+	-- a portal with no city: unclear
+	D.SetApproach("portal", "whisper")
+	local n, t = heard("LF mage for a portal pls", "Vera")
+	check("whisper only: not invited", n, 0)
+	check("whisper only: asked, and only listed", j(t.whispered, t.stage), j(true, "lead"))
+	n = heard("LF mage for a portal pls", "Vera")
+	check("whisper only: asking again changes nothing", j(n, ticket("Vera").stage), j(0, "lead"))
+	n, t = heard("portal to SW pls", "Vera")
+	check("whisper only: naming the city gets them invited", j(n, t.stage), j(1, "coming"))
+	n, t = heard("WTB portal to stormwind", "Wim")
+	check("whisper only: a clear request is invited and whispered", j(n, t.whispered, t.stage), j(1, true, "coming"))
+	D.SetApproach("portal", "invite")
+	n, t = heard("LF mage for a portal pls", "Xena")
+	check("invite only: invited, no whisper", j(n, t.whispered), j(1, nil))
+	D.SetApproach("portal", "nothing")
+	n, t = heard("LF mage for a portal pls", "Yuri")
+	check("do nothing: listed only", j(n, t.whispered, t.stage), j(0, nil, "lead"))
+	local i0 = #invites
+	whisper("can i get a portal?", "Ylva")
+	check("do nothing: a whisper to us is still answered", #invites - i0, 1)
+	D.SetApproach("portal", "both")
+	-- water is always clear: the choice is for every public request
+	D.SetApproach("water", "nothing")
+	n, t = heard("LF mage 2 stacks water", "Zora")
+	check("water, do nothing: listed only", j(n, t.stage), j(0, "lead"))
+	D.SetApproach("water", "both")
+	for _, who in ipairs({ "Vera", "Wim", "Xena", "Yuri", "Ylva", "Zora" }) do fresh(who) end
+
+	step("A declined invitation: nothing on our own for two minutes")
+	ERR_DECLINE_GROUP_S = "%s declines your group invitation."
+	n, t = heard("WTB portal to stormwind", "Dina")
+	check("invited", j(n, t.stage), j(1, "coming"))
+	fire("CHAT_MSG_SYSTEM", "Dina-Market declines your group invitation.")
+	check("declined: back to a listed request", ticket("Dina").stage, "lead")
+	advance(30)
+	n = heard("WTB portal to stormwind", "Dina")
+	check("declined: not invited again half a minute later", n, 0)
+	advance(130)
+	n = heard("WTB portal to stormwind", "Dina")
+	check("declined: invited again after two minutes", n, 1)
+	fresh("Dina")
+	BFF.db.declineQuiet = 600
+	n = heard("WTB portal to stormwind", "Finn")
+	fire("CHAT_MSG_SYSTEM", "Finn-Market declines your group invitation.")
+	advance(300)
+	check("declined, pause set to ten minutes: still quiet after five", heard("WTB portal to stormwind", "Finn"), 0)
+	BFF.db.declineQuiet = 0
+	check("declined, no pause: invited at once", heard("WTB portal to stormwind", "Finn"), 1)
+	BFF.db.declineQuiet = nil
+	fresh("Finn")
+
+	step("Whispered, never came, asks again: not whispered twice")
+	n = heard("WTB portal to stormwind", "Gwen")
+	check("first time: invited", n, 1)
+	fresh("Gwen") -- their request is gone (dismissed, or it ran out)
+	advance(30)
+	n, t = heard("WTB portal to stormwind", "Gwen")
+	check("half a minute later: listed only", j(n, t.whispered, t.stage), j(0, nil, "lead"))
+	advance(130)
+	n, t = heard("WTB portal to stormwind", "Gwen")
+	check("after the pause: invited and whispered", j(n, t.whispered), j(1, true))
+	fresh("Gwen")
+
+	step("A city written wrongly")
+	n, t = heard("WTB stomwind portal", "Elsa")
+	check("stomwind is Stormwind", j(n, t.lines[1].service, t.lines[1].item), j(1, "portal", "SW"))
+	n, t = heard("WTB port to ogrimmar", "Egon")
+	check("ogrimmar is Orgrimmar", t and t.lines[1].item, "OG")
+	fresh("Elsa") fresh("Egon")
+end
+
 print("\nsmoke ok (" .. locale .. ")")

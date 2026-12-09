@@ -229,7 +229,7 @@ local function build(parent)
 	page.market:SetScript("OnClick", function() if ns.DemandPanel then ns.DemandPanel.Toggle() end end)
 	-- station: a saved preset of what is on sale, the automation level and the advert
 	if ns.Stations then
-		page.station = UI.Dropdown(f, 170, L["Station"], ns.Stations.Choices, ns.Stations.Current, ns.Stations.Apply)
+		page.station = UI.Dropdown(f, 170, L["Preset"], ns.Stations.Choices, ns.Stations.Current, ns.Stations.Apply)
 		page.station:SetPoint("RIGHT", page.market, "LEFT", -4, 0)
 	end
 	page.ad:SetScript("OnEnter", function(self)

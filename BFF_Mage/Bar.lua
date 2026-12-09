@@ -214,6 +214,7 @@ end
 -- The hidden buttons the key bindings click: BFFMagePortal_SW, BFFMageTeleport_SW, ... (see Bindings.xml).
 -- A spell that is not known simply does nothing.
 local function buildBindingButtons()
+	M.SecureFind(CreateFrame("Button", "BFFMageFind", UIParent, "SecureActionButtonTemplate")) -- the Find me key
 	for _, code in ipairs(M.DEST_ORDER) do
 		local d = M.DEST[code]
 		for _, kind in ipairs({ "Portal", "Teleport" }) do
@@ -268,7 +269,7 @@ local function build()
 	makeButton("Advert", false):SetScript("OnClick", function()
 		if BFF.Advert and BFF.Advert.Send then BFF.Advert.Send() end
 	end)
-	makeButton("Find", false):SetScript("OnClick", function() M.FindMe() end)
+	M.SecureFind(makeButton("Find", true))
 	buildBindingButtons()
 end
 
@@ -362,7 +363,7 @@ function BFF_Mage_ToggleBar() Bar.Toggle() end
 
 -- Names of the key bindings (Options > Keybindings > Mage's BFF).
 BINDING_HEADER_BFFMAGE = L["Mage's BFF"]
-BINDING_NAME_BFFMAGE_FINDME = L["Mage's BFF: say where I am to the party"]
+_G["BINDING_NAME_CLICK BFFMageFind:LeftButton"] = L["Mage's BFF: say where I am to the party"]
 BINDING_NAME_BFFMAGE_BAR = L["Mage's BFF: show or hide the bar"]
 for _, code in ipairs(M.DEST_ORDER) do
 	local d, name = M.DEST[code], M.destName(code, BFF.Lang())

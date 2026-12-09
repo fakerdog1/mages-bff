@@ -78,16 +78,25 @@ local function paint(f)
 	elseif t then
 		acts = { { t.pinned and L["Is next"] or L["Serve next"], function() D.ServeNext(t) end, not t.pinned },
 			{ t.held and L["Resume"] or L["Hold"], function() D.Hold(t) end }, { L["Dismiss"], function() D.Dismiss(t) end } }
-	else
+	elseif not ns.Group.UnitFor(f.key) then
 		acts = { { L["Invite"], function() ns.Group.Invite(f.name) end } }
 	end
 	local E = ns.Enchanting
 	if E and E.usable() and ns.Picker then
 		acts[#acts + 1] = { L["+ Enchant"], function() ns.Picker.Open(f.name, f) end }
 	end
+	-- in your group: "Remove" sits next to their name, away from the order buttons, so it is not hit by mistake
+	if f.remove then
+		f.remove:SetShown(ns.Group.UnitFor(f.key) ~= nil)
+		f.remove:SetEnabled(ns.Group.CanInvite())
+	end
+	local bw = ((f.actW or 300) - 20) / math.max(4, #acts)
 	for i, b in ipairs(f.acts) do
 		local a = acts[i]
 		b:SetShown(a ~= nil)
+		b:SetSize(bw - 3, 20)
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", 10 + (i - 1) * bw, f.actY or -80)
 		if a then
 			b:SetText(a[1])
 			b.act = a[2]
@@ -291,7 +300,26 @@ local function build(name, compact, slot)
 	f.stage:SetPoint("RIGHT", f.ribbon, "RIGHT", -6, 0)
 	f.want:SetPoint("RIGHT", f.stage, "LEFT", -8, 0)
 	-- what you can do with this customer, right here: the same buttons as their Desk row
-	f.acts = {}
+	-- out of the group with one click (the game allows removing only from a click); shown while they are in it
+	f.remove = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	f.remove:SetSize(74, 18)
+	f.remove:SetPoint("LEFT", f.title, "RIGHT", 12, 0)
+	f.remove:SetText("|cffff8080" .. L["Remove"] .. "|r")
+	f.remove:SetScript("OnClick", function()
+		if ns.Group.Remove(f.name) then
+			if ns.Log then ns.Log("invite", L["Removed %s from the group"]:format(f.short or f.name)) end
+		else
+			ns.Print(L["You can't remove them: you are not the group leader."])
+		end
+	end)
+	f.remove:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L["Remove from the group"])
+		GameTooltip:Show()
+	end)
+	f.remove:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	f.remove:Hide()
+	f.acts, f.actW, f.actY = {}, w, -80 + up
 	for i = 1, 4 do
 		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 		local bw = (w - 20) / 4
