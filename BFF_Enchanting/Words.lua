@@ -43,8 +43,12 @@ local TWO_HAND = { "2h weapon", "2h weapons", "2h wep", "2 handed weapon", "two 
 	"2 mains", "2m", "staff", "baton" }
 local SLOTS = {
 	{ "weapon", { "weapon", "weapons", "wep", "weap", "wpn", "wepon", "weapone", "weappon", "1h", "one hand", "main hand",
-		"mainhand", "mh", "off hand", "offhand", "oh", "sword", "dagger", "mace", "axe", "arme", "armes", "epee", "dague",
-		"masse", "hache", "main gauche", "main droite" } },
+		"mainhand", "mh", "sword", "dagger", "mace", "axe", "arme", "armes", "epee", "dague",
+		"masse", "hache", "main droite" } },
+	-- what is held in the off hand (an orb, a tome). A weapon enchant asked for "offhand" is still a weapon enchant
+	-- (slotFit below).
+	{ "offhand", { "off hand", "offhand", "oh", "held in off hand", "objet en main gauche", "main gauche", "tenu en main gauche" } },
+	{ "neck", { "necklace", "necklaces", "neck", "amulet", "amulets", "ammy", "collier", "colliers", "amulette", "cou" } },
 	{ "bracer", { "bracer", "bracers", "bracelet", "bracelets", "bracres", "bracor", "wrist", "wrists", "brassards", "brassard", "poignets",
 		"poignet" } },
 	{ "chest", { "chest", "chestpiece", "robe", "robes", "tunic", "breastplate", "torse", "plastron", "poitrine" } },
@@ -53,17 +57,42 @@ local SLOTS = {
 	{ "gloves", { "gloves", "glove", "hands", "gants", "gant", "mains" } },
 	{ "shield", { "shield", "shields", "sheild", "bouclier", "boucliers" } },
 }
+-- Places no enchanter can enchant. Named in a request ("+5 str ring"), they are a slot of their own that no recipe
+-- fits, so the request is never taken for the same enchant on another piece ("+5 str" on bracers).
+local OTHER_SLOTS = { "ring", "rings", "trinket", "trinkets", "helm", "helmet", "head", "legs",
+	"leggings", "pants", "shoulder", "shoulders", "belt", "waist", "anneau", "anneaux", "bague", "bagues",
+	"bijou", "casque", "tete", "jambes", "jambieres", "pantalon", "epaules", "epaulieres", "ceinture" }
 E.SLOT_NAME = {
 	en = { weapon = "weapon", ["2h"] = "2H weapon", chest = "chest", bracer = "bracer", gloves = "gloves", boots = "boots",
-		cloak = "cloak", shield = "shield" },
+		cloak = "cloak", shield = "shield", offhand = "off-hand", neck = "necklace", other = "other item" },
 	fr = { weapon = "arme", ["2h"] = "arme 2M", chest = "plastron", bracer = "brassards", gloves = "gants", boots = "bottes",
-		cloak = "cape", shield = "bouclier" },
+		cloak = "cape", shield = "bouclier", offhand = "main gauche", neck = "collier", other = "autre objet" },
 }
 
 -- Effects: id, English label, French label, wordings. The order matters: the first wording found wins, so the
 -- precise ones ("fire resistance", "spell power") stand before the general ones ("resistance", "damage").
 -- weapon = true: an enchant for any weapon, one- or two-handed.
 local EFFECTS = {
+	-- WoW Forever's own. A longer name starts earlier in the text, so "grand crusader" is never read as Crusader.
+	{ "grandcrusader", "Grand Crusader", "Grand croisé", { "grand crusader", "grand crus", "grand croise" }, weapon = true },
+	{ "grandsorcerer", "Grand Sorcerer", "Grand sorcier", { "grand sorcerer", "grand sorc", "grand sorcier" }, weapon = true },
+	{ "grandarcanist", "Grand Arcanist", "Grand arcaniste", { "grand arcanist", "grand arcaniste" } },
+	{ "grandinquisitor", "Grand Inquisitor", "Grand Inquisiteur", { "grand inquisitor", "grand inquisiteur" } },
+	{ "spellblasting", "Spellblasting", "Explosion de sort", { "spellblasting", "spell blasting", "spellblast", "explosion de sort" } },
+	{ "dismantle", "Dismantle", "Démantèlement", { "dismantle", "dismantling", "demantelement" }, weapon = true },
+	{ "insight", "Insight", "Clairvoyance", { "insight", "clairvoyance" }, weapon = true },
+	{ "recovery", "Recovery", "Récupération", { "recovery", "recuperation" }, weapon = true },
+	{ "revelation", "Revelation", "Révélation", { "revelation" }, weapon = true },
+	{ "livingstats", "Living Stats", "Caractéristiques vivantes", { "living stats", "living stat", "caracteristiques vivantes" } },
+	{ "retricutioner", "Retricutioner", "Électrocution vengeresse", { "retricutioner", "electrocution vengeresse" } },
+	{ "lawofnature", "Law of Nature", "Loi de la nature", { "law of nature", "loi de la nature" } },
+	{ "lotusclaw", "Lotus Claw", "Griffe du lotus", { "lotus claw", "griffe du lotus" } },
+	{ "wisdom", "Wisdom", "Sagesse", { "wisdom", "sagesse" } },
+	{ "arcanepower", "arcane damage", "dégâts des arcanes", { "arcane power", "arcane damage", "arcane dmg", "pouvoir des arcanes",
+		"puissance des arcanes", "degats des arcanes" } },
+	{ "holypower", "holy damage", "dégâts sacrés", { "holy power", "holy damage", "holy dmg", "puissance sacree", "degats sacres" } },
+	{ "naturepower", "nature damage", "dégâts de nature", { "natural power", "nature power", "nature damage", "nature dmg",
+		"puissance naturelle", "degats de nature" } },
 	{ "crusader", "Crusader", "Croisé", { "crusader", "crusaders", "crus", "crusder", "cruasder", "crusadr", "crusador",
 		"croise" }, weapon = true },
 	{ "fiery", "Fiery Weapon", "Arme flamboyante", { "fiery weapon", "fiery", "firey", "fierry", "firery", "arme flamboyante", "flamboyante" }, weapon = true },
@@ -89,7 +118,8 @@ local EFFECTS = {
 	{ "frostpower", "frost damage", "dégâts de givre", { "frost power", "frost damage", "frost dmg", "puissance du givre", "degats de givre" } },
 	{ "shadowpower", "shadow damage", "dégâts d'ombre", { "shadow power", "shadow damage", "shadow dmg", "puissance de l ombre",
 		"degats d ombre" } },
-	{ "healing", "healing", "soins", { "healing power", "healing", "heal", "heals", "puissance de guerison", "guerison", "soins", "soin" } },
+	{ "healing", "healing", "soins", { "healing power", "healing", "heal", "heals", "puissance de guerison", "pouvoir de guerison",
+		"guerison", "soins", "soin" } },
 	{ "spellpower", "spell power", "puissance des sorts", { "spell power", "spellpower", "spell damage", "spell dmg", "spelldmg",
 		"sp", "damage and healing", "spell damage and healing", "puissance des sorts", "degats des sorts", "puissance de sort",
 		"puissance magique", "degats et les soins", "degats et soins" } },
@@ -133,21 +163,22 @@ for _, e in ipairs(EFFECTS) do EFFECT[e[1]] = e end
 
 -- Tiers. The French client says "inférieur" for Lesser, "supérieur" for Greater and "excellent" for Superior.
 local TIERS = {
+	{ "inferior", { "inferior", "mediocre", "mediocres" } },
 	{ "minor", { "minor", "mineur", "mineure", "mineurs", "mineures" } },
 	{ "lesser", { "lesser", "inferieur", "inferieure", "inferieurs", "inferieures" } },
 	{ "greater", { "greater", "superieur", "superieure", "superieurs", "superieures" } },
-	{ "superior", { "superior", "excellent", "excellente", "excellents", "excellentes" } },
+	{ "superior", { "superior", "excellent", "excellente", "excellents", "excellentes", "remarquable" } },
 	{ "major", { "major", "majeur", "majeure", "majeurs", "majeures" } },
 	{ "mighty", { "mighty", "puissant", "puissante" } },
 	{ "advanced", { "advanced", "avance", "avancee" } },
 }
 local TIER_NAME = {
-	en = { minor = "minor", lesser = "lesser", greater = "greater", superior = "superior", major = "major", mighty = "mighty",
+	en = { inferior = "inferior", minor = "minor", lesser = "lesser", greater = "greater", superior = "superior", major = "major", mighty = "mighty",
 		advanced = "advanced" },
-	fr = { minor = "mineur", lesser = "inférieur", greater = "supérieur", superior = "excellent", major = "majeur",
+	fr = { inferior = "médiocre", minor = "mineur", lesser = "inférieur", greater = "supérieur", superior = "excellent", major = "majeur",
 		mighty = "puissant", advanced = "avancé" },
 }
-local RANK = { minor = 1, lesser = 2, [""] = 3, advanced = 4, greater = 4, superior = 5, major = 6, mighty = 6 }
+local RANK = { inferior = 0, minor = 1, lesser = 2, [""] = 3, advanced = 4, greater = 4, superior = 5, major = 6, mighty = 6 }
 
 -- Short forms of the tiers ("gr str", "sup striking", "min stam"). They are common words too ("sup", "5 min"), so
 -- they count only with a word after them, not after a number, and "sup" not as the first word of the line.
@@ -174,6 +205,64 @@ local function take(w, words)
 	return w:sub(1, best) .. w:sub(best + #bestWord + 2), bestWord
 end
 
+-- Misspellings nobody listed ("agily", "strenth", "braser"). The distance between two words: letters added,
+-- dropped or changed, two neighbours swapped counting once.
+local function distance(a, b, max)
+	local la, lb = #a, #b
+	if math.abs(la - lb) > max then return max + 1 end
+	local prev2, prev, cur = nil, {}, nil
+	for j = 0, lb do prev[j] = j end
+	for i = 1, la do
+		cur = { [0] = i }
+		local ca = a:byte(i)
+		for j = 1, lb do
+			local cost = (ca == b:byte(j)) and 0 or 1
+			local v = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+			if prev2 and i > 1 and j > 1 and ca == b:byte(j - 1) and a:byte(i - 1) == b:byte(j) then v = math.min(v, prev2[j - 2] + 1) end
+			cur[j] = v
+		end
+		prev2, prev = prev, cur
+	end
+	return prev[lb]
+end
+E.distance = distance
+-- The words a misspelling may stand for: the one-word wordings of five letters and more. Every word any list
+-- knows is left alone ("stats" is never "stam").
+local VOCAB, KNOWN_WORD = { effect = {}, slot = {} }, {}
+local function learn(words, class, id)
+	for _, word in ipairs(words) do
+		for part in word:gmatch("%S+") do KNOWN_WORD[part] = true end
+		if class and not word:find(" ", 1, true) and #word >= 5 then
+			VOCAB[class][#VOCAB[class] + 1] = { word = word, id = id }
+		end
+	end
+end
+for _, e in ipairs(EFFECTS) do learn(e[4], "effect", e[1]) end
+for _, s in ipairs(SLOTS) do learn(s[2], "slot", s[1]) end
+for _, tier in ipairs(TIERS) do learn(tier[2]) end
+learn(TWO_HAND) learn(OTHER_SLOTS) learn(ENCH_WORDS)
+-- The effect or slot a misspelt word of w stands for, and that word. One slip in a word of five or six letters,
+-- two in a longer one; the first letter must be right, and two different answers at the same distance mean none.
+local function fuzzy(w, class)
+	local found, foundWord, foundDist, clash
+	for tok in w:gmatch("%a+") do
+		if #tok >= 5 and not KNOWN_WORD[tok] then
+			for _, v in ipairs(VOCAB[class]) do
+				local allowed = (#v.word >= 7 and #tok >= 5) and 2 or 1
+				if tok:byte(1) == v.word:byte(1) then
+					local d = distance(tok, v.word, allowed)
+					if d <= allowed then
+						if not found or d < foundDist then found, foundWord, foundDist, clash = v.id, tok, d, false
+						elseif d == foundDist and v.id ~= found then clash = true end
+					end
+				end
+			end
+		end
+	end
+	if clash then return nil end
+	return found, foundWord
+end
+
 -- Reads a normalized text. Returns { slot = , effect = , tier = , amount = } (each may be nil) and what is left of
 -- the text once those words are taken out.
 local function prep(t)
@@ -198,7 +287,12 @@ function E.read(t, prepped)
 			if pos and (not at or pos < at) then at, phrase, wish.effect = pos, p, e[1] end
 		end
 	end
-	if phrase then w = take(w, { phrase }) end
+	if phrase then w = take(w, { phrase })
+	else
+		-- no effect in any spelling we list: one written wrongly ("agily")
+		local id, tok = fuzzy(w, "effect")
+		if id then wish.effect, w = id, take(w, { tok }) end
+	end
 	if not wish.slot then
 		local best, bestWord
 		for _, s in ipairs(SLOTS) do
@@ -207,7 +301,16 @@ function E.read(t, prepped)
 				if pos and (not best or pos < best) then best, bestWord, wish.slot = pos, sw, s[1] end
 			end
 		end
-		if bestWord then w = take(w, { bestWord }) end
+		if bestWord then w = take(w, { bestWord })
+		else
+			-- a piece no enchanter can work on, or a slot written wrongly
+			local rest, other = take(w, OTHER_SLOTS)
+			if other then wish.slot, w = "other", rest
+			else
+				local id, tok = fuzzy(w, "slot")
+				if id then wish.slot, w = id, take(w, { tok }) end
+			end
+		end
 	end
 	for _, tier in ipairs(TIERS) do
 		local rest, hit = take(w, tier[2])
@@ -298,12 +401,12 @@ function E.parseName(name, desc)
 	return e
 end
 
--- Every vanilla enchant, read once: E.CATALOG (list), E.AMOUNT[key] = the number customers quote.
+-- Every enchant of the game, read once: E.CATALOG (list), E.AMOUNT[key] = the number customers quote.
 E.AMOUNT, E.CATALOG = {}, {}
 for _, c in ipairs(E.CATALOG_NAMES) do
 	local e = E.parseName(c[1])
 	if e then
-		e.amount = c[2]
+		e.amount, e.id = c[2], c[3]
 		E.AMOUNT[e.key] = c[2]
 		E.CATALOG[#E.CATALOG + 1] = e
 	end
@@ -326,6 +429,8 @@ end
 
 local function slotFit(wish, r)
 	if not wish.slot or wish.slot == r.slot then return 2 end
+	-- "crusader offhand": the weapon in their off hand
+	if wish.slot == "offhand" and r.slot == "weapon" then return 2 end
 	local weapons = (wish.slot == "weapon" or wish.slot == "2h") and (r.slot == "weapon" or r.slot == "2h")
 	if not weapons then return 0 end
 	-- Crusader on a two-hander is the same enchant; "+9 dmg weapon" for a two-hander is a guess
@@ -382,11 +487,32 @@ function E.resolve(wish, list)
 	return best, true
 end
 
+-- In how many strengths the enchant of a wish exists (all vanilla recipes): "cloak agility" comes in two.
+function E.versions(wish)
+	local n = 0
+	for _, r in ipairs(E.CATALOG) do
+		if r.effect == wish.effect and slotFit(wish, r) == 2 then n = n + 1 end
+	end
+	return n
+end
+
 -- The recipe key for a wish: among the recipes we know, else among all vanilla enchants (we cannot do it then),
 -- else a key built from the wish itself. Returns key, guess, known. Nil when the wish names no effect.
 function E.find(wish, known)
 	if not wish.effect then return nil end
 	local mine, mineGuess = E.resolve(wish, known or {})
+	-- "boots speed" is Enchant Boots - Speed, an enchant of its own, not a weaker word for Minor Speed: where the
+	-- plain name exists and carries no number, a request without a tier names that one. Knowing only its
+	-- neighbour is not knowing it. (Stats are different: "cloak agility" is any strength, see `vague`.)
+	if wish.slot and not wish.amount and not wish.tier then
+		for _, c in ipairs(E.CATALOG) do
+			if c.slot == wish.slot and c.effect == wish.effect and c.tier == "" and not c.amount then
+				local have = false
+				for _, r in ipairs(known or {}) do have = have or r.key == c.key end
+				return c.key, false, have
+			end
+		end
+	end
 	if mine and not mineGuess then return mine.key, false, true end
 	local any, anyGuess = E.resolve(wish, E.CATALOG)
 	-- "boots speed" with two speed enchants in our book: ours to choose from, whatever vanilla had
@@ -512,6 +638,7 @@ local function marks(w)
 	end
 	for _, e in ipairs(EFFECTS) do all(e[4], "E") end
 	all(TWO_HAND, "S")
+	all(OTHER_SLOTS, "S")
 	for _, sl in ipairs(SLOTS) do all(sl[2], "S") end
 	for _, tier in ipairs(TIERS) do all(tier[2], "N") end
 	local from = 1
@@ -657,8 +784,11 @@ function E.match(ctx, lines)
 		if seen[key] then return end
 		seen[key] = true
 		added = added + 1
+		-- vague: they named no number and no tier, and the enchant comes in several strengths ("cloak agility"),
+		-- or we took the nearest we have. The invite then links the one we mean (Module.lua, describe).
+		local vague = guess or (w and not (w.amount or w.tier) and E.versions(w) > 1) or nil
 		hold({ service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = mats,
-			slot = w and w.slot, amount = w and w.amount })
+			slot = w and w.slot, amount = w and w.amount, vague = vague or nil })
 	end
 	for _, key in ipairs(linked) do add(key) end
 	local wishes = E.readAll(#linked > 0 and rest or ctx.raw)

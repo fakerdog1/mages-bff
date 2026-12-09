@@ -121,19 +121,11 @@ local function buildPrices(f)
 			S.Refresh()
 		end)
 		mode:SetPoint("TOPLEFT", 126, y)
-		local amount = CreateFrame("EditBox", nil, p, "InputBoxTemplate")
-		amount:SetSize(70, 20)
-		amount:SetPoint("LEFT", mode, "RIGHT", 14, 0)
-		amount:SetAutoFocus(false)
-		local function commit()
-			local copper = Pr.parseMoney(amount:GetText())
+		local amount = ns.UI.MoneyBox(p, function(copper)
 			if copper then S.Price(s, nil, copper) end
-			amount:ClearFocus()
 			S.Refresh()
-		end
-		amount:SetScript("OnEnterPressed", commit)
-		amount:SetScript("OnEditFocusLost", commit)
-		amount:SetScript("OnEscapePressed", function(self) self:ClearFocus() S.Refresh() end)
+		end, function() S.Refresh() end)
+		amount:SetPoint("LEFT", mode, "RIGHT", 12, 0)
 		local per = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 		per:SetPoint("LEFT", amount, "RIGHT", 4, 0)
 		per:SetText(s.per or "")
@@ -146,7 +138,7 @@ local function buildPrices(f)
 			title:SetAlpha(on and 1 or 0.4)
 			amount:SetShown(needs and on)
 			per:SetShown(needs and on)
-			if needs and not amount:HasFocus() then amount:SetText(Pr.money(cfg.amount or 0, ns.Lang())) end
+			if needs then amount:SetCopper(cfg.amount or 0) end
 		end
 	end
 	local hint = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

@@ -7,6 +7,18 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.1", {
+		"Prices are typed in three fields: gold, silver and copper. No more '20s' or '1g'.",
+		"Settings > What I sell: for each service, choose what happens on a request in public chat: invite and whisper, whisper only, invite only, or nothing. For portals, enchants and crafts the choice is for requests that do not say which one, such as 'LF enchanter'.",
+		"Someone who declines your invitation, or whom you whispered and who never came, is left alone for 2 minutes. Both times are in Settings > Automation.",
+		"Enchanting knows all 179 enchants of WoW Forever, with the right numbers, necklaces and off-hand items included.",
+		"Enchant requests: misspelt words are understood ('agily'), a ring or helm no longer matches your bracer enchant, and an enchant you do not have (Boots - Speed) invites nobody. When the strength is not named, the invite links the enchant you have.",
+		"Pressing an enchant without the materials tells the customer what is missing, with item links.",
+		"Find me no longer raises a 'blocked action' error. The marker is set by the Find button of the portal bar or the Find me key; set that key again in Key Bindings.",
+		"A misspelt city such as 'stomwind' is understood.",
+		"The conversation window has a Remove button next to the name while that player is in your group.",
+		"Stations are now called Presets, and each one shows what it holds.",
+	} },
 	{ "0.4.0", {
 		"Earnings has a new view, Business analysis: income, costs, profit and margin for the last 7, 30 or 120 days, with a profit and loss graph day by day.",
 		"It also lists the profit of each service, your best sellers, the best weekdays and hours, returning customers and what unpaid orders cost you.",
@@ -132,6 +144,16 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Prices are typed in three fields: gold, silver and copper. No more '20s' or '1g'."] = "Les prix se tapent dans trois champs : or, argent et cuivre. Plus de « 20s » ni de « 1g ».",
+	["Settings > What I sell: for each service, choose what happens on a request in public chat: invite and whisper, whisper only, invite only, or nothing. For portals, enchants and crafts the choice is for requests that do not say which one, such as 'LF enchanter'."] = "Réglages > Ce que je vends : pour chaque service, choisissez ce qui se passe sur une demande en canal public : inviter et chuchoter, chuchoter seulement, inviter seulement, ou rien. Pour les portails, les enchantements et les fabrications, le choix vaut pour les demandes qui ne disent pas lequel, comme « cherche enchanteur ».",
+	["Someone who declines your invitation, or whom you whispered and who never came, is left alone for 2 minutes. Both times are in Settings > Automation."] = "Quelqu'un qui refuse votre invitation, ou à qui vous avez chuchoté et qui n'est jamais venu, est laissé tranquille pendant 2 minutes. Les deux durées sont dans Réglages > Automatisation.",
+	["Enchanting knows all 179 enchants of WoW Forever, with the right numbers, necklaces and off-hand items included."] = "L'enchantement connaît les 179 enchantements de WoW Forever, avec les bonnes valeurs, colliers et objets de main gauche compris.",
+	["Enchant requests: misspelt words are understood ('agily'), a ring or helm no longer matches your bracer enchant, and an enchant you do not have (Boots - Speed) invites nobody. When the strength is not named, the invite links the enchant you have."] = "Demandes d'enchantement : les mots mal orthographiés sont compris, un anneau ou un casque ne correspond plus à votre enchantement de brassards, et un enchantement que vous n'avez pas (Bottes - Vitesse) n'invite personne. Quand la puissance n'est pas précisée, l'invitation contient le lien de l'enchantement que vous avez.",
+	["Pressing an enchant without the materials tells the customer what is missing, with item links."] = "Appuyer sur un enchantement sans les composants dit au client ce qu'il manque, avec les liens des objets.",
+	["Find me no longer raises a 'blocked action' error. The marker is set by the Find button of the portal bar or the Find me key; set that key again in Key Bindings."] = "« Me trouver » ne provoque plus l'erreur « action bloquée ». Le marqueur est posé par le bouton de la barre de portails ou par la touche ; réassignez cette touche dans les Raccourcis.",
+	["A misspelt city such as 'stomwind' is understood."] = "Une ville mal orthographiée comme « stomwind » est comprise.",
+	["The conversation window has a Remove button next to the name while that player is in your group."] = "La fenêtre de conversation a un bouton Retirer à côté du nom tant que ce joueur est dans votre groupe.",
+	["Stations are now called Presets, and each one shows what it holds."] = "Les postes s'appellent maintenant des préréglages, et chacun montre ce qu'il contient.",
 	["Earnings has a new view, Business analysis: income, costs, profit and margin for the last 7, 30 or 120 days, with a profit and loss graph day by day."] = "Les Recettes ont une nouvelle vue, Analyse de l'activité : recettes, coûts, bénéfice et marge sur les 7, 30 ou 120 derniers jours, avec un graphique des bénéfices et pertes jour par jour.",
 	["It also lists the profit of each service, your best sellers, the best weekdays and hours, returning customers and what unpaid orders cost you."] = "Elle liste aussi le bénéfice de chaque service, vos meilleures ventes, les meilleurs jours et heures, les clients revenus et ce que les commandes impayées vous ont coûté.",
 	["Profit per hour with the shop open is counted from this version on."] = "Le bénéfice par heure d'ouverture de la boutique est compté à partir de cette version.",

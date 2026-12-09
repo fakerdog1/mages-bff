@@ -190,6 +190,11 @@ function D.Tell(t, key, extra, forced, again)
 	if t.whispered and not forced then return end
 	t.whispered = true
 	t.told[key] = true
+	if not forced then
+		-- remembered past this order: someone we whispered who never came is not whispered again at once
+		D.contacted = D.contacted or {}
+		D.contacted[t.key], t.contactAt = now(), now()
+	end
 	ns.Whisper(t.name, ns.Fill(ns.Msg(say, t.lang), tokens(t, t.lang, extra)))
 end
 
@@ -440,6 +445,7 @@ end
 
 -- Take the customer on: invite them and say what they get and what it costs. forced = the user clicked.
 function D.Accept(t, forced)
+	local how = D.Approach(t) -- read before they count as accepted
 	t.accepted = true
 	ns.Signal("CUSTOMER_ACCEPTED", t)
 	if Pr.freeze then pcall(Pr.freeze, t) end
@@ -448,6 +454,7 @@ function D.Accept(t, forced)
 	if t.stage == "lead" then q:setStage(t, "coming", now()) end
 	t.unit = G.UnitFor(t.key)
 	if t.unit then t.joined = t.joined or now() end -- already with us: they invited us, or never left
+	if t.unit and D.contacted then D.contacted[t.key] = nil end
 	local open = D.Open(t)
 	if not t.unit and (#t.lines == 0 or #open > 0 or forced) then invite(t, forced) end
 	if #t.lines == 0 then
@@ -456,7 +463,10 @@ function D.Accept(t, forced)
 		local b = blockedLines(t)[1]
 		D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) }, forced)
 	elseif needsAnswer(t) then
-		D.Tell(t, select(2, needsAnswer(t)), nil, forced)
+		-- "invite only": no whisper; once they are in the group the question is asked there
+		if forced or how ~= "invite" then D.Tell(t, select(2, needsAnswer(t)), nil, forced) end
+	elseif how == "invite" and not forced then
+		-- invited without a whisper: the price is said in party chat once they join (Restage)
 	else
 		-- several things asked, only some possible: the one whisper says which ("I can do the bracer, not the cloak")
 		local extra
@@ -552,8 +562,78 @@ end
 -- May the addon invite and whisper on its own for this order? Not for a weak reading of the message, and not
 -- for lines their module marked as "list it, do not act" (an enchant wanted in another town, a non-starred enchant
 -- when only starred ones are invited).
+-- What we do on our own for a request heard in public chat is the user's choice, one per service (Settings,
+-- What I sell): "both" (invite and whisper, the default), "whisper", "invite" or "nothing" (only list it).
+--   * A service asked for without saying which one ("LF enchanter", "LF mage for a portal", "any alchemist?";
+--     the service says unclear = true): the choice is for those requests only. One that names what they want
+--     is invited and whispered as always. "whisper" asks which one, and naming it gets them invited.
+--   * A service that is always clear (water, food): the choice is for every public request for it. There is no
+--     "whisper": nothing would be left to answer.
+-- Never for a whisper to us, nor for a customer we already took on.
+D.APPROACH = { "both", "whisper", "invite", "nothing" }
+function D.ApproachOf(id) return (ns.db.approach and ns.db.approach[id]) or "both" end
+function D.SetApproach(id, how)
+	ns.db.approach = ns.db.approach or {}
+	ns.db.approach[id] = how ~= "both" and how or nil
+	changed()
+end
+local function serviceDef(l)
+	local m = moduleOf(l)
+	for _, s in ipairs(m and m.services or {}) do
+		if s.id == l.service then return s, m end
+	end
+	return nil, m
+end
+local RANK = { nothing = 3, whisper = 2, invite = 1 }
+local function approach(t)
+	if t.direct or t.accepted then return nil end
+	local worst
+	for _, l in ipairs(D.Open(t)) do
+		local how = D.ApproachOf(l.service)
+		if how ~= "both" then
+			local s, m = serviceDef(l)
+			local applies = true
+			if s and s.unclear then
+				local ok, ask = pcall(function() return m.needsAnswer and m.needsAnswer(l) end)
+				applies = ok and ask and true or false
+			elseif how == "whisper" then
+				applies = false
+			end
+			if applies and (not worst or RANK[how] > RANK[worst]) then worst = how end
+		end
+	end
+	return worst
+end
+D.Approach = approach
+-- They declined our invitation, or we whispered them and they never came: we do nothing on our own for them
+-- for a while (two minutes unless the user set another time; 0 = no pause), unless they whisper us.
+--   ns.db.declineQuiet: seconds after a declined invitation
+--   ns.db.whisperQuiet: seconds after our whisper, for a NEW request of theirs (their order of the moment is
+--   never held back by its own whisper, and someone who joined the group is a customer, not a stranger)
+function D.DeclineQuiet() return tonumber(ns.db.declineQuiet) or 120 end
+function D.WhisperQuiet() return tonumber(ns.db.whisperQuiet) or 120 end
+D.declined, D.contacted = {}, D.contacted or {}
+function D.Declined(name)
+	local key = ns.KeyOf(name)
+	if not key then return end
+	D.declined[key] = now()
+	local t = q:find(key)
+	if t and not G.UnitFor(key) and (t.stage == "coming" or t.stage == "lead") then
+		-- back to a request that is only listed; you can still invite them yourself
+		t.accepted, t.wantInvite = nil, nil
+		q:setStage(t, "lead", now())
+		if ns.Log then ns.Log("invite", L["%s declined the invitation"]:format(t.short or name)) end
+		changed()
+	end
+end
 local function mayAct(t)
 	if t.weak then return false end
+	if not t.direct then
+		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return false end
+		local c = D.contacted[t.key]
+		if c and c ~= t.contactAt and now() - c < D.WhisperQuiet() then return false end
+	end
+	if approach(t) == "nothing" then return false end
 	for _, l in ipairs(D.Open(t)) do
 		if l.elsewhere or l.noAuto then return false end
 		local m = moduleOf(l)
@@ -562,6 +642,17 @@ local function mayAct(t)
 	return true
 end
 D.MayAct = mayAct
+
+-- Acts on a request on our own: the usual invite and whisper, or only the question when the module says so.
+local function act(t)
+	if approach(t) == "whisper" then
+		ns.Customers.Contact(t.key, t.short)
+		local _, ask = needsAnswer(t)
+		D.Tell(t, ask or "invite") -- they stay a listed request; naming what they want gets them invited
+	else
+		D.Accept(t)
+	end
+end
 
 -- Takes one parsed request from chat.
 function D.Handle(sender, req, source, direct, text)
@@ -612,8 +703,9 @@ function D.Handle(sender, req, source, direct, text)
 		merge(t, req)
 		t.text, t.seen = text, now()
 		if req.confidence ~= "weak" then t.weak = nil end
+		if direct then t.direct = true end
 		if t.stage == "lead" then
-			if D.Auto() >= 2 and #D.Open(t) > 0 and mayAct(t) then D.Accept(t) end
+			if D.Auto() >= 2 and #D.Open(t) > 0 and mayAct(t) then act(t) end
 		else
 			D.Restage(t)
 		end
@@ -627,7 +719,7 @@ function D.Handle(sender, req, source, direct, text)
 			-- mid-order and they whispered: the optional "finishing an order, two minutes" is their one whisper
 			if direct and ns.Replies and ns.Replies.Busy then pcall(ns.Replies.Busy, t) end
 			if #D.Open(t) > 0 then
-				D.Accept(t)
+				act(t)
 			elseif direct then
 				ns.Customers.Contact(t.key, t.short)
 				-- they asked us in a whisper for something we cannot do: one short answer, no invite
@@ -648,6 +740,7 @@ function D.OnRoster()
 			local unit = G.UnitFor(t.key)
 			if unit and not t.joined then
 				t.joined, t.unit = n, unit
+				if D.contacted then D.contacted[t.key] = nil end
 				if t.stage ~= "done" then D.Restage(t) end
 			elseif not unit and t.joined then
 				-- they left the group
@@ -1156,4 +1249,13 @@ ns.Listen("READY", function()
 	ns.On("PLAYER_REGEN_ENABLED", changed)
 	D.Sweep = sweep
 	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(5, sweep) end
+end)
+
+-- "Anna declines your group invitation."
+ns.On("CHAT_MSG_SYSTEM", function(text)
+	local fmt = ERR_DECLINE_GROUP_S
+	if type(text) ~= "string" or type(fmt) ~= "string" then return end
+	local pattern = "^" .. fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)") .. "$"
+	local name = text:match(pattern)
+	if name then D.Declined(name) end
 end)

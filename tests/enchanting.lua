@@ -29,12 +29,12 @@ local P, T = core.Parser, core.Text
 
 -- ---- the book of the test enchanter: real vanilla recipe names
 local BOOK = {
-	"Enchant Bracer - Minor Health", "Enchant Bracer - Minor Stamina", "Enchant Bracer - Lesser Stamina",
+	"Enchant Bracer - Inferior Stamina", "Enchant Bracer - Minor Stamina", "Enchant Bracer - Lesser Stamina",
 	"Enchant Bracer - Stamina", "Enchant Bracer - Greater Stamina", "Enchant Bracer - Lesser Strength",
 	"Enchant Bracer - Strength", "Enchant Bracer - Greater Strength", "Enchant Bracer - Greater Intellect",
 	"Enchant Bracer - Superior Spirit", "Enchant Bracer - Deflection", "Enchant Bracer - Healing Power",
 	"Enchant Chest - Minor Stats", "Enchant Chest - Lesser Stats", "Enchant Chest - Stats", "Enchant Chest - Greater Stats",
-	"Enchant Chest - Major Health", "Enchant Chest - Major Mana", "Enchant Chest - Superior Health",
+	"Enchant Chest - Major Stamina", "Enchant Chest - Major Intellect", "Enchant Chest - Superior Stamina",
 	"Enchant Cloak - Greater Resistance", "Enchant Cloak - Superior Defense", "Enchant Cloak - Lesser Agility",
 	"Enchant Cloak - Fire Resistance", "Enchant Cloak - Greater Fire Resistance",
 	"Enchant Boots - Minor Speed", "Enchant Boots - Greater Stamina", "Enchant Boots - Greater Agility", "Enchant Boots - Spirit",
@@ -115,15 +115,16 @@ eq("number after the stat", read("LF enchanter bracers 7 stam pls"), "Bracer - G
 eq("glued number", read("WTB enchant +7str bracers"), "Bracer - Greater Strength (en)")
 eq("tier word", read("looking for an enchanter: greater stats to chest"), "Chest - Greater Stats (en)")
 eq("tier word lesser", read("any enchanter for lesser stats chest?"), "Chest - Lesser Stats (en)")
-eq("health", read("LF ench +100 hp chest, your mats"), "Chest - Major Health [your] (en)")
-eq("mana", read("need enchanter 100 mana chest"), "Chest - Major Mana (en)")
+eq("chest stamina", read("LF ench +10 stam chest, your mats"), "Chest - Major Stamina [your] (en)")
+eq("chest intellect", read("need enchanter 10 int chest"), "Chest - Major Intellect (en)")
+eq("chest health is not a Forever enchant", read("need enchanter 100 hp chest"), "~!chest:health:+100 (en)")
 eq("resistance", read("LF enchanter cloak +5 all res"), "Cloak - Greater Resistance (en)")
-eq("fire resistance", read("LF enchanter 7 fire res cloak"), "Cloak - Fire Resistance (en)")
+eq("fire resistance", read("LF enchanter 12 fire res cloak"), "Cloak - Fire Resistance (en)")
 eq("armor on cloak", read("LF enchanter +70 armor cloak"), "Cloak - Superior Defense (en)")
-eq("defense bracer", read("need ench +3 def bracers"), "Bracer - Deflection (en)")
+eq("defense bracer", read("need ench +7 def bracers"), "Bracer - Deflection (en)")
 eq("spell power", read("WTB enchant 30 spell power wep, have mats"), "Weapon - Spell Power [my] (en)")
 eq("healing weapon", read("LF enchanter +55 healing weapon"), "Weapon - Healing Power (en)")
-eq("healing gloves", read("LF enchanter +30 healing gloves"), "Gloves - Healing Power (en)")
+eq("healing gloves", read("LF enchanter +35 healing gloves"), "Gloves - Healing Power (en)")
 eq("agi 2h", read("LF enchanter +25 agi 2h"), "2H Weapon - Agility (en)")
 eq("agi weapon", read("LF enchanter +15 agi weapon"), "Weapon - Agility (en)")
 eq("named, with slot", read("LF ench crusader on my 2h sword"), "Weapon - Crusader (en)")
@@ -132,7 +133,7 @@ eq("icy chill", read("WTB icy chill enchant"), "Weapon - Icy Chill (en)")
 eq("demonslaying", read("need demonslaying on my sword"), "Weapon - Demonslaying (en)")
 eq("beastslayer", read("LF enchanter beastslayer"), "Weapon - Lesser Beastslayer (en)")
 eq("riding", read("LF enchanter riding skill gloves"), "Gloves - Riding Skill (en)")
-eq("boots speed", read("LF ench boots speed"), "Boots - Minor Speed (en)")
+eq("boots speed", read("LF ench boots minor speed"), "Boots - Minor Speed (en)")
 eq("link in chat", read("WTB |cffffffff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r"), "Weapon - Crusader (en)")
 eq("tips are not an advert here", read("LF enchanter crusader, my mats + tips"), "Weapon - Crusader [my] (en)")
 eq("level is not the number", read("lvl 40 LF enchanter str bracer +7"), "Bracer - Greater Strength (en)")
@@ -182,7 +183,7 @@ eq("fr fiery", read("qqn pour arme flamboyante ?"), "Weapon - Fiery Weapon (fr)"
 eq("fr 2h", read("cherche enchantement arme 2m +9 dégâts"), "2H Weapon - Superior Impact (fr)")
 eq("fr cloak", read("cherche enchanteur cape +5 résistances svp"), "Cloak - Greater Resistance (fr)")
 eq("fr tier", read("cherche enchanteur caractéristiques supérieures plastron"), "Chest - Greater Stats (fr)")
-eq("fr gloves", read("besoin enchanteur +7 agilité gants"), "Gloves - Greater Agility (fr)")
+eq("fr gloves", read("besoin enchanteur +10 agilité gants"), "Gloves - Greater Agility (fr)")
 eq("fr advert", read("vends enchantements croisé, +4 caracs"), "-")
 eq("fr no enchanting word", read("cherche groupe pour scholo, besoin d'un bouclier"), "-")
 eq("fr mage", read("cherche portail pour hurlevent"), "portal (fr)")
@@ -254,7 +255,7 @@ eq("desc: chest armor is the slot", nameKey("Enchant Chest - Titan's Blessing", 
 eq("desc: server number wins", fKey["bracer:strength:greater"].amount, 9)
 eq("desc: a proc's numbers are ignored", fKey["weapon:crusader:"].amount, nil)
 eq("desc: 4% speed", fread("LF enchanter 4% speed"), "Boots - Swiftness")
-eq("desc: boots speed, the stronger", fread("LF enchanter boots speed"), "~Boots - Swiftness")
+eq("desc: boots speed is the game's Boots - Speed, which this book lacks", fread("LF enchanter boots speed"), "!boots:speed:")
 eq("desc: movement wording", fread("WTB ench +4 movement speed boots"), "Boots - Swiftness")
 eq("desc: 5 all stats chest", fread("LF enchanter 5 all stats chest"), "Chest - Titan's Blessing")
 eq("desc: 7 fire res cloak", fread("LF ench 7 fire res cloak"), "Cloak - Flameward")
@@ -279,7 +280,7 @@ local function names(list)
 	return table.concat(out, " | ")
 end
 eq("search slot + stat", names(E.search("bracer str", known, 2)), "Bracer - Lesser Strength | Bracer - Strength")
-eq("search number", names(E.search("7 str", known, 2)), "Bracer - Greater Strength | Gloves - Greater Strength")
+eq("search number", names(E.search("7 str", known, 2)), "Bracer - Greater Strength | Bracer - Lesser Strength")
 eq("search typed name", names(E.search("crus", known, 3)), "Weapon - Crusader")
 eq("search description", names(E.search("movement 4%", FOREVER, 1)), "Boots - Swiftness")
 eq("search description word", names(E.search("magical", FOREVER, 3)), "Weapon - Spell Power")
@@ -430,7 +431,7 @@ eq("two with a plus", read("LF enchanter crusader + 7 str bracer"), "Weapon - Cr
 eq("two, slot first", read("LF enchanter bracer 7 str chest 4 stats"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
 eq("two, number first", read("WTB enchants 7 str bracer 4 stats chest"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
 eq("number goes with what follows", read("LF enchanter crusader 15 agi"), "Weapon - Crusader + Weapon - Agility (en)")
-eq("slot carries over", read("need enchanter: boots speed and stam"), "Boots - Minor Speed + Boots - Greater Stamina (en)")
+eq("slot carries over", read("need enchanter: boots minor speed and stam"), "Boots - Minor Speed + Boots - Greater Stamina (en)")
 eq("one is still one", read("LF enchanter 2h weapon 9 dmg"), "2H Weapon - Superior Impact (en)")
 eq("links", read("LF enchanter |cff71d5ff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r and |cff71d5ff|Henchant:13939|h[Enchant Bracer - Greater Strength]|h|r"),
 	"Weapon - Crusader + Bracer - Greater Strength (en)")
@@ -756,7 +757,8 @@ CreateFrame = function(_, name) return widget(name) end
 UIParent, GameTooltip, TradeFrame = widget(), widget(), widget()
 InCombatLockdown = function() return combat end
 core.Coins = function(c) return tostring(c) .. "c" end
-core.UI = { Section = function(_, _, y) return y - 24 end, Row = function() return widget() end, Refresh = function() end }
+core.UI = { Section = function(_, _, y) return y - 24 end, Row = function() return widget() end, Refresh = function() end,
+	MoneyBox = function() return widget() end, MoneyButton = function() return widget() end }
 load("BFF_Enchanting/Views.lua", "BFF_Enchanting", E)
 local viewPage = { views = {} }
 E.Want(CRUS, 2)
@@ -788,6 +790,14 @@ eq("own gear: the button casts the enchant", { E.ArmSelfCast(E.recipeOf(BOOTS)),
 local crafted = {}
 C_TradeSkillUI.CraftRecipe = function(id) crafted[#crafted + 1] = id end
 local selfButton = named.BFFEnchantSelfButton
+-- without the materials nothing is crafted: what is missing is said instead (E.SayMissing, tested below)
+local realMissing, told = E.SayMissing, 0
+E.SayMissing = function() told = told + 1 end
+selfButton.scripts.PostClick(selfButton, "LeftButton", false)
+eq("cast: no materials, nothing crafted, the customer is told", { #crafted, told }, { 0, 1 })
+E.SayMissing = realMissing
+local realShort = E.missing
+E.missing = function() return {} end
 selfButton.scripts.PostClick(selfButton, "LeftButton", true)
 eq("cast: nothing on the way down", #crafted, 0)
 SpellIsTargeting = function() return true end
@@ -797,6 +807,83 @@ SpellIsTargeting = function() return false end
 selfButton.scripts.PostClick(selfButton, "LeftButton", false)
 eq("cast: the macro did nothing, the recipe is asked by ID", crafted, { 13890 })
 CreateFrame, TradeFrame, windowItems = nil, nil, {}
+E.missing = realShort
+
+-- ---- a piece no enchanter works on, misspellings, and enchants that come in several strengths
+eq("necklace: +5 str on a neck is not +5 str on bracers", read("WTB Enchants : Crusader / +5 STR Neck"),
+	"Weapon - Crusader + !neck:strength: (en)")
+eq("necklace: ours when we know it", read("WTB +5 str neck enchant", { enchants = E.recipes({ "Enchant Necklace - Strength",
+	"Enchant Bracer - Strength" }) }), "Necklace - Strength (en)")
+eq("off-hand: its own enchants", read("LF enchanter 9 int offhand", { enchants = E.recipes({ "Enchant Off-Hand - Superior Intellect",
+	"Enchant Weapon - Mighty Intellect" }) }), "Off-Hand - Superior Intellect (en)")
+eq("forever: grand crusader is not crusader", read("WTB grand crusader"), "!weapon:grandcrusader: (en)")
+eq("forever: named enchants", read("LF enchanter lotus claw gloves and living stats chest", { enchants = E.recipes({
+	"Enchant Gloves - Lotus Claw", "Enchant Chest - Living Stats", "Enchant Chest - Stats" }) }), "Gloves - Lotus Claw + Chest - Living Stats (en)")
+eq("forever: every catalog entry has its spell", #E.CATALOG, 179)
+eq("a clear ask we do not have: boots speed is not minor speed", read("WTB enchant boots - speed"), "!boots:speed: (en)")
+eq("a clear ask we do not have: minor speed still ours", read("LF enchanter minor speed boots"), "Boots - Minor Speed (en)")
+eq("a clear ask we have", read("LF enchanter boots speed", { enchants = E.recipes({ "Enchant Boots - Speed",
+	"Enchant Boots - Minor Speed" }) }), "Boots - Speed (en)")
+eq("a clear ask we do not have: chest absorption", read("LF enchanter chest absorption", { enchants = E.recipes({
+	"Enchant Chest - Minor Absorption" }) }), "!chest:absorption: (en)")
+eq("other slot: alone", read("WTB +5 str ring enchant"), "~!other:strength:+5 (en)")
+eq("other slot: a ring", read("LF enchanter 4 stats ring"), "~!other:stats:+4 (en)")
+eq("other slot: the same number on bracers still reads", read("WTB +5 str bracer enchant"), "Bracer - Strength (en)")
+do
+	local l = ask("WTB +5 str ring enchant")
+	eq("other slot: nothing we can do", { l.item, l.state }, { "other:strength:+5", "unknown" })
+	eq("other slot: described", mod.describe(l, "en"), "other item +5 strength")
+	l = ask("WTB +5 str neck enchant")
+	eq("necklace: not in our book, nobody invited", { l.item, l.state, mod.describe(l, "fr") },
+		{ "neck:strength:", "unknown", "collier +5 force" })
+end
+eq("distance: one letter dropped", E.distance("strenth", "strength", 2), 1)
+eq("distance: two letters dropped", E.distance("agily", "agility", 2), 2)
+eq("distance: neighbours swapped", E.distance("glvoes", "gloves", 2), 1)
+eq("misspelt effect: agily", read("NEED CLOAK AGILY ENCHANT"), "Cloak - Lesser Agility (en)")
+eq("misspelt effect: strenth", read("LF enchanter 7 strenth bracer"), "Bracer - Greater Strength (en)")
+eq("misspelt slot: braser", read("LF enchanter 7 str braser"), "Bracer - Greater Strength (en)")
+eq("misspelt both", read("any enchanter? 7 strenght bracor"), "Bracer - Greater Strength (en)")
+eq("misspelling: an ordinary line stays a plain request", read("LF enchanter, paying well"), "? (en)")
+eq("misspelling: a word every list knows is left alone", read("LF enchanter chest stats"), "~Chest - Greater Stats (en)")
+do
+	local r = P.parse("NEED CLOAK AGILY ENCHANT", { enchants = known })
+	eq("several strengths: marked", { r.lines[1].item, r.lines[1].vague }, { "cloak:agility:lesser", true })
+	r = P.parse("WTB crusader", { enchants = known })
+	eq("one strength: not marked", r.lines[1].vague, nil)
+	r = P.parse("LF enchanter 3 agi cloak", { enchants = known })
+	eq("a number named: not marked", r.lines[1].vague, nil)
+	GetSpellLink = function(id) return "|cffffd000|Henchant:" .. id .. "|h[Enchant Weapon - Crusader]|h|r" end
+	eq("several strengths: the invite links the one we have", mod.describe({ service = "enchant", item = CRUS, vague = true }, "en"),
+		"weapon Crusader |cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r")
+	eq("named exactly: no link", mod.describe({ service = "enchant", item = CRUS }, "en"), "weapon Crusader")
+	GetSpellLink = nil
+end
+
+-- ---- pressing an enchant without the materials tells the customer what is missing
+do
+	local crus
+	for _, r in ipairs(E.known()) do if r.key == CRUS then crus = r end end
+	local clock = 100
+	local t6 = { key = "eve", name = "Eve", short = "Eve", lang = "en" }
+	GetTime = function() return clock end
+	bags = { [14344] = 6, [12811] = 2, [16204] = 6 }
+	eq("missing: nothing short, nothing said", E.SayMissing(crus, t6), nil)
+	bags = { [14344] = 4 }
+	local n = #said
+	eq("missing: whispered when not in the group", { select(2, E.SayMissing(crus, t6)), said[#said] },
+		{ "whisper", "w:Eve:for weapon Crusader i still need: 2 Righteous Orb" })
+	eq("missing: not repeated at once", { E.SayMissing(crus, t6), #said }, { nil, n + 1 })
+	clock = 200
+	grouped.eve = "party2"
+	GetItemInfo = function(id) return "n", "|cff1eff00|Hitem:" .. id .. "::|h[item " .. id .. "]|h|r" end
+	local text, how = E.SayMissing(crus, t6)
+	eq("missing: in party chat when in the group", how, "party")
+	eq("missing: as item links", text:find("2 |cff1eff00|Hitem:12811::|h[item 12811]|h|r", 1, true) ~= nil, true)
+	clock = 300
+	eq("missing: no customer, only printed", select(2, E.SayMissing(crus, nil)), "print")
+	GetItemInfo, GetTime, bags, grouped.eve = nil, nil, {}, nil
+end
 
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

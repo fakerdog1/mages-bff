@@ -511,7 +511,7 @@ local MODES = { "free", "tips", "fixed", "fixed_tip" }
 -- what this module sells: shown in Settings with a switch and a price each. The scroll services join the list
 -- while their scroll is in the bags (Scrolls.lua).
 M.services = {
-	{ id = "portal", title = L["Portals"], icon = spellIcon(M.DEST.SW.portal), price = { mode = "tips" }, modes = MODES },
+	{ id = "portal", title = L["Portals"], icon = spellIcon(M.DEST.SW.portal), price = { mode = "tips" }, modes = MODES, unclear = true },
 	{ id = "water", title = L["Water"], icon = spellIcon(M.CONJURE_WATER[1]), price = { mode = "tips" }, modes = MODES, per = L["per stack"] },
 	{ id = "food", title = L["Food"], icon = spellIcon(M.CONJURE_FOOD[1]), price = { mode = "tips" }, modes = MODES, per = L["per stack"] },
 }

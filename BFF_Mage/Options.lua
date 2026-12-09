@@ -36,7 +36,7 @@ BFF.AddStrings("frFR", {
 	["Show the portal clock"] = "Afficher le minuteur de portail",
 	["Tell me what the trainer has on level up"] = "Me dire ce que le maître propose à chaque niveau",
 	["Own prices"] = "Prix particuliers",
-	["Empty = the normal price of the service. Write 50s, 1g 20s or 0 for free. Water and food: per stack, by rank."] = "Vide = le prix normal du service. Écrivez 50s, 1g 20s ou 0 pour gratuit. Eau et nourriture : par pile, selon le rang.",
+	["Empty = the normal price of the service. Click a box to type a price in gold, silver and copper; 0 is free. Water and food: per stack, by rank."] = "Vide = le prix normal du service. Cliquez sur une case pour taper un prix en or, argent et cuivre ; 0 = gratuit. Eau et nourriture : par pile, selon le rang.",
 	["Portals"] = "Portails", ["Water"] = "Eau", ["Food"] = "Nourriture",
 	["star"] = "étoile", ["circle"] = "cercle", ["diamond"] = "losange", ["triangle"] = "triangle", ["moon"] = "lune",
 	["square"] = "carré", ["cross"] = "croix", ["skull"] = "crâne", ["none"] = "aucune",
@@ -100,16 +100,13 @@ local function number(text, min, max)
 	return math.max(min, math.min(max, math.floor(n)))
 end
 
--- A price box for one override.
+-- A price for one override: the amount with its coins; a click opens the gold, silver and copper fields.
+-- Empty = no override, 0 = free.
 local function priceBox(parent, x, y, width, service, key)
-	return box(parent, x, y, width, function()
-		local copper = M.PriceTable()[service] and M.PriceTable()[service][key]
-		return copper and BFF.Pricing.money(copper, BFF.Lang()) or ""
-	end, function(text)
-		if text:gsub("%s", "") == "" then M.SetPriceOverride(service, key, nil) return end
-		local copper = BFF.Pricing.parseMoney(text)
-		if copper then M.SetPriceOverride(service, key, copper) end
-	end)
+	local b = BFF.UI.MoneyButton(parent, width, function(copper) M.SetPriceOverride(service, key, copper) end)
+	b:SetPoint("TOPLEFT", x, y - 1)
+	refreshers[#refreshers + 1] = function() b:SetCopper(M.PriceTable()[service] and M.PriceTable()[service][key]) end
+	return b
 end
 
 local function build()
@@ -172,10 +169,13 @@ local function build()
 	box(body, 250, y, 44, function() return tostring(rs().teleports or 0) end, function(t) rs().teleports = number(t, 0, 200) or rs().teleports end)
 	y = y - 24
 	label(body, 4, y - 4, L["Gold limit per visit"])
-	box(body, 250, y, 80, function() return BFF.Pricing.money(rs().cap or 0, BFF.Lang()) end, function(t)
-		local copper = BFF.Pricing.parseMoney(t)
+	local cap
+	cap = UI.MoneyBox(body, function(copper)
 		if copper then rs().cap = math.max(0, math.min(copper, 100 * 10000)) end
+		cap:SetCopper(rs().cap or 0)
 	end)
+	cap:SetPoint("TOPLEFT", 250, y)
+	refreshers[#refreshers + 1] = function() cap:SetCopper(rs().cap or 0) end
 
 	-- find me, clock, reminder
 	local fm = M.FindMeCfg
@@ -193,7 +193,7 @@ local function build()
 	say:SetPoint("TOPLEFT", 160, y - 1)
 	say:SetText(L["Find me"])
 	say:SetScript("OnClick", function() M.FindMe() end)
-	tip(say, L["Find me"], L["Marks you with a raid icon and tells the party where you stand."])
+	tip(say, L["Find me"], L["Tells the party where you stand. The raid icon over your head is set by the Find button of the portal bar or by the Find me key: the game allows it only from those."])
 	y = y - 26
 	check(body, 0, y, L["Add a map pin to the line"], function() return fm().pin ~= false end, function(v) fm().pin = v end,
 		L["When the game has map pins. Otherwise the coordinates are said."])
@@ -213,7 +213,7 @@ local function build()
 
 	-- own prices
 	y = UI.Section(body, L["Own prices"], y - 34)
-	local note = label(body, 2, y, L["Empty = the normal price of the service. Write 50s, 1g 20s or 0 for free. Water and food: per stack, by rank."], "GameFontDisableSmall")
+	local note = label(body, 2, y, L["Empty = the normal price of the service. Click a box to type a price in gold, silver and copper; 0 is free. Water and food: per stack, by rank."], "GameFontDisableSmall")
 	note:SetPoint("RIGHT", 0, 0)
 	note:SetJustifyH("LEFT")
 	y = y - 30
@@ -236,7 +236,7 @@ local function build()
 			local bx = 78 + (rank - 1) * 51
 			local head = label(body, bx, y + 11, L["rank %d"]:format(rank), "GameFontDisableSmall")
 			if head.SetWidth then head:SetWidth(48) end
-			priceBox(body, bx + 3, y, 42, kind, rank)
+			priceBox(body, bx + 1, y, 47, kind, rank)
 		end
 	end
 	panel:SetScript("OnShow", function()
@@ -279,7 +279,7 @@ function M.AddMageTabExtras(parent, y)
 	find:SetPoint("LEFT", open, "RIGHT", 8, 0)
 	find:SetText(L["Find me"])
 	find:SetScript("OnClick", function() M.FindMe() end)
-	tip(find, L["Find me"], L["Marks you with a raid icon and tells the party where you stand."])
+	tip(find, L["Find me"], L["Tells the party where you stand. The raid icon over your head is set by the Find button of the portal bar or by the Find me key: the game allows it only from those."])
 	local function refresh()
 		local lines, entries = M.NextUnlocks(nil, LINES)
 		for i, e in ipairs(entries) do

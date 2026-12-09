@@ -709,6 +709,17 @@ function page.OpenRules()
 		updaters[#updaters + 1] = function() if not box:HasFocus() then box:SetText(get()) end end
 		y = y - 26
 	end
+	local function coins(text, get, set)
+		label(text, y - 4)
+		local box = UI.MoneyBox(rules, function(copper)
+			if copper then set(copper) end
+			if T then T.RecomputeAll() end
+			rules.Update()
+		end)
+		box:SetPoint("TOPRIGHT", -14, y)
+		updaters[#updaters + 1] = function() box:SetCopper(get()) end
+		y = y - 26
+	end
 	local function check(text, get, set, indent)
 		local c = CreateFrame("CheckButton", nil, rules, "UICheckButtonTemplate")
 		c:SetSize(22, 22)
@@ -723,8 +734,8 @@ function page.OpenRules()
 	if T then
 		number(L["Regular after this many visits"], function() return tostring(T.Rules().visits) end,
 			function(v) T.Rules().visits = tonumber(v) or 3 end)
-		number(L["Big tipper when the average tip per visit is at least"], function() return ns.Pricing.money(T.Rules().tip, ns.Lang()) end,
-			function(v) T.Rules().tip = ns.Pricing.parseMoney(v) or T.Rules().tip end)
+		coins(L["Big tipper when the average tip per visit is at least"], function() return T.Rules().tip end,
+			function(copper) T.Rules().tip = copper end)
 		local choices = {}
 		for i, dl in ipairs(DEALS) do choices[i] = { dl[1], type(dl[2]) == "number" and L["%d%% less"]:format(dl[2]) or L[dl[2]] } end
 		for _, row in ipairs({ { "guildmate", "Guildmates pay" }, { "friend", "Friends pay" } }) do

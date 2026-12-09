@@ -45,11 +45,12 @@ BFF.AddStrings("frFR", {
 	["all received"] = "tout reçu", ["missing"] = "il manque",
 	["Weapon"] = "Arme", ["Two-handed weapon"] = "Arme à deux mains", ["Chest"] = "Plastron", ["Bracer"] = "Brassards",
 	["Gloves"] = "Gants", ["Boots"] = "Bottes", ["Cloak"] = "Cape", ["Shield"] = "Bouclier",
+	["Off-hand"] = "Main gauche", ["Necklace"] = "Collier",
 })
 
 local ICON = "Interface\\Icons\\Trade_Engraving"
 local SLOT_TITLE = { weapon = "Weapon", ["2h"] = "Two-handed weapon", chest = "Chest", bracer = "Bracer", gloves = "Gloves",
-	boots = "Boots", cloak = "Cloak", shield = "Shield" }
+	boots = "Boots", cloak = "Cloak", shield = "Shield", offhand = "Off-hand", neck = "Necklace" }
 
 -- A game call that may not exist in this client, or may throw: nil then.
 local function results(ok, ...)
@@ -425,8 +426,16 @@ local function say(key, lang)
 	local recipe = recipeOf(key)
 	return E.describe(key, lang, recipe and recipe.amount, recipe and recipe.percent)
 end
+-- What the customer reads in the invite. When they named no strength and the enchant comes in several, or we
+-- took the nearest we have, the recipe itself is linked so they see exactly which one they will get.
 local function describe(line, lang)
-	return say(line.item, lang)
+	local text = say(line.item, lang)
+	if line.vague then
+		local recipe = recipeOf(line.item)
+		local link = recipe and recipeLink(recipe.id)
+		if link then text = text .. " " .. link end
+	end
+	return text
 end
 E.say, E.verdict = say, verdict
 -- For the matcher: is this an enchant we do not invite for on our own?
@@ -652,27 +661,18 @@ local function tipOn(frame, title, text)
 	frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
--- A small money box: "50s", "1g 20s"; empty = none. store(copper or nil).
+-- An amount of money; empty = none. store(copper or nil). Where there is room (width nil) it is three fields,
+-- gold, silver and copper; in a list row (a width given) the amount is shown and a click opens the three fields.
 local function moneyBox(parent, width, store)
-	local e = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	e:SetSize(width, 18)
-	e:SetAutoFocus(false)
-	local function commit(self)
-		local text = self:GetText() or ""
-		local copper = Pr.parseMoney(text)
+	local UI = BFF.UI
+	local function keep(copper)
 		store((copper and copper > 0) and copper or nil)
-		self:ClearFocus()
 		UI.Refresh()
 	end
-	e:SetScript("OnEnterPressed", commit)
-	e:SetScript("OnEditFocusLost", function(self) if self.dirty then self.dirty = nil commit(self) end end)
-	e:SetScript("OnTextChanged", function(self, user) if user then self.dirty = true end end)
-	e:SetScript("OnEscapePressed", function(self) self.dirty = nil self:ClearFocus() UI.Refresh() end)
-	function e.Show_(copper)
-		if e.HasFocus and e:HasFocus() then return end
-		e:SetText(copper and Pr.money(copper, "en") or "")
-	end
-	return e
+	if width then return UI.MoneyButton(parent, width, keep) end
+	local m = UI.MoneyBox(parent, keep, function() UI.Refresh() end)
+	m.Show_ = function(copper) m:SetCopper(copper) end
+	return m
 end
 
 E.tipOn, E.moneyBox = tipOn, moneyBox
@@ -712,9 +712,9 @@ local function makeRow(child, i)
 	row.name:SetWidth(COL.fee - COL.name - 8)
 	row.name:SetJustifyH("LEFT")
 	row.name:SetWordWrap(false)
-	row.fee = moneyBox(row, 56, function(c) db().fee[row.recipe.key] = c end)
+	row.fee = moneyBox(row, 62, function(c) db().fee[row.recipe.key] = c end)
 	row.fee:SetPoint("LEFT", COL.fee + 4, 0)
-	row.price = moneyBox(row, 56, function(c) db().price[row.recipe.key] = c end)
+	row.price = moneyBox(row, 62, function(c) db().price[row.recipe.key] = c end)
 	row.price:SetPoint("LEFT", COL.price + 4, 0)
 	local function cell(x, w, font)
 		local fs = row:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
@@ -860,7 +860,7 @@ local function buildPage(f)
 	page.feeLabel = body:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	page.feeLabel:SetPoint("LEFT", page.mode, "RIGHT", 10, 0)
 	page.feeLabel:SetText(L["Fee:"])
-	page.amount = moneyBox(body, 64, function(c) cfg().amount = c UI.Refresh() end)
+	page.amount = moneyBox(body, nil, function(c) cfg().amount = c UI.Refresh() end)
 	page.amount:SetPoint("LEFT", page.feeLabel, "RIGHT", 8, 0)
 	page.says = body:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	page.says:SetPoint("LEFT", page.amount, "RIGHT", 12, 0)
@@ -1111,7 +1111,7 @@ BFF.RegisterModule({
 	-- active for a character that has a read recipe book, or that knows Enchanting and has yet to open it
 	usable = function() return #E.known() > 0 or knowsEnchanting() end,
 	services = {
-		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES },
+		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true },
 	},
 	-- zone: where we stand, for the town filter ("LF enchanter in IF" while we are in Stormwind)
 	parseOpts = function() return { enchants = E.known(), zone = E.opt("townFilter") and E.Zone and E.Zone() or nil } end,

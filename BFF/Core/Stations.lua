@@ -49,7 +49,7 @@ end
 function St.List() return list() end
 function St.Get(name) return (find(name)) end
 function St.Current() return ns.me and ns.me.station or nil end
--- For a drop-down: BFF.UI.Dropdown(parent, 170, L["Station"], BFF.Stations.Choices, BFF.Stations.Current, BFF.Stations.Apply)
+-- For a drop-down: BFF.UI.Dropdown(parent, 170, L["Preset"], BFF.Stations.Choices, BFF.Stations.Current, BFF.Stations.Apply)
 function St.Choices()
 	local out = { { false, L["none"] } }
 	for _, s in ipairs(list()) do out[#out + 1] = { s.name, s.name } end
@@ -92,10 +92,30 @@ function St.Apply(name)
 	for key, on in pairs(s.bars or {}) do db.ui[key] = on and true or false end
 	if ns.me then ns.me.station = name end
 	if ns.Bar and ns.Bar.Apply then ns.Bar.Apply() end
-	if ns.Log then ns.Log("invite", L["Station: %s"]:format(name)) end
+	if ns.Log then ns.Log("invite", L["Preset: %s"]:format(name)) end
 	ns.Signal("STATIONS_CHANGED")
 	ns.Signal("DESK_CHANGED")
 	return true
+end
+
+-- What a preset holds, in words: "Portals, Water · Reply and invite for me". Without a preset: what is set now.
+local AUTO_NAME = { "Show me only", "Reply and invite for me", "Also fill trades for me" }
+function St.Summary(s)
+	local db = ns.db
+	local on, all = {}, true
+	for _, id in ipairs(ns.moduleOrder) do
+		local m = ns.modules[id]
+		local ok, usable = true, true
+		if m.usable then ok, usable = pcall(m.usable) end
+		for _, sv in ipairs((ok and usable and m.services) or {}) do
+			local sells
+			if s then sells = s.sell and s.sell[sv.id] else sells = db.sell[sv.id] ~= false end
+			if sells then on[#on + 1] = ns.Tr(tostring(sv.title or sv.id)) else all = false end
+		end
+	end
+	local what = (#on == 0 and L["nothing on"]) or (all and #on > 2 and L["everything on"]) or table.concat(on, ", ")
+	local auto = tonumber(s and s.auto or db.auto) or 2
+	return what .. "  ·  " .. L[AUTO_NAME[math.max(1, math.min(3, auto))]]
 end
 
 function St.Delete(name)
@@ -111,5 +131,7 @@ ns.AddStrings("frFR", {
 	["Portal stand"] = "Stand de portails",
 	["Enchant bench"] = "Établi d'enchantement",
 	["Raid supply"] = "Ravitaillement de raid",
-	["Station: %s"] = "Poste : %s", ["Station"] = "Poste", ["none"] = "aucun",
+	["nothing on"] = "rien d'activé", ["everything on"] = "tout activé", ["in use"] = "utilisé",
+	["Right now: %s"] = "En ce moment : %s",
+	["Preset: %s"] = "Préréglage : %s", ["Preset"] = "Préréglage", ["none"] = "aucun",
 })

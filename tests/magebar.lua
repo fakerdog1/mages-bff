@@ -280,13 +280,43 @@ check("cost", total, 500)
 
 step("find me: a marker and one party line, on a click only")
 check("alone: nothing said", M.FindMe(), nil)
-check("marked anyway", marks[1], "player:1")
+check("alone: no icon wanted", M.MarkWanted(), nil)
+check("addon code never sets the icon itself", marks[1], nil)
 party[1] = "Anna"
 fire("GROUP_ROSTER_UPDATE")
-local line = M.FindMe()
+local carried
+GetRaidTargetIndex = function() return carried end
+check("in a group without an icon: the secure click sets it", M.MarkWanted(), 1)
+-- the secure button: the /tm line goes to the release of the click (the game's default), never to both
+local find = BFFMageBar_Find
+find.attrs = {}
+find.SetAttribute = function(self, k, v) self.attrs[k] = v end
+find.scripts.PreClick(find, "LeftButton", true)
+check("press: no marker command", find.attrs.macrotext, nil)
+find.scripts.PostClick(find, "LeftButton", true)
+find.scripts.PreClick(find, "LeftButton", false)
+check("release: the marker command", find.attrs.macrotext, "/tm [@player] 1")
+carried = 1
+find.scripts.PostClick(find, "LeftButton", false)
 advance(2)
+local line = sentChat[#sentChat].text
 check("line", line, fr and "je suis ici : Ironforge, The Commons, cherchez {rt1} au-dessus de ma tête"
 	or "i'm in Ironforge, The Commons, look for {rt1} over my head")
+check("carrying it: not asked again (that would take it off)", M.MarkWanted(), nil)
+advance(10)
+find.scripts.PreClick(find, "LeftButton", false)
+check("second use: no marker command", find.attrs.macrotext, nil)
+find.scripts.PostClick(find, "LeftButton", false)
+advance(2)
+has("the icon is still named", sentChat[#sentChat].text, "{rt1}")
+-- a plain button with no icon over our head says the place only
+carried = nil
+advance(10)
+local plain = M.FindMe()
+advance(2)
+check("no icon, no mention of one", plain:find("{rt", 1, true), nil)
+check("the key binding has its own secure button", BFFMageFind ~= nil, true)
+advance(10)
 check("sent to the party", sentChat[#sentChat].kind, "PARTY")
 check("where token off", M.WhereToken("en"), "")
 db.mage.findme.invite = true

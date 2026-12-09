@@ -33,6 +33,27 @@ function T.normalize(message)
 	return t
 end
 
+-- How far two words are apart: letters added, dropped or changed, two neighbours swapped counting once.
+-- Anything above max comes back as max + 1.
+function T.distance(a, b, max)
+	local la, lb = #a, #b
+	if math.abs(la - lb) > max then return max + 1 end
+	local prev2, prev, cur = nil, {}, nil
+	for j = 0, lb do prev[j] = j end
+	for i = 1, la do
+		cur = { [0] = i }
+		local ca = a:byte(i)
+		for j = 1, lb do
+			local cost = (ca == b:byte(j)) and 0 or 1
+			local v = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+			if prev2 and i > 1 and j > 1 and ca == b:byte(j - 1) and a:byte(i - 1) == b:byte(j) then v = math.min(v, prev2[j - 2] + 1) end
+			cur[j] = v
+		end
+		prev2, prev = prev, cur
+	end
+	return math.min(prev[lb], max + 1)
+end
+
 function T.hasWord(t, word)
 	return t:find(" " .. word .. " ", 1, true) ~= nil
 end

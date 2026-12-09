@@ -25,8 +25,7 @@
 	</Binding>
 	<Binding name="CLICK BFFMageTeleport_DAL:LeftButton" category="BINDING_HEADER_BFFMAGE">
 	</Binding>
-	<Binding name="BFFMAGE_FINDME" category="BINDING_HEADER_BFFMAGE">
-		BFF_Mage_FindMe()
+	<Binding name="CLICK BFFMageFind:LeftButton" category="BINDING_HEADER_BFFMAGE">
 	</Binding>
 	<Binding name="BFFMAGE_BAR" category="BINDING_HEADER_BFFMAGE">
 		BFF_Mage_ToggleBar()

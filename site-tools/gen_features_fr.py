@@ -342,7 +342,7 @@ entry("cust-pricing", "Les modes de prix",
                "<p>" + ui("payer d'abord") + " coché : le client paie avant d'être servi. Décoché : vous servez d'abord et la barre à une touche propose l'échange ensuite.</p>"
                "<p>" + ui("Dire le prix à ma façon :") + " remplace la formulation de l'addon par la vôtre, pour la langue dans laquelle vous jouez. Écrivez <code>{price}</code> à l'endroit où doit aller le montant.</p>"),
       ("ex", "Tapez <code>20pa, pourboire bienvenu :)</code> et les clients lisent cela au lieu de <code>20pa + pourboire si vous voulez</code>."),
-      ("where", "Réglages &gt; Ce que je vends, pour chaque service. Les montants s'écrivent comme <code>20s</code>, <code>1g 50s</code> ou <code>2g</code>. Les modules peuvent ajouter un prix par objet : par ville et par rang (Mage), par enchantement, par recette."),
+      ("where", "Réglages &gt; Ce que je vends, pour chaque service. Les montants se tapent dans trois champs : or, argent et cuivre. Les modules peuvent ajouter un prix par objet : par ville et par rang (Mage), par enchantement, par recette."),
       ("default", ui("Pourboire seulement") + " pour un nouveau service."),
       ("limits", "Tous les modes ne sont pas proposés pour tous les services ; chaque module liste les modes qui ont un sens pour lui."))
 
@@ -385,7 +385,7 @@ entry("cust-earnings", "L'onglet Recettes",
                "<p>Les coûts sont les runes que vous avez utilisées et les composants que vous avez fournis. Un " + ui("Objectif de la session") + " montre où vous en êtes par rapport à un montant que vous tapez en or.</p>"),
       ("where", "L'onglet " + ui("Recettes") + ". Pour sortir un paiement des comptes (un remboursement, ou un échange qui n'était pas une vente), faites deux fois un clic droit dessus."),
       ("default", "Pas d'objectif de session."),
-      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois. L'analyse ne connaît que les coûts que l'addon enregistre lui-même : une rune par portail vendu et les composants d'enchantement que vous avez fournis. Le temps d'ouverture de la boutique est compté à partir de la version 0.4.0."))
+      ("limits", "Les 500 derniers paiements sont gardés, et les totaux par jour pendant quatre mois. L'analyse ne connaît que les coûts que l'addon enregistre lui-même : une rune par portail vendu et les composants d'enchantement que vous avez fournis. Le temps d'ouverture de la boutique est compté à partir de la version 0.4.1."))
 
 entry("cust-export", "Recherche, tri, export et import",
       "Retrouve un client et transfère la liste des clients d'un compte à l'autre sous forme de texte.",
@@ -587,7 +587,8 @@ entry("ench-book", "La lecture de votre livre d'Enchantement",
 entry("ench-matching", "Faire correspondre une demande à un enchantement",
       "Lit une demande en emplacement, effet, palier et valeur, et trouve la recette qui convient.",
       ("does", "<p>Un nom de recette comme « Enchantement de bracelets (Force supérieure) » et une demande comme « +7 force brassards » sont lus de la même façon : ils peuvent donc être comparés quelle que soit la formulation. La reconnaissance gère les formes courtes des paliers (« gr str », « sup striking »), les enchantements connus par leur propre nom (« WTB crusader »), les enchantements donnés en lien, et un nombre qui est de l'argent plutôt qu'une caractéristique. En anglais et en français.</p>"
-               "<p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez. Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p>"),
+               "<p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez. Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p>"
+               "<p>La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris. Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils ne précisent pas la puissance et que l'enchantement en a plusieurs, l'invitation contient le lien de celui que vous avez.</p>"),
       ("ex", chat("[Commerce] Otto : <code>cherche enchanteur +7 force brassards</code>") + "<p>Associé à Enchantement de bracelets (Force supérieure), s'il est dans votre livre.</p>"),
       ("limits", "Les lignes qui vendent ou recrutent, et les lignes qui parlent d'acheter une formule, des composants ou un bâtonnet, ou de désenchantement, ne sont pas lues comme des demandes d'enchantement."))
 
@@ -733,7 +734,7 @@ entry("set-automation", "Les niveaux d'automatisation",
 
 entry("set-sections", "L'onglet Réglages",
       "De courtes sections au lieu d'une longue page, avec un champ de recherche.",
-      ("does", "<p>Dix sections : Général, Ce que je vends, Écoute, Annonce, Automatisation, File d'attente, Apparence, Données, Postes, Langue. Chacune montre les quelques options que la plupart des gens changent et replie le reste sous " + ui("Plus d'options") + ". Chaque option est une phrase simple avec un exemple dans son infobulle. Les changements s'appliquent aussitôt. Chaque section a un bouton " + ui("Valeurs par défaut") + " qui ne réinitialise que cette section.</p>"
+      ("does", "<p>Dix sections : Général, Ce que je vends, Écoute, Annonce, Automatisation, File d'attente, Apparence, Données, Préréglages, Langue. Chacune montre les quelques options que la plupart des gens changent et replie le reste sous " + ui("Plus d'options") + ". Chaque option est une phrase simple avec un exemple dans son infobulle. Les changements s'appliquent aussitôt. Chaque section a un bouton " + ui("Valeurs par défaut") + " qui ne réinitialise que cette section.</p>"
                "<p>" + ui("Chercher une option") + " trouve une option par un mot de sa phrase ou de son exemple et y va directement.</p>"),
       ("ex", "Tapez <code>son</code> dans le champ de recherche et appuyez sur Entrée pour aller à " + ui("Son à chaque nouvelle demande") + "."),
       ("where", "L'onglet " + ui("Réglages") + ", ou <code>/bff settings</code>. <code>/bff settings look</code> ouvre directement une section d'après le début de son nom."))
@@ -744,13 +745,13 @@ entry("set-look", "L'apparence",
       ("where", "Réglages &gt; Apparence : " + ui("Couleur d'accent") + ", " + ui("Taille de la fenêtre") + ", " + ui("Opacité de la fenêtre") + ", " + ui("Verrouiller la fenêtre à sa place") + ", " + ui("Remettre la fenêtre au milieu, à sa taille habituelle") + " (aussi <code>/bff reset</code>). Réglages &gt; Général : " + ui("Cacher la fenêtre pendant que je suis en combat") + "."),
       ("default", "Accent or, taille 100 %, entièrement opaque, non verrouillée. Pas cachée en combat."))
 
-entry("set-stations", "Les postes",
+entry("set-stations", "Les préréglages",
       "Des configurations enregistrées entre lesquelles vous passez en un clic.",
-      ("does", "Un poste retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. " + ui("Utiliser") + " passe à ce poste, " + ui("Mettre à jour") + " enregistre votre configuration actuelle par-dessus, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle."),
+      ("does", "Un préréglage est une copie enregistrée de votre configuration ; rien ne tourne tout seul. Il retient quels services sont activés, le niveau d'automatisation, où part l'annonce et si la barre s'affiche. Chaque préréglage montre ce qu'il contient sous son nom, et celui qui est utilisé est marqué. " + ui("Utiliser") + " passe à ce préréglage, " + ui("Mettre à jour") + " remplace son contenu par les réglages du moment, " + ui("Supprimer") + " le retire sans changer votre configuration actuelle."),
       ("ex", "« Stand de portails » active les portails et désactive tout le reste en un clic."),
-      ("where", "Réglages &gt; Postes, ou la liste " + ui("Poste") + " du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, tapez un nom et cliquez sur " + ui("Enregistrer comme nouveau poste") + "."),
+      ("where", "Réglages &gt; Préréglages, ou la liste " + ui("Préréglage") + " du Comptoir. Pour en ajouter un : réglez vos services comme vous le voulez, tapez un nom et cliquez sur " + ui("Enregistrer comme nouveau préréglage") + "."),
       ("default", "Une nouvelle installation commence avec " + ui("Stand de portails") + ", " + ui("Établi d'enchantement") + " et " + ui("Ravitaillement de raid") + ", chacun seulement si un module qui vend son service est installé."),
-      ("limits", "Douze postes au plus. Les postes sont communs au compte ; en utiliser un ne change que les interrupteurs du personnage actuel."))
+      ("limits", "Douze préréglages au plus. Ils sont communs au compte ; en utiliser un ne change que les interrupteurs du personnage actuel. Avant la 0.4.1, ils s'appelaient des postes."))
 
 entry("set-share", "Partager une configuration avec un autre joueur",
       "Exporte vos prix, vos messages et vos interrupteurs en une ligne de texte.",
@@ -860,7 +861,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -873,7 +874,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

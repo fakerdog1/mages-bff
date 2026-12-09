@@ -8,7 +8,7 @@ local UI, Pr = ns.UI, ns.Pricing
 
 local SECTIONS = {
 	{ "general", "General" }, { "sell", "What I sell" }, { "listen", "Listening" }, { "advert", "Advert" },
-	{ "auto", "Automation" }, { "queue", "Queue" }, { "look", "Look" }, { "data", "Data" }, { "stations", "Stations" },
+	{ "auto", "Automation" }, { "queue", "Queue" }, { "look", "Look" }, { "data", "Data" }, { "stations", "Presets" },
 	{ "language", "Language" },
 }
 local MODE_NAME = {
@@ -254,7 +254,7 @@ local function serviceRow(sec, s)
 		return db.prices[s.id]
 	end
 	local title = ns.Tr(tostring(s.title or s.id)) -- module texts are fetched at load, before the language choice is known
-	local r = row(sec, 74, L["I sell: %s"]:format(title), L["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."])
+	local r = row(sec, 100, L["I sell: %s"]:format(title), L["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."])
 	local c = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
 	c:SetSize(24, 24)
 	c:SetPoint("TOPLEFT", 0, 0)
@@ -276,26 +276,18 @@ local function serviceRow(sec, s)
 	name:SetText(title)
 	local choices = {}
 	for _, m in ipairs(s.modes or Pr.MODES) do choices[#choices + 1] = { m, L[MODE_NAME[m] or m] } end
-	local mode = UI.Dropdown(r, 176, nil, choices, function() return cfg().mode end, function(m)
+	local mode = UI.Dropdown(r, 164, nil, choices, function() return cfg().mode end, function(m)
 		cfg().mode = m
 		changed()
 	end)
 	mode:SetPoint("LEFT", name, "RIGHT", 4, 0)
 	tip(mode, L["How this is priced"], L["Click to change. Tips are never asked for, and nobody is marked unpaid for not tipping."])
-	local amount = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
-	amount:SetSize(62, 20)
-	amount:SetPoint("LEFT", mode, "RIGHT", 12, 0)
-	amount:SetAutoFocus(false)
-	tip(amount, L["Amount"], L["Write it like 20s, 1g 50s or 2g."])
-	local function commit()
-		local copper = Pr.parseMoney(amount:GetText())
+	local amount = UI.MoneyBox(r, function(copper)
 		if copper then cfg().amount = copper end
-		amount:ClearFocus()
 		changed()
-	end
-	amount:SetScript("OnEnterPressed", commit)
-	amount:SetScript("OnEditFocusLost", commit)
-	amount:SetScript("OnEscapePressed", function(self) self:ClearFocus() changed() end)
+	end, changed)
+	amount:SetPoint("LEFT", mode, "RIGHT", 10, 0)
+	amount:Tip(L["Amount"], L["Gold, silver and copper. Tab moves to the next field, Enter saves."])
 	local per = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	per:SetPoint("LEFT", amount, "RIGHT", 4, 0)
 	per:SetText(ns.Tr(s.per or ""))
@@ -340,6 +332,27 @@ local function serviceRow(sec, s)
 		if not own:HasFocus() then own:SetText(Pr.ownPhrase(s.id, ns.Lang()) or "") end
 	end
 
+	-- what the addon does on its own for a public request for this service
+	local D = ns.Desk
+	local autoLabel = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	autoLabel:SetPoint("TOPLEFT", 26, -79)
+	autoLabel:SetText(s.unclear and L["When they do not say which one:"] or L["On a request in public chat:"])
+	local hows = { { "both", L["invite and whisper"] } }
+	if s.unclear then hows[#hows + 1] = { "whisper", L["whisper only"] } end
+	hows[#hows + 1] = { "invite", L["invite only"] }
+	hows[#hows + 1] = { "nothing", L["do nothing"] }
+	local auto = UI.Dropdown(r, 170, nil, hows, function() return D.ApproachOf(s.id) end, function(v) D.SetApproach(s.id, v) changed() end)
+	auto:SetPoint("LEFT", autoLabel, "RIGHT", 8, 0)
+	tip(auto, autoLabel:GetText(), s.unclear
+		and L["Example: \"LF enchanter\" or \"LF mage for a portal\" with nothing more. The whisper asks which one they need; once they name it they are invited. A request that says what they want is always invited and whispered, and so is a whisper to you. The request is listed on the Desk either way."]
+		or L["What the addon does on its own when someone asks for this in public chat. A whisper to you is always answered. The request is listed on the Desk either way."])
+	sec.refreshers[#sec.refreshers + 1] = function()
+		local on = ns.db.sell[s.id] ~= false
+		auto.Update()
+		auto:SetEnabled(on)
+		autoLabel:SetAlpha(on and 1 or 0.4)
+	end
+
 	sec.refreshers[#sec.refreshers + 1] = function()
 		local p = cfg()
 		local on = ns.db.sell[s.id] ~= false
@@ -352,7 +365,7 @@ local function serviceRow(sec, s)
 		first:SetShown(needs)
 		firstLabel:SetShown(needs)
 		first:SetChecked(p.first and true or false)
-		if needs and not amount:HasFocus() then amount:SetText(Pr.money(p.amount or 0, ns.Lang())) end
+		if needs then amount:SetCopper(p.amount or 0) end
 		preview:SetText("|cff999999" .. L["They read"] .. ":|r  " .. Pr.phrase(p, ns.Lang(), nil, nil, s.id))
 		for _, w in ipairs({ icon, name, preview }) do w:SetAlpha(on and 1 or 0.4) end
 	end
@@ -514,6 +527,14 @@ local function buildAuto(sec)
 	local kick = pick(sec, L["Served customers stay in my group for"], L["Time for them to take the portal before the one-key button offers to remove them (or to leave, when someone else leads the group). Click to change."],
 		delays, function() return tonumber(ns.db.kickDelay) or 45 end, function(v) ns.db.kickDelay = v end, false, 110)
 	sec.refreshers[#sec.refreshers + 1] = function() kick.drop:SetEnabled(ns.db.autoKick and true or false) end
+	local pauses = {}
+	for _, d in ipairs({ 0, 60, 120, 300, 600, 1800, 3600 }) do
+		pauses[#pauses + 1] = { d, d == 0 and L["no pause"] or L["%d min"]:format(d / 60) }
+	end
+	pick(sec, L["After a declined invitation, leave them alone for"], L["Example: 2 min. Someone who declines your invitation and asks again in public chat within that time is only listed on the Desk: no invite, no whisper. A whisper to you is always answered, and you can still invite them yourself."],
+		pauses, function() return tonumber(ns.db.declineQuiet) or 120 end, function(v) ns.db.declineQuiet = v end, false, 110)
+	pick(sec, L["Do not whisper the same player again for"], L["Example: 2 min. Someone you whispered who never joined, and asks again within that time, is only listed on the Desk. Customers who joined your group are not held back."],
+		pauses, function() return tonumber(ns.db.whisperQuiet) or 120 end, function(v) ns.db.whisperQuiet = v end, false, 110)
 	tick(sec, L["Collect the price from everyone before a shared portal"], L["When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid."],
 		function() return ns.db.collectFirst == true end, function(on) ns.db.collectFirst = on end, true)
 	tick(sec, L["Turn my party into a raid when it is full"], L["Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited."],
@@ -521,6 +542,7 @@ local function buildAuto(sec)
 	finish(sec, function()
 		local db = ns.db
 		db.auto, db.autoKick, db.kickDelay, db.collectFirst, db.autoRaid, db.msgOff.invite = 2, true, 45, false, false, nil
+		db.declineQuiet, db.whisperQuiet = nil, nil
 	end)
 end
 
@@ -697,15 +719,23 @@ end
 local function buildStations(sec)
 	local St = ns.Stations
 	if not St then note(sec, L["This part of the addon is not loaded."]) finish(sec) return end
-	note(sec, L["A station is a saved setup: which services are on, how much the addon does alone, where the advert goes and whether the bar shows."], false, nil, 34)
-	local listRow = row(sec, 24, L["My stations: use, update, delete"], L["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."])
+	note(sec, L["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."], false, nil, 34)
+	local listRow = row(sec, 24, L["My presets"], L["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."])
 	local lines = {}
+	local LINE_H = 36 -- the name, and under it what the preset holds
 	for i = 1, St.MAX do
 		local line = CreateFrame("Frame", nil, listRow)
-		line:SetHeight(24)
-		line:SetPoint("TOPLEFT", 0, -(i - 1) * 24)
+		line:SetHeight(LINE_H)
+		line:SetPoint("TOPLEFT", 0, -(i - 1) * LINE_H)
 		line:SetPoint("RIGHT", listRow, "RIGHT", 0, 0)
-		line.name = label(line, "", 4)
+		line.name = line:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		line.name:SetPoint("TOPLEFT", 4, -3)
+		line.name:SetJustifyH("LEFT")
+		line.name:SetWordWrap(false)
+		line.holds = line:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+		line.holds:SetPoint("TOPLEFT", 4, -19)
+		line.holds:SetJustifyH("LEFT")
+		line.holds:SetWordWrap(false)
 		local function button(text, width, x, tipText, run)
 			local b = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
 			b:SetSize(width, 20)
@@ -715,13 +745,14 @@ local function buildStations(sec)
 			tip(b, text, tipText)
 			return b
 		end
-		line.delete = button(L["Delete"], 70, 0, L["Removes this station. Your current setup does not change."], function(name) St.Delete(name) end)
-		line.update = button(L["Update"], 70, -74, L["Saves your present setup over this station."], function(name) St.Save(name) end)
-		line.use = button(L["Use"], 60, -148, L["Switches your services, automation, advert channel and bar to what this station holds."], function(name) St.Apply(name) end)
+		line.delete = button(L["Delete"], 70, 0, L["Removes this preset. Your current setup does not change."], function(name) St.Delete(name) end)
+		line.update = button(L["Update"], 70, -74, L["Replaces what this preset holds with what is set right now."], function(name) St.Save(name) end)
+		line.use = button(L["Use"], 60, -148, L["Switches your services, automation, advert channel and bar to what this preset holds."], function(name) St.Apply(name) end)
 		line.name:SetPoint("RIGHT", line.use, "LEFT", -6, 0)
+		line.holds:SetPoint("RIGHT", line.use, "LEFT", -6, 0)
 		lines[i] = line
 	end
-	local empty = label(listRow, L["No station yet. Set your services the way you like, type a name below and click Save."], 4, "GameFontDisable")
+	local empty = label(listRow, L["No preset yet. Set your services the way you like, type a name below and click Save."], 4, "GameFontDisable")
 	sec.refreshers[#sec.refreshers + 1] = function()
 		local list = St.List()
 		for i, line in ipairs(lines) do
@@ -729,38 +760,44 @@ local function buildStations(sec)
 			line:SetShown(s ~= nil)
 			if s then
 				line.station = s.name
-				local on = 0
-				for _, v in pairs(s.sell or {}) do if v then on = on + 1 end end
-				line.name:SetText((St.Current() == s.name and "|TInterface\\Buttons\\UI-CheckBox-Check:14|t " or "") .. s.name
-					.. "  |cff999999" .. L["%d services on"]:format(on) .. "|r")
+				local current = St.Current() == s.name
+				line.name:SetText(current and ("|TInterface\\Buttons\\UI-CheckBox-Check:14|t |cff8fdca4" .. s.name .. "  (" .. L["in use"] .. ")|r") or s.name)
+				line.holds:SetText(St.Summary(s))
 			end
 		end
 		empty:SetShown(#list == 0)
-		local h = math.max(24, #list * 24)
+		if page.stationNow then page.stationNow:SetText(L["Right now: %s"]:format(St.Summary())) end
+		local h = math.max(24, #list * LINE_H)
 		if h ~= listRow.h then listRow.h = h layout(sec) end
 	end
-	local r = row(sec, ROW_H + 6, L["Save my present setup as a new station"], L["Example: set up for a raid evening, type 'Raid supply', click Save. Twelve stations at most."])
+	local r = row(sec, ROW_H + 24, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."])
 	local box = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
 	box:SetSize(180, 20)
-	box:SetPoint("LEFT", 8, 0)
+	box:SetPoint("TOPLEFT", 8, -22)
 	box:SetAutoFocus(false)
 	if box.SetMaxLetters then box:SetMaxLetters(30) end
+	-- what would be saved: the present setup, in the same words as the presets above
+	page.stationNow = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	page.stationNow:SetPoint("TOPLEFT", 4, -3)
+	page.stationNow:SetPoint("RIGHT", r, "RIGHT", -4, 0)
+	page.stationNow:SetJustifyH("LEFT")
+	page.stationNow:SetWordWrap(false)
 	local save = CreateFrame("Button", nil, r, "UIPanelButtonTemplate")
 	save:SetSize(200, 22)
 	save:SetPoint("LEFT", box, "RIGHT", 8, 0)
-	save:SetText(L["Save as a new station"])
+	save:SetText(L["Save as a new preset"])
 	local function commit()
 		local s, why = St.Save(box:GetText())
 		if s then box:SetText("")
-		elseif why == "full" then ns.Print(L["Twelve stations at most: delete one first."])
-		else ns.Print(L["Type a name for the station first."]) end
+		elseif why == "full" then ns.Print(L["Twelve presets at most: delete one first."])
+		else ns.Print(L["Type a name for the preset first."]) end
 		box:ClearFocus()
 		UI.Refresh()
 	end
 	save:SetScript("OnClick", commit)
 	box:SetScript("OnEnterPressed", commit)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	tip(save, L["Save my present setup as a new station"], L["Example: set up for a raid evening, type 'Raid supply', click Save. Twelve stations at most."])
+	tip(save, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."])
 	page.stationBox, page.stationSave = box, save
 	finish(sec, function() St.Seed() end)
 end
@@ -1019,7 +1056,7 @@ ns.AddStrings("frFR", {
 	["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."] = "Exemple : vous prenez un portail pour aller faire des quêtes et on ne vous propose plus de clients. Si vous la rouvrez ensuite à la main, c'est respecté.",
 	["General"] = "Général", ["What I sell"] = "Ce que je vends", ["Listening"] = "Écoute", ["Advert"] = "Annonce",
 	["Automation"] = "Automatisation", ["Queue"] = "File d'attente", ["Look"] = "Apparence", ["Data"] = "Données",
-	["Stations"] = "Postes", ["Language"] = "Langue", ["Search"] = "Recherche",
+	["Presets"] = "Préréglages", ["Language"] = "Langue", ["Search"] = "Recherche",
 	["Gold"] = "Or", ["Frost blue"] = "Bleu givre", ["Green"] = "Vert", ["Arcane purple"] = "Violet des arcanes", ["Red"] = "Rouge", ["White"] = "Blanc",
 	["More options"] = "Plus d'options", ["Back to defaults"] = "Valeurs par défaut", ["Click again to confirm"] = "Cliquez encore pour confirmer",
 	["Only the options of this section go back to how a new install has them."] = "Seules les options de cette section reviennent à leur état d'origine.",
@@ -1095,20 +1132,20 @@ ns.AddStrings("frFR", {
 	["The text is too long to be a setup."] = "Le texte est trop long pour être une configuration.",
 	["Export"] = "Exporter", ["Import"] = "Importer", ["Copy it with Ctrl+C."] = "Copiez-le avec Ctrl+C.",
 	["Taken: %d prices, %d messages, and the switches."] = "Repris : %d prix, %d messages, et les interrupteurs.",
-	["A station is a saved setup: which services are on, how much the addon does alone, where the advert goes and whether the bar shows."] = "Un poste est une configuration enregistrée : les services actifs, ce que l'addon fait seul, le canal de l'annonce et l'affichage de la barre.",
-	["My stations: use, update, delete"] = "Mes postes : utiliser, mettre à jour, supprimer",
+	["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."] = "Un préréglage est une copie enregistrée de votre configuration, pour passer d'une façon de vendre à l'autre en un clic. Rien ne tourne tout seul. Il garde : les services activés, ce que l'addon fait seul, où va votre annonce et si la barre est affichée.",
+	["My presets"] = "Mes préréglages",
 	["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."] = "Exemple : « Stand de portails » active les portails et coupe l'eau en un clic ; « Ravitaillement de raid » active tout.",
-	["Removes this station. Your current setup does not change."] = "Supprime ce poste. Votre configuration actuelle ne change pas.",
-	["Update"] = "Mettre à jour", ["Saves your present setup over this station."] = "Enregistre votre configuration actuelle dans ce poste.",
+	["Removes this preset. Your current setup does not change."] = "Supprime ce préréglage. Votre configuration actuelle ne change pas.",
+	["Update"] = "Mettre à jour", ["Replaces what this preset holds with what is set right now."] = "Remplace le contenu de ce préréglage par les réglages du moment.",
 	["Use"] = "Utiliser",
-	["Switches your services, automation, advert channel and bar to what this station holds."] = "Règle vos services, l'automatisation, le canal de l'annonce et la barre selon ce poste.",
-	["No station yet. Set your services the way you like, type a name below and click Save."] = "Aucun poste pour l'instant. Réglez vos services comme vous voulez, tapez un nom ci-dessous et cliquez Enregistrer.",
+	["Switches your services, automation, advert channel and bar to what this preset holds."] = "Passe vos services, l'automatisation, le canal d'annonce et la barre à ce que contient ce préréglage.",
+	["No preset yet. Set your services the way you like, type a name below and click Save."] = "Aucun préréglage. Réglez vos services à votre goût, tapez un nom ci-dessous et cliquez sur Enregistrer.",
 	["%d services on"] = "%d services actifs",
-	["Save my present setup as a new station"] = "Enregistrer ma configuration actuelle comme nouveau poste",
-	["Example: set up for a raid evening, type 'Raid supply', click Save. Twelve stations at most."] = "Exemple : préparez une soirée raid, tapez « Ravitaillement de raid », cliquez Enregistrer. Douze postes au plus.",
-	["Save as a new station"] = "Enregistrer comme nouveau poste",
-	["Twelve stations at most: delete one first."] = "Douze postes au plus : supprimez-en un d'abord.",
-	["Type a name for the station first."] = "Tapez d'abord un nom pour le poste.",
+	["Save what is set right now as a new preset"] = "Enregistrer les réglages du moment comme nouveau préréglage",
+	["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."] = "Exemple : activez tout pour une soirée de raid, tapez « Ravitaillement de raid », cliquez sur Enregistrer. Douze préréglages au plus.",
+	["Save as a new preset"] = "Enregistrer comme nouveau préréglage",
+	["Twelve presets at most: delete one first."] = "Douze préréglages au plus : supprimez-en un d'abord.",
+	["Type a name for the preset first."] = "Tapez d'abord un nom pour le préréglage.",
 	["Language of the addon's windows"] = "Langue des fenêtres de l'addon",
 	["Example: play on a French client and read BFF in English. Applies after /reload."] = "Exemple : jouer sur un client français et lire BFF en anglais. S'applique après /reload.",
 	["Follow the game"] = "Suivre le jeu",

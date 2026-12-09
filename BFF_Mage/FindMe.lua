@@ -12,6 +12,7 @@ BFF.AddStrings("frFR", {
 	["Only the raid leader or an assistant can set a marker: none was set."] = "Seul le chef de raid ou un assistant peut poser une marque : aucune n'a été posée.",
 	["Wait a few seconds before saying it again."] = "Attendez quelques secondes avant de le redire.",
 	["Mage's BFF: say where I am to the party"] = "Mage's BFF : dire au groupe où je suis",
+	["Tells the party where you stand. The raid icon over your head is set by the Find button of the portal bar or by the Find me key: the game allows it only from those."] = "Dit au groupe où vous êtes. L'icône de raid au-dessus de votre tête est posée par le bouton Trouver de la barre de portails ou par la touche Me trouver : le jeu ne le permet que depuis ceux-là.",
 })
 
 M.FINDME_DEFAULTS = { icon = 1, pin = true, invite = false }
@@ -82,44 +83,83 @@ function M.WhereToken(lang)
 	return (SAY[lang] or SAY.en).token:format(place)
 end
 
--- Sets the raid icon on ourselves when the game lets us. Returns the icon we now carry, or nil.
-local function mark()
+-- The raid icon over our own head. This client blocks addon code from setting one ("blocked from an action only
+-- available to the Blizzard UI"), even from a click: only a secure button may do it, with the game's own /tm
+-- command. So the icon is set by the Find button of the bar and by the key binding (M.SecureFind below); the
+-- other Find me buttons say the line and leave the icon as it is.
+-- GetRaidTargetIndex may hand over a "secret" value here, so only "nothing or something" is read from it.
+local placed -- the icon we set in this group
+local function carrying()
+	if not GetRaidTargetIndex then return false end
+	local ok, cur = pcall(GetRaidTargetIndex, "player")
+	return ok and cur ~= nil
+end
+-- The icon a secure click should set now, or nil: not alone, allowed to (in a raid: leader or assistant), and not
+-- carrying one already (asking for the icon we have would take it off).
+function M.MarkWanted()
 	local icon = tonumber(M.FindMeCfg().icon) or 1
-	if icon < 1 or icon > 8 or not SetRaidTarget then return nil end
-	if GetRaidTargetIndex then
-		local ok, cur = pcall(GetRaidTargetIndex, "player")
-		if ok and cur == icon then return icon end
-	end
+	if icon < 1 or icon > 8 then return nil end
+	if not (IsInGroup and IsInGroup()) then return nil end
 	if IsInRaid and IsInRaid() then
 		local lead = UnitIsGroupLeader and UnitIsGroupLeader("player")
 		local assist = UnitIsGroupAssistant and UnitIsGroupAssistant("player")
-		if not (lead or assist) then
-			BFF.Print(L["Only the raid leader or an assistant can set a marker: none was set."])
-			return nil
-		end
+		if not (lead or assist) then return nil, "raid" end
 	end
-	local ok = pcall(SetRaidTarget, "player", icon)
-	return ok and icon or nil
+	if not GetRaidTargetIndex or carrying() then return nil end
+	return icon
 end
 
 local last
--- From a click or a key. Returns the line said, or nil.
-function M.FindMe()
+-- Says where we are. marking = the icon the secure click has just set (nil from a plain button or the slash
+-- command). Returns the line said, or nil.
+function M.FindMe(marking)
 	local now = GetTime and GetTime() or 0
 	if last and now - last < 8 then
 		BFF.Print(L["Wait a few seconds before saying it again."])
 		return nil
 	end
-	local marked = mark()
 	if not (IsInGroup and IsInGroup()) then
 		BFF.Print(L["You are not in a group: nothing was said."])
 		return nil
 	end
+	if marking then placed = marking
+	elseif not carrying() then
+		placed = nil
+		local _, why = M.MarkWanted()
+		if why == "raid" then BFF.Print(L["Only the raid leader or an assistant can set a marker: none was set."]) end
+	end
 	last = now
-	local text = M.WhereLine(BFF.Lang(), marked)
+	local text = M.WhereLine(BFF.Lang(), placed)
 	BFF.GroupSay(text)
 	return text
 end
 
--- for Bindings.xml
-function BFF_Mage_FindMe() M.FindMe() end
+-- Makes `b` (a SecureActionButton) the button that sets the icon and says the line. The game acts on the press
+-- or on the release of a click, depending on a setting of its own: the /tm line is given to that one only, so
+-- it can never run twice and take the icon off again.
+function M.SecureFind(b)
+	b:RegisterForClicks("AnyUp", "AnyDown")
+	b:SetAttribute("type", "macro")
+	b:SetScript("PreClick", function(self, _, down)
+		if InCombatLockdown and InCombatLockdown() then return end
+		local onDown = GetCVarBool and GetCVarBool("ActionButtonUseKeyDown") and true or false
+		if (down and true or false) == onDown then
+			self.marking = M.MarkWanted()
+			self:SetAttribute("macrotext", self.marking and ("/tm [@player] " .. self.marking) or nil)
+		else
+			self:SetAttribute("macrotext", nil)
+		end
+	end)
+	b:SetScript("PostClick", function(self, _, down)
+		if down then return end
+		local marking = self.marking
+		self.marking = nil
+		M.FindMe(marking)
+	end)
+	return b
+end
+BFF.On("GROUP_ROSTER_UPDATE", function()
+	if not (IsInGroup and IsInGroup()) then placed = nil end
+end)
+
+
