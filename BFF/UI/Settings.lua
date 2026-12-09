@@ -707,7 +707,7 @@ local function buildData(sec)
 	twice(import, L["Import"], function()
 		if not Sh then return end
 		local ok, what = Sh.Import(box:GetText())
-		if ok then msg:SetText("|cff40ff40" .. L["Taken: %d prices, %d messages, and the switches."]:format(what.prices, what.messages) .. "|r")
+		if ok then msg:SetText("|cff40ff40" .. L["Taken: %d prices, %d messages, %d presets, and the switches."]:format(what.prices, what.messages, what.presets or 0) .. "|r")
 		else msg:SetText("|cffff4c4c" .. L[WHY[what] or WHY.damaged] .. "|r") end
 	end)
 	page.shareBox, page.shareMsg, page.importButton, page.exportButton = box, msg, import, export
@@ -722,34 +722,82 @@ local function buildStations(sec)
 	note(sec, L["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."], false, nil, 34)
 	local listRow = row(sec, 24, L["My presets"], L["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."])
 	local lines = {}
-	local LINE_H = 36 -- the name, and under it what the preset holds
+	local LINE_H = 50 -- the name with Use and Delete, and under it the switches of what the preset holds
+	local autoChoices = {}
+	for _, au in ipairs(AUTO) do autoChoices[#autoChoices + 1] = { au[1], L[au[2]] } end
 	for i = 1, St.MAX do
 		local line = CreateFrame("Frame", nil, listRow)
 		line:SetHeight(LINE_H)
 		line:SetPoint("TOPLEFT", 0, -(i - 1) * LINE_H)
 		line:SetPoint("RIGHT", listRow, "RIGHT", 0, 0)
-		line.name = line:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-		line.name:SetPoint("TOPLEFT", 4, -3)
-		line.name:SetJustifyH("LEFT")
-		line.name:SetWordWrap(false)
-		line.holds = line:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-		line.holds:SetPoint("TOPLEFT", 4, -19)
-		line.holds:SetJustifyH("LEFT")
-		line.holds:SetWordWrap(false)
 		local function button(text, width, x, tipText, run)
 			local b = CreateFrame("Button", nil, line, "UIPanelButtonTemplate")
 			b:SetSize(width, 20)
-			b:SetPoint("RIGHT", x, 0)
+			b:SetPoint("TOPRIGHT", x, -2)
 			b:SetText(text)
 			b:SetScript("OnClick", function() run(line.station) UI.Refresh() end)
 			tip(b, text, tipText)
 			return b
 		end
 		line.delete = button(L["Delete"], 70, 0, L["Removes this preset. Your current setup does not change."], function(name) St.Delete(name) end)
-		line.update = button(L["Update"], 70, -74, L["Replaces what this preset holds with what is set right now."], function(name) St.Save(name) end)
-		line.use = button(L["Use"], 60, -148, L["Switches your services, automation, advert channel and bar to what this preset holds."], function(name) St.Apply(name) end)
-		line.name:SetPoint("RIGHT", line.use, "LEFT", -6, 0)
-		line.holds:SetPoint("RIGHT", line.use, "LEFT", -6, 0)
+		line.use = button(L["Use"], 60, -74, L["Switches your services, automation, advert channel and bar to what this preset holds."], function(name) St.Apply(name) end)
+		-- the name is a field: click it, type, Enter
+		local nameBox = CreateFrame("EditBox", nil, line, "InputBoxTemplate")
+		nameBox:SetSize(200, 20)
+		nameBox:SetPoint("TOPLEFT", 10, -2)
+		nameBox:SetAutoFocus(false)
+		if nameBox.SetMaxLetters then nameBox:SetMaxLetters(30) end
+		local function rename(self)
+			local ok, why = St.Rename(line.station, self:GetText())
+			if not ok and why == "taken" then ns.Print(L["Another preset already has that name."]) end
+			self:ClearFocus()
+			UI.Refresh()
+		end
+		nameBox:SetScript("OnEnterPressed", rename)
+		nameBox:SetScript("OnEditFocusLost", function(self) if self:GetText() ~= (line.station or "") then rename(self) end end)
+		nameBox:SetScript("OnEscapePressed", function(self) self:SetText(line.station or "") self:ClearFocus() end)
+		tip(nameBox, L["Name"], L["Click, type a name of your own and press Enter."])
+		line.nameBox = nameBox
+		line.inUse = line:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+		line.inUse:SetPoint("LEFT", nameBox, "RIGHT", 8, 0)
+		line.inUse:SetText("|TInterface\\Buttons\\UI-CheckBox-Check:14|t |cff8fdca4" .. L["in use"] .. "|r")
+		-- one switch per service, as on the Desk: lit = on in this preset, a click turns it on or off
+		line.icons = {}
+		function line.icon(n)
+			local b = line.icons[n]
+			if b then return b end
+			b = CreateFrame("Button", nil, line)
+			b:SetSize(22, 22)
+			b:SetPoint("TOPLEFT", 6 + (n - 1) * 26, -25)
+			b.tex = b:CreateTexture(nil, "ARTWORK")
+			b.tex:SetAllPoints()
+			b.tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+			b.off = b:CreateTexture(nil, "OVERLAY")
+			b.off:SetAllPoints()
+			b.off:SetTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+			b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+			b:SetScript("OnClick", function(self)
+				local st = St.Get(line.station)
+				local on = st and st.sell and st.sell[self.service]
+				St.SetSell(line.station, self.service, not on)
+				UI.Refresh()
+			end)
+			b:SetScript("OnEnter", function(self)
+				GameTooltip:SetOwner(self, "ANCHOR_TOP")
+				GameTooltip:AddLine(self.title or "")
+				GameTooltip:AddLine(self.on and L["On in this preset. Click to turn it off."] or L["Off in this preset. Click to turn it on."], 1, 1, 1, true)
+				GameTooltip:Show()
+			end)
+			b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+			line.icons[n] = b
+			return b
+		end
+		line.auto = UI.Dropdown(line, 200, nil, autoChoices, function()
+			local st = St.Get(line.station)
+			return st and tonumber(st.auto) or 2
+		end, function(v) St.SetAuto(line.station, v) UI.Refresh() end)
+		line.auto:SetPoint("TOPRIGHT", 0, -25)
+		tip(line.auto, L["How much BFF may do on its own"], L["What this preset sets when you use it."])
 		lines[i] = line
 	end
 	local empty = label(listRow, L["No preset yet. Set your services the way you like, type a name below and click Save."], 4, "GameFontDisable")
@@ -760,9 +808,23 @@ local function buildStations(sec)
 			line:SetShown(s ~= nil)
 			if s then
 				line.station = s.name
-				local current = St.Current() == s.name
-				line.name:SetText(current and ("|TInterface\\Buttons\\UI-CheckBox-Check:14|t |cff8fdca4" .. s.name .. "  (" .. L["in use"] .. ")|r") or s.name)
-				line.holds:SetText(St.Summary(s))
+				if not line.nameBox:HasFocus() then line.nameBox:SetText(s.name) end
+				line.inUse:SetShown(St.Current() == s.name)
+				local n = 0
+				for _, m in ipairs(ns.ActiveModules()) do
+					for _, sv in ipairs(m.services or {}) do
+						n = n + 1
+						local b = line.icon(n)
+						b.service, b.title, b.on = sv.id, ns.Tr(tostring(sv.title or sv.id)), (s.sell and s.sell[sv.id]) and true or false
+						b.tex:SetTexture(sv.icon)
+						if b.tex.SetDesaturated then b.tex:SetDesaturated(not b.on) end
+						b.tex:SetAlpha(b.on and 1 or 0.35)
+						b.off:SetShown(not b.on)
+						b:Show()
+					end
+				end
+				for k = n + 1, #line.icons do line.icons[k]:Hide() end
+				line.auto.Update()
 			end
 		end
 		empty:SetShown(#list == 0)
@@ -789,16 +851,22 @@ local function buildStations(sec)
 	local function commit()
 		local s, why = St.Save(box:GetText())
 		if s then box:SetText("")
-		elseif why == "full" then ns.Print(L["Twelve presets at most: delete one first."])
-		else ns.Print(L["Type a name for the preset first."]) end
+		elseif why == "full" then ns.Print(L["Twelve presets at most: delete one first."]) end
 		box:ClearFocus()
 		UI.Refresh()
 	end
 	save:SetScript("OnClick", commit)
 	box:SetScript("OnEnterPressed", commit)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	tip(save, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."])
+	tip(save, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."] .. " " .. L["Without a name it is called after what is on, such as 'Portals + Enchants'."])
 	page.stationBox, page.stationSave = box, save
+	local share = action(sec, L["Share my whole setup with a friend"], L["Share my setup"],
+		L["Makes one text holding your prices, messages, switches and every preset. Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import to get your full setup. Customers and earnings are never part of it."],
+		function()
+			UI.SettingsSection("data")
+			if page.exportButton and page.exportButton:GetScript("OnClick") then page.exportButton:GetScript("OnClick")(page.exportButton) end
+		end)
+	page.shareSetup = share.button
 	finish(sec, function() St.Seed() end)
 end
 
@@ -1131,7 +1199,9 @@ ns.AddStrings("frFR", {
 	["The text is incomplete or was changed on the way."] = "Le texte est incomplet ou a été modifié en route.",
 	["The text is too long to be a setup."] = "Le texte est trop long pour être une configuration.",
 	["Export"] = "Exporter", ["Import"] = "Importer", ["Copy it with Ctrl+C."] = "Copiez-le avec Ctrl+C.",
-	["Taken: %d prices, %d messages, and the switches."] = "Repris : %d prix, %d messages, et les interrupteurs.",
+	["Taken: %d prices, %d messages, %d presets, and the switches."] = "Repris : %d prix, %d messages, %d préréglages, et les interrupteurs.",
+	["Share my whole setup with a friend"] = "Partager toute ma configuration avec un ami", ["Share my setup"] = "Partager ma configuration",
+	["Makes one text holding your prices, messages, switches and every preset. Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import to get your full setup. Customers and earnings are never part of it."] = "Crée un texte contenant vos prix, messages, interrupteurs et tous vos préréglages. Copiez-le avec Ctrl+C et envoyez-le à un ami ; il le colle dans Réglages > Données et clique sur Importer pour obtenir toute votre configuration. Les clients et les recettes n'en font jamais partie.",
 	["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."] = "Un préréglage est une copie enregistrée de votre configuration, pour passer d'une façon de vendre à l'autre en un clic. Rien ne tourne tout seul. Il garde : les services activés, ce que l'addon fait seul, où va votre annonce et si la barre est affichée.",
 	["My presets"] = "Mes préréglages",
 	["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."] = "Exemple : « Stand de portails » active les portails et coupe l'eau en un clic ; « Ravitaillement de raid » active tout.",

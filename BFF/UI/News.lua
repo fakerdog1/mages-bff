@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.2", {
+		"Presets are edited in place: type your own name, switch each service on or off with its icon, and choose the automation level. Editing the preset in use changes your setup at once.",
+		"A new preset no longer needs a name: it is called after what is on, such as 'Portals + Enchants'.",
+		"Share my setup (Settings > Presets) makes one text with your prices, messages, switches, pauses and every preset. A friend pastes it under Settings > Data and clicks Import.",
+	} },
 	{ "0.4.1", {
 		"Prices are typed in three fields: gold, silver and copper. No more '20s' or '1g'.",
 		"Settings > What I sell: for each service, choose what happens on a request in public chat: invite and whisper, whisper only, invite only, or nothing. For portals, enchants and crafts the choice is for requests that do not say which one, such as 'LF enchanter'.",
@@ -144,6 +149,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Presets are edited in place: type your own name, switch each service on or off with its icon, and choose the automation level. Editing the preset in use changes your setup at once."] = "Les préréglages se modifient sur place : tapez le nom de votre choix, activez ou désactivez chaque service avec son icône et choisissez le niveau d'automatisation. Modifier le préréglage utilisé change votre configuration aussitôt.",
+	["A new preset no longer needs a name: it is called after what is on, such as 'Portals + Enchants'."] = "Un nouveau préréglage n'a plus besoin de nom : il porte celui de ce qui est activé, comme « Portails + Enchantements ».",
+	["Share my setup (Settings > Presets) makes one text with your prices, messages, switches, pauses and every preset. A friend pastes it under Settings > Data and clicks Import."] = "Partager ma configuration (Réglages > Préréglages) crée un texte avec vos prix, messages, interrupteurs, pauses et tous vos préréglages. Un ami le colle dans Réglages > Données et clique sur Importer.",
 	["Prices are typed in three fields: gold, silver and copper. No more '20s' or '1g'."] = "Les prix se tapent dans trois champs : or, argent et cuivre. Plus de « 20s » ni de « 1g ».",
 	["Settings > What I sell: for each service, choose what happens on a request in public chat: invite and whisper, whisper only, invite only, or nothing. For portals, enchants and crafts the choice is for requests that do not say which one, such as 'LF enchanter'."] = "Réglages > Ce que je vends : pour chaque service, choisissez ce qui se passe sur une demande en canal public : inviter et chuchoter, chuchoter seulement, inviter seulement, ou rien. Pour les portails, les enchantements et les fabrications, le choix vaut pour les demandes qui ne disent pas lequel, comme « cherche enchanteur ».",
 	["Someone who declines your invitation, or whom you whispered and who never came, is left alone for 2 minutes. Both times are in Settings > Automation."] = "Quelqu'un qui refuse votre invitation, ou à qui vous avez chuchoté et qui n'est jamais venu, est laissé tranquille pendant 2 minutes. Les deux durées sont dans Réglages > Automatisation.",

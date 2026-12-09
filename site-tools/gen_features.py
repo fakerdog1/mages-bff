@@ -383,7 +383,7 @@ entry("cust-earnings", "The Earnings tab",
                "<p>Costs are the runes you used and the materials you supplied. A " + ui("Session goal") + " shows how far you are towards an amount you type in gold.</p>"),
       ("where", "The " + ui("Earnings") + " tab. To take a payment out of the books (a refund, or a trade that was not a sale), right-click it twice."),
       ("default", "No session goal."),
-      ("limits", "The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.1 on."))
+      ("limits", "The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.0 on."))
 
 entry("cust-export", "Search, sort, export and import",
       "Finds a customer and moves the customer list between accounts as text.",
@@ -745,9 +745,9 @@ entry("set-look", "Look",
 
 entry("set-stations", "Presets",
       "Saved setups you can switch between in one click.",
-      ("does", "A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset shows what it holds under its name, and the one in use is marked. " + ui("Use") + " switches to it, " + ui("Update") + " replaces what it holds with what is set right now, " + ui("Delete") + " removes it without changing your current setup."),
+      ("does", "A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset is edited in place: its name is a field you type in, every service has an icon you click to switch it on or off in that preset, and a list sets its automation level. The one in use is marked, and editing it changes your setup at once. " + ui("Use") + " switches to a preset, " + ui("Delete") + " removes it without changing your current setup. " + ui("Share my setup") + " makes one text with your prices, messages, switches and every preset for a friend to import under Settings &gt; Data."),
       ("ex", "\"Portal stand\" turns portals on and everything else off in one click."),
-      ("where", "Settings &gt; Presets, or the " + ui("Preset") + " list on the Desk. To add one: set your services the way you like, type a name and click " + ui("Save as a new preset") + "."),
+      ("where", "Settings &gt; Presets, or the " + ui("Preset") + " list on the Desk. To add one: set your services the way you like, click " + ui("Save as a new preset") + "; without a name it is called after what is on, such as \"Portals + Enchants\"."),
       ("default", "A new install starts with " + ui("Portal stand") + ", " + ui("Enchant bench") + " and " + ui("Raid supply") + ", each only if a module that sells its service is installed."),
       ("limits", "Twelve presets at most. Presets are shared by the account; using one only changes the current character's switches. Before 0.4.1 they were called stations."))
 
@@ -823,7 +823,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.2: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 
