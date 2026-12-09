@@ -54,9 +54,12 @@ end
 
 local function show(t)
 	if ns.db.ui.alerts == false or not t then return end
+	if not ns.db.open and ns.db.ui.closedAlerts ~= true then return end -- shop closed: silent unless asked for
 	-- the addon is inviting or answering this one by itself: nothing for you to decide, so no pop-up
 	if ns.Desk.Auto() >= 2 and ns.Desk.MayAct(t) then return end
 	if BFFMainFrame and BFFMainFrame:IsShown() then return end
+	-- asked in public for something you cannot do (an enchant you do not have): nothing to decide, no pop-up
+	if not t.direct and #ns.Desk.Open(t) == 0 then return end
 	if InCombatLockdown and InCombatLockdown() then return end
 	if not f then build() end
 	f.ticket = t
@@ -70,7 +73,9 @@ local function show(t)
 	end
 	local lead = t.stage == "lead"
 	f.want:SetText(table.concat(want, ", ") .. (lead and "" or ("  |cff40e659" .. L["invited"] .. "|r")))
-	f.text:SetText(t.text or "")
+	-- why the addon did not deal with it by itself (shop closed, you are AFK, ...), before what they wrote
+	local why = lead and ns.Desk.WhyNot and ns.Desk.WhyNot(t) or nil
+	f.text:SetText((why and ("|cffffd100" .. why .. "|r  ") or "") .. (t.text or ""))
 	f.invite:SetEnabled(lead)
 	f.dismiss:SetEnabled(lead)
 	f:Show()

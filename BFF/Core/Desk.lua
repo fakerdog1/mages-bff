@@ -647,6 +647,22 @@ local function mayAct(t)
 	return true
 end
 D.MayAct = mayAct
+-- Why a request is left to the seller instead of being invited or answered by the addon: one short line for the
+-- pop-up and the log. nil = the addon is dealing with it.
+function D.WhyNot(t)
+	if not ns.db.open then return L["Shop closed: you decide."] end
+	if D.Away() then return L["You are away (AFK): you decide."] end
+	if (tonumber(ns.db.auto) or 2) < 2 then return L["Automation is off: you decide."] end
+	if mayAct(t) then return nil end
+	if t.weak then return L["Not sure this is a request: you decide."] end
+	if approach(t) == "nothing" then return L["Your setting for this service is to do nothing."] end
+	if not t.direct then
+		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return L["They declined a moment ago: left alone for now."] end
+		local c = D.contacted[t.key]
+		if c and c ~= t.contactAt and now() - c < D.WhisperQuiet() then return L["Whispered a moment ago: left alone for now."] end
+	end
+	return L["Not invited automatically for this kind of request."]
+end
 
 -- Acts on a request on our own: the usual invite and whisper, or only the question when the module says so.
 local function act(t)
@@ -718,7 +734,9 @@ function D.Handle(sender, req, source, direct, text)
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
 			weak = req.confidence == "weak" or nil, referredBy = req.referredBy }, now())
-		if ns.db.sound and PlaySound then pcall(PlaySound, 8959) end
+		-- asked in public for something we cannot do: listed, but no sound (a city is full of those)
+		-- a closed shop is silent unless the seller asked to be told (Settings > Listening)
+		if ns.db.sound and PlaySound and (direct or #D.Open(t) > 0) and (ns.db.open or ns.db.ui.closedAlerts == true) then pcall(PlaySound, 8959) end
 		ns.Signal("NEW_REQUEST", t)
 		if D.Auto() >= 2 and mayAct(t) then
 			-- mid-order and they whispered: the optional "finishing an order, two minutes" is their one whisper
@@ -1077,10 +1095,16 @@ end
 -- left. Lets the seller do the things of an order in any order (the portal before the water, this enchant first).
 function D.ActionForLine(t, line)
 	if not (t and line) or line.done or t.held then return nil end
+	local m = ns.modules[line.module]
+	local tr = ns.Trade.Current()
+	if tr then
+		-- the trade with this customer is open: a line that is cast inside it (an enchant) can be clicked
+		if tr.ticket ~= t or not (m and m.lineCast) then return nil end
+		local ok, a = pcall(m.lineCast, t, line)
+		return ok and type(a) == "table" and a or nil
+	end
 	if t.stage ~= "ready" and t.stage ~= "waiting" then return nil end
 	if line.state and line.state ~= "ready" then return nil end
-	if ns.Trade.Current() then return nil end
-	local m = ns.modules[line.module]
 	if not (m and m.step) then return nil end
 	local all = t.lines
 	t.lines = { line }
@@ -1182,6 +1206,7 @@ end
 
 function D.SetOpen(on)
 	ns.db.open = on and true or false
+	if ns.Place and ns.Place.Remind then ns.Place.Remind() end -- closed in a city: the reminder counts from now
 	changed()
 end
 
@@ -1203,19 +1228,32 @@ function Place.InCity()
 	end
 	return nil
 end
--- The shop opens on walking into a city and closes on walking out, each only when its setting is ticked, and only
--- at the moment of the change: opening or closing by hand in between is respected.
+-- The shop never opens by itself. Closed in a city for five minutes (and the setting ticked): one quiet line in
+-- chat, no sound, once per stay. Leaving the city, or opening and closing the shop again, starts the count anew.
+Place.REMIND_AFTER = 300
+local remindToken = 0
+function Place.Remind()
+	remindToken = remindToken + 1
+	local mine = remindToken
+	if ns.db.open or not ns.Pricing.place().openIn or Place.InCity() ~= true then return end
+	if not (C_Timer and C_Timer.After) then return end
+	C_Timer.After(Place.REMIND_AFTER, function()
+		if mine ~= remindToken or ns.db.open or not ns.Pricing.place().openIn or Place.InCity() ~= true then return end
+		Place.reminded = (Place.reminded or 0) + 1
+		ns.Print(ns.L["You are in a city and the shop is closed."])
+	end)
+end
+-- The shop closes on walking out of a city when that setting is ticked, only at the moment of the change: opening
+-- it by hand outside is respected.
 function Place.Check()
 	local now = Place.InCity()
 	local was = Place.was
 	if now == nil then return end
 	Place.was = now
+	if was ~= now then Place.Remind() end -- arrived (or logged in) in a city, or left it
 	if was ~= nil and was ~= now then
 		local pl = ns.Pricing.place()
-		if now and pl.openIn and not ns.db.open then
-			D.SetOpen(true)
-			ns.Print(ns.L["You are in a city: the shop is open."])
-		elseif not now and pl.closeOut and ns.db.open then
+		if not now and pl.closeOut and ns.db.open then
 			D.SetOpen(false)
 			ns.Print(ns.L["You left the city: the shop is closed."])
 		end

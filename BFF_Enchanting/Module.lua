@@ -1136,6 +1136,9 @@ BFF.RegisterModule({
 	describe = describe,
 	short = short,
 	step = step,
+	-- inside the open trade: the enchant to cast on the item they put in, as a click (Bar.lua)
+	tradeStep = function(t) return E.TradeCast and E.TradeCast(t) or nil end,
+	lineCast = function(t, line) return E.CastAction and E.CastAction(t, line) or nil end,
 	onTradeGiven = onTradeGiven,
 	-- what the customer must put in the trade window for this line (the core's scam guard compares); nil when the
 	-- materials are ours or the recipe's are not read
@@ -1180,8 +1183,8 @@ if CreateFrame then
 		TRADE_SKILL_SHOW = scanSoon, TRADE_SKILL_LIST_UPDATE = scanSoon, TRADE_SKILL_DATA_SOURCE_CHANGED = scanSoon,
 		TRADE_SKILL_UPDATE = scanSoon, NEW_RECIPE_LEARNED = learned, CRAFT_SHOW = scanSoon, CRAFT_UPDATE = scanSoon,
 		UNIT_SPELLCAST_SUCCEEDED = onCast, TRADE_SHOW = onTradeShow, BAG_UPDATE_DELAYED = forget,
-		TRADE_TARGET_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end end,
-		TRADE_PLAYER_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end end,
+		TRADE_TARGET_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end BFF.Signal("DESK_CHANGED") end,
+		TRADE_PLAYER_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end BFF.Signal("DESK_CHANGED") end,
 		TRADE_ACCEPT_UPDATE = function() if E.OnTradeItems then E.OnTradeItems(true) end end,
 		TRADE_CLOSED = function() if E.OnTradeClosed then E.OnTradeClosed() end end,
 		PLAYER_REGEN_ENABLED = function() if E.OnCalm then E.OnCalm() end end,

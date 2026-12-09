@@ -109,7 +109,10 @@ ns.Listen("READY", function()
 		end
 	end
 	ns.Listen("NEW_REQUEST", function(t)
-		if t and t.name then ns.Log("invite", L["New request from %s: %s"]:format(t.name, wants(t))) end
+		if t and t.name then
+			local why = ns.Desk.WhyNot and ns.Desk.WhyNot(t)
+			ns.Log("invite", L["New request from %s: %s"]:format(t.name, wants(t)) .. (why and ("  (" .. why .. ")") or ""))
+		end
 	end)
 	ns.Listen("CUSTOMER_ACCEPTED", function(t)
 		if t and t.name then ns.Log("invite", L["Took %s on: %s"]:format(t.name, wants(t))) end

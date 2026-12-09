@@ -113,8 +113,12 @@ function Bar.Refresh()
 		-- using an item (drink your own water, a mage scroll) is a secure click too
 		local item, unit
 		if a and a.kind == "item" and a.itemUse then kind, item, unit = "item", a.itemUse, a.unit end
+		local macro = a and a.macro or nil -- an enchant cast inside the open trade
+		if macro then kind = "macro" end
 		if row.button:GetAttribute("type") ~= kind or row.button:GetAttribute("spell") ~= spell
-			or row.button:GetAttribute("item") ~= item or row.button:GetAttribute("unit") ~= unit then
+			or row.button:GetAttribute("item") ~= item or row.button:GetAttribute("unit") ~= unit
+			or row.button:GetAttribute("macrotext") ~= macro then
+			row.button:SetAttribute("macrotext", macro)
 			row.button:SetAttribute("type", kind)
 			row.button:SetAttribute("spell", spell)
 			row.button:SetAttribute("item", item)
@@ -176,7 +180,11 @@ local function build()
 		b:RegisterForDrag("LeftButton")
 		b:SetScript("OnDragStart", startMove)
 		b:SetScript("OnDragStop", stopMove)
-		b:SetScript("PostClick", function()
+		b:SetScript("PostClick", function(_, _, down)
+			if actions[i] and actions[i].afterClick then
+				if not down then pcall(actions[i].afterClick, actions[i]) end
+				return
+			end
 			-- a key press clicks twice (down and up): act once
 			local t = GetTime()
 			if t - lastClick < 0.5 then return end
