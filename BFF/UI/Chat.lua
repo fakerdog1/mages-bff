@@ -85,6 +85,16 @@ local function paint(f)
 	if E and E.usable() and ns.Picker then
 		acts[#acts + 1] = { L["+ Enchant"], function() ns.Picker.Open(f.name, f) end }
 	end
+	-- "Trade" next to their name: opens a trade with this player whatever the big button is offering, so a
+	-- portal can be cast and the trade opened at the same moment. The game lets addons open a trade only through
+	-- a secure button: it targets the player by name and trades (no such player nearby: nothing happens).
+	if f.trade and not (InCombatLockdown and InCombatLockdown()) then
+		local text = f.name and ("/cleartarget\n/targetexact " .. f.name .. "\n/trade") or nil
+		if f.trade:GetAttribute("macrotext") ~= text then
+			f.trade:SetAttribute("type", text and "macro" or nil)
+			f.trade:SetAttribute("macrotext", text)
+		end
+	end
 	-- in your group: "Remove" sits next to their name, away from the order buttons, so it is not hit by mistake
 	if f.remove then
 		f.remove:SetShown(ns.Group.UnitFor(f.key) ~= nil)
@@ -301,9 +311,21 @@ local function build(name, compact, slot)
 	f.want:SetPoint("RIGHT", f.stage, "LEFT", -8, 0)
 	-- what you can do with this customer, right here: the same buttons as their Desk row
 	-- out of the group with one click (the game allows removing only from a click); shown while they are in it
+	f.trade = CreateFrame("Button", name and (name .. "Trade") or nil, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
+	f.trade:SetSize(88, 18)
+	f.trade:SetPoint("LEFT", f.title, "RIGHT", 12, 0)
+	f.trade:RegisterForClicks("AnyUp", "AnyDown")
+	f.trade:SetText(L["Open trade"])
+	f.trade:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:AddLine(L["Open trade"])
+		GameTooltip:AddLine(L["Opens a trade with this player, whatever else you are doing. They must be next to you. Your target changes to them."], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	f.trade:HookScript("OnLeave", function() GameTooltip:Hide() end)
 	f.remove = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 	f.remove:SetSize(74, 18)
-	f.remove:SetPoint("LEFT", f.title, "RIGHT", 12, 0)
+	f.remove:SetPoint("LEFT", f.trade, "RIGHT", 6, 0)
 	f.remove:SetText("|cffff8080" .. L["Remove"] .. "|r")
 	f.remove:SetScript("OnClick", function()
 		if ns.Group.Remove(f.name) then

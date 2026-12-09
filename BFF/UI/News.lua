@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.4", {
+		"New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers.",
+		"The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers.",
+		"An Open trade button next to the name in a conversation: open the trade while the portal is casting.",
+	} },
 	{ "0.4.3", {
 		"Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it.",
 		"The Share my setup button is at the top of Settings > Presets.",
@@ -154,6 +159,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers."] = "Nouveau : les vendeurs qui ont l'addon s'entraident. On vous chuchote une demande que vous ne pouvez pas faire : un vendeur de votre zone qui le peut reçoit la demande, et chuchote à l'acheteur « Mara m'a dit que tu cherches un portail pour Darnassus ». Rien n'apparaît dans le chat, personne ne doit rien. Recettes > Recommandations liste qui a passé qui. Interrupteur : Réglages > Automatisation > Travailler avec les autres vendeurs BFF.",
+	["The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers."] = "Le panneau Marché montre ce que les autres vendeurs avec l'addon ont entendu dans les autres zones pendant la dernière heure. Seuls des nombres sont partagés : jamais les prix, les recettes, les conversations ni vos clients.",
+	["An Open trade button next to the name in a conversation: open the trade while the portal is casting."] = "Un bouton Échanger à côté du nom dans une conversation : ouvrez l'échange pendant que le portail s'incante.",
 	["Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it."] = "Partager ma configuration emporte maintenant tout : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Les clients et les recettes n'en font jamais partie.",
 	["The Share my setup button is at the top of Settings > Presets."] = "Le bouton Partager ma configuration est en haut de Réglages > Préréglages.",
 	["A setup text made by a newer version says so and asks you to update, instead of 'the text is damaged'. A friend needs 0.4.3 or higher to import a setup made with it."] = "Un texte de configuration fait par une version plus récente le dit et vous demande de mettre à jour, au lieu de « le texte est abîmé ». Un ami a besoin de la 0.4.3 ou plus pour importer une configuration faite avec elle.",

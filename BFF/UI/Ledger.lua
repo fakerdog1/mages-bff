@@ -182,6 +182,23 @@ VIEWS.days = {
 		return e.day == today and L["Today"] or e.day, tostring(d.customers or 0), table.concat(parts, ", "), money, "", e.frac
 	end,
 }
+-- Customers passed between sellers who use the addon (Core/Net.lua). A favour, not a debt: the line under the
+-- list says a tip is a way to say thanks, and that is all that is ever said about it.
+VIEWS.referrals = {
+	title = "Referrals",
+	cols = { { "When", 0, 0.20 }, { "Seller", 0.20, 0.22 }, { "Customer", 0.42, 0.22 }, { "For", 0.64, 0.36 } },
+	empty = "No referral yet. When someone whispers you for a thing you cannot do and another seller with the addon nearby can, the request is passed to their addon, and theirs to yours.",
+	status = function() return L["Referrals are a favour between sellers, nobody owes anything. A seller sent you a good customer? A small tip by mail is a nice way to say thanks."] end,
+	list = function() return ns.Net and ns.Net.Referrals() or {} end,
+	fill = function(r, e, today)
+		r.key = ns.KeyOf(e.customer or "")
+		r.tipTitle = e.customer
+		r.tipText = L["Click: open the conversation."]
+		local who = ns.ShortName(e.seller or "") or ""
+		return clock(e, today), (e.dir == "in" and L["from %s"] or L["to %s"]):format(who), ns.ShortName(e.customer or "") or "", e.what or ""
+	end,
+	click = function(r) if r.key then ns.ChatWindows.Open(r.key) end end,
+}
 -- The analysis draws itself (UI/Analysis.lua): figures, graphs and tables in a page that scrolls.
 VIEWS.analysis = {
 	title = "Business analysis",
@@ -193,7 +210,7 @@ VIEWS.analysis = {
 	subSet = function(v) ns.Analysis.span = v end,
 	list = function() return {} end,
 }
-local ORDER = { "payments", "analysis", "orders", "breakdown", "days" }
+local ORDER = { "payments", "analysis", "orders", "breakdown", "days", "referrals" }
 
 local function build(parent)
 	local f = CreateFrame("Frame", nil, parent)

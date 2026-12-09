@@ -273,6 +273,77 @@ BINDING_NAME_BFF_TOGGLE = L["Open or close the window"]
 
 -- Slash commands.
 SLASH_BFF1 = "/bff"
+-- /bff nettest: can copies of the addon talk to each other on this client? Sends one hidden addon message on
+-- every route the game has and reports, three seconds later, which ones came back. A diagnostic: plain English,
+-- nothing is saved, nothing is shown to other players (the channel test joins and leaves a channel "BFFnettest").
+local netTestState = {}
+local function netTest()
+	local out = {}
+	local function say(line) out[#out + 1] = line end
+	local reg = C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix or RegisterAddonMessagePrefix
+	local send = C_ChatInfo and C_ChatInfo.SendAddonMessage or SendAddonMessage
+	if not reg or not send then
+		ns.Print("net test: this client has no addon messages at all (no SendAddonMessage).")
+		return
+	end
+	local PREFIX = "BFFnt"
+	local okReg, regResult = pcall(reg, PREFIX)
+	say("prefix registered: " .. tostring(okReg) .. " (" .. tostring(regResult) .. ")")
+	local stamp = tostring(math.random(100000, 999999))
+	local got, secret = {}, {}
+	local f = netTestState.frame or CreateFrame("Frame")
+	netTestState.frame = f
+	f:RegisterEvent("CHAT_MSG_ADDON")
+	f:SetScript("OnEvent", function(_, _, prefix, text, channel, sender)
+		if ns.Secret(prefix) or ns.Secret(text) then secret.any = true return end
+		if prefix ~= PREFIX or type(text) ~= "string" then return end
+		local route, id = text:match("^(%u+):(%d+)$")
+		if id == stamp then
+			got[route] = true
+			if ns.Secret(sender) or ns.Secret(channel) then secret[route] = true end
+		end
+	end)
+	local me = UnitName("player")
+	local tried = {}
+	local function try(route, kind, target)
+		local ok, result = pcall(send, PREFIX, route .. ":" .. stamp, kind, target)
+		tried[#tried + 1] = { route = route, ok = ok, result = result }
+	end
+	try("WHISPER", "WHISPER", me)
+	if IsInRaid and IsInRaid() then try("RAID", "RAID") elseif IsInGroup and IsInGroup() then try("PARTY", "PARTY") end
+	if IsInGuild and IsInGuild() then try("GUILD", "GUILD") end
+	try("SAY", "SAY")
+	try("YELL", "YELL")
+	-- a channel of our own: the only route that reaches every seller on the realm
+	local join = JoinTemporaryChannel or JoinChannelByName
+	local okJoin, joinResult = pcall(function() return join and join("BFFnettest") end)
+	local function channelId()
+		local id = GetChannelName and GetChannelName("BFFnettest")
+		return type(id) == "number" and id > 0 and id or nil
+	end
+	say("join a channel from the addon: " .. (okJoin and "no error" or ("ERROR " .. tostring(joinResult))))
+	ns.Print("net test running, three seconds...")
+	local function finish()
+		for _, t in ipairs(tried) do
+			say(("%-8s sent: %s%s   came back: %s%s"):format(t.route, t.ok and "yes" or "ERROR", (t.result ~= nil and t.result ~= true) and (" (" .. tostring(t.result) .. ")") or "",
+				got[t.route] and "YES" or "no", secret[t.route] and " (sender unreadable)" or ""))
+		end
+		if secret.any then say("some addon messages arrived unreadable (secret)") end
+		local id = channelId()
+		if id and LeaveChannelByName then pcall(LeaveChannelByName, "BFFnettest") end
+		f:UnregisterEvent("CHAT_MSG_ADDON")
+		ns.Print("net test result (please copy these lines):")
+		for _, line in ipairs(out) do ns.Print("  " .. line) end
+	end
+	local function channelStep()
+		local id = channelId()
+		say("channel joined: " .. (id and ("yes, number " .. id) or "NO"))
+		if id then try("CHANNEL", "CHANNEL", id) end
+		if C_Timer and C_Timer.After then C_Timer.After(2, finish) else finish() end
+	end
+	if C_Timer and C_Timer.After then C_Timer.After(1, channelStep) else channelStep() end
+end
+
 SlashCmdList["BFF"] = function(input)
 	input = tostring(input or "")
 	local cmd, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
@@ -280,6 +351,8 @@ SlashCmdList["BFF"] = function(input)
 	if cmd == "test" and rest ~= "" then
 		ns.Print(ns.Radar.Explain(rest, false))
 		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
+	elseif cmd == "nettest" then
+		netTest()
 	elseif cmd == "open" or cmd == "on" then
 		ns.Desk.SetOpen(true)
 	elseif cmd == "close" or cmd == "off" then

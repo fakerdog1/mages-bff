@@ -161,7 +161,12 @@ function D.Tell(t, key, extra, forced, again)
 	-- a returning customer who always wants the same thing may be greeted with it ("Anna, Stormwind again?"), if
 	-- you switched that on
 	local say = key
-	if key == "invite" and ns.db.msgOn.inviteUsual and ns.Customers.UsualFor then
+	-- passed on by another seller (Core/Net.lua): they did not ask us, so the whisper says who told us
+	if key == "invite" and t.referredBy then
+		say = "inviteReferred"
+		extra = extra or {}
+		extra.seller = t.referredBy
+	elseif key == "invite" and ns.db.msgOn.inviteUsual and ns.Customers.UsualFor then
 		local ok, usual = pcall(ns.Customers.UsualFor, t, t.lang)
 		if ok and usual then
 			say = "inviteUsual"
@@ -712,7 +717,7 @@ function D.Handle(sender, req, source, direct, text)
 	else
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
-			weak = req.confidence == "weak" or nil }, now())
+			weak = req.confidence == "weak" or nil, referredBy = req.referredBy }, now())
 		if ns.db.sound and PlaySound then pcall(PlaySound, 8959) end
 		ns.Signal("NEW_REQUEST", t)
 		if D.Auto() >= 2 and mayAct(t) then
@@ -725,6 +730,15 @@ function D.Handle(sender, req, source, direct, text)
 				-- they asked us in a whisper for something we cannot do: one short answer, no invite
 				local b = t.lines[1]
 				D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) })
+				-- another seller with the addon, in this zone, who can? Their addon is handed the request and
+				-- deals with the customer by its own settings. We say nothing more to the customer.
+				if b and b.item and ns.Net and ns.Net.Enabled() then
+					ns.Net.Ask(b.service, b.item, function(seller)
+						if not seller then return end
+						ns.Net.Refer(seller, t.name or t.short, b.service, b.item)
+						ns.Print(L["%s whispered for %s, which you cannot do. Passed on to %s."]:format(t.name or t.short, describeLines({ b }, ns.Lang()), ns.ShortName(seller) or seller))
+					end)
+				end
 			end
 		end
 	end

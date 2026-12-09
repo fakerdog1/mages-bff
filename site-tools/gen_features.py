@@ -463,6 +463,13 @@ entry("ads-market", "The market panel",
       ("where", "The " + ui("Market") + " button on the Desk, or " + ui("Demand by hour") + " at the bottom of the Adverts tab."),
       ("limits", "Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only."))
 
+entry("ads-network", "Sellers helping sellers",
+      "Copies of the addon pass on requests they cannot serve, and share what is being asked for.",
+      ("when", "Someone whispers you for a thing you cannot do, for example a portal you have not learned, and another seller with the addon is in your zone with the shop open and able to do it."),
+      ("does", "<p>The buyer gets your usual short \"sorry\". In the background your addon asks the others who can, and hands the request to the first one who answers. It appears on that seller's Desk, and their addon invites or whispers by their own settings, with one line such as \"hey Nora, Mara told me you need a portal to Darnassus\".</p><p>Every five minutes each addon also shares counts of what was asked for around it. The market panel shows what was asked in other zones in the last hour.</p>"),
+      ("where", ui("Settings") + " &gt; " + ui("Automation") + " &gt; " + ui("Work with other BFF sellers") + ", on by default. " + ui("Earnings") + " &gt; " + ui("Referrals") + " lists who passed whom."),
+      ("limits", "The addons talk through a hidden chat channel; nothing shows in anyone's chat. Sent: the service asked for, your zone, counts, and the one buyer's name to the one seller who takes them. Never sent: prices, earnings, conversations, your customer list. A referral is a favour: nothing is owed and nothing is tracked as a debt. Only requests whispered to you are passed on, and only within one zone."))
+
 # ------------------------------------------------------------------------------------------------ Mage
 section("mage", "Mage", "BFF_Mage", "t-mage",
         "Portals, teleports, conjured water and food. Active for a mage character.")
@@ -823,7 +830,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.3: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.4: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

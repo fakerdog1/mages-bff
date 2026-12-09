@@ -75,6 +75,7 @@ local LIST = {
 	{ "raidLimitParty", "Party", "Raid supply: their free share is used up (off unless ticked)", true },
 	{ "raidShareParty", "Party", "Raid supply: what their free share is (off unless ticked)", true },
 	{ "lockboxParty", "Party", "Lockbox: how to hand it over (off unless ticked)", true },
+	{ "inviteReferred", "Whisper", "When another BFF seller passed the customer on to me" },
 	{ "inviteUsual", "Whisper", "Invite for a returning customer who always wants the same thing (off unless ticked)", true },
 	{ "busy", "Whisper", "When someone whispers a request while I am finishing an order (off unless ticked)", true },
 	{ "sellAnswer", "Whisper", "When someone asks what I sell (off unless ticked)", true },
