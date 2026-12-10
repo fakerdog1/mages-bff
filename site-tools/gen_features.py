@@ -830,7 +830,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.11: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.12: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

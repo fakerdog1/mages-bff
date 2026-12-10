@@ -198,6 +198,21 @@ eq("w same from a stranger", whisper("+7 str bracer"), "-")
 eq("w customer talk", whisper("that shield of yours has a lot of stam on it, where did you get it", true), "-")
 eq("w fr", whisper("tu peux enchanter mes brassards +7 force ? j'ai les compos"), "Bracer - Greater Strength [my] (fr)")
 eq("w sell me", whisper("can you sell me a crusader enchant"), "Weapon - Crusader (en)")
+-- WoW Forever's own enchants are known by their name too, without an enchanting word (a real whisper, 2026-12-10)
+do
+	local fbook = E.recipes({ "Enchant Weapon - Insight", "Enchant Weapon - Recovery", "Enchant Gloves - Lotus Claw",
+		"Enchant Off-Hand - Wisdom", "Enchant Weapon - Crusader" })
+	local function fw(msg) return read(msg, { direct = true, enchants = fbook }) end
+	eq("w forever: insight", fw("hey need Insight pls"), "Weapon - Insight (en)")
+	eq("w forever: recovery", fw("recovery?"), "Weapon - Recovery (en)")
+	eq("w forever: lotus claw", fw("can u do lotus claw"), "Gloves - Lotus Claw (en)")
+	eq("w forever: french", fw("clairvoyance stp"), "Weapon - Insight (fr)")
+	eq("w forever: talk", fw("my insight proc keeps my mana up all fight, love it"), "-")
+	eq("w forever: wisdom needs an enchanting word", fw("need wisdom"), "-")
+	eq("w forever: wisdom with one", fw("need wisdom enchant on my offhand"), "Off-Hand - Wisdom (en)")
+	eq("w forever: the orb is an item", fw("wtb orb of mystic insight"), "-")
+	eq("forever public: wtb insight", read("WTB insight", { enchants = fbook }), "Weapon - Insight (en)")
+end
 
 -- ---- describing
 eq("describe en", E.describe("bracer:strength:greater", "en"), "bracer +7 strength")
@@ -541,6 +556,18 @@ do
 	sends[1].run()
 	eq("chat: the book goes by whisper when they are not in the group", said[#said]:sub(1, 7), "w:Dora:")
 	grouped.dora = "party1"
+	-- one enchant only, from the right-click list
+	local menu = sends[2].menu()
+	eq("chat: the list names all and each enchant", { #menu, menu[1].text, menu[2].text, menu[3].text },
+		{ 3, "All 2 enchants", "Weapon Crusader", "Bracer +9 strength" })
+	menu[2].pick()
+	eq("chat: one enchant, all it takes", said[#said], "p:mats for weapon Crusader: 4 Large Brilliant Shard, 2 Righteous Orb")
+	t3.enchGot = { [14344] = 3 }
+	menu[2].pick()
+	eq("chat: one enchant, what is still missing for it", said[#said], "p:still missing for weapon Crusader: 1 Large Brilliant Shard, 2 Righteous Orb")
+	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+	local one = mod.chatSends("Dora", { key = "dora", name = "Dora", short = "Dora", lang = "en", lines = lines(CRUS) })
+	eq("chat: a single enchant has no list", one[2].menu, nil)
 	local none = mod.chatSends("Zoe", nil)
 	local n = #said
 	eq("chat: no order, the materials icon is off", none[2].off, true)

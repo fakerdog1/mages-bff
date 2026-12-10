@@ -7,6 +7,10 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.12", {
+		"Fixed: a whisper naming one of WoW Forever's own enchants without the word enchant, such as 'need Insight pls', was missed. Insight, Recovery, Revelation, Lotus Claw, Spellblasting, Dismantle, Living Stats, Law of Nature and the Grand enchants are now known by their name, like Crusader.",
+		"Several enchants ordered: right-click the materials icon of the conversation window to send the materials of one enchant only.",
+	} },
 	{ "0.4.11", {
 		"Two small icons at the end of the typing line of a conversation window, for enchanters: the book sends the link of your Enchanting book to that customer, the shard sends the materials for what they ordered (only what is still missing once part of it arrived). Party chat when they are in your group, a whisper otherwise.",
 		"An order that would still give you a skill point is marked with a small orange arrow, where it used to say (skill up).",
@@ -187,6 +191,8 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Fixed: a whisper naming one of WoW Forever's own enchants without the word enchant, such as 'need Insight pls', was missed. Insight, Recovery, Revelation, Lotus Claw, Spellblasting, Dismantle, Living Stats, Law of Nature and the Grand enchants are now known by their name, like Crusader."] = "Corrigé : un chuchotement qui nommait un enchantement propre à WoW Forever sans le mot enchantement, comme « need Insight pls », passait inaperçu. Clairvoyance (Insight), Récupération, Révélation, Griffe du lotus, Explosion de sort, Démantèlement, Caractéristiques vivantes, Loi de la nature et les enchantements Grand sont maintenant reconnus par leur nom, comme Croisé.",
+	["Several enchants ordered: right-click the materials icon of the conversation window to send the materials of one enchant only."] = "Plusieurs enchantements commandés : un clic droit sur l'icône des compos de la fenêtre de conversation envoie les compos d'un seul enchantement.",
 	["New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers."] = "Nouveau : les vendeurs qui ont l'addon s'entraident. On vous chuchote une demande que vous ne pouvez pas faire : un vendeur de votre zone qui le peut reçoit la demande, et chuchote à l'acheteur « Mara m'a dit que tu cherches un portail pour Darnassus ». Rien n'apparaît dans le chat, personne ne doit rien. Recettes > Recommandations liste qui a passé qui. Interrupteur : Réglages > Automatisation > Travailler avec les autres vendeurs BFF.",
 	["The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers."] = "Le panneau Marché montre ce que les autres vendeurs avec l'addon ont entendu dans les autres zones pendant la dernière heure. Seuls des nombres sont partagés : jamais les prix, les recettes, les conversations ni vos clients.",
 	["Fixed: an error that stopped conversation windows from opening on a whisper or an invite (0.4.4). Update and all is well."] = "Corrigé : une erreur qui empêchait les fenêtres de conversation de s'ouvrir sur un chuchotement ou une invitation (0.4.4). Mettez à jour et tout va bien.",

@@ -7,6 +7,7 @@ local call, db, recipeOf = E.call, E.db, E.recipeOf
 local Pr = BFF.Pricing
 
 BFF.AddStrings("frFR", {
+	["All %d enchants"] = "Les %d enchantements", ["Right-click: the materials of one enchant only."] = "Clic droit : les compos d'un seul enchantement.",
 	["Send my Enchanting book"] = "Envoyer mon livre d'Enchantement", ["Send the materials"] = "Envoyer les compos",
 	["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."] = "Un clic : le lien de tout votre livre d'Enchantement part vers ce client, pour qu'il le parcoure.",
 	["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."] = "Un clic : les compos de ce qu'il a commandé partent vers ce client, en liens d'objets. Seulement ce qui manque encore si une partie est arrivée.",
@@ -341,11 +342,52 @@ function E.ChatMats(name, t)
 	if not text then return nil end
 	return text, tell(t.name or name, t.key, text)
 end
+-- The same for one enchant of the order: what is still missing for it once part arrived, else all it takes.
+function E.ChatMatsLineOf(t, line)
+	local recipe = line and line.item and recipeOf(line.item)
+	if not recipe then return nil end
+	local info = E.OrderMats(t).lines[line]
+	local list, part = {}, info ~= nil and info.theirs and #info.short > 0 and #info.short < #info.need
+	if not part and info and info.theirs then
+		for i, n in ipairs(info.need) do part = part or (info.short[i] and info.short[i].count < n.count) end
+	end
+	if part then
+		list = info.short
+	else
+		for _, r in ipairs(recipe.reagents or {}) do list[#list + 1] = { id = r.id, name = r.name, count = r.count or 1 } end
+	end
+	if #list == 0 then return nil end
+	local what = E.say(line.item, t.lang)
+	local head
+	if t.lang == "fr" then head = (part and "il manque encore pour %s : " or "compos pour %s : "):format(what)
+	else head = (part and "still missing for %s: " or "mats for %s: "):format(what) end
+	return head .. E.MatsText(list, true)
+end
+function E.ChatMatsOf(name, t, line)
+	local text = t and E.ChatMatsLineOf(t, line)
+	if not text then return nil end
+	return text, tell(t.name or name, t.key, text)
+end
 function E.ChatSends(name, t)
 	if #E.known() == 0 then return nil end
-	local has = false
+	local has, open = false, {}
 	for _, l in ipairs(t and t.lines or {}) do
-		if l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item) then has = true end
+		if l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item) then
+			has = true
+			open[#open + 1] = l
+		end
+	end
+	-- several enchants ordered: a right-click lists them, to send the materials of one only
+	local menu
+	if #open > 1 then
+		menu = function()
+			local options = { { text = L["All %d enchants"]:format(#open), pick = function() E.ChatMats(name, t) end } }
+			for _, l in ipairs(open) do
+				local label = E.say(l.item, BFF.Lang())
+				options[#options + 1] = { text = label:sub(1, 1):upper() .. label:sub(2), pick = function() E.ChatMatsOf(name, t, l) end }
+			end
+			return options
+		end
 	end
 	return {
 		{ icon = "Interface\\Icons\\INV_Misc_Book_11", title = L["Send my Enchanting book"],
@@ -354,6 +396,7 @@ function E.ChatSends(name, t)
 		{ icon = "Interface\\Icons\\INV_Enchant_ShardBrilliantLarge", title = L["Send the materials"], off = not has,
 			tip = has and L["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."]
 				or L["Nothing to send yet: no enchant is ordered."],
+			menu = menu, menuTip = L["Right-click: the materials of one enchant only."],
 			run = function() E.ChatMats(name, t) end },
 	}
 end
