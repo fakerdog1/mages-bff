@@ -11,7 +11,7 @@ P.PUBLIC_MAX = 140 -- longer public lines are adverts or group posts, not reques
 
 -- kind -> list of words; P.french: words that mark a line as French.
 P.words = { ask = {}, reject = {}, invite = {}, price = {}, priceHint = {}, thanks = {}, level = {},
-	cancel = {}, askSell = {}, askWhere = {}, askCan = {}, yes = {}, no = {} }
+	cancel = {}, askSell = {}, askWhere = {}, askCan = {}, yes = {}, no = {}, askDirect = {} }
 P.french = {}
 function P.AddWords(kind, list)
 	local to = assert(P.words[kind], "unknown word kind " .. tostring(kind))
@@ -112,6 +112,12 @@ function P.confidence(ctx, req)
 	for _, l in ipairs(req.lines) do
 		if l.guess then return "weak" end
 	end
+	-- something linked in a whisper (an enchant clicked into the message) is exact, however long the links make it
+	if ctx.direct then
+		for _, l in ipairs(req.lines) do
+			if l.linked then return "sure" end
+		end
+	end
 	local words = T.wordCount(ctx.t)
 	if words > P.CHATTY then return "weak" end
 	if ctx.direct and ctx.rejected then return "weak" end
@@ -169,7 +175,9 @@ function P.parse(message, opts)
 	}
 	ctx.known = opts.known and true or false -- already our customer: take their word for it
 	ctx.triggered = triggered
-	ctx.asks = T.hasAny(t, P.words.ask) ~= nil or triggered or ctx.question
+	-- askDirect: "do you have", "u got": asking us in a whisper; in public it is mostly said to someone else
+	ctx.asks = T.hasAny(t, P.words.ask) ~= nil or (direct and T.hasAny(t, P.words.askDirect) ~= nil) or triggered
+		or ctx.question
 
 	local req = {
 		lines = {},

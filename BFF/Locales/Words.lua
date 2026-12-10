@@ -8,6 +8,12 @@ P.AddWords("ask", { "wtb", "lf", "lfg", "need", "needs", "needed", "buy", "buyin
 	"somebody", "pls", "plz", "please", "pliz", "can", "could", "looking", "want", "wanna", "who", "where" })
 P.AddWords("ask", { "cherche", "recherche", "ch", "rech", "besoin", "qqn", "qqun", "quelqu un", "quelqun", "svp", "stp",
 	"veux", "voudrais", "voudrait", "achete", "achat", "dispo", "qui", "peut", "peux", "pourrait", "pourrais" })
+-- Asking us in a whisper whether we have it is asking for it: "do you have +65 sp", "u got crusader". Whispers only:
+-- in public chat these are mostly said to someone else ("nice ench u got there").
+P.AddWords("askDirect", { "do you have", "do u have", "do ya have", "you have", "u have", "have you got", "have u got",
+	"you got", "u got", "got any", "do you do", "do u do" })
+P.AddWords("askDirect", { "tu as", "t as", "as tu", "avez vous", "vous avez", "tu aurais", "aurais tu", "t aurais",
+	"tu fais", "vous faites" })
 
 -- A sale advert or a group search: the line is not a request for us.
 P.AddWords("reject", { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank",
@@ -35,8 +41,8 @@ P.AddWords("level", { "lvl", "level", "lv", "niveau", "niv" })
 -- A short yes to what we offered in place of what they asked ("the closest I have is +8 int, want that one?").
 P.AddWords("yes", { "yes", "yea", "yeah", "yep", "yup", "ya", "ye", "sure", "ok", "okay", "okey", "k", "kk", "fine", "deal",
 	"sounds good", "that works", "works for me", "do it", "go ahead", "go for it", "good", "perfect", "great", "alright",
-	"aight", "np", "that one", "that s fine", "thats fine", "why not" })
-P.AddWords("yes", { "oui", "ouais", "ouai", "d accord", "daccord", "dac", "ca marche", "ca me va", "vas y", "va y", "parfait",
+	"aight", "np", "that one", "that s fine", "thats fine", "why not", "y", "yess", "yesss", "yeh", "yh", "sure thing" })
+P.AddWords("yes", { "oui", "ouais", "ouai", "ouep", "oe", "d accord", "daccord", "dac", "ca marche", "ca me va", "vas y", "va y", "parfait",
 	"volontiers", "bien sur", "pourquoi pas", "celui la", "ok pour moi" })
 P.AddWords("no", { "no", "nah", "nope", "not", "dont", "don t", "but", "rather", "instead", "only", "non", "pas", "mais",
 	"plutot", "seulement" })

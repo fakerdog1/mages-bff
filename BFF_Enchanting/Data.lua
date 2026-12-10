@@ -25,7 +25,7 @@ E.CATALOG_NAMES = {
 	{ "Enchant Weapon - Lesser Striking", 2, 13503 }, -- Weapon Damage +2
 	{ "Enchant Weapon - Lesser Beastslayer", 6, 13653 }, -- Beastslaying +6
 	{ "Enchant Weapon - Lesser Elemental Slayer", 6, 13655 }, -- Elemental Slayer +6
-	{ "Enchant Weapon - Winter's Might", 15, 21931 }, -- Frost Spell Damage +15
+	{ "Enchant Weapon - Winter's Might", 15, 21931, "frostpower" }, -- Frost Spell Damage +15
 	{ "Enchant Weapon - Striking", 3, 13693 }, -- Weapon Damage +3
 	{ "Enchant Weapon - Demonslaying", nil, 13915 }, -- Demonslaying
 	{ "Enchant Weapon - Greater Striking", 4, 13943 }, -- Weapon Damage +4
@@ -57,7 +57,7 @@ E.CATALOG_NAMES = {
 	{ "Enchant 2H Weapon - Major Spirit", 9, 20035 }, -- Spirit +9
 	{ "Enchant 2H Weapon - Mighty Healing Power", 100, 1248636 }, -- Healing Spells +100, Damage Spells +34
 	{ "Enchant 2H Weapon - Mighty Spell Power", 55, 1248607 }, -- Spell Power +55
-	{ "Enchant 2H Weapon - Spellblasting", 65, 1219580 }, -- +65 Spell Power
+	{ "Enchant 2H Weapon - Spellblasting", 65, 1219580, "spellpower" }, -- +65 Spell Power
 	-- chest
 	{ "Enchant Chest - Inferior Stamina", 2, 7420 }, -- Stamina +2
 	{ "Enchant Chest - Minor Intellect", 2, 7443 }, -- Intellect +2

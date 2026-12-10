@@ -91,6 +91,7 @@ ns.AddStrings("frFR", {
 	["You are away (AFK): you decide."] = "Vous êtes absent (AFK) : à vous de décider.",
 	["Automation is off: you decide."] = "L'automatisation est coupée : à vous de décider.",
 	["Not sure this is a request: you decide."] = "Pas sûr que ce soit une demande : à vous de décider.",
+	["Not sure which one they mean: you decide."] = "Pas sûr de celui qu'ils veulent : à vous de décider.",
 	["Your setting for this service is to do nothing."] = "Votre réglage pour ce service : ne rien faire.",
 	["They declined a moment ago: left alone for now."] = "Invitation refusée il y a un instant : laissé tranquille pour l'instant.",
 	["Whispered a moment ago: left alone for now."] = "Chuchoté il y a un instant : laissé tranquille pour l'instant.",

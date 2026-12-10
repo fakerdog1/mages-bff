@@ -403,7 +403,10 @@ end
 local function take(old, new)
 	old.item = new.item or old.item
 	old.qty = new.qty or old.qty
-	if new.item then old.guess, old.slot, old.amount = new.guess, new.slot, new.amount end
+	if new.item then
+		old.guess, old.slot, old.amount, old.vague, old.linked, old.wish = new.guess, new.slot, new.amount, new.vague,
+			new.linked, new.wish
+	end
 	old.mats = new.mats or old.mats
 end
 
@@ -424,8 +427,12 @@ local function merge(t, req)
 				if old.service == new.service and not old.done then found = old break end
 			end
 			local def = found and serviceDef(found)
+			-- the module may know the new wish is the old one said better ("+65 sp", then "+65 sp on 2h")
+			local m = found and moduleOf(found)
+			local ok, refines = false, false
+			if m and m.refines then ok, refines = pcall(m.refines, found, new) end
 			if def and def.many and found.item and new.item and found.item ~= new.item
-				and not (found.guess and found.slot ~= nil and found.slot == new.slot) then
+				and not (ok and refines) and not (found.guess and found.slot ~= nil and found.slot == new.slot) then
 				found = nil
 			end
 		end
@@ -472,19 +479,30 @@ end
 -- is offered in the same one whisper, and a yes from them turns it into their order (D.TakeSuggestion).
 -- Answered "can't do" on our own: no conversation window for it (t.quiet) until they write again (Radar).
 local SUGGEST_FOR = 900 -- seconds a "yes" still answers the offer
-local function sayCannot(t, b, forced)
-	if not b then return end
+-- lines: everything they asked for that we cannot do (several linked enchants: all of them are named).
+local function sayCannot(t, lines, forced)
+	if type(lines) == "table" and lines.service then lines = { lines } end
+	if type(lines) ~= "table" or #lines == 0 then return end
 	if not forced then t.quiet = true end
-	local m = b.module and ns.modules[b.module]
-	if m and m.closest and b.state == "unknown" and not ns.db.msgOff.cannotClosest then
-		local ok, near = pcall(m.closest, b, t.lang)
-		if ok and type(near) == "table" and near.key then
-			t.suggest = { line = b, key = near.key, at = now() }
-			D.Tell(t, "cannotClosest", { service = describeLines({ b }, t.lang), other = near.text }, forced)
-			return
+	local service = describeLines(lines, t.lang)
+	local offers, texts = {}, {}
+	for _, b in ipairs(lines) do
+		local m = b.module and ns.modules[b.module]
+		if m and m.closest and b.state == "unknown" then
+			local ok, near = pcall(m.closest, b, t.lang)
+			if ok and type(near) == "table" and near.key then
+				offers[#offers + 1] = { line = b, key = near.key }
+				texts[#texts + 1] = near.text
+			end
 		end
 	end
-	D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) }, forced)
+	local key = #offers > 1 and "cannotClosestMany" or "cannotClosest"
+	if #offers > 0 and not ns.db.msgOff[key] then
+		t.suggest = { list = offers, at = now() }
+		D.Tell(t, key, { service = service, other = table.concat(texts, ", ") }, forced)
+		return
+	end
+	D.Tell(t, "cannot", { service = service, reason = ns.Reason(lines[1].state, lines[1].unlock, t.lang) }, forced)
 end
 
 -- Take the customer on: invite them and say what they get and what it costs. forced = the user clicked.
@@ -504,7 +522,7 @@ function D.Accept(t, forced)
 	if #t.lines == 0 then
 		D.Tell(t, "what", { offer = D.Offer(t.lang) }, forced)
 	elseif #open == 0 then
-		sayCannot(t, blockedLines(t)[1], forced)
+		sayCannot(t, blockedLines(t), forced)
 	elseif needsAnswer(t) then
 		-- "invite only": no whisper; once they are in the group the question is asked there
 		if forced or how ~= "invite" then D.Tell(t, select(2, needsAnswer(t)), nil, forced) end
@@ -679,6 +697,9 @@ local function mayAct(t)
 	if approach(t) == "nothing" then return false end
 	for _, l in ipairs(D.Open(t)) do
 		if l.elsewhere or l.noAuto then return false end
+		-- our guess at what they meant (the nearest we have, one of several pieces): never invited for on our own,
+		-- even once a later message of theirs reads sure ("+65 sp" then "on 2h": not the necklace +6 we guessed)
+		if l.guess then return false end
 		local m = moduleOf(l)
 		if m and m.autoInvite and m.autoInvite(l) == false then return false end
 	end
@@ -693,6 +714,9 @@ function D.WhyNot(t)
 	if (tonumber(ns.db.auto) or 2) < 2 then return L["Automation is off: you decide."] end
 	if mayAct(t) then return nil end
 	if t.weak then return L["Not sure this is a request: you decide."] end
+	for _, l in ipairs(D.Open(t)) do
+		if l.guess then return L["Not sure which one they mean: you decide."] end
+	end
 	if approach(t) == "nothing" then return L["Your setting for this service is to do nothing."] end
 	if not t.direct then
 		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return L["They declined a moment ago: left alone for now."] end
@@ -764,7 +788,11 @@ function D.Handle(sender, req, source, direct, text)
 		if req.confidence ~= "weak" then t.weak = nil end
 		if direct then t.direct = true end
 		if t.stage == "lead" then
-			if D.Auto() >= 2 and #D.Open(t) > 0 and mayAct(t) then act(t) end
+			if D.Auto() >= 2 and mayAct(t) then
+				if #D.Open(t) > 0 then act(t)
+				-- they said better what they want, and it is something we cannot do: the same one answer as at first
+				elseif direct and #blockedLines(t) > 0 then sayCannot(t, blockedLines(t)) end
+			end
 		else
 			D.Restage(t)
 		end
@@ -785,7 +813,7 @@ function D.Handle(sender, req, source, direct, text)
 				ns.Customers.Contact(t.key, t.short)
 				-- they asked us in a whisper for something we cannot do: one short answer, no invite
 				local b = t.lines[1]
-				sayCannot(t, b)
+				sayCannot(t, blockedLines(t))
 				-- another seller with the addon, in this zone, who can? Their addon is handed the request and
 				-- deals with the customer by its own settings. We say nothing more to the customer.
 				if b and b.item and ns.Net and ns.Net.Enabled() then
@@ -808,12 +836,17 @@ function D.TakeSuggestion(t)
 	local s = t and t.suggest
 	if not s then return false end
 	t.suggest = nil
-	if now() - (s.at or 0) > SUGGEST_FOR or not s.line or s.line.done then return false end
-	local here = false
-	for _, l in ipairs(t.lines) do here = here or l == s.line end
-	if not here then return false end
-	local line = s.line
-	line.item, line.guess, line.vague, line.amount = s.key, nil, nil, nil
+	if now() - (s.at or 0) > SUGGEST_FOR then return false end
+	local took = false
+	for _, o in ipairs(s.list or { { line = s.line, key = s.key } }) do
+		local here = false
+		for _, l in ipairs(t.lines) do here = here or l == o.line end
+		if here and o.line and not o.line.done and o.key then
+			o.line.item, o.line.guess, o.line.vague, o.line.amount = o.key, nil, nil, nil
+			took = true
+		end
+	end
+	if not took then return false end
 	t.seen, t.weak = now(), nil
 	rejudge(t)
 	if t.stage == "lead" then
