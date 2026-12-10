@@ -12,14 +12,19 @@ local ENCH_WORDS = { "enchant", "enchants", "enchanter", "enchanters", "enchantm
 -- Enchants known by their own name: one of these is enough without an enchanting word ("WTB crusader").
 local STRONG = { "crusader", "crusder", "cruasder", "crusadr", "crusador", "fiery weapon", "fiery", "lifestealing", "lifesteal", "icy chill", "demonslaying",
 	"beastslayer", "beastslaying", "unholy weapon", "winter s might", "arme flamboyante", "frisson glacial",
-	"tueur de demons" }
+	"tueur de demons",
+	-- WoW Forever's own ("need insight pls"). Not "wisdom" (a paladin blessing) nor "récupération" (an everyday word).
+	"insight", "clairvoyance", "recovery", "revelation", "dismantle", "demantelement", "spellblasting", "spell blasting",
+	"explosion de sort", "lotus claw", "griffe du lotus", "retricutioner", "electrocution vengeresse", "living stats",
+	"caracteristiques vivantes", "law of nature", "loi de la nature", "grand crusader", "grand croise", "grand sorcerer",
+	"grand sorcier", "grand arcanist", "grand arcaniste", "grand inquisitor", "grand inquisiteur" }
 -- Public lines that sell or recruit: not a request for us.
 local SELL = { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lfw", "lf work", "looking for work", "here", "service", "services", "available",
 	"recruit", "recruiting", "guild", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde" }
 -- Buying a formula, materials or a rod, looking for the trainer, disenchanting: not an enchant to cast.
 local NOT_REQUEST = { "formula", "formulas", "recipe", "recipes", "formule", "formules", "recette", "recettes",
 	"enchanting mats", "enchant mats", "ench mats", "enchanting materials", "enchanting trainer", "enchant trainer",
-	"trainer", "maitre des enchanteurs", "righteous orb", "righteous orbs", "rod", "batonnet", "disenchant",
+	"trainer", "maitre des enchanteurs", "righteous orb", "righteous orbs", "mystic insight", "rod", "batonnet", "disenchant",
 	"disenchanter", "disenchanting", "desenchanter", "desenchante", "desenchantement" }
 -- Who brings the materials.
 local MATS_NONE = { "no mats", "dont have mats", "don t have mats", "without mats", "sans compos", "sans mats",

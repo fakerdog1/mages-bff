@@ -54,8 +54,9 @@ function UI.CloseMenu()
 	if menu then menu:Hide() catcher:Hide() end
 end
 
--- options = { { text = "...", checked = bool, pick = function }, ... }. Opens under `anchor`, at least as wide.
-function UI.OpenMenu(anchor, options)
+-- options = { { text = "...", checked = bool, pick = function }, ... }. Opens under `anchor`, at least as wide;
+-- with up = true above it, ending at its right edge (for a button at the bottom of a window).
+function UI.OpenMenu(anchor, options, up)
 	if not menu then build() end
 	if menu:IsShown() and menu.anchor == anchor then UI.CloseMenu() return end
 	local width = math.max(140, anchor:GetWidth() or 0)
@@ -71,7 +72,7 @@ function UI.OpenMenu(anchor, options)
 	menu.anchor = anchor
 	menu:SetSize(width, #options * ROW_H + 10)
 	menu:ClearAllPoints()
-	menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -1)
+	if up then menu:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", 0, 1) else menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -1) end
 	catcher:Show()
 	menu:Show()
 end

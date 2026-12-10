@@ -235,6 +235,7 @@ local function paint(f)
 			b.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
 			if b.icon.SetDesaturated then b.icon:SetDesaturated(s.off and true or false) end
 			b:SetAlpha(s.off and 0.5 or 1)
+			if b.more then b.more:SetShown(s.menu ~= nil and not s.off) end
 		end
 	end
 	f.box:SetPoint("RIGHT", -14 - #sends * 22 - (#sends > 0 and 2 or 0), 0)
@@ -510,9 +511,25 @@ local function build(name, compact, slot)
 		b.icon:SetAllPoints()
 		b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 		if b.SetHighlightTexture then b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
-		b:SetScript("OnClick", function(self)
+		-- a small arrow in the corner when a right-click offers a choice (one enchant out of several)
+		b.more = b:CreateTexture(nil, "OVERLAY")
+		b.more:SetSize(10, 10)
+		b.more:SetPoint("BOTTOMRIGHT", 2, -2)
+		b.more:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
+		b.more:Hide()
+		if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+		b:SetScript("OnClick", function(self, button)
 			local s = self.send
-			if s and not s.off and s.run then pcall(s.run) end
+			if not s or s.off then return end
+			if button == "RightButton" and s.menu then
+				local ok, options = pcall(s.menu)
+				if ok and type(options) == "table" and #options > 0 then
+					GameTooltip:Hide()
+					ns.UI.OpenMenu(self, options, true)
+				end
+				return
+			end
+			if s.run then pcall(s.run) end
 		end)
 		b:SetScript("OnEnter", function(self)
 			local s = self.send
@@ -520,6 +537,7 @@ local function build(name, compact, slot)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(tostring(s.title or ""))
 			if s.tip then GameTooltip:AddLine(s.tip, 1, 1, 1, true) end
+			if s.menu and not s.off and s.menuTip then GameTooltip:AddLine(s.menuTip, 1, 0.82, 0, true) end
 			GameTooltip:Show()
 		end)
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
