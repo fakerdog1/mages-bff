@@ -526,6 +526,27 @@ eq("mats: asked in party chat when in the group", { select(2, E.AskMats(t3)), sa
 t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 local before = #said
 eq("mats: nothing short, nothing sent", { E.AskMats(t3), #said }, { nil, before })
+-- the two send icons of the conversation window
+do
+	local sends = mod.chatSends("Dora", t3)
+	eq("chat: a book icon and a materials icon", { #sends, sends[1].off, sends[2].off }, { 2, nil, false })
+	sends[2].run()
+	eq("chat: nothing short, the whole list is sent (party, they are in the group)", said[#said],
+		"p:mats: 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
+	t3.enchGot = { [14344] = 4 }
+	sends[2].run()
+	eq("chat: part arrived, only what is missing", said[#said], "p:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard")
+	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+	grouped.dora = nil
+	sends[1].run()
+	eq("chat: the book goes by whisper when they are not in the group", said[#said]:sub(1, 7), "w:Dora:")
+	grouped.dora = "party1"
+	local none = mod.chatSends("Zoe", nil)
+	local n = #said
+	eq("chat: no order, the materials icon is off", none[2].off, true)
+	none[2].run()
+	eq("chat: and sends nothing", #said, n)
+end
 E.OnTradeShow()
 E.OnCast("player", "cast-9", 20034)
 mod.onTradeGiven(t3, {})

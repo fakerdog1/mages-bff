@@ -299,6 +299,8 @@ function ns.NoteDifficulty(id, info)
 	local gives = (d == 0 or d == 1 or d == "optimal" or d == "medium") and info.learned ~= false
 	ns.db.skillUp[id] = gives or nil
 end
+-- The mark itself: a small orange arrow pointing up, after the name of what was ordered.
+ns.SKILL_UP = "|TInterface\\Buttons\\Arrow-Up-Up:14:14:0:0:16:16:0:16:0:16:255:128:64|t"
 function ns.GivesSkill(id)
 	return id ~= nil and type(ns.db and ns.db.skillUp) == "table" and ns.db.skillUp[id] == true
 end

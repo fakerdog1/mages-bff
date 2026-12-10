@@ -217,6 +217,27 @@ local function paint(f)
 	if card and (card.visits or 0) > 0 then
 		sub = sub .. (sub ~= "" and "   " or "") .. L["%d visits, paid %s"]:format(card.visits, ns.Coins(card.paid or 0))
 	end
+	-- the send icons at the end of the typing line, rightmost first
+	local sends = {}
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.chatSends then
+			local ok, list = pcall(m.chatSends, f.name, t)
+			for _, s in ipairs(ok and type(list) == "table" and list or {}) do
+				if #sends < #(f.sends or {}) then sends[#sends + 1] = s end
+			end
+		end
+	end
+	for i, b in ipairs(f.sends or {}) do
+		local s = sends[#sends - i + 1]
+		b.send = s
+		b:SetShown(s ~= nil)
+		if s then
+			b.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+			if b.icon.SetDesaturated then b.icon:SetDesaturated(s.off and true or false) end
+			b:SetAlpha(s.off and 0.5 or 1)
+		end
+	end
+	f.box:SetPoint("RIGHT", -14 - #sends * 22 - (#sends > 0 and 2 or 0), 0)
 	-- quick replies, in the customer's language
 	local quick = ns.Quick((t and t.lang) or ns.Lang())
 	for i, b in ipairs(f.quick or {}) do
@@ -478,6 +499,33 @@ local function build(name, compact, slot)
 		self:SetText("")
 	end)
 	f.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+	-- things to send with one click, as small icons at the end of the typing line (a module names them with
+	-- chatSends: the enchanter's book, the materials of their order). No icon, no room taken: the line is full width.
+	f.sends = {}
+	for i = 1, 3 do
+		local b = CreateFrame("Button", name and (name .. "Send" .. i) or nil, f)
+		b:SetSize(20, 20)
+		b:SetPoint("BOTTOMRIGHT", -12 - (i - 1) * 22, 10)
+		b.icon = b:CreateTexture(nil, "ARTWORK")
+		b.icon:SetAllPoints()
+		b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		if b.SetHighlightTexture then b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
+		b:SetScript("OnClick", function(self)
+			local s = self.send
+			if s and not s.off and s.run then pcall(s.run) end
+		end)
+		b:SetScript("OnEnter", function(self)
+			local s = self.send
+			if not s then return end
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(tostring(s.title or ""))
+			if s.tip then GameTooltip:AddLine(s.tip, 1, 1, 1, true) end
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		b:Hide()
+		f.sends[i] = b
+	end
 
 	-- quick replies: the lines you type all day, one click each (party chat when they are in your group)
 	f.quick = {}

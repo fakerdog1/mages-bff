@@ -7,6 +7,10 @@ local call, db, recipeOf = E.call, E.db, E.recipeOf
 local Pr = BFF.Pricing
 
 BFF.AddStrings("frFR", {
+	["Send my Enchanting book"] = "Envoyer mon livre d'Enchantement", ["Send the materials"] = "Envoyer les compos",
+	["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."] = "Un clic : le lien de tout votre livre d'Enchantement part vers ce client, pour qu'il le parcoure.",
+	["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."] = "Un clic : les compos de ce qu'il a commandé partent vers ce client, en liens d'objets. Seulement ce qui manque encore si une partie est arrivée.",
+	["Nothing to send yet: no enchant is ordered."] = "Rien à envoyer pour l'instant : aucun enchantement n'est commandé.",
 	["Not sent: nothing is missing for %s."] = "Rien envoyé : il ne manque rien pour %s.",
 	["Asked %s for: %s"] = "Demandé à %s : %s",
 	["Not cast: you are missing %s."] = "Pas lancé : il vous manque %s.",
@@ -298,6 +302,63 @@ function E.AskMats(t)
 end
 
 -- ---------------------------------------------------------------------------------------------
+-- The two send icons of a conversation window (the core draws them at the end of the typing line): the book, and
+-- the materials of what this customer ordered. Party chat when they are in the group, a whisper otherwise.
+local function tell(name, key, text)
+	if BFF.Group and BFF.Group.UnitFor and key and BFF.Group.UnitFor(key) then
+		BFF.GroupSay(text)
+		return "party"
+	end
+	BFF.Whisper(name, text)
+	return "whisper"
+end
+function E.ChatBook(name, t)
+	if type(name) ~= "string" or name == "" then return nil end
+	local text = E.BookText((t and t.lang) or BFF.Lang())
+	return text, tell(name, (t and t.key) or (BFF.KeyOf and BFF.KeyOf(name)), text)
+end
+-- What is still to bring when something is; else the whole list of what their enchants take.
+function E.ChatMatsLine(t)
+	local text = E.AskLine(t, t.lang)
+	if text then return text end
+	local all, at = {}, {}
+	for _, l in ipairs(t.lines or {}) do
+		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
+		for _, r in ipairs(recipe and recipe.reagents or {}) do
+			local k = r.id or r.name
+			if not at[k] then
+				at[k] = { id = r.id, name = r.name, count = 0 }
+				all[#all + 1] = at[k]
+			end
+			at[k].count = at[k].count + (r.count or 1)
+		end
+	end
+	if #all == 0 then return nil end
+	return (t.lang == "fr" and "compos : " or "mats: ") .. E.MatsText(all, true)
+end
+function E.ChatMats(name, t)
+	local text = t and E.ChatMatsLine(t)
+	if not text then return nil end
+	return text, tell(t.name or name, t.key, text)
+end
+function E.ChatSends(name, t)
+	if #E.known() == 0 then return nil end
+	local has = false
+	for _, l in ipairs(t and t.lines or {}) do
+		if l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item) then has = true end
+	end
+	return {
+		{ icon = "Interface\\Icons\\INV_Misc_Book_11", title = L["Send my Enchanting book"],
+			tip = L["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."],
+			run = function() E.ChatBook(name, t) end },
+		{ icon = "Interface\\Icons\\INV_Enchant_ShardBrilliantLarge", title = L["Send the materials"], off = not has,
+			tip = has and L["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."]
+				or L["Nothing to send yet: no enchant is ordered."],
+			run = function() E.ChatMats(name, t) end },
+	}
+end
+
+-- ---------------------------------------------------------------------------------------------
 -- Partial answers: they asked for several enchants and only some are in our book.
 -- "I can do the bracer +7 strength, not the cloak +5 resistance". Nil when it is all or nothing.
 function E.partial(t, lang)
@@ -509,5 +570,6 @@ end
 local mod = BFF.modules[E.MODULE]
 if mod then
 	mod.partial, mod.bothWays, mod.OrderMats, mod.AskMats, mod.AskLine = E.partial, E.bothWays, E.OrderMats, E.AskMats, E.AskLine
+	mod.chatSends = E.ChatSends
 	mod.SendBook, mod.LinkBook, mod.Shopping, mod.Cost = E.SendBook, E.LinkBook, E.Shopping, E.Cost
 end

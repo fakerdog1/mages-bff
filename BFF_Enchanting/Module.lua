@@ -463,7 +463,7 @@ local function short(line, lang)
 	local recipe = recipeOf(line.item)
 	local label = say(line.item, lang)
 	label = label:sub(1, 1):upper() .. label:sub(2)
-	if recipe and BFF.GivesSkill and BFF.GivesSkill(recipe.id) then label = label .. " |cffff8040(" .. BFF.L["skill up"] .. ")|r" end
+	if recipe and BFF.GivesSkill and BFF.GivesSkill(recipe.id) then label = label .. " " .. BFF.SKILL_UP end
 	return spellIcon(recipe and recipe.id), line.guess and (label .. " ?") or label
 end
 
