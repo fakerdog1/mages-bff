@@ -92,6 +92,17 @@ end
 local known, byKey, byID, knownFrom
 local SLOT_RANK = {}
 for i, s in ipairs(E.SLOT_ORDER) do SLOT_RANK[s] = i end
+-- Readings kept for the session: a recipe is read again only when its name or description changed. Reading them
+-- all (some 70 learned, 600+ more the game lists) takes about 90 ms, a freeze you can see, and it used to run
+-- after every bag change and every time the book opened.
+local readCache, othersRead = {}, {}
+local function readOnce(id, name, desc)
+	local c = readCache[id]
+	if c and c.name == name and c.desc == desc then return c.e or nil end
+	local e = E.parseName(name, desc)
+	readCache[id] = { name = name, desc = desc, e = e or false }
+	return e
+end
 -- The saved recipes read into E.recipes form (plus id and reagents), in page order.
 function E.known()
 	-- the saved table is put in place by the game after this file has run: a list built before that is dropped
@@ -100,7 +111,7 @@ function E.known()
 	known, byKey, byID, knownFrom = {}, {}, {}, saved
 	for id, r in pairs(saved) do
 		if type(r) == "table" and type(r.name) == "string" then
-			local e = E.parseName(r.name, r.desc)
+			local e = readOnce(id, r.name, r.desc)
 			if e and not byKey[e.key] then
 				e.id = type(id) == "number" and id or nil
 				e.reagents = type(r.reagents) == "table" and r.reagents or {}
@@ -117,7 +128,13 @@ function E.known()
 		if saved[id] then
 			db().others[id] = nil
 		elseif type(r) == "table" and type(r.name) == "string" then
-			local e = E.parseName(r.name, r.desc)
+			-- each is read once a session (again only if the game words it differently)
+			local seen = othersRead[id]
+			local e
+			if not (seen and seen.name == r.name and seen.desc == r.desc) then
+				othersRead[id] = { name = r.name, desc = r.desc }
+				e = E.parseName(r.name, r.desc)
+			end
 			if e and not inCatalog[e.key] and not byKey[e.key] then
 				inCatalog[e.key] = true
 				E.CATALOG[#E.CATALOG + 1] = e
@@ -253,12 +270,21 @@ local function listRecipes(api, found)
 	end
 end
 
+local function sameReagents(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" or #a ~= #b then return false end
+	for i, x in ipairs(a) do
+		local y = b[i]
+		if type(x) ~= "table" or type(y) ~= "table" or x.id ~= y.id or x.count ~= y.count then return false end
+		if y.name and x.name ~= y.name then return false end -- a name the game had not loaded last time
+	end
+	return true
+end
 -- Reads the open profession window into the saved recipes. Recipes are added and refreshed, never removed: a
--- filtered list shows only part of the book. Returns how many enchants were read.
+-- filtered list shows only part of the book. Returns how many enchants were read, and whether anything changed.
 function E.Scan()
 	local open = enchantingOpen()
 	if open == false then return 0 end
-	local found = {}
+	local found, changed = {}, false
 	local C = C_TradeSkillUI
 	local ids = C and call(C.GetAllRecipeIDs)
 	if type(ids) == "table" and #ids > 0 then
@@ -268,8 +294,13 @@ function E.Scan()
 			if type(info) == "table" and type(info.name) == "string" and info.learned ~= false then
 				found[#found + 1] = { id = id, name = info.name, lazy = true }
 			elseif type(info) == "table" and type(info.name) == "string" then
-				-- not learned yet: kept as "exists in this game", so a request for it is named exactly
-				db().others[id] = { name = info.name, desc = modernDescription(C, id) }
+				-- not learned yet: kept as "exists in this game", so a request for it is named exactly. Its
+				-- description is asked for once: there are 600+ of them, every time the book opens.
+				local old = db().others[id]
+				if not (type(old) == "table" and old.name == info.name and old.desc) then
+					db().others[id] = { name = info.name, desc = modernDescription(C, id) }
+					changed = true
+				end
 			end
 		end
 	else
@@ -286,16 +317,20 @@ function E.Scan()
 	for _, r in ipairs(found) do
 		if r.lazy then r.desc = modernDescription(C, r.id) end
 		-- only what is an enchant on an item: rods, wands and oils are not a service
-		if E.parseName(r.name, r.desc) then
+		local key = r.id or ("n:" .. r.name)
+		if readOnce(key, r.name, r.desc) then
 			if r.lazy then r.reagents = modernReagents(C, r.id) end
-			local key = r.id or ("n:" .. r.name)
 			local old = saved[key]
 			-- a reagent list or a description that came back empty (data not loaded yet) does not wipe a good one
 			if type(old) == "table" then
 				if #r.reagents == 0 and type(old.reagents) == "table" then r.reagents = old.reagents end
 				r.desc = r.desc or old.desc
 			end
-			saved[key] = { name = r.name, desc = r.desc, reagents = r.reagents }
+			-- the same as what we have: left as it is, and nothing is read again
+			if not (type(old) == "table" and old.name == r.name and old.desc == r.desc and sameReagents(old.reagents, r.reagents)) then
+				saved[key] = { name = r.name, desc = r.desc, reagents = r.reagents }
+				changed = true
+			end
 			read = read + 1
 		end
 	end
@@ -304,15 +339,18 @@ function E.Scan()
 		db().read = (time and time()) or 0
 		-- the link of the whole book, kept for "Link my book" with the window closed
 		if open == true and E.BookLinkNow then db().bookLink = E.BookLinkNow() or db().bookLink end
-		forget()
-		if #E.known() ~= before then
-			if before <= 0 then
-				BFF.Print(L["BFF read %d enchants from your Enchanting book."]:format(#E.known()))
-				BFF.Signal("MODULES_CHANGED") -- the first read is what makes the module usable
+		-- the book as it was: the list stands (rebuilding it and redrawing for nothing was a freeze)
+		if changed then
+			forget()
+			if #E.known() ~= before then
+				if before <= 0 then
+					BFF.Print(L["BFF read %d enchants from your Enchanting book."]:format(#E.known()))
+					BFF.Signal("MODULES_CHANGED") -- the first read is what makes the module usable
+				end
 			end
 		end
 	end
-	return read
+	return read, changed
 end
 
 local scanQueued = false
@@ -1191,7 +1229,9 @@ if CreateFrame then
 	local handlers = {
 		TRADE_SKILL_SHOW = scanSoon, TRADE_SKILL_LIST_UPDATE = scanSoon, TRADE_SKILL_DATA_SOURCE_CHANGED = scanSoon,
 		TRADE_SKILL_UPDATE = scanSoon, NEW_RECIPE_LEARNED = learned, CRAFT_SHOW = scanSoon, CRAFT_UPDATE = scanSoon,
-		UNIT_SPELLCAST_SUCCEEDED = onCast, TRADE_SHOW = onTradeShow, BAG_UPDATE_DELAYED = forget,
+		-- bags changed: only what is drawn (counts are read live); the list of enchants does not depend on bags
+		UNIT_SPELLCAST_SUCCEEDED = onCast, TRADE_SHOW = onTradeShow,
+		BAG_UPDATE_DELAYED = function() if BFF.UI and BFF.UI.Refresh then pcall(BFF.UI.Refresh) end end,
 		TRADE_TARGET_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end BFF.Signal("DESK_CHANGED") end,
 		TRADE_PLAYER_ITEM_CHANGED = function() if E.OnTradeItems then E.OnTradeItems() end BFF.Signal("DESK_CHANGED") end,
 		TRADE_ACCEPT_UPDATE = function() if E.OnTradeItems then E.OnTradeItems(true) end end,

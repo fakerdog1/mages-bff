@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.13", {
+		"Important fix for enchanters: the game no longer freezes for a moment when you open your Enchanting book, link it in chat with a macro, or finish a trade. The addon used to read your whole book again each time (700 recipes with WoW Forever's); it now reads only what changed.",
+	} },
 	{ "0.4.12", {
 		"Fixed: a whisper naming one of WoW Forever's own enchants without the word enchant, such as 'need Insight pls', was missed. Insight, Recovery, Revelation, Lotus Claw, Spellblasting, Dismantle, Living Stats, Law of Nature and the Grand enchants are now known by their name, like Crusader.",
 		"Several enchants ordered: right-click the materials icon of the conversation window to send the materials of one enchant only.",
@@ -191,6 +194,7 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Important fix for enchanters: the game no longer freezes for a moment when you open your Enchanting book, link it in chat with a macro, or finish a trade. The addon used to read your whole book again each time (700 recipes with WoW Forever's); it now reads only what changed."] = "Correctif important pour les enchanteurs : le jeu ne se fige plus un instant quand vous ouvrez votre livre d'Enchantement, le liez dans le chat avec une macro ou terminez un échange. L'addon relisait tout votre livre à chaque fois (700 recettes avec celles de WoW Forever) ; il ne lit plus que ce qui a changé.",
 	["Fixed: a whisper naming one of WoW Forever's own enchants without the word enchant, such as 'need Insight pls', was missed. Insight, Recovery, Revelation, Lotus Claw, Spellblasting, Dismantle, Living Stats, Law of Nature and the Grand enchants are now known by their name, like Crusader."] = "Corrigé : un chuchotement qui nommait un enchantement propre à WoW Forever sans le mot enchantement, comme « need Insight pls », passait inaperçu. Clairvoyance (Insight), Récupération, Révélation, Griffe du lotus, Explosion de sort, Démantèlement, Caractéristiques vivantes, Loi de la nature et les enchantements Grand sont maintenant reconnus par leur nom, comme Croisé.",
 	["Several enchants ordered: right-click the materials icon of the conversation window to send the materials of one enchant only."] = "Plusieurs enchantements commandés : un clic droit sur l'icône des compos de la fenêtre de conversation envoie les compos d'un seul enchantement.",
 	["New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers."] = "Nouveau : les vendeurs qui ont l'addon s'entraident. On vous chuchote une demande que vous ne pouvez pas faire : un vendeur de votre zone qui le peut reçoit la demande, et chuchote à l'acheteur « Mara m'a dit que tu cherches un portail pour Darnassus ». Rien n'apparaît dans le chat, personne ne doit rien. Recettes > Recommandations liste qui a passé qui. Interrupteur : Réglages > Automatisation > Travailler avec les autres vendeurs BFF.",
