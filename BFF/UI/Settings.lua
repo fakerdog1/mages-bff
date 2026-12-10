@@ -439,6 +439,8 @@ local function buildSell(sec)
 		function() return Pr.place().openIn end, function(v) Pr.place().openIn = v or nil end)
 	tick(sec, L["Close the shop when I leave a major city"], L["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."],
 		function() return Pr.place().closeOut end, function(v) Pr.place().closeOut = v or nil end)
+	tick(sec, L["Use BFF on this character"], L["Example: untick it on an alt that sells nothing: BFF then does nothing there, no chat reading, no buttons. Unticking reloads the interface. To turn it back on, type /bff on that character."],
+		function() return ns.Switch.On() end, function(v) ns.Switch.Set(v) end)
 	-- copy from another character
 	local from
 	local r = row(sec, ROW_H, L["Copy what another character sells and its prices"], L["Example: your second mage starts with the prices of the first. Stock targets and the automation level come too."], true)
@@ -1200,6 +1202,8 @@ ns.AddStrings("frFR", {
 	["Example: dragging the title no longer moves the window, and the corner grip no longer resizes it."] = "Exemple : tirer le titre ne déplace plus la fenêtre, et la poignée du coin ne la redimensionne plus.",
 	["Put the window back in the middle at its usual size"] = "Remettre la fenêtre au milieu, à sa taille habituelle",
 	["Reset the place"] = "Replacer",
+	["Use BFF on this character"] = "Utiliser BFF sur ce personnage",
+	["Example: untick it on an alt that sells nothing: BFF then does nothing there, no chat reading, no buttons. Unticking reloads the interface. To turn it back on, type /bff on that character."] = "Exemple : décochez-le sur un personnage secondaire qui ne vend rien : BFF n'y fait alors plus rien, ni lecture du chat, ni boutons. Décocher recharge l'interface. Pour le réactiver, tapez /bff sur ce personnage.",
 	["Example: the window went off screen after you changed resolution. Also /bff reset."] = "Exemple : la fenêtre est sortie de l'écran après un changement de résolution. Aussi /bff reset.",
 	["Delete: %s"] = "Supprimer : %s", ["Delete"] = "Supprimer",
 	["Keep the last 100 log lines when I log out"] = "Garder les 100 dernières lignes du journal à la déconnexion",

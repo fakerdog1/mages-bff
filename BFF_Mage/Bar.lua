@@ -359,7 +359,7 @@ function Bar.Set(key, value)
 	if pending then BFF.Print(L["The bar changes when the fight is over."]) end
 end
 function Bar.Toggle() Bar.Set("shown", cfg().shown == false) end
-function BFF_Mage_ToggleBar() Bar.Toggle() end
+function BFF_Mage_ToggleBar() if not BFF.off then Bar.Toggle() end end
 
 -- Names of the key bindings (Options > Keybindings > Mage's BFF).
 BINDING_HEADER_BFFMAGE = L["Mage's BFF"]

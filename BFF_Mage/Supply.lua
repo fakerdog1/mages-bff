@@ -576,10 +576,10 @@ BFF.Listen("READY", function()
 	-- PLAYER_CAMPING: the 20 second logout countdown has started. Guarded: not every client has the event.
 	local f = CreateFrame("Frame")
 	pcall(f.RegisterEvent, f, "PLAYER_CAMPING")
-	f:SetScript("OnEvent", function() M.logoutWarning() end)
+	f:SetScript("OnEvent", function() if not BFF.off then M.logoutWarning() end end)
 	if hooksecurefunc then
 		for _, name in ipairs({ "Logout", "Quit" }) do
-			if type(_G[name]) == "function" then pcall(hooksecurefunc, name, function() M.logoutWarning() end) end
+			if type(_G[name]) == "function" then pcall(hooksecurefunc, name, function() if not BFF.off then M.logoutWarning() end end) end
 		end
 	end
 end)

@@ -127,6 +127,7 @@ local function loadToc(dir, addon, ns)
 end
 loadToc("BFF", "BFF", {})
 loadToc("BFF_Mage", "BFF_Mage", {})
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")

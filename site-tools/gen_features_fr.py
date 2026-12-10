@@ -868,7 +868,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.9, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.10, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -881,7 +881,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.9 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.10 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

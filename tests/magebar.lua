@@ -151,6 +151,7 @@ local seen = loadToc("BFF_Mage", "BFF_Mage", M)
 for _, file in ipairs(EXTRA) do -- the extra files, unless the .toc lists them already
 	if not seen[file] then assert(loadfile("BFF_Mage/" .. file))("BFF_Mage", M) end
 end
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")

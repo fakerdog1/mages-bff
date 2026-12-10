@@ -293,6 +293,7 @@ end
 
 SLASH_BFFMAGE1, SLASH_BFFMAGE2 = "/magebff", "/mbff"
 SlashCmdList["BFFMAGE"] = function(input)
+	if BFF.off then SlashCmdList["BFF"]("") return end -- switched off on this character
 	local cmd = tostring(input or ""):lower():match("^%s*(%S*)") or ""
 	if cmd == "bar" then M.Bar.Toggle()
 	elseif cmd == "find" then M.FindMe()

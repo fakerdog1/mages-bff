@@ -174,6 +174,7 @@ BFF.RegisterModule({
 	end,
 	reagentsFor = function(l) return l.service == "ench" and { { id = SHARD, count = 2, name = "Large Shard" } } or nil end,
 })
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 local db, C, Pr, T, G, D = BFF.db, BFF.Customers, BFF.Pricing, BFF.Tags, BFF.Guards, BFF.Desk

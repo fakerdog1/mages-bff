@@ -178,6 +178,7 @@ local function nextAction() return BFF.Desk.NextAction() end
 loadToc("BFF", "BFF", {})
 local M = {}
 loadToc("BFF_Mage", "BFF_Mage", M)
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")

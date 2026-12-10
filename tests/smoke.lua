@@ -157,6 +157,7 @@ BFFEnchantCharDB = { recipes = {
 } }
 loadToc("BFF_Enchanting", "BFF_Enchanting", {})
 loadToc("BFF_Professions", "BFF_Professions", {})
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")

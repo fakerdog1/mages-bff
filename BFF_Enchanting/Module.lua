@@ -1201,6 +1201,7 @@ if CreateFrame then
 	}
 	for event in pairs(handlers) do pcall(frame.RegisterEvent, frame, event) end
 	frame:SetScript("OnEvent", function(_, event, ...)
+		if BFF.off then return end -- switched off on this character
 		local ok, err = pcall(handlers[event], ...)
 		if not ok and geterrorhandler then geterrorhandler()(err) end
 	end)
