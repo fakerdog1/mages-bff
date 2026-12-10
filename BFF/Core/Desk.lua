@@ -395,8 +395,11 @@ local function take(old, new)
 	old.mats = new.mats or old.mats
 end
 
+local serviceDef -- defined with the approach rules below
 local function merge(t, req)
-	-- "sw" and then "actually IF": one new wish for a service replaces the one still open, it is not a second order
+	-- "sw" and then "actually IF": one new wish for a service replaces the one still open, it is not a second order.
+	-- Not so for a service people order several of (many = true: enchants, crafted items): "crusader" and then
+	-- "boots speed too" are two orders. There a new wish replaces only our guess for the same slot.
 	local asked, openOld = {}, {}
 	for _, new in ipairs(req.lines) do asked[new.service] = (asked[new.service] or 0) + 1 end
 	for _, old in ipairs(t.lines) do
@@ -407,6 +410,11 @@ local function merge(t, req)
 		if asked[new.service] == 1 and openOld[new.service] == 1 then
 			for _, old in ipairs(t.lines) do
 				if old.service == new.service and not old.done then found = old break end
+			end
+			local def = found and serviceDef(found)
+			if def and def.many and found.item and new.item and found.item ~= new.item
+				and not (found.guess and found.slot ~= nil and found.slot == new.slot) then
+				found = nil
 			end
 		end
 		if found then
@@ -582,7 +590,7 @@ function D.SetApproach(id, how)
 	ns.db.approach[id] = how ~= "both" and how or nil
 	changed()
 end
-local function serviceDef(l)
+function serviceDef(l)
 	local m = moduleOf(l)
 	for _, s in ipairs(m and m.services or {}) do
 		if s.id == l.service then return s, m end

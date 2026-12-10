@@ -2,9 +2,10 @@
 -- button, and the BFF entries in the right-click menu of a player.
 -- Secure buttons: made and changed out of combat only, parented to UIParent and placed by screen coordinates (a
 -- secure frame anchored to the trade window or sitting in the BFF window would lock those in combat).
--- Casting: the click runs "/cast <enchant name>", the way an enchant is cast from a macro; if that started nothing
--- and the client has C_TradeSkillUI.CraftRecipe, the same click asks for the recipe by ID. UNVERIFIED in the Forever
--- client which of the two it takes. The user then clicks the item (the bottom slot of the trade window).
+-- Casting: the click runs "/cast <enchant name>", which the Forever client takes only while the Enchanting book is
+-- open. When that started nothing (book closed), the same click asks the game for the enchant by its ID with
+-- C_TradeSkillUI.CraftEnchant, which needs no open book; CraftRecipe is the last resort on a client without it.
+-- The user then clicks the item (the bottom slot of the trade window).
 local ADDON, E = ...
 local BFF = BFF
 local L = BFF.L
@@ -86,7 +87,8 @@ local function castName(recipe)
 	return (recipe.id and E.spellName(recipe.id)) or recipe.name
 end
 -- After the click that ran "/cast <enchant>" (the key or mouse button released): without the materials the customer
--- is told what is missing; when the macro started nothing, the recipe is asked for by its ID.
+-- is told what is missing; when the macro started nothing (the Enchanting book is closed), the enchant is asked for
+-- by its ID, which works with the book closed.
 function E.AfterCastClick(r)
 	if not (r and r.id) then return end
 	if E.missing and #E.missing(r) > 0 then
@@ -96,7 +98,11 @@ function E.AfterCastClick(r)
 	end
 	local free = pcall(function() if call(SpellIsTargeting) or call(UnitCastingInfo, "player") then error("busy") end end)
 	if not free then return end -- casting, targeting, or the game hides it: do not start a second craft
-	call(C_TradeSkillUI and C_TradeSkillUI.CraftRecipe, r.id)
+	local C = C_TradeSkillUI
+	if C and type(C.CraftEnchant) == "function" then
+		if pcall(C.CraftEnchant, r.id, 1) then return end
+	end
+	call(C and C.CraftRecipe, r.id)
 end
 -- Casting one line of an order from a conversation window or the one-key bar, while the trade is open: the same
 -- click as a button of the fast-enchant bar. The user then clicks the item in the bottom slot of the trade window.

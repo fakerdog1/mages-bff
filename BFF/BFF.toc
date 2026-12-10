@@ -3,7 +3,7 @@
 ## Notes: The shop counter for WoW Forever: reads chat for people who want your services, keeps your customers and prices. Class and profession modules plug into it.
 ## Notes-frFR: Le comptoir pour WoW Forever : lit le chat pour trouver vos clients, garde vos clients et vos prix. Les modules de classe et de métier s'y branchent.
 ## Author: BFF team
-## Version: 0.4.7
+## Version: 0.4.8
 ## SavedVariables: BFFDB
 ## SavedVariablesPerCharacter: BFFCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_11
