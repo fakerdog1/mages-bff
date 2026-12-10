@@ -128,8 +128,9 @@ local EFFECTS = {
 	{ "spellpower", "spell power", "puissance des sorts", { "spell power", "spellpower", "spell damage", "spell dmg", "spelldmg",
 		"sp", "damage and healing", "spell damage and healing", "puissance des sorts", "degats des sorts", "puissance de sort",
 		"puissance magique", "degats et les soins", "degats et soins" } },
-	{ "mp5", "mana per 5s", "mana par 5s", { "mana regeneration", "mana regen", "mp5", "mana per 5", "mana every 5", "regeneration de mana",
-		"regen mana" } },
+	{ "mp5", "mana per 5s", "mana par 5s", { "mana regeneration", "mana regen", "mp5", "mana per 5s", "mana per 5 sec",
+		"mana per 5sec", "mana per 5 seconds", "mana per 5", "mana every 5s", "mana every 5 sec", "mana every 5",
+		"mana par 5s", "mana par 5 sec", "mana toutes les 5", "regeneration de mana", "regen mana" } },
 	{ "stats", "all stats", "toutes caractéristiques", { "all stats", "stats", "stat", "toutes les caracteristiques",
 		"caracteristiques", "caracs", "carac", "toutes les stats" } },
 	{ "strength", "strength", "force", { "strength", "str", "stre", "strenght", "strengh", "force" } },
@@ -145,7 +146,8 @@ local EFFECTS = {
 	{ "damage", "damage", "dégâts", { "striking", "impact", "weapon damage", "damage", "dmg", "degats", "dgts", "dgt",
 		"frappe" } },
 	{ "block", "block", "blocage", { "block", "blocage" } },
-	{ "haste", "haste", "hâte", { "haste", "attack speed" } },
+	-- not a bare "hate": "i hate enchanting" is an English whisper
+	{ "haste", "haste", "hâte", { "haste", "attack speed", "hate mineure", "hate mineur", "vitesse d attaque" } },
 	{ "speed", "run speed", "vitesse de déplacement", { "movement speed", "move speed", "movespeed", "run speed", "running speed",
 		"movement", "speed", "vitesse de deplacement", "vitesse de course", "vitesse" } },
 	{ "crit", "crit", "critique", { "critical strike chance", "critical strike", "crit chance", "critical", "crit", "crits",
@@ -407,11 +409,13 @@ function E.parseName(name, desc)
 end
 
 -- Every enchant of the game, read once: E.CATALOG (list), E.AMOUNT[key] = the number customers quote.
+-- A fourth field is the stat a named enchant gives ("Spellblasting": +65 spell power), for "+65 sp on 2h".
 E.AMOUNT, E.CATALOG = {}, {}
 for _, c in ipairs(E.CATALOG_NAMES) do
 	local e = E.parseName(c[1])
 	if e then
 		e.amount, e.id = c[2], c[3]
+		if c[4] and c[4] ~= e.effect then e.alt = { effect = c[4], amount = c[2] } end
 		E.AMOUNT[e.key] = c[2]
 		E.CATALOG[#E.CATALOG + 1] = e
 	end
@@ -503,8 +507,42 @@ end
 
 -- The recipe key for a wish: among the recipes we know, else among all vanilla enchants (we cannot do it then),
 -- else a key built from the wish itself. Returns key, guess, known. Nil when the wish names no effect.
+local findIn
+-- The enchant a wish names: its key, whether that is only our guess, and whether it is in our book.
+-- No piece named ("do you have +65 sp", "any spell power enchants?"): the pieces that carry that stat (with that
+-- number, when they gave one), in our book and in any we know of, decide.
+--   One piece: it is that piece, as if they had named it ("+65 sp" is Spellblasting, on a two-hander).
+--   None, with a number: that number is what they asked for, and no enchant has it. Not a guess.
+--   Several: whatever we pick is a guess (a necklace +6 is no answer to "+65 sp"), and a guess is never invited
+--   for on our own (Desk, mayAct).
 function E.find(wish, known)
 	if not wish.effect then return nil end
+	local several = false
+	if not wish.slot then
+		local slots, n = {}, 0
+		for _, list in ipairs({ known or {}, E.CATALOG }) do
+			for _, r in ipairs(list) do
+				local byName, byAlt = r.effect == wish.effect, r.alt ~= nil and r.alt.effect == wish.effect
+				local amount = (byName and r.amount) or (byAlt and r.alt.amount) or nil
+				if (byName or byAlt) and r.slot and r.slot ~= "" and not slots[r.slot]
+					and (not wish.amount or amount == wish.amount) then
+					slots[r.slot], n = true, n + 1
+				end
+			end
+		end
+		if n == 1 then
+			for s in pairs(slots) do wish.slot = s end
+		elseif n == 0 and wish.amount then
+			return E.key(nil, wish.effect, "+" .. wish.amount), false, false
+		else
+			several = n > 1
+		end
+	end
+	local key, guess, have = findIn(wish, known)
+	if several and key then guess = true end
+	return key, guess, have
+end
+function findIn(wish, known)
 	local mine, mineGuess = E.resolve(wish, known or {})
 	-- "boots speed" is Enchant Boots - Speed, an enchant of its own, not a weaker word for Minor Speed: where the
 	-- plain name exists and carries no number, a request without a tier names that one. Knowing only its
@@ -533,6 +571,9 @@ function E.find(wish, known)
 		if not differs then return any.key, false, have ~= nil end
 	end
 	if mine then return mine.key, true, true end
+	-- no number, nothing of ours on that piece with that stat: "can't do 2H weapon spell power" is sure, whichever
+	-- of the game's they had in mind
+	if any and anyGuess and not specified then return E.key(wish.slot, wish.effect, ""), false, false end
 	if any then return any.key, true, false end
 	local tier = wish.tier or (wish.amount and ("+" .. wish.amount)) or ""
 	return E.key(wish.slot, wish.effect, tier), true, false
@@ -759,10 +800,12 @@ function E.match(ctx, lines)
 	local ench = T.hasAny(t, ENCH_WORDS) ~= nil
 	local named = T.hasAny(t, STRONG) ~= nil or #linked > 0
 	local wish
-	-- a whisper that asks for a stat on a piece we enchant is an order without the word: "want +10 int on chest"
+	-- a whisper that asks for a stat on a piece we enchant is an order without the word: "want +10 int on chest",
+	-- and so is a stat with its number and no piece: "do you have +65 sp"
 	local function asksForPiece()
 		wish = wish or E.read(t)
-		return ctx.direct and ctx.asks and wish.effect and wish.slot and wish.slot ~= "other" and T.wordCount(t) <= 12
+		local what = (wish.slot and wish.slot ~= "other") or (not wish.slot and wish.amount)
+		return ctx.direct and ctx.asks and wish.effect and what and T.wordCount(t) <= 12
 	end
 	if not (ench or named or (ctx.direct and ctx.known) or asksForPiece()) then return end
 	wish = wish or E.read(t)
@@ -792,17 +835,19 @@ function E.match(ctx, lines)
 		if not ctx.known and (away or (manual and not ctx.direct)) then line.noAuto = true end
 		lines[#lines + 1] = line
 	end
-	local function add(key, guess, w)
+	local function add(key, guess, w, link)
 		if seen[key] then return end
 		seen[key] = true
 		added = added + 1
 		-- vague: they named no number and no tier, and the enchant comes in several strengths ("cloak agility"),
 		-- or we took the nearest we have. The invite then links the one we mean (Module.lua, describe).
 		local vague = guess or (w and not (w.amount or w.tier) and E.versions(w) > 1) or nil
+		-- linked: they clicked the very enchant into the message, nothing to doubt (the parser counts it sure)
 		hold({ service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = mats,
-			slot = w and w.slot, amount = w and w.amount, vague = vague or nil })
+			slot = w and w.slot, amount = w and w.amount, vague = vague or nil, linked = link or nil,
+			wish = w and w.effect or nil })
 	end
-	for _, key in ipairs(linked) do add(key) end
+	for _, key in ipairs(linked) do add(key, nil, nil, true) end
 	local wishes = E.readAll(#linked > 0 and rest or ctx.raw)
 	-- one enchant, or none made out piece by piece: the whole line read as one, as before
 	if #wishes <= 1 then wishes = (#linked > 0) and wishes or { wish } end
@@ -813,8 +858,9 @@ function E.match(ctx, lines)
 			local try = { slot = slot, effect = w.effect, tier = w.tier, amount = w.amount }
 			if E.resolve(try, known or {}) or E.resolve(try, E.CATALOG) then w = try end
 		end
-		slot = w.slot or slot
 		local key, guess = E.find(w, known)
+		-- after the lookup: the piece an enchant implies ("crusader": a weapon) carries over as well
+		slot = w.slot or slot
 		if key then add(key, guess, w) end
 	end
 	if added > 0 then return end

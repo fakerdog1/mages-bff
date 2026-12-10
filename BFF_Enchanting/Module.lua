@@ -123,7 +123,7 @@ function E.known()
 	end
 	-- enchants the game lists that we have not learned join the vanilla catalogue (once each)
 	local inCatalog = {}
-	for _, c in ipairs(E.CATALOG) do inCatalog[c.key] = true end
+	for _, c in ipairs(E.CATALOG) do inCatalog[c.key] = c end
 	for id, r in pairs(db().others) do
 		if saved[id] then
 			db().others[id] = nil
@@ -136,9 +136,12 @@ function E.known()
 				e = E.parseName(r.name, r.desc)
 			end
 			if e and not inCatalog[e.key] and not byKey[e.key] then
-				inCatalog[e.key] = true
+				inCatalog[e.key] = e
 				E.CATALOG[#E.CATALOG + 1] = e
 				if e.amount then E.AMOUNT[e.key] = e.amount end
+			elseif e and e.alt and type(inCatalog[e.key]) == "table" and not inCatalog[e.key].alt then
+				-- the game's own words for one we list by name only: what it gives ("Spellblasting": +65 spell power)
+				inCatalog[e.key].alt = e.alt
 			end
 		end
 	end
@@ -490,6 +493,8 @@ local function closest(line, lang)
 		end
 	end
 	if not best then return nil end
+	-- no piece named ("do you have +65 sp"): only a number near theirs is worth offering, not a necklace +6
+	if slot == "" and not (want and best.amount and bestD <= math.max(2, want * 0.25)) then return nil end
 	lang = lang == "fr" and "fr" or "en"
 	local name = recipeLink(best.id) or best.name
 	local stat
@@ -1205,6 +1210,14 @@ BFF.RegisterModule({
 	},
 	-- zone: where we stand, for the town filter ("LF enchanter in IF" while we are in Stormwind)
 	parseOpts = function() return { enchants = E.known(), zone = E.opt("townFilter") and E.Zone and E.Zone() or nil } end,
+	-- Is the new wish the old one said better? The same stat asked for, the old one with no piece (or only our
+	-- guess at it), the new one naming the piece: "do you have +65 sp", then "+65 sp on 2h".
+	refines = function(old, new)
+		if old.service ~= E.SERVICE or new.service ~= E.SERVICE or old.done or not (old.item and new.item) then return false end
+		if not new.slot or not (old.slot == nil or old.guess) then return false end
+		local function stat(l) return l.wish or select(2, E.split(l.item)) end
+		return stat(old) ~= nil and stat(old) == stat(new)
+	end,
 	verdict = verdict,
 	priceOf = priceOf,
 	needsAnswer = function(line) return line.item == nil and "whatEnchant" or false end,

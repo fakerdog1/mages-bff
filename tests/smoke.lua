@@ -154,6 +154,8 @@ BFFEnchantCharDB = { recipes = {
 	[13939] = { name = "Enchant Bracer - Greater Strength", desc = "Permanently enchant bracers to increase Strength by 7.", reagents = {} },
 	[13890] = { name = "Enchant Boots - Minor Speed", desc = "Permanently enchant boots to give a slight movement speed increase.", reagents = {} },
 	[990001] = { name = "Enchant Boots - Swiftness", desc = "Permanently enchant boots to increase movement speed by 4%.", reagents = {} },
+	-- spell power on one piece only, a necklace: never the answer to "+65 sp" (a real whisper, 2026-12-10)
+	[1249057] = { name = "Enchant Necklace - Spell Power", desc = "Permanently enchant a necklace to increase spell damage and healing by up to 6.", reagents = {} },
 } }
 loadToc("BFF_Enchanting", "BFF_Enchanting", {})
 loadToc("BFF_Professions", "BFF_Professions", {})
@@ -508,7 +510,7 @@ SlashCmdList.BFF("")
 BFF.UI.ShowPage("enchanting")
 local erows = 0
 for _, f in ipairs(frames) do if rawget(f, "recipe") and rawget(f, "star") and f.shown ~= false then erows = erows + 1 end end
-check("enchanting tab lists the book", erows, 4)
+check("enchanting tab lists the book", erows, 5)
 SlashCmdList.BFF("")
 -- the Enchanting tab as a desk: own fee per enchant, not-offered, counters
 BFFEnchantCharDB.fee["weapon:crusader:"] = 50000
@@ -1038,6 +1040,89 @@ do
 	whisper("no, only +9", "Wade")
 	check("no is not yes", ticket("Wade").lines[1].item, "bracer:strength:superior")
 	BFF.Desk.Dismiss(ticket("Yann")) BFF.Desk.Dismiss(ticket("Xena")) BFF.Desk.Dismiss(ticket("Wade"))
+	db.ui.style, db.ui.chatWindows = "desk", "tabs"
+	BFF.ChatWindows.Reset()
+end
+
+step("Linked enchants we do not have, and a city that is only where they stand")
+do
+	advance(400)
+	db.ui.chatWindows, db.ui.style = "separate", "chat"
+	BFF.ChatWindows.Reset()
+	local function link(id, name) return "|cffffd000|Henchant:" .. id .. "|h[Enchanting: " .. name .. "]|h|r" end
+	local function lastTo(who)
+		for i = #sentChat, 1, -1 do
+			if sentChat[i].kind == "WHISPER" and tostring(sentChat[i].target):find(who, 1, true) then return sentChat[i].text end
+		end
+	end
+	-- two enchants clicked into a whisper, none in our book: the links make it long, it is still exact
+	local before = #sentChat
+	whisper(link(20010, "Enchant Bracer - Superior Strength") .. " " .. link(13937, "Enchant 2H Weapon - Greater Impact"), "Quinn")
+	local q = ticket("Quinn")
+	check("both links read", q and #q.lines, 2)
+	check("not a weak read", q and q.weak, nil)
+	local whispers = 0
+	for i = before + 1, #sentChat do if sentChat[i].kind == "WHISPER" then whispers = whispers + 1 end end
+	check("one answer", whispers, 1)
+	check("it names both, offers the near one", lastTo("Quinn"),
+		"sorry Quinn, I don't have bracer +9 strength and 2H weapon +7 damage - the closest I have is Enchant Bracer - Greater Strength (+7 str), want that one?")
+	check("no window", #BFF.ChatWindows.Windows(), 0)
+	local n = #invites
+	whisper("yes", "Quinn")
+	check("yes: the near one is the order", q.lines[1].item, "bracer:strength:greater")
+	check("yes: invited", #invites, n + 1)
+	BFF.Desk.Dismiss(q)
+	BFF.ChatWindows.Reset()
+	-- "I'd like [Greater Impact] please, Im in SW": SW is where they are, not a portal they want
+	whisper("Hey, I'd like " .. link(13937, "Enchant 2H Weapon - Greater Impact") .. " please, Im in SW", "Hal")
+	local h = ticket("Hal")
+	local services = {}
+	for _, l in ipairs(h and h.lines or {}) do services[#services + 1] = l.service .. ":" .. tostring(l.item) end
+	check("only the enchant, no portal to where they stand", table.concat(services, ", "), "enchant:2h:damage:greater")
+	BFF.Desk.Dismiss(h)
+	-- "do you have +65 sp" (a real whisper, 2026-12-10): +65 spell power is Spellblasting, on a two-hander
+	whisper("do you have +65 sp", "Sol")
+	local so = ticket("Sol")
+	check("a stat and its number, no piece: the one enchant with it", so and so.lines[1] and so.lines[1].item, "2h:spellblasting:")
+	check("answered", lastTo("Sol"), "sorry Sol, can't do 2H weapon +65 Spellblasting: I don't have it")
+	check("no window", #BFF.ChatWindows.Windows(), 0)
+	BFF.Desk.Dismiss(so)
+	-- a near number, no piece: the near one is offered
+	whisper("u got +8 str?", "Tam")
+	check("a near number is offered", lastTo("Tam"),
+		"sorry Tam, I don't have +8 strength - the closest I have is Enchant Bracer - Greater Strength (+7 str), want that one?")
+	BFF.Desk.Dismiss(ticket("Tam"))
+	-- "do you have spell power enchant", then "+65 sp on 2h" (a real whisper, 2026-12-10): our necklace +6 was taken as
+	-- sure, and invited for. Spell power is on six pieces: the necklace is a guess, and a guess is never invited for.
+	local inv = #invites
+	whisper("do you have spell power enchant", "Uma")
+	local u = ticket("Uma")
+	check("no piece, no number: our necklace only a guess", u and u.lines[1] and u.lines[1].guess, true)
+	check("a guess: nobody invited", #invites, inv)
+	whisper("+65 sp on 2h", "Uma")
+	check("the piece named: the same line, said better", u and #u.lines, 1)
+	check("it is Spellblasting, +65 on a two-hander", u.lines[1].item, "2h:spellblasting:")
+	check("still nobody invited", #invites, inv)
+	check("and the one answer", lastTo("Uma"), "sorry Uma, can't do 2H weapon +65 Spellblasting: I don't have it")
+	BFF.Desk.Dismiss(u)
+	-- a guess left in the ticket is not invited for when a later line reads sure
+	whisper("any spell power enchants?", "Vera")
+	whisper("and crusader", "Vera")
+	local v = ticket("Vera")
+	local items = {}
+	for _, l in ipairs(v and v.lines or {}) do items[#items + 1] = l.item .. (l.guess and "?" or "") end
+	check("both lines kept", table.concat(items, ", "), "neck:spellpower:?, weapon:crusader:")
+	check("a guess in the ticket: nobody invited", #invites, inv)
+	BFF.Desk.Dismiss(v)
+	-- asked for exactly what we have: invited
+	whisper("do you have +6 sp", "Wren")
+	check("+6 sp is our necklace: invited", #invites, inv + 1)
+	BFF.Desk.Dismiss(ticket("Wren"))
+	-- a portal word and the city they are in: a portal, where to is asked
+	whisper("port pls, im in sw", "Ivo")
+	local i = ticket("Ivo")
+	check("port from where they are: no destination taken", i and i.lines[1] and (i.lines[1].service .. ":" .. tostring(i.lines[1].item)), "portal:nil")
+	BFF.Desk.Dismiss(i)
 	db.ui.style, db.ui.chatWindows = "desk", "tabs"
 	BFF.ChatWindows.Reset()
 end

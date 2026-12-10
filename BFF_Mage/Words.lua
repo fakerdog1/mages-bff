@@ -100,9 +100,13 @@ function M.findDests(t, direct)
 end
 
 -- The destination the player wants. When several are named, the one they are in ("from Org") and the one we stand
--- in (here) do not count, and one we can open (canOpen(code) true) is preferred. Nil when no city is named.
+-- in (here) do not count, and one we can open (canOpen(code) true) is preferred. Nil when no city is named, and nil
+-- when the only city is where they are ("I'd like [enchant] please, I'm in SW"): the second value is then true.
 function M.pickDest(t, direct, here, canOpen)
 	local hits = M.findDests(t, direct)
+	local onlyOrigin = #hits > 0
+	for _, h in ipairs(hits) do onlyOrigin = onlyOrigin and h.origin end
+	if onlyOrigin then return nil, true end
 	local function drop(test)
 		if #hits < 2 then return end
 		local keep = {}
@@ -157,7 +161,7 @@ end
 function M.match(ctx, lines)
 	local t, direct = ctx.t, ctx.direct
 	if not direct and (ctx.rejected or T.hasAny(t, NOT_MAGE)) then return end
-	local dest = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
+	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
 	local water = T.hasAny(t, WATER_WORDS) ~= nil
 	local food = T.hasAny(t, FOOD_WORDS) ~= nil
@@ -176,7 +180,8 @@ function M.match(ctx, lines)
 	else
 		if not ctx.asks then return end
 		local mage = T.hasAny(t, MAGE_WORDS) ~= nil
-		portal = (portalWord and (dest ~= nil or mage)) or (mage and dest ~= nil)
+		-- "any mage in IF?": they stand there and want out, where to is asked
+		portal = (portalWord and (dest ~= nil or mage)) or (mage and (dest ~= nil or origin))
 		if not (mage or T.hasAny(t, SUPPLY_ASK)) then water, food = false, false end
 	end
 	if portal then lines[#lines + 1] = { service = "portal", item = dest, module = "mage" } end

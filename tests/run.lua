@@ -173,5 +173,15 @@ eq("question", conf("where are you?", W), "where")
 local cut = core.Text.split(string.rep("|cff71d5ff|Hspell:10059|h[Portal: Stormwind]|h|r ", 8), 255)
 eq("split keeps links whole", { #cut, select(2, cut[1]:gsub("|H", "")), select(2, cut[1]:gsub("%]|h|r", "")) }, { 2, 5, 5 })
 
+-- a short yes to the enchant we offered in place of theirs ("the closest I have is +8 int, want that one?")
+do
+	local yes, no = {}, {}
+	for _, m in ipairs({ "yes", "Yes!", "yes please", "yess", "y", "fine", "Fine.", "that's fine", "fine by me", "+8 is fine",
+		"yes +8 is fine", "ok", "sure", "yep", "oui", "ouais vas-y", "d'accord" }) do if not P.agrees(m) then yes[#yes + 1] = m end end
+	for _, m in ipairs({ "no", "no thanks", "nah", "only +10", "yes but i need +10", "not fine", "non merci", "plutot +10",
+		"hi there", "yes i was wondering if you also have a crusader for my sword" }) do if P.agrees(m) then no[#no + 1] = m end end
+	eq("agrees: every yes is a yes", yes, {})
+	eq("agrees: no, but, only, chatter are not", no, {})
+end
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

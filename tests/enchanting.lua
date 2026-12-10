@@ -74,7 +74,7 @@ local function read(msg, opts)
 	if #out == 0 then return "-" end
 	return table.concat(out, " + ") .. " (" .. r.lang .. ")"
 end
-local function whisper(msg, known_) return read(msg, { direct = true, known = known_ }) end
+local function whisper(msg, known_, book) return read(msg, { direct = true, known = known_, enchants = book and E.recipes(book) }) end
 
 -- ---- the catalog: every vanilla name reads into its own key
 do
@@ -198,6 +198,33 @@ eq("w same from a stranger", whisper("+7 str bracer"), "-")
 eq("w a stranger who asks for a stat on a piece", whisper("want +7 str on bracers"), "Bracer - Greater Strength (en)")
 eq("w the same, another stat and piece", whisper("want +10 int on chest"), "Chest - Major Intellect (en)")
 eq("w a piece no enchanter works on", whisper("want +5 str ring"), "-")
+-- "do you have +65 sp" (a real whisper, 2026-12-10): asking whether we have it, a stat and its number, no piece
+-- +65 spell power is Spellblasting, a two-hander enchant of Forever: that one, whether we have it or not
+eq("w do you have, a number one enchant has", whisper("do you have +65 sp"), "!2h:spellblasting: (en)")
+eq("w the same, the piece named", whisper("need +65 sp on 2h weapon"), "!2h:spellblasting: (en)")
+eq("w do you have, a number no enchant has", whisper("do you have +70 sp"), "!:spellpower:+70 (en)")
+-- no number, nothing of ours on that piece: sure we cannot, whichever they meant
+eq("w a stat on a piece, none of ours", whisper("can you do spell power on 2h?", false, {}), "!2h:spellpower: (en)")
+-- a weapon enchant of ours fits a two-hander too: our guess, left to the user
+eq("w a stat on a piece, a weapon one of ours", whisper("can you do spell power on 2h?"), "~Weapon - Spell Power (en)")
+-- +7 strength is on bracers and on gloves: ours is only a guess, and a guess is never invited for on its own
+eq("w do you have, a number two pieces have", whisper("do you have +7 str"), "~Bracer - Greater Strength (en)")
+-- a stat on one piece only, no piece named: that piece
+eq("w do you have, a number one piece has", whisper("do you have +9 str"), "!bracer:strength:superior (en)")
+-- no piece, no number: spell power is on six pieces, our one necklace is a guess (a real whisper, 2026-12-10)
+eq("w any spell power, one of ours", whisper("any spell power enchants?", false, { { "Enchant Necklace - Spell Power",
+	"Permanently enchant a necklace to increase spell damage and healing by up to 6." } }), "~Necklace - Spell Power (en)")
+eq("w u got, by name", whisper("u got crusader"), "Weapon - Crusader (en)")
+eq("w the same in French", whisper("tu as +65 puissance des sorts"), "!2h:spellblasting: (fr)")
+eq("w do you have, nothing of ours", whisper("do you have time"), "-")
+eq("w do you have, a stat without a number", whisper("do you have a lot of stamina"), "-")
+eq("public: u got is said to someone else", read("nice ench u got there"), "-")
+-- the addon's own words read back as the same enchant (a sweep of the whole catalogue, 2026-12-10)
+eq("mana per 5s is mp5", whisper("need +4 mana per 5s on bracer", false, {}), "!bracer:mp5: (en)")
+eq("frost damage +15 on a weapon is Winter's Might", whisper("need +15 frost damage on weapon", false, {}), "!weapon:wintersmight: (en)")
+eq("hate is not haste", whisper("i hate enchanting"), "-")
+eq("hate mineure is", whisper("je veux hâte mineure sur gants", false, {}), "!gloves:haste:minor (fr)")
+eq("public: you have, chatter", read("lol you got +7 agi on cloak"), "-")
 eq("w asking about gear, no stat", whisper("can you look at my chest"), "-")
 eq("w customer talk", whisper("that shield of yours has a lot of stam on it, where did you get it", true), "-")
 eq("w fr", whisper("tu peux enchanter mes brassards +7 force ? j'ai les compos"), "Bracer - Greater Strength [my] (fr)")
