@@ -147,6 +147,9 @@ section { padding: 6rem 0 0; }
 .g-btn { margin: auto 0.6rem 0.6rem; padding: 0.38rem 0.5rem; text-align: center; color: var(--gold); font-weight: 700; border: 1px solid #b3261a; border-radius: 4px; background: linear-gradient(#a11b12, #5d0b06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 0 1px #000; }
 .g-btn.wait { color: #8d8d8d; border-color: #444; background: linear-gradient(#34343a, #1e1e22); }
 .scene figcaption { position: relative; margin-top: 0.9rem; font-size: 0.82rem; color: var(--muted); text-align: right; }
+.shot { margin: 1.6rem 0 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: var(--r); border: 1px solid var(--line); }
+.shot figcaption { margin-top: 0.6rem; font-size: 0.82rem; color: var(--muted); }
 
 
 /* What you can sell: picture tiles */
