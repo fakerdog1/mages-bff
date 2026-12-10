@@ -184,4 +184,4 @@ ns.Listen("WATCH_CHANGED", function() if P.Shown() then paint() end end)
 
 SLASH_BFFMARKET1 = "/bffmarket"
 SlashCmdList = SlashCmdList or {}
-SlashCmdList["BFFMARKET"] = function() P.Toggle() end
+SlashCmdList["BFFMARKET"] = function() if ns.off then SlashCmdList["BFF"]("") else P.Toggle() end end

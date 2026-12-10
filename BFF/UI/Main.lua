@@ -397,6 +397,10 @@ function UI.ShowPage(id)
 end
 
 function ns.ToggleWindow()
+	if ns.off then -- switched off on this character (the key binding lands here)
+		if ns.Switch.Ask then ns.Switch.Ask() end
+		return
+	end
 	if not main then build() end
 	main:SetShown(not main:IsShown())
 	UI.hiddenForCombat = nil

@@ -20,6 +20,8 @@ end
 frame:SetScript("OnEvent", function(_, event, ...)
 	local list = handlers[event]
 	if not list then return end
+	-- switched off on this character: nothing is read and nothing reacts, only the start-up itself
+	if ns.off and event ~= "ADDON_LOADED" and event ~= "PLAYER_LOGIN" then return end
 	if event:sub(1, 9) == "CHAT_MSG_" then
 		local text, sender = ...
 		if ns.Secret(text) or ns.Secret(sender) then return end
@@ -111,6 +113,7 @@ function ns.UseCharacter(key)
 	local c = db.chars[key]
 	if type(c) ~= "table" then
 		c = { from = "shared" }
+		ns.newChar = true -- first time this character is seen
 		for k in pairs(CHAR_KEYS) do c[k] = copy(db.shared and db.shared[k]) end
 		db.chars[key] = c
 	end
@@ -194,11 +197,56 @@ ns.On("ADDON_LOADED", function(name)
 	ns.db, ns.char = BFFDB, BFFCharDB
 	ns.ApplyLanguage()
 	ns.UseCharacter() -- when the character's name is not known yet, PLAYER_LOGIN does it
+	ns.Switch.Decide()
 end)
 ns.On("PLAYER_LOGIN", function()
 	if not ns.UseCharacter() then ns.UseCharacter("?-?") end
-	ns.Signal("READY")
+	if ns.Switch.Decide() then
+		ns.Signal("READY")
+	elseif ns.char.on == nil then
+		-- never answered for this character: asked once, a moment after the loading screen
+		local function ask() if ns.Switch.Ask then ns.Switch.Ask() end end
+		if C_Timer and C_Timer.After then C_Timer.After(4, ask) else ask() end
+	end
 end)
+
+-- On or off for this character (BFFCharDB.on, saved per character): the addon is installed for the whole account,
+-- but a seller's alts have no use for it. Off means off: READY is never signalled, so no window, button or bar is
+-- made, and no game event is handled (ns.off stops them above; the modules' own event frames look at BFF.off).
+-- A character that never answered is asked once at its first login and nothing runs until it says yes. The one
+-- exception: a mage that was already set up before this question existed stays on without being asked.
+-- Switching reloads the interface: every part of the addon starts, or stays away, the same way as at login.
+ns.Switch = {}
+function ns.Switch.Decide()
+	local c = ns.char
+	if not c then ns.off = true return false end
+	if c.on == nil and ns.me and not ns.newChar and ns.db and ns.db.setupDone then
+		local ok, _, class = pcall(UnitClass, "player")
+		if ok and class == "MAGE" then c.on = true end
+	end
+	ns.off = c.on ~= true
+	return not ns.off
+end
+function ns.Switch.On() return ns.char ~= nil and ns.char.on == true end
+local function reload()
+	local ok = ReloadUI and pcall(ReloadUI)
+	if not ok then ns.Print(L["Type /reload to finish."]) end
+end
+-- on = true or false. Nothing to do when it already is that way; else saved, and the interface reloads (not needed
+-- when it goes from "never answered" to off: nothing had started).
+function ns.Switch.Set(on)
+	local c = ns.char
+	if not c then return false end
+	on = on and true or false
+	local was = c.on
+	c.on = on
+	if (was == true) == on then
+		ns.off = not on
+		return false
+	end
+	reload()
+	return true
+end
 
 -- Names. Chat gives "Name-Realm" (or "First Surname" on Forever). name = what we show, key = what we compare.
 -- Money as shown inside the addon: numbers with the game's gold, silver and copper coin icons. (Messages sent to
@@ -348,6 +396,11 @@ SlashCmdList["BFF"] = function(input)
 	input = tostring(input or "")
 	local cmd, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
 	cmd = (cmd or ""):lower()
+	if ns.off then
+		-- switched off on this character: every /bff command only offers to switch it on
+		if ns.Switch.Ask then ns.Switch.Ask() end
+		return
+	end
 	if cmd == "test" and rest ~= "" then
 		ns.Print(ns.Radar.Explain(rest, false))
 		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
@@ -384,8 +437,15 @@ SlashCmdList["BFF"] = function(input)
 		ns.ToggleWindow()
 	end
 end
-function BFF_OnAddonCompartmentClick() ns.ToggleWindow() end
+function BFF_OnAddonCompartmentClick()
+	if ns.off then
+		if ns.Switch.Ask then ns.Switch.Ask() end
+		return
+	end
+	ns.ToggleWindow()
+end
 
 ns.AddStrings("frFR", {
+	["Type /reload to finish."] = "Tapez /reload pour terminer.",
 	["Also: /bff log (what the addon did), /bff setup (the first questions again), /bff settings."] = "Aussi : /bff log (ce que l'addon a fait), /bff setup (les premières questions à nouveau), /bff settings.",
 })

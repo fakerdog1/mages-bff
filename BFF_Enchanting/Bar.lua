@@ -371,6 +371,7 @@ local function hookMenus()
 	if type(M) == "table" and type(M.ModifyMenu) == "function" then
 		-- the menu system of the modern client: our entries are added each time one of these menus opens
 		local function add(_, root, ctx)
+			if BFF.off then return end -- switched off on this character
 			local name = playerName(ctx)
 			if not name or type(root) ~= "table" or not root.CreateButton then return end
 			if root.CreateDivider then root:CreateDivider() end
@@ -392,7 +393,7 @@ local function hookMenus()
 	local WHICH = { PLAYER = true, FRIEND = true, PARTY = true, RAID_PLAYER = true, TARGET = true, CHAT_ROSTER = true, GUILD = true }
 	pcall(hooksecurefunc, "UnitPopup_ShowMenu", function(menu, which, unit, name)
 		pcall(function()
-			if (rawget(_G, "UIDROPDOWNMENU_MENU_LEVEL") or 1) ~= 1 or not WHICH[which or ""] then return end
+			if BFF.off or (rawget(_G, "UIDROPDOWNMENU_MENU_LEVEL") or 1) ~= 1 or not WHICH[which or ""] then return end
 			local who = playerName({ unit = unit, name = name or (type(menu) == "table" and menu.name) or nil,
 				server = type(menu) == "table" and menu.server or nil })
 			if not who then return end

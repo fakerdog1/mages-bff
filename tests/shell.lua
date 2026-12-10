@@ -125,6 +125,7 @@ loadToc("BFF", "BFF", {})
 loadToc("BFF_Mage", "BFF_Mage", {})
 BFFEnchantCharDB = { recipes = {} }
 loadToc("BFF_Enchanting", "BFF_Enchanting", {})
+BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
@@ -612,13 +613,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.4.9"
+tocVersion = "0.4.10"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.4.9"
+tocVersion = "0.4.10"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
@@ -692,5 +693,46 @@ if locale == "frFR" then
 	end
 	for _, key in ipairs(bad) do print("  no French: " .. key) end
 	check("French for every text", #bad, 0)
+end
+step("On or off for this character")
+do
+	local S, reloads = ns.Switch, 0
+	ReloadUI = function() reloads = reloads + 1 end
+	check("on for this character", S.On(), true)
+	check("on: not marked off", ns.off, false)
+	-- a character that never answered: off until it says yes
+	ns.char.on, ns.newChar = nil, true
+	check("never answered: nothing runs", S.Decide(), false)
+	check("never answered: marked off", ns.off, true)
+	trade("WTB portal to SW", "Olaf")
+	check("off: chat is not read", ns.Desk.FindAny("olaf"), nil)
+	SlashCmdList["BFF"]("")
+	check("off: /bff asks instead of opening", S.Shown(), true)
+	click(BFFSwitch.off)
+	check("kept off: saved", ns.char.on, false)
+	check("kept off: no reload", reloads, 0)
+	check("kept off: the question is gone", S.Shown(), false)
+	BFF_OnAddonCompartmentClick()
+	check("off: the addon menu asks too", S.Shown(), true)
+	click(BFFSwitch.on)
+	check("turned on: saved", ns.char.on, true)
+	check("turned on: the interface reloads", reloads, 1)
+	check("after the reload it starts", S.Decide(), true)
+	trade("WTB portal to SW", "Olaf")
+	check("on: chat is read again", ns.Desk.FindAny("olaf") ~= nil, true)
+	S.Set(true)
+	check("already on: nothing happens", reloads, 1)
+	S.Set(false)
+	check("unticked in Settings: saved", ns.char.on, false)
+	check("unticked in Settings: reloads", reloads, 2)
+	-- a mage set up before the question existed is not asked
+	ns.char.on, ns.newChar, ns.db.setupDone = nil, nil, true
+	check("an existing mage stays on", S.Decide(), true)
+	check("and that is saved", ns.char.on, true)
+	ns.char.on, ns.newChar = nil, true
+	check("a new character is asked", S.Decide(), false)
+	ns.char.on, ns.newChar = true, nil
+	S.Decide()
+	ReloadUI = nil
 end
 print(("shell ok (%s): %d checks"):format(locale, passed))
