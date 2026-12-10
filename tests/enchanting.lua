@@ -363,6 +363,38 @@ eq("scan: saved", { BFFEnchantCharDB.recipes[20034].name, BFFEnchantCharDB.recip
 eq("scan: said once", #printed, 1)
 E.Scan()
 eq("scan: silent the second time", #printed, 1)
+-- Opening the same book again (a macro that links it, every few minutes) changes nothing and rebuilds nothing:
+-- rebuilding read 680 recipes, a freeze in the game. Descriptions of recipes not learned are asked for once.
+do
+	local list = E.known()
+	local _, changed = E.Scan()
+	eq("scan: the same book changes nothing", changed, false)
+	eq("scan: the same book keeps the list", E.known() == list, true)
+	local C, asked = C_TradeSkillUI, 0
+	local ids, info, desc = C.GetAllRecipeIDs, C.GetRecipeInfo, C.GetRecipeDescription
+	C.GetAllRecipeIDs = function() return { 20034, 20010, 13890, 20051, 1248757 } end
+	C.GetRecipeInfo = function(id)
+		if id == 1248757 then return { name = "Enchant Weapon - Insight", learned = false } end
+		return info(id)
+	end
+	C.GetRecipeDescription = function(id)
+		if id == 1248757 then asked = asked + 1 return "Permanently enchant a Melee Weapon to have a chance to grant Insight." end
+		return desc(id)
+	end
+	_, changed = E.Scan()
+	eq("scan: a recipe not learned is new", { changed, asked }, { true, 1 })
+	_, changed = E.Scan()
+	eq("scan: its description is not asked again", { changed, asked }, { false, 1 })
+	RECIPES[20010].desc = "Permanently enchant bracers to increase Strength by 10."
+	list = E.known()
+	_, changed = E.Scan()
+	eq("scan: a new description is a change", { changed, E.known() ~= list, mod.describe({ item = "bracer:strength:superior" }, "en") },
+		{ true, true, "bracer +10 strength" })
+	RECIPES[20010].desc = "Permanently enchant bracers to increase Strength by 9."
+	E.Scan()
+	C.GetAllRecipeIDs, C.GetRecipeInfo, C.GetRecipeDescription = ids, info, desc
+	BFFEnchantCharDB.others[1248757] = nil
+end
 eq("module: usable once read", mod.usable(), true)
 
 local function ask(msg, opts)
