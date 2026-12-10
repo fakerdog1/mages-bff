@@ -806,6 +806,15 @@ eq("cast: the macro worked, the recipe is not asked twice", #crafted, 0)
 SpellIsTargeting = function() return false end
 selfButton.scripts.PostClick(selfButton, "LeftButton", false)
 eq("cast: the macro did nothing, the recipe is asked by ID", crafted, { 13890 })
+-- the Forever client: with the book closed the macro does nothing and the enchant is asked for by ID
+local enchanted = {}
+C_TradeSkillUI.CraftEnchant = function(id, n) enchanted[#enchanted + 1] = { id, n } end
+selfButton.scripts.PostClick(selfButton, "LeftButton", false)
+eq("cast: book closed, CraftEnchant is used and CraftRecipe is left alone", { enchanted, #crafted }, { { { 13890, 1 } }, 1 })
+C_TradeSkillUI.CraftEnchant = function() error("refused") end
+selfButton.scripts.PostClick(selfButton, "LeftButton", false)
+eq("cast: CraftEnchant refused, the recipe is asked the old way", #crafted, 2)
+C_TradeSkillUI.CraftEnchant = nil
 CreateFrame, TradeFrame, windowItems = nil, nil, {}
 E.missing = realShort
 

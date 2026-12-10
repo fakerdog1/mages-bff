@@ -1111,7 +1111,7 @@ BFF.RegisterModule({
 	-- active for a character that has a read recipe book, or that knows Enchanting and has yet to open it
 	usable = function() return #E.known() > 0 or knowsEnchanting() end,
 	services = {
-		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true },
+		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true, many = true },
 	},
 	-- zone: where we stand, for the town filter ("LF enchanter in IF" while we are in Stormwind)
 	parseOpts = function() return { enchants = E.known(), zone = E.opt("townFilter") and E.Zone and E.Zone() or nil } end,

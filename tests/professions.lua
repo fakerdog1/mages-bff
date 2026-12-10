@@ -431,6 +431,14 @@ function GetSpellInfo(id) return spellInfo(id) or (ALCHEMY[id] and ALCHEMY[id].n
 fire("NEW_RECIPE_LEARNED", 17638)
 ok("learned without the window", X.recipe("171:17638") ~= nil, true)
 
+step("Two wishes in two messages are two orders")
+whisper("flask of the titans pls", "Eve")
+whisper("and gfpp pls", "Eve")
+ok("both kept", #ticket("Eve").lines, 2)
+ok("two different items", ticket("Eve").lines[1].item ~= ticket("Eve").lines[2].item, true)
+whisper("gfpp", "Eve")
+ok("the same one again is not a third", #ticket("Eve").lines, 2)
+
 step("The tab")
 BFF.UI.ShowPage("professions")
 BFF.UI.Refresh()
