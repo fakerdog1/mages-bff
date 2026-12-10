@@ -824,6 +824,30 @@ CONCEPTS = [
     ("c-module", "Module", "La suite compte quatre addons. <span class=\"tag t-core\">BFF</span> est le cœur : comptoir, file, discussions, clients, gains, annonces, réglages. <span class=\"tag t-mage\">BFF_Mage</span>, <span class=\"tag t-ench\">BFF_Enchanting</span> et <span class=\"tag t-prof\">BFF_Professions</span> ajoutent chacun les services d'une activité. Un module n'est actif que pour un personnage qui peut l'utiliser."),
 ]
 
+# Captures en haut d'une section (fichier dans site/img/shots, titre, texte, alt). js/gallery.js les ouvre en grand.
+PRE = "../"
+SHOTS = {
+    "chats": [("trade", "Une vraie vente", "La fenêtre de conversation du client à côté de la fenêtre d'échange, avec le prochain clic sur son bouton : Enchanter : Arme Arme flamboyante. Montré avec l'accord du client ; les noms des autres joueurs sont floutés.",
+               "Capture d'écran en jeu : la fenêtre d'échange, la liste des enchantements d'arme à côté, et la fenêtre de conversation du client.")],
+    "customers": [("customers", "Onglet Clients", "Une fiche par client : visites, sommes payées et pourboires, étiquettes, votre note et chaque paiement. Les noms sont floutés.", "Capture d'écran de l'onglet Clients"),
+                  ("earnings", "Onglet Recettes", "Chaque paiement, ce qu'il réglait et le pourboire compris, avec les totaux du jour et des 7 derniers jours. Les noms sont floutés.", "Capture d'écran de l'onglet Recettes")],
+    "adverts": [("adverts", "Onglet Annonces", "Une annonce composée en quelques choix ou écrite à la main, avec exactement ce que les gens liront et les demandes qu'elle a rapportées.", "Capture d'écran de l'onglet Annonces")],
+    "mage": [("mage", "Onglet Mage", "Les portails et téléportations que vous pouvez lancer, les runes, les rangs d'invocation, le stock à garder prêt et ce que vous apprendrez ensuite.", "Capture d'écran de l'onglet Mage"),
+             ("mage-guide", "Onglet Guide du mage", "Chaque eau, nourriture et gemme de mana invoquées, avec le niveau pour l'apprendre et l'utiliser, et les sorts et parchemins de mage à collectionner.", "Capture d'écran de l'onglet Guide du mage")],
+    "enchanting": [("enchanting", "Onglet Enchantement", "Votre livre d'enchantement lu en entier : prix et composants de chaque enchantement, combien de fois il a été fait et demandé, et ce qu'on vous a demandé que vous n'avez pas.", "Capture d'écran de l'onglet Enchantement")],
+    "professions": [("professions", "Onglet Métiers", "Les recettes de vos autres métiers avec prix, bénéfice et composants, les objets que vous gardez prêts à vendre, et ce qu'on vous a demandé que vous ne savez pas fabriquer.", "Capture d'écran de l'onglet Métiers")],
+}
+
+def shots(sid):
+    L = SHOTS.get(sid)
+    if not L: return ""
+    figs = []
+    for key, t, x, alt in L:
+        w, h = (900, 716) if key == "trade" else (640, 426)
+        figs.append('    <figure><a class="zoom" href="%simg/shots/%s.jpg" data-gallery="features"><img src="%simg/shots/%s-thumb.jpg" alt="%s" width="%d" height="%d" loading="lazy"></a>'
+                    '<figcaption><strong class="cap-t">%s</strong> <span class="cap-d">%s</span></figcaption></figure>\n' % (PRE, key, PRE, key, alt, w, h, t, x))
+    return '  <div class="tabshots%s">\n%s  </div>\n' % (" solo" if len(L) == 1 else "", "".join(figs))
+
 HEAD = '''<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -837,8 +861,9 @@ HEAD = '''<!DOCTYPE html>
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.png" type="image/png">
-<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/site.css?v=20261211">
 <link rel="stylesheet" href="../css/docs.css">
+<script src="../js/gallery.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -908,6 +933,7 @@ for sid, title, tag, tcls, intro, entries in S:
     if sid == "mage": o.append("<!-- ADS-SLOT -->\n")
     o.append('<section class="docs-section" id="%s" aria-labelledby="%s-h">\n  <h2 id="%s-h">%s <span class="tag %s">%s</span></h2>\n  <p class="section-intro">%s</p>\n'
              % (sid, sid, sid, title, tcls, tag, intro))
+    o.append(shots(sid))
     for eid, etitle, what, rows in entries:
         o.append('  <article class="entry" aria-labelledby="%s">\n    <h3 id="%s"><a href="#%s">%s</a></h3>\n    <p class="what">%s</p>\n    <dl class="ref">\n'
                  % (eid, eid, eid, etitle, what))
