@@ -84,7 +84,7 @@ local function short(line, lang)
 		return X.profInfo(pid).icon, (pid and X.profTitle(pid) or "") .. " ?"
 	end
 	local label = X.describe(line, lang)
-	if e and e.id and BFF.GivesSkill and BFF.GivesSkill(e.id) then label = label .. " |cffff8040(" .. BFF.L["skill up"] .. ")|r" end
+	if e and e.id and BFF.GivesSkill and BFF.GivesSkill(e.id) then label = label .. " " .. BFF.SKILL_UP end
 	return X.icon(e or { prof = tonumber((line.item:match("^(%d+):"))) }), line.guess and (label .. " ?") or label
 end
 
