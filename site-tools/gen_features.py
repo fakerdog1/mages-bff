@@ -822,6 +822,30 @@ CONCEPTS = [
     ("c-module", "Module", "The suite is four addons. <span class=\"tag t-core\">BFF</span> is the core: desk, queue, chats, customers, earnings, adverts, settings. <span class=\"tag t-mage\">BFF_Mage</span>, <span class=\"tag t-ench\">BFF_Enchanting</span> and <span class=\"tag t-prof\">BFF_Professions</span> each add the services of one trade. A module is only active for a character that can use it."),
 ]
 
+# Screenshots at the top of a section (file in site/img/shots, title, text, alt). js/gallery.js opens them full size.
+PRE = ""
+SHOTS = {
+    "chats": [("trade", "A real sale", "The customer's conversation window beside the trade window, with the next click on its button: Enchant: Weapon Fiery Weapon. Shown with the customer's permission; other players' names are blurred.",
+               "In-game screenshot: the trade window, the list of weapon enchants beside it, and the customer's conversation window.")],
+    "customers": [("customers", "Customers tab", "A card for each customer: visits, what they paid and tipped, tags, your note and every payment. Names are blurred.", "Screenshot of the Customers tab"),
+                  ("earnings", "Earnings tab", "Every payment with what it was for and the tip in it, totals for today and the last 7 days. Names are blurred.", "Screenshot of the Earnings tab")],
+    "adverts": [("adverts", "Adverts tab", "An advert built from a few choices or written by hand, with exactly what people will read and the requests it brought.", "Screenshot of the Adverts tab")],
+    "mage": [("mage", "Mage tab", "Portals and teleports you can cast, runes, conjuring ranks, the stock you keep ready and what you learn next.", "Screenshot of the Mage tab"),
+             ("mage-guide", "Mage guide tab", "Every conjured water, food and mana gem with the level to learn and use it, and the mage spells and scrolls worth collecting.", "Screenshot of the Mage guide tab")],
+    "enchanting": [("enchanting", "Enchanting tab", "Your Enchanting book read in full: fee and materials for each enchant, how often it was done and asked for, and what people wanted that you do not have.", "Screenshot of the Enchanting tab")],
+    "professions": [("professions", "Professions tab", "The recipes of your other professions with fee, profit and materials, the items you keep ready to sell, and what people asked for that you cannot make.", "Screenshot of the Professions tab")],
+}
+
+def shots(sid):
+    L = SHOTS.get(sid)
+    if not L: return ""
+    figs = []
+    for key, t, x, alt in L:
+        w, h = (900, 716) if key == "trade" else (640, 426)
+        figs.append('    <figure><a class="zoom" href="%simg/shots/%s.jpg" data-gallery="features"><img src="%simg/shots/%s-thumb.jpg" alt="%s" width="%d" height="%d" loading="lazy"></a>'
+                    '<figcaption><strong class="cap-t">%s</strong> <span class="cap-d">%s</span></figcaption></figure>\n' % (PRE, key, PRE, key, alt, w, h, t, x))
+    return '  <div class="tabshots%s">\n%s  </div>\n' % (" solo" if len(L) == 1 else "", "".join(figs))
+
 HEAD = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features_head.html"), encoding="utf-8").read()
 FOOT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "features_foot.html"), encoding="utf-8").read()
 
@@ -857,6 +881,7 @@ for sid, title, tag, tcls, intro, entries in S:
     if sid == "mage": o.append("<!-- ADS-SLOT -->\n")
     o.append('<section class="docs-section" id="%s" aria-labelledby="%s-h">\n  <h2 id="%s-h">%s <span class="tag %s">%s</span></h2>\n  <p class="section-intro">%s</p>\n'
              % (sid, sid, sid, title, tcls, tag, intro))
+    o.append(shots(sid))
     for eid, etitle, what, rows in entries:
         o.append('  <article class="entry" aria-labelledby="%s">\n    <h3 id="%s"><a href="#%s">%s</a></h3>\n    <p class="what">%s</p>\n    <dl class="ref">\n'
                  % (eid, eid, eid, etitle, what))
