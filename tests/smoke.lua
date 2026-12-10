@@ -990,4 +990,56 @@ do
 	GetChannelName, C_ChatInfo = nil, nil
 end
 
+step("Can't do: one answer, the closest enchant offered, no window until they write back")
+do
+	advance(400)
+	db.ui.chatWindows, db.ui.style = "separate", "chat"
+	BFF.ChatWindows.Reset()
+	local function lastTo(who)
+		for i = #sentChat, 1, -1 do
+			if sentChat[i].kind == "WHISPER" and tostring(sentChat[i].target):find(who, 1, true) then return sentChat[i].text end
+		end
+	end
+	-- an enchant we do not have, a near one we do: "want +9 str on bracers", we know +7
+	whisper("want +9 str on bracers", "Zara")
+	local z = ticket("Zara")
+	check("read without the word enchant", z and z.lines[1] and z.lines[1].item, "bracer:strength:superior")
+	-- the answer is in the customer's language (they wrote English), whatever the client's
+	check("the closest one is offered, with its stat", lastTo("Zara"),
+		"sorry Zara, I don't have bracer +9 strength - the closest I have is Enchant Bracer - Greater Strength (+7 str), want that one?")
+	check("no window for a can't-do answer", #BFF.ChatWindows.Windows(), 0)
+	local n = #invites
+	whisper("ok", "Zara")
+	check("their yes makes it the order", z.lines[1].item, "bracer:strength:greater")
+	check("and they are invited", #invites, n + 1)
+	check("their answer opens the window", #BFF.ChatWindows.Windows(), 1)
+	BFF.Desk.Dismiss(z)
+	BFF.ChatWindows.Reset()
+	-- nothing near: the plain answer, and a no is not a yes
+	whisper("need +4 stats on chest", "Yann")
+	local y = ticket("Yann")
+	check("nothing near: the plain answer", lastTo("Yann"), "sorry Yann, can't do chest +4 all stats: I don't have it")
+	-- a French customer gets it in French
+	whisper("je veux +9 force sur brassards", "Vic")
+	check("in French for a French customer", lastTo("Vic"),
+		"désolé Vic, je n'ai pas brassards +9 force - le plus proche que j'ai : Enchant Bracer - Greater Strength (+7 force), ça te va ?")
+	whisper("oui vas-y", "Vic")
+	check("a French yes", ticket("Vic").lines[1].item, "bracer:strength:greater")
+	BFF.Desk.Dismiss(ticket("Vic"))
+	BFF.ChatWindows.Reset()
+	check("no suggestion kept", y and y.suggest, nil)
+	-- a portal we cannot open: the same, no window; their reply opens it
+	whisper("port to darnassus pls", "Xena")
+	check("a portal we cannot do: no window", #BFF.ChatWindows.Windows(), 0)
+	whisper("ah ok thx anyway", "Xena")
+	check("their reply opens it", #BFF.ChatWindows.Windows(), 1)
+	-- an offer they turn down stays an offer turned down
+	whisper("want +9 str on bracers", "Wade")
+	whisper("no, only +9", "Wade")
+	check("no is not yes", ticket("Wade").lines[1].item, "bracer:strength:superior")
+	BFF.Desk.Dismiss(ticket("Yann")) BFF.Desk.Dismiss(ticket("Xena")) BFF.Desk.Dismiss(ticket("Wade"))
+	db.ui.style, db.ui.chatWindows = "desk", "tabs"
+	BFF.ChatWindows.Reset()
+end
+
 print("\nsmoke ok (" .. locale .. ")")

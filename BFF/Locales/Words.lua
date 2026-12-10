@@ -32,6 +32,15 @@ P.AddWords("thanks", { "thanks", "thank you", "thx", "ty", "tyvm", "cheers", "me
 
 P.AddWords("level", { "lvl", "level", "lv", "niveau", "niv" })
 
+-- A short yes to what we offered in place of what they asked ("the closest I have is +8 int, want that one?").
+P.AddWords("yes", { "yes", "yea", "yeah", "yep", "yup", "ya", "ye", "sure", "ok", "okay", "okey", "k", "kk", "fine", "deal",
+	"sounds good", "that works", "works for me", "do it", "go ahead", "go for it", "good", "perfect", "great", "alright",
+	"aight", "np", "that one", "that s fine", "thats fine", "why not" })
+P.AddWords("yes", { "oui", "ouais", "ouai", "d accord", "daccord", "dac", "ca marche", "ca me va", "vas y", "va y", "parfait",
+	"volontiers", "bien sur", "pourquoi pas", "celui la", "ok pour moi" })
+P.AddWords("no", { "no", "nah", "nope", "not", "dont", "don t", "but", "rather", "instead", "only", "non", "pas", "mais",
+	"plutot", "seulement" })
+
 -- Words that say the line is French (the reply templates follow the customer's language).
 P.AddFrenchHints({ "cherche", "recherche", "besoin", "qqn", "quelqu un", "svp", "stp", "veux", "voudrais", "achete",
 	"combien", "prix", "merci", "pour", "vers", "je", "suis", "une", "des", "bonjour", "salut", "bjr", "slt", "niveau",

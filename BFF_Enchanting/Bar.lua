@@ -20,6 +20,9 @@ BFF.AddStrings("frFR", {
 	["Click, then click the item on your character or in your bags."] = "Cliquez, puis cliquez l'objet sur votre personnage ou dans vos sacs.",
 	["Not in combat."] = "Pas en combat.",
 	["Enchant: %s"] = "Enchanter : %s", ["then click their item"] = "puis cliquez leur objet",
+	["then click their item once it is in the bottom slot"] = "puis cliquez leur objet dès qu'il est dans l'emplacement du bas",
+	["Enchanted: now accept the trade with %s"] = "Enchanté : acceptez maintenant l'échange avec %s",
+	["Their %s fits nothing they ordered (%s): pick an enchant on the bar beside the trade."] = "Leur objet (%s) ne correspond à rien de leur commande (%s) : choisissez un enchantement sur la barre à côté de l'échange.",
 	["BFF: start order"] = "BFF : nouvelle commande", ["BFF: invite"] = "BFF : inviter", ["BFF: send my book"] = "BFF : envoyer mon livre",
 	["BFF: ignore"] = "BFF : ignorer", ["BFF will not read %s any more."] = "BFF ne lira plus %s.",
 })
@@ -33,20 +36,31 @@ local EQUIP = { INVTYPE_WRIST = "bracer", INVTYPE_CHEST = "chest", INVTYPE_ROBE 
 	INVTYPE_FEET = "boots", INVTYPE_HAND = "gloves", INVTYPE_SHIELD = "shield", INVTYPE_2HWEAPON = "2h",
 	INVTYPE_WEAPON = "weapon", INVTYPE_WEAPONMAINHAND = "weapon", INVTYPE_WEAPONOFFHAND = "weapon",
 	INVTYPE_HOLDABLE = "offhand", INVTYPE_NECK = "neck" }
--- The enchant slot of an item link, or nil (nothing there, or nothing we enchant).
+-- The enchant slot of an item link, or nil (nothing there, or nothing we enchant), and the game's equip location
+-- (nil while the game has not said what the item is; "" or "INVTYPE_TRINKET" for an item no enchant fits).
 function E.SlotOfItem(link)
 	if type(link) ~= "string" then return nil end
-	local _, _, _, loc = call(C_Item and C_Item.GetItemInfoInstant, link)
-	if type(loc) ~= "string" or loc == "" then _, _, _, loc = call(GetItemInfoInstant, link) end
-	if type(loc) ~= "string" or loc == "" then loc = select(9, call(GetItemInfo, link)) end
-	return type(loc) == "string" and EQUIP[loc] or nil
+	-- the first of the game's answers that names a place; "" (not worn) only when none does
+	local said
+	local function try(loc)
+		if type(loc) ~= "string" then return nil end
+		said = said or loc
+		return loc ~= "" and loc or nil
+	end
+	local loc = try(select(4, call(C_Item and C_Item.GetItemInfoInstant, link)))
+		or try(select(4, call(GetItemInfoInstant, link))) or try(select(9, call(GetItemInfo, link)))
+	loc = loc or said
+	if not loc then return nil, nil end
+	return EQUIP[loc], loc
 end
--- The item in the "will not be traded" slot of the other side, and of ours when theirs is empty.
+-- The item in the "will not be traded" slot of the other side, and of ours when theirs is empty: its enchant slot,
+-- its link, its equip location.
 function E.TradeSlot()
 	local slot = TRADE_ENCHANT_SLOT or 7
 	local link = call(GetTradeTargetItemLink, slot)
 	if type(link) ~= "string" then link = call(GetTradePlayerItemLink, slot) end
-	return E.SlotOfItem(link), type(link) == "string" and link or nil
+	local enchantSlot, loc = E.SlotOfItem(link)
+	return enchantSlot, type(link) == "string" and link or nil, loc
 end
 local function fits(recipe, slot)
 	return recipe.slot == slot or (slot == "2h" and recipe.slot == "weapon")
@@ -106,31 +120,59 @@ function E.AfterCastClick(r)
 end
 -- Casting one line of an order from a conversation window or the one-key bar, while the trade is open: the same
 -- click as a button of the fast-enchant bar. The user then clicks the item in the bottom slot of the trade window.
-function E.CastAction(t, line)
+-- early: their item is not in the slot yet (the click can come first: the game waits for the item to be clicked).
+function E.CastAction(t, line, early)
 	local recipe = line and line.item and recipeOf(line.item)
 	if not recipe then return nil end
 	local what = E.say(line.item, BFF.Lang())
+	local after = early and L["then click their item once it is in the bottom slot"] or L["then click their item"]
 	return { kind = "cast", macro = "/cast " .. castName(recipe), recipe = recipe, icon = E.spellIcon(recipe.id),
 		service = E.SERVICE, item = line.item, ticket = t, line = line,
-		text = L["Enchant: %s"]:format(what:sub(1, 1):upper() .. what:sub(2)) .. "  |cff999999" .. L["then click their item"] .. "|r",
+		text = L["Enchant: %s"]:format(what:sub(1, 1):upper() .. what:sub(2)) .. "  |cff999999" .. after .. "|r",
 		afterClick = function() E.AfterCastClick(recipe) end }
 end
--- The next thing inside an open trade with this customer: cast what they ordered for the item they put in the
--- bottom slot (or their first open enchant when the item fits none of them). No item there yet: nothing to cast.
-function E.TradeCast(t)
-	local slot, link = E.TradeSlot()
-	if not link then return nil end
-	local first
+-- The enchants of this order not done yet, that we know: { line, ... }.
+local function openEnchants(t)
+	local out = {}
 	for _, l in ipairs(t and t.lines or {}) do
-		if l.service == E.SERVICE and l.module == E.MODULE and not l.done and l.item then
-			local r = recipeOf(l.item)
-			if r then
-				if slot and fits(r, slot) then return E.CastAction(t, l) end
-				first = first or l
-			end
-		end
+		if l.service == E.SERVICE and l.module == E.MODULE and not l.done and l.item and recipeOf(l.item) then out[#out + 1] = l end
 	end
-	return first and E.CastAction(t, first) or nil
+	return out
+end
+-- The next thing inside an open trade with this customer:
+--   * their item is in the bottom slot: cast what they ordered for that item (a weapon enchant for a weapon);
+--     an item that fits nothing they ordered is said, not guessed (the bar beside the trade lists its enchants);
+--   * no item yet, and the materials are in our bags (theirs came in an earlier trade, or ours): the enchant is
+--     already the next click, so the second trade does not sit on "trade open";
+--   * cast: accept the trade. The bottom slot holds one item, so one enchant per trade (a second click would only
+--     spend the materials again); the next enchant of the order comes with the next trade.
+-- Nil when there is nothing of ours to do yet (their materials are still to come in this trade).
+function E.TradeCast(t)
+	local open = openEnchants(t)
+	if #open == 0 then return nil end
+	if E.CastsThisTrade and next(E.CastsThisTrade()) then
+		return { kind = "idle", icon = "Interface\\Icons\\INV_Misc_Coin_02", service = E.SERVICE,
+			text = L["Enchanted: now accept the trade with %s"]:format(t.short or "") }
+	end
+	local slot, link, loc = E.TradeSlot()
+	if link then
+		if not loc then return E.CastAction(t, open[1]) end -- the game has not said what the item is yet
+		if loc == "" then return nil end -- not something worn (a lockbox to open): another module's business
+		for _, l in ipairs(open) do
+			if fits(recipeOf(l.item), slot) then return E.CastAction(t, l) end
+		end
+		local lang = BFF.Lang()
+		local names = {}
+		for _, l in ipairs(open) do names[#names + 1] = E.say(l.item, lang) end
+		return { kind = "idle", icon = "Interface\\Icons\\INV_Misc_QuestionMark", service = E.SERVICE,
+			text = L["Their %s fits nothing they ordered (%s): pick an enchant on the bar beside the trade."]
+				:format(E.SLOT_NAME[lang == "fr" and "fr" or "en"][slot or "other"] or tostring(slot), table.concat(names, ", ")) }
+	end
+	for _, l in ipairs(open) do
+		local r = recipeOf(l.item)
+		if #(r.reagents or {}) > 0 and #E.missing(r) == 0 then return E.CastAction(t, l, true) end
+	end
+	return nil
 end
 local function secureButton(name, parent, w, h)
 	local ok, b = pcall(CreateFrame, "Button", name, parent, "SecureActionButtonTemplate")

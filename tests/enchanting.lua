@@ -195,6 +195,10 @@ eq("w named, talk", whisper("my crusader procs all the time on this boss lol"), 
 eq("w talk", whisper("nice enchant bro"), "-")
 eq("w answer from a customer", whisper("+7 str bracer", true), "Bracer - Greater Strength (en)")
 eq("w same from a stranger", whisper("+7 str bracer"), "-")
+eq("w a stranger who asks for a stat on a piece", whisper("want +7 str on bracers"), "Bracer - Greater Strength (en)")
+eq("w the same, another stat and piece", whisper("want +10 int on chest"), "Chest - Major Intellect (en)")
+eq("w a piece no enchanter works on", whisper("want +5 str ring"), "-")
+eq("w asking about gear, no stat", whisper("can you look at my chest"), "-")
 eq("w customer talk", whisper("that shield of yours has a lot of stam on it, where did you get it", true), "-")
 eq("w fr", whisper("tu peux enchanter mes brassards +7 force ? j'ai les compos"), "Bracer - Greater Strength [my] (fr)")
 eq("w sell me", whisper("can you sell me a crusader enchant"), "Weapon - Crusader (en)")
@@ -787,6 +791,45 @@ eq("bar: a weapon enchant fits a two-hander", barKeys(nil, "2h"), "slot " .. CRU
 eq("bar: nothing for no order and no item", barKeys(nil, nil), "")
 windowItems = { [7] = { 1, 1 } }
 eq("bar: the slot that is not traded", (E.TradeSlot()), "bracer")
+-- 4. the button inside the trade: the enchant to do, for the item they put in the bottom slot
+do
+	local tt = { key = "ivo", short = "Ivo", lines = lines(CRUS, BRACER) }
+	local function step() local a = mod.tradeStep(tt) return a and (a.kind .. " " .. (a.item or a.text)) or "-" end
+	EQUIPLOC["item:4"], EQUIPLOC["item:5"] = "", "INVTYPE_WEAPONOFFHAND"
+	E.OnTradeShow()
+	windowItems, bags = {}, {}
+	eq("trade: first trade, their materials still to come: nothing to cast yet", step(), "-")
+	bags[14344], bags[12811] = 4, 2 -- the materials of the Crusader arrived in that trade
+	local a = mod.tradeStep(tt)
+	eq("trade: second trade, no item yet: the enchant is the next click", { a.kind, a.item, a.macro, a.text:find("once it is in the bottom slot", 1, true) ~= nil },
+		{ "cast", CRUS, "/cast Enchant Weapon - Crusader", true })
+	windowItems = { [7] = { 1, 1 } }
+	eq("trade: their bracers: the bracer enchant", step(), "cast " .. BRACER)
+	eq("trade: with the item there, no waiting words", mod.tradeStep(tt).text:find("once it", 1, true), nil)
+	windowItems = { [7] = { 2, 1 } }
+	eq("trade: a two-hander takes the weapon enchant", step(), "cast " .. CRUS)
+	windowItems = { [7] = { 5, 1 } }
+	eq("trade: an off-hand weapon too", step(), "cast " .. CRUS)
+	windowItems = { [7] = { 3, 1 } }
+	eq("trade: a trinket fits nothing they ordered: said, not guessed", step(),
+		"idle Their other item fits nothing they ordered (weapon Crusader, bracer +9 strength): pick an enchant on the bar beside the trade.")
+	windowItems = { [7] = { 4, 1 } }
+	eq("trade: a lockbox is not ours to answer", step(), "-")
+	windowItems = { [7] = { 9, 1 } }
+	eq("trade: an item the game has not described yet: their first enchant", step(), "cast " .. CRUS)
+	windowItems = { [7] = { 1, 1 } }
+	E.OnCast("player", nil, 20010)
+	eq("trade: cast: accept the trade (one item per trade)", step(), "idle Enchanted: now accept the trade with Ivo")
+	tt.lines[2].done = true -- the trade completed
+	E.OnTradeShow()
+	windowItems = {}
+	eq("trade: the next trade: the next enchant at once", step(), "cast " .. CRUS)
+	bags = {}
+	eq("trade: without its materials: nothing to cast yet", step(), "-")
+	tt.lines[1].done = true
+	eq("trade: all done: nothing", step(), "-")
+	EQUIPLOC["item:4"], EQUIPLOC["item:5"] = nil, nil
+end
 windowItems, bags = {}, {}
 eq("bar: no trade window, nothing shown", E.BarRefresh(), false)
 

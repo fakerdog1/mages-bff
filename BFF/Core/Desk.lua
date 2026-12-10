@@ -468,6 +468,25 @@ local function invite(t, forced)
 	return false
 end
 
+-- "sorry, can't do it": when a module has something near what they asked ("the closest I have is +8 int"), that
+-- is offered in the same one whisper, and a yes from them turns it into their order (D.TakeSuggestion).
+-- Answered "can't do" on our own: no conversation window for it (t.quiet) until they write again (Radar).
+local SUGGEST_FOR = 900 -- seconds a "yes" still answers the offer
+local function sayCannot(t, b, forced)
+	if not b then return end
+	if not forced then t.quiet = true end
+	local m = b.module and ns.modules[b.module]
+	if m and m.closest and b.state == "unknown" and not ns.db.msgOff.cannotClosest then
+		local ok, near = pcall(m.closest, b, t.lang)
+		if ok and type(near) == "table" and near.key then
+			t.suggest = { line = b, key = near.key, at = now() }
+			D.Tell(t, "cannotClosest", { service = describeLines({ b }, t.lang), other = near.text }, forced)
+			return
+		end
+	end
+	D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) }, forced)
+end
+
 -- Take the customer on: invite them and say what they get and what it costs. forced = the user clicked.
 function D.Accept(t, forced)
 	local how = D.Approach(t) -- read before they count as accepted
@@ -485,8 +504,7 @@ function D.Accept(t, forced)
 	if #t.lines == 0 then
 		D.Tell(t, "what", { offer = D.Offer(t.lang) }, forced)
 	elseif #open == 0 then
-		local b = blockedLines(t)[1]
-		D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) }, forced)
+		sayCannot(t, blockedLines(t)[1], forced)
 	elseif needsAnswer(t) then
 		-- "invite only": no whisper; once they are in the group the question is asked there
 		if forced or how ~= "invite" then D.Tell(t, select(2, needsAnswer(t)), nil, forced) end
@@ -767,7 +785,7 @@ function D.Handle(sender, req, source, direct, text)
 				ns.Customers.Contact(t.key, t.short)
 				-- they asked us in a whisper for something we cannot do: one short answer, no invite
 				local b = t.lines[1]
-				D.Tell(t, "cannot", { service = describeLines({ b }, t.lang), reason = ns.Reason(b.state, b.unlock, t.lang) })
+				sayCannot(t, b)
 				-- another seller with the addon, in this zone, who can? Their addon is handed the request and
 				-- deals with the customer by its own settings. We say nothing more to the customer.
 				if b and b.item and ns.Net and ns.Net.Enabled() then
@@ -781,6 +799,30 @@ function D.Handle(sender, req, source, direct, text)
 		end
 	end
 	changed()
+end
+
+-- They answered "ok" to what we offered in place of what they asked: it becomes their order, and the usual invite
+-- follows (the rest is said in party chat: they already had their one whisper). False when there was no offer, it
+-- is too old, or the line it replaced is gone.
+function D.TakeSuggestion(t)
+	local s = t and t.suggest
+	if not s then return false end
+	t.suggest = nil
+	if now() - (s.at or 0) > SUGGEST_FOR or not s.line or s.line.done then return false end
+	local here = false
+	for _, l in ipairs(t.lines) do here = here or l == s.line end
+	if not here then return false end
+	local line = s.line
+	line.item, line.guess, line.vague, line.amount = s.key, nil, nil, nil
+	t.seen, t.weak = now(), nil
+	rejudge(t)
+	if t.stage == "lead" then
+		if D.Auto() >= 2 and #D.Open(t) > 0 and mayAct(t) then act(t) end
+	else
+		D.Restage(t)
+	end
+	changed()
+	return true
 end
 
 -- ---------------------------------------------------------------------------------------------

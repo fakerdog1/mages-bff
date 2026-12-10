@@ -809,7 +809,11 @@ ns.Listen("READY", function()
 	ns.Listen("CHAT_LINE", function(key)
 		if not (Chat.Style() and key and key ~= "") then return end
 		local t = ns.queue and ns.queue:find(key)
-		if t and t.stage ~= "done" and (t.stage ~= "lead" or t.direct) then Chat.Add(t.name) end
+		-- t.quiet: we only said "can't do"; the window waits for their answer (CUSTOMER_REPLIED)
+		if t and t.stage ~= "done" and (t.stage ~= "lead" or t.direct) and not t.quiet then Chat.Add(t.name) end
+	end)
+	ns.Listen("CUSTOMER_REPLIED", function(t)
+		if Chat.Style() and t and t.name and t.stage ~= "done" then Chat.Add(t.name) end
 	end)
 end)
 

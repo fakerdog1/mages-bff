@@ -5,6 +5,7 @@ local L = ns.L
 local UI = ns.UI
 
 ns.AddStrings("frFR", {
+	["When someone whispers for an enchant I don't have, and I have one close to it (a yes from them makes it their order)"] = "Quand on me chuchote un enchantement que je n'ai pas, et que j'en ai un proche (un oui de leur part en fait leur commande)",
 	["When an invited customer never arrived and was parked (off unless ticked)"] = "Quand un client invité n'est jamais venu et a été mis de côté (désactivé sauf si coché)",
 	["When someone whispers a request while I am finishing an order (off unless ticked)"] = "Quand on me chuchote une demande pendant que je finis une commande (désactivé sauf si coché)",
 	["When someone asks what I sell (off unless ticked)"] = "Quand on me demande ce que je vends (désactivé sauf si coché)",
@@ -31,11 +32,12 @@ local SAMPLE = {
 	en = { name = "Anna", service = "a portal to Stormwind", price = "20s + tip if you like", dests = "Stormwind, Ironforge",
 		dest = "Stormwind", gold = "20s", reason = "out of reagents", pos = "2", zone = "Ironforge, The Commons",
 		offer = "portals to Stormwind / Ironforge (20s + tip if you like)", enchant = "Crusader", enchants = "42",
-		featured = "[Enchant Weapon - Crusader]" },
+		featured = "[Enchant Weapon - Crusader]", other = "[Enchant Chest - Superior Intellect] (+8 int)" },
 	fr = { name = "Anna", service = "un portail pour Hurlevent", price = "20pa + pourboire si vous voulez",
 		dests = "Hurlevent, Forgefer", dest = "Hurlevent", gold = "20pa", reason = "je n'ai plus de composants", pos = "2",
 		zone = "Forgefer, les Communes", offer = "portails pour Hurlevent / Forgefer (20pa + pourboire si vous voulez)",
-		enchant = "Croisé", enchants = "42", featured = "[Enchantement d'arme - Croisé]" },
+		enchant = "Croisé", enchants = "42", featured = "[Enchantement d'arme - Croisé]",
+		other = "[Enchantement de plastron - Intelligence excellente] (+8 intel)" },
 }
 -- The template filled with sample values (your real offer and module words when there are any).
 function ns.MsgSample(template, lang)
@@ -61,6 +63,7 @@ local LIST = {
 	{ "full", "Whisper", "When my group is full" },
 	{ "priceAnswer", "Whisper", "When someone asks my prices" },
 	{ "cannot", "Whisper", "When someone whispers for something I can't do" },
+	{ "cannotClosest", "Whisper", "When someone whispers for an enchant I don't have, and I have one close to it (a yes from them makes it their order)" },
 	{ "whereToParty", "Party", "In the group, when I still need the city" },
 	{ "whatEnchant", "Whisper", "When they did not say which enchant" },
 	{ "whatEnchantParty", "Party", "In the group, when I still need the enchant" },

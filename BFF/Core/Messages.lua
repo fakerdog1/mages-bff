@@ -4,7 +4,7 @@ local ADDON, ns = ...
 
 -- Tokens: {name} the player, {service} what they get, {price} how it is priced, {dest} a city, {dests} the cities
 -- you can open, {offer} everything you sell with prices, {gold} money received, {reason} why something cannot be
--- done, {pos} place in the queue.
+-- done, {pos} place in the queue, {other} what we have instead (a link and its stat).
 ns.MSG_DEFAULTS = {
 	en = {
 		invite = "hey {name}, inviting you for {service} - {price}",
@@ -28,6 +28,7 @@ ns.MSG_DEFAULTS = {
 		full = "group is full right now {name}, will invite you in a moment",
 		priceAnswer = "hey {name}, {offer} - whisper me what you need",
 		cannot = "sorry {name}, can't do {service}: {reason}",
+		cannotClosest = "sorry {name}, I don't have {service} - the closest I have is {other}, want that one?",
 		position = "you are number {pos} in my queue, {name}, won't be long",
 		ad = "WTS {offer}! /w me what you need",
 		busy = "hey {name}, finishing an order, two minutes",
@@ -60,6 +61,7 @@ ns.MSG_DEFAULTS = {
 		full = "groupe plein pour l'instant {name}, je t'invite dans un instant",
 		priceAnswer = "salut {name}, {offer} - chuchote-moi ce qu'il te faut",
 		cannot = "désolé {name}, je ne peux pas faire {service} : {reason}",
+		cannotClosest = "désolé {name}, je n'ai pas {service} - le plus proche que j'ai : {other}, ça te va ?",
 		position = "tu es numéro {pos} dans ma file, {name}, ce ne sera pas long",
 		ad = "Vends {offer} ! /w moi ce qu'il vous faut",
 		busy = "salut {name}, je finis une commande, deux minutes",
