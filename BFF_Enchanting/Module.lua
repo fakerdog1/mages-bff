@@ -464,6 +464,41 @@ local function say(key, lang)
 	local recipe = recipeOf(key)
 	return E.describe(key, lang, recipe and recipe.amount, recipe and recipe.percent)
 end
+-- The enchant of our book nearest to one asked for that we do not have: the same stat on the same piece (a weapon
+-- enchant serves a two-hander too), the nearest number, the stronger of two as near. For the reply "sorry, I don't
+-- have chest +10 intellect - the closest I have is [Enchant Chest - Superior Intellect] (+8 int)".
+-- { key = , text = link and stat } or nil.
+local SHORT_STAT = {
+	en = { strength = "str", agility = "agi", stamina = "stam", intellect = "int", spirit = "spi", stats = "all stats",
+		health = "hp", defense = "def", mana = "mana", armor = "armor", damage = "dmg", healing = "healing",
+		spellpower = "spell power", speed = "run speed", allres = "all res" },
+	fr = { strength = "force", agility = "agi", stamina = "endu", intellect = "intel", spirit = "esprit", stats = "caracs",
+		health = "pv", defense = "déf", mana = "mana", armor = "armure", damage = "dégâts", healing = "soins",
+		spellpower = "puissance des sorts", speed = "vitesse", allres = "résist" },
+}
+local function closest(line, lang)
+	if not (line and line.service == E.SERVICE and line.item) or recipeOf(line.item) then return nil end
+	local slot, effect, tier = E.split(line.item)
+	if not effect or effect == "" then return nil end
+	local want = tonumber(line.amount) or E.AMOUNT[line.item] or tonumber((tier or ""):match("^%+(%d+)$") or "")
+	local best, bestD
+	for _, r in ipairs(E.known()) do
+		local fits = slot == "" or r.slot == slot or (slot == "2h" and r.slot == "weapon")
+		if fits and r.effect == effect and not db().off[r.key] then
+			local d = (want and r.amount) and math.abs(r.amount - want) or 1000
+			if not best or d < bestD or (d == bestD and (r.amount or 0) > (best.amount or 0)) then best, bestD = r, d end
+		end
+	end
+	if not best then return nil end
+	lang = lang == "fr" and "fr" or "en"
+	local name = recipeLink(best.id) or best.name
+	local stat
+	if best.amount then
+		stat = "+" .. best.amount .. (best.percent and "% " or " ") .. (SHORT_STAT[lang][best.effect] or E.describe(E.key("", best.effect, ""), lang))
+	end
+	return { key = best.key, text = stat and (name .. " (" .. stat .. ")") or name }
+end
+E.Closest = closest
 -- What the customer reads in the invite. When they named no strength and the enchant comes in several, or we
 -- took the nearest we have, the recipe itself is linked so they see exactly which one they will get.
 local function describe(line, lang)
@@ -560,7 +595,16 @@ local function onCast(unit, _, spellID)
 			if not r.id and name and (r.name == name or r.name:find(name, 1, true)) then recipe = r break end
 		end
 	end
-	if recipe then casts[#casts + 1] = recipe.key end
+	if recipe then
+		casts[#casts + 1] = recipe.key
+		BFF.Signal("DESK_CHANGED") -- the button moves on to the next enchant, or to accepting the trade
+	end
+end
+-- How many times each enchant was cast in the open trade: { [key] = n }.
+function E.CastsThisTrade()
+	local n = {}
+	for _, key in ipairs(casts) do n[key] = (n[key] or 0) + 1 end
+	return n
 end
 
 -- The trade with this customer completed: the enchants cast during it are done. A cast that is not the one on
@@ -1186,6 +1230,7 @@ BFF.RegisterModule({
 	-- inside the open trade: the enchant to cast on the item they put in, as a click (Bar.lua)
 	tradeStep = function(t) return E.TradeCast and E.TradeCast(t) or nil end,
 	lineCast = function(t, line) return E.CastAction and E.CastAction(t, line) or nil end,
+	closest = closest,
 	onTradeGiven = onTradeGiven,
 	-- what the customer must put in the trade window for this line (the core's scam guard compares); nil when the
 	-- materials are ours or the recipe's are not read

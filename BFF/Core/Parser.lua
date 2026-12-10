@@ -11,7 +11,7 @@ P.PUBLIC_MAX = 140 -- longer public lines are adverts or group posts, not reques
 
 -- kind -> list of words; P.french: words that mark a line as French.
 P.words = { ask = {}, reject = {}, invite = {}, price = {}, priceHint = {}, thanks = {}, level = {},
-	cancel = {}, askSell = {}, askWhere = {}, askCan = {} }
+	cancel = {}, askSell = {}, askWhere = {}, askCan = {}, yes = {}, no = {} }
 P.french = {}
 function P.AddWords(kind, list)
 	local to = assert(P.words[kind], "unknown word kind " .. tostring(kind))
@@ -128,6 +128,14 @@ function P.questionOf(t, lines)
 	if T.hasAny(t, P.words.askWhere) then return "where" end
 	if lines and #lines > 0 and T.hasAny(t, P.words.askCan) then return "can" end
 	return nil
+end
+
+-- "ok", "sure, that one", "oui vas-y": a short yes to what we offered. Not when it also says no or but.
+P.AGREE_MAX = 8 -- words
+function P.agrees(text)
+	local t = T.normalize(tostring(text or ""))
+	if T.wordCount(t) > P.AGREE_MAX then return false end
+	return T.hasAny(t, P.words.yes) ~= nil and T.hasAny(t, P.words.no) == nil and T.hasAny(t, P.words.cancel) == nil
 end
 
 -- "thx, got one", "nvm", "c'est bon j'ai trouvé": they no longer need it.

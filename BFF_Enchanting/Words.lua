@@ -758,8 +758,14 @@ function E.match(ctx, lines)
 	end
 	local ench = T.hasAny(t, ENCH_WORDS) ~= nil
 	local named = T.hasAny(t, STRONG) ~= nil or #linked > 0
-	if not (ench or named or (ctx.direct and ctx.known)) then return end
-	local wish = E.read(t)
+	local wish
+	-- a whisper that asks for a stat on a piece we enchant is an order without the word: "want +10 int on chest"
+	local function asksForPiece()
+		wish = wish or E.read(t)
+		return ctx.direct and ctx.asks and wish.effect and wish.slot and wish.slot ~= "other" and T.wordCount(t) <= 12
+	end
+	if not (ench or named or (ctx.direct and ctx.known) or asksForPiece()) then return end
+	wish = wish or E.read(t)
 	if ctx.direct then
 		-- A whisper is read loosely, but it still has to look like an order: "nice enchant bro" is talk.
 		local wanted = ctx.known or ctx.asks
@@ -767,6 +773,7 @@ function E.match(ctx, lines)
 			or (named and (wanted or T.wordCount(t) <= 4 or #linked > 0))
 			-- our customer answering "what do you need?": "+7 str bracer"
 			or (ctx.known and wish.slot and wish.effect and T.wordCount(t) <= 12)
+			or asksForPiece()
 		if not ok then return end
 	else
 		if T.hasAny(t, SELL) then return end

@@ -140,7 +140,16 @@ local function addLead(text, sender, source, direct)
 	local key = ns.KeyOf(sender)
 	local q = ns.Desk.Queue and ns.queue
 	local had = q and key and q:find(key) or nil
+	-- we answered "can't do" and kept quiet: now they wrote again, so their conversation window may open
+	if direct and had and had.quiet then
+		had.quiet = nil
+		ns.Signal("CUSTOMER_REPLIED", had)
+	end
 	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead")
+	-- "ok" to what we offered in place of what they asked (the closest enchant we have): that is their order now
+	if direct and had and had.suggest and (not req or #req.lines == 0) and ns.Parser.agrees(text) and ns.Desk.TakeSuggestion then
+		if ns.Desk.TakeSuggestion(had) then return end
+	end
 	-- a customer with an order who names an amount ("can i do 30s", with or without a question mark) is bargaining
 	if not req and direct and had and ns.Parser.namesAmount(text) then
 		req = { lines = {}, priceQuestion = true, lang = had.lang }
