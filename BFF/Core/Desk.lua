@@ -99,6 +99,18 @@ local function describeLines(lines, lang)
 	return table.concat(parts, lang == "fr" and " et " or " and ")
 end
 D.Describe = describeLines
+-- The same for a message to the customer: a module may say it another way there (describeChat: the enchant as a
+-- chat link they can click, where our own windows show plain words).
+local function describeChat(lines, lang)
+	local parts = {}
+	for _, l in ipairs(lines) do
+		local m = moduleOf(l)
+		local ok, text = pcall(function() return m and m.describeChat and m.describeChat(l, lang) end)
+		parts[#parts + 1] = (ok and type(text) == "string" and text ~= "" and text) or describeLines({ l }, lang)
+	end
+	return table.concat(parts, lang == "fr" and " et " or " and ")
+end
+D.DescribeChat = describeChat
 
 -- The price of the ticket as we say it: one phrase for one kind of service, a short list otherwise.
 function D.Quote(t, lang, lines)
@@ -132,7 +144,7 @@ function D.Offer(lang, only)
 end
 
 local function tokens(t, lang, extra)
-	local v = { name = t.short, service = describeLines(D.Open(t), lang), price = D.Quote(t, lang) }
+	local v = { name = t.short, service = describeChat(D.Open(t), lang), price = D.Quote(t, lang) }
 	for _, m in ipairs(ns.ActiveModules()) do
 		if m.tokens then
 			local ok, more = pcall(m.tokens, lang, t)
@@ -712,7 +724,7 @@ function D.Handle(sender, req, source, direct, text)
 			elseif D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
 				D.answered[key] = now()
 				ns.Whisper(sender, ns.Fill(ns.Msg("inviteParty", t.lang or lang), { name = t.short or ns.FirstName(sender),
-					service = D.Describe(D.Open(t), t.lang or lang), price = D.Quote(t, t.lang or lang) }))
+					service = describeChat(D.Open(t), t.lang or lang), price = D.Quote(t, t.lang or lang) }))
 			end
 		elseif req.priceQuestion and D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
 			D.answered[key] = now()
@@ -1252,7 +1264,15 @@ function Place.Remind()
 	end)
 end
 -- The shop closes on walking out of a city when that setting is ticked, only at the moment of the change: opening
--- it by hand outside is respected.
+-- it by hand outside is respected. A portal or a teleport to another city passes through a loading screen where the
+-- game says "not in a city" for a moment: so leaving counts only when we are still outside a few seconds later.
+Place.LEAVE_AFTER = 6
+local leaveToken = 0
+local function leftCity()
+	if Place.InCity() ~= false or not ns.Pricing.place().closeOut or not ns.db.open then return end
+	D.SetOpen(false)
+	ns.Print(ns.L["You left the city: the shop is closed."])
+end
 function Place.Check()
 	local now = Place.InCity()
 	local was = Place.was
@@ -1261,9 +1281,14 @@ function Place.Check()
 	if was ~= now then Place.Remind() end -- arrived (or logged in) in a city, or left it
 	if was ~= nil and was ~= now then
 		local pl = ns.Pricing.place()
+		leaveToken = leaveToken + 1 -- back in a city: a leave still being waited on is forgotten
 		if not now and pl.closeOut and ns.db.open then
-			D.SetOpen(false)
-			ns.Print(ns.L["You left the city: the shop is closed."])
+			if C_Timer and C_Timer.After then
+				local mine = leaveToken
+				C_Timer.After(Place.LEAVE_AFTER, function() if mine == leaveToken then leftCity() end end)
+			else
+				leftCity()
+			end
 		end
 		changed() -- the price level may have moved with the place
 	end
