@@ -866,7 +866,10 @@ do
 	eq("several strengths: the invite links the one we have", mod.describe({ service = "enchant", item = CRUS, vague = true }, "en"),
 		"weapon Crusader |cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r")
 	eq("named exactly: no link", mod.describe({ service = "enchant", item = CRUS }, "en"), "weapon Crusader")
+	eq("to the customer: the link of the enchant", mod.describeChat({ service = "enchant", item = CRUS }, "en"),
+		"|cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r")
 	GetSpellLink = nil
+	eq("to the customer: no link to give, the words", mod.describeChat({ service = "enchant", item = CRUS }, "en"), "weapon Crusader")
 end
 
 -- ---- pressing an enchant without the materials tells the customer what is missing

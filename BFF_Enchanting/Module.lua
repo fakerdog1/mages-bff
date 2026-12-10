@@ -437,6 +437,14 @@ local function describe(line, lang)
 	end
 	return text
 end
+-- What the customer reads in a whisper or in party chat: the enchant we matched as its chat link, so they can
+-- click it and see the materials. Without a link (recipe unknown to us, or the game gives none) the words.
+local function describeChat(line, lang)
+	local recipe = line.item and recipeOf(line.item)
+	local link = recipe and recipeLink(recipe.id)
+	return link or describe(line, lang)
+end
+E.describeChat = describeChat
 E.say, E.verdict = say, verdict
 -- For the matcher: is this an enchant we do not invite for on our own?
 function E.holdFor(key)
@@ -1134,6 +1142,7 @@ BFF.RegisterModule({
 	end,
 	effort = function() return 45 end,
 	describe = describe,
+	describeChat = describeChat,
 	short = short,
 	step = step,
 	-- inside the open trade: the enchant to cast on the item they put in, as a click (Bar.lua)
