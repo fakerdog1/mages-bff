@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.16", {
+		"Another crafter's 'LFW [Tailoring] [Enchanting] ...' is never read as a request, even whispered to you: what it lists is what they sell. 'LFW', 'looking for work', 'looking for customers' and 'cherche du travail' set the whole message aside, for every service.",
+	} },
 	{ "0.4.15", {
 		"Important fix: a request that names no piece is no longer matched to the one enchant of yours with that stat. 'Any spell power enchants?' was taken as your necklace +6 and invited for, even when they then said '+65 on 2H'. A stat that several pieces carry is now only a guess, a guess is never invited for on its own, and a later message that names the piece replaces it.",
 		"Enchant links in a whisper are always read as exact, however long the links make the message. The one answer names every enchant you don't have and offers the closest you have; a yes makes it their order.",
@@ -206,6 +209,7 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Another crafter's 'LFW [Tailoring] [Enchanting] ...' is never read as a request, even whispered to you: what it lists is what they sell. 'LFW', 'looking for work', 'looking for customers' and 'cherche du travail' set the whole message aside, for every service."] = "Le « LFW [Couture] [Enchantement] ... » d'un autre artisan n'est jamais lu comme une demande, même chuchoté : ce qu'il liste, c'est ce qu'il vend. « LFW », « looking for work », « looking for customers » et « cherche du travail » écartent tout le message, pour chaque service.",
 	["Important fix: a request that names no piece is no longer matched to the one enchant of yours with that stat. 'Any spell power enchants?' was taken as your necklace +6 and invited for, even when they then said '+65 on 2H'. A stat that several pieces carry is now only a guess, a guess is never invited for on its own, and a later message that names the piece replaces it."] = "Correctif important : une demande qui ne nomme aucune pièce n'est plus associée au seul enchantement que vous avez avec cette caractéristique. « Any spell power enchants? » était pris pour votre collier +6 et invité, même quand ils précisaient ensuite « +65 sur 2M ». Une caractéristique présente sur plusieurs pièces n'est plus qu'une supposition, une supposition n'est jamais invitée d'elle-même, et un message suivant qui nomme la pièce la remplace.",
 	["Enchant links in a whisper are always read as exact, however long the links make the message. The one answer names every enchant you don't have and offers the closest you have; a yes makes it their order."] = "Les liens d'enchantement dans un chuchotement sont toujours lus comme exacts, quelle que soit la longueur qu'ils donnent au message. L'unique réponse nomme chaque enchantement que vous n'avez pas et propose le plus proche que vous avez ; un oui en fait leur commande.",
 	["A whisper asking 'do you have ...' or 'u got ...' is a request: 'do you have +65 sp' is Spellblasting (+65 spell power, two-hander). A number no enchant has gets a plain 'can't do'."] = "Un chuchotement qui demande « do you have ... », « u got ... » ou « tu as ... » est une demande : « do you have +65 sp » est Explosion de sort (+65 puissance des sorts, arme à deux mains). Un nombre qu'aucun enchantement n'a reçoit un simple « je ne peux pas ».",

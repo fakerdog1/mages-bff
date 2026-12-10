@@ -219,6 +219,17 @@ eq("w the same in French", whisper("tu as +65 puissance des sorts"), "!2h:spellb
 eq("w do you have, nothing of ours", whisper("do you have time"), "-")
 eq("w do you have, a stat without a number", whisper("do you have a lot of stamina"), "-")
 eq("public: u got is said to someone else", read("nice ench u got there"), "-")
+-- "LFW [Tailoring] [Enchanting]": another crafter looking for work, never an order, even whispered to us (2026-12-10)
+do
+	local tl = "|cffffd000|Htrade:Player-6940-0ABCDEF0:3908:197|h[Tailoring]|h|r"
+	local el = "|cffffd000|Htrade:Player-6940-0ABCDEF0:7411:333|h[Enchanting]|h|r"
+	eq("LFW whispered, an enchant listed", whisper("LFW " .. tl .. " " .. el .. " - can do crusader"), "-")
+	eq("LFW whispered, several listed", whisper("LFW " .. tl .. " " .. el .. " - mooncloth bags, crusader, fiery - pst"), "-")
+	eq("LFW whispered, asking who needs", whisper("LFW " .. el .. " who needs enchants?"), "-")
+	eq("looking for work, in public", read("looking for work " .. el .. " any enchant, your mats"), "-")
+	eq("LF work, French", whisper("je cherche du travail " .. el .. " crusader"), "-")
+	eq("LF an enchanter is still a request", whisper("LF enchanter for crusader"), "Weapon - Crusader (en)")
+end
 -- the addon's own words read back as the same enchant (a sweep of the whole catalogue, 2026-12-10)
 eq("mana per 5s is mp5", whisper("need +4 mana per 5s on bracer", false, {}), "!bracer:mp5: (en)")
 eq("frost damage +15 on a weapon is Winter's Might", whisper("need +15 frost damage on weapon", false, {}), "!weapon:wintersmight: (en)")
