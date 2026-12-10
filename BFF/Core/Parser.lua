@@ -11,7 +11,7 @@ P.PUBLIC_MAX = 140 -- longer public lines are adverts or group posts, not reques
 
 -- kind -> list of words; P.french: words that mark a line as French.
 P.words = { ask = {}, reject = {}, invite = {}, price = {}, priceHint = {}, thanks = {}, level = {},
-	cancel = {}, askSell = {}, askWhere = {}, askCan = {}, yes = {}, no = {}, askDirect = {} }
+	cancel = {}, askSell = {}, askWhere = {}, askCan = {}, yes = {}, no = {}, askDirect = {}, advert = {} }
 P.french = {}
 function P.AddWords(kind, list)
 	local to = assert(P.words[kind], "unknown word kind " .. tostring(kind))
@@ -166,6 +166,9 @@ function P.parse(message, opts)
 	local t = T.normalize(message)
 	local raw = T.raw(message)
 	if hasOwn(P.user.ignore, t, raw) then return nil end
+	-- "LFW [Tailoring] [Enchanting] - can do crusader": another crafter looking for work, in public or whispered to
+	-- us. Whatever it lists is what they sell, never an order, for every module.
+	if T.hasAny(t, P.words.advert) then return nil end
 	local triggered = hasOwn(P.user.trigger, t, raw) ~= nil
 	local ctx = {
 		raw = message, t = t, direct = direct, opts = opts,

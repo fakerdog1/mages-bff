@@ -16,6 +16,9 @@ P.AddWords("askDirect", { "tu as", "t as", "as tu", "avez vous", "vous avez", "t
 	"tu fais", "vous faites" })
 
 -- A sale advert or a group search: the line is not a request for us.
+-- Another crafter looking for work ("LFW [Enchanting]"): never a request, whispered to us or not.
+P.AddWords("advert", { "lfw", "lf work", "lfwork", "looking for work", "lf customers", "looking for customers",
+	"cherche du travail", "cherche travail" })
 P.AddWords("reject", { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank",
 	"healer", "healers", "heals", "dps", "guild", "recruit", "recruiting", "whisper", "tips" })
 -- how sellers talk about tips and about what they have: "portals to IF and SW from Darnassus - tip what you can"
