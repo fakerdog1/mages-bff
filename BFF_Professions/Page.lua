@@ -380,7 +380,11 @@ local function buildPage(f)
 		end)
 		r.chat:SetPoint("RIGHT", -26, 0)
 		-- a plain button: its OnClick is the hardware click the game wants for a craft
-		r.craft = button(r, 84, "", function() if r.job and r.job.e then X.Craft(r.job.e, r.job.crafts) UI.Refresh() end end)
+		-- or, on their materials when some are still missing, "Ask for mats": one line naming only what is missing
+		r.craft = button(r, 84, "", function()
+			if r.ask and r.job and r.job.t then BFF.Mats.Ask(r.job.t) UI.Refresh()
+			elseif r.job and r.job.e then X.Craft(r.job.e, r.job.crafts) UI.Refresh() end
+		end)
 		r.craft:SetPoint("RIGHT", r.chat, "LEFT", -4, 0)
 		r.state = label(r)
 		r.state:SetPoint("LEFT", 310, 0)
@@ -543,7 +547,9 @@ local function refreshPage()
 			r.what:SetText((job.pieces > 1 and (job.pieces .. " x ") or "") .. (job.line and not job.line.item and L["Craft?"] or what))
 			r.state:SetText(stateText(job))
 			r.craft:SetShown(job.e ~= nil and job.crafts > 0)
-			r.craft:SetText(L["Craft %d"]:format(job.crafts))
+			r.ask = job.e and job.t and job.how == "theirs" and job.crafts > 0 and not (tr and tr.ticket == job.t)
+				and #X.check(job.e, job.crafts).missing > 0 and BFF.Mats and BFF.Mats.AskLine(job.t, job.t.lang) ~= nil or false
+			r.craft:SetText(r.ask and L["Ask for mats"] or L["Craft %d"]:format(job.crafts))
 			r.x:SetShown(job.order ~= nil)
 			local give = job.order and tr and TradeFrame and TradeFrame:IsShown() and BFF.KeyOf(tr.name or "") == BFF.KeyOf(job.order.who)
 			r.chat:SetText(job.order and (give and L["Give"] or L["Tell"]) or L["Chat"])

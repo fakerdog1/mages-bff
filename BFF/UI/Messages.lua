@@ -5,8 +5,8 @@ local L = ns.L
 local UI = ns.UI
 
 ns.AddStrings("frFR", {
-	["The same when they asked for several enchants I don't have"] = "La même chose quand ils ont demandé plusieurs enchantements que je n'ai pas",
-	["When someone whispers for an enchant I don't have, and I have one close to it (a yes from them makes it their order)"] = "Quand on me chuchote un enchantement que je n'ai pas, et que j'en ai un proche (un oui de leur part en fait leur commande)",
+	["The same when they asked for several things I don't have"] = "La même chose quand ils ont demandé plusieurs choses que je n'ai pas",
+	["When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order)"] = "Quand on me chuchote un enchantement ou une fabrication que je n'ai pas, et que j'en ai un proche (un oui de leur part en fait leur commande)",
 	["When an invited customer never arrived and was parked (off unless ticked)"] = "Quand un client invité n'est jamais venu et a été mis de côté (désactivé sauf si coché)",
 	["When someone whispers a request while I am finishing an order (off unless ticked)"] = "Quand on me chuchote une demande pendant que je finis une commande (désactivé sauf si coché)",
 	["When someone asks what I sell (off unless ticked)"] = "Quand on me demande ce que je vends (désactivé sauf si coché)",
@@ -64,8 +64,8 @@ local LIST = {
 	{ "full", "Whisper", "When my group is full" },
 	{ "priceAnswer", "Whisper", "When someone asks my prices" },
 	{ "cannot", "Whisper", "When someone whispers for something I can't do" },
-	{ "cannotClosest", "Whisper", "When someone whispers for an enchant I don't have, and I have one close to it (a yes from them makes it their order)" },
-	{ "cannotClosestMany", "Whisper", "The same when they asked for several enchants I don't have" },
+	{ "cannotClosest", "Whisper", "When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order)" },
+	{ "cannotClosestMany", "Whisper", "The same when they asked for several things I don't have" },
 	{ "whereToParty", "Party", "In the group, when I still need the city" },
 	{ "whatEnchant", "Whisper", "When they did not say which enchant" },
 	{ "whatEnchantParty", "Party", "In the group, when I still need the enchant" },

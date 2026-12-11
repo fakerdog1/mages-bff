@@ -7,13 +7,8 @@ local call, db, recipeOf = E.call, E.db, E.recipeOf
 local Pr = BFF.Pricing
 
 BFF.AddStrings("frFR", {
-	["All %d enchants"] = "Les %d enchantements", ["Right-click: the materials of one enchant only."] = "Clic droit : les compos d'un seul enchantement.",
-	["Send my Enchanting book"] = "Envoyer mon livre d'Enchantement", ["Send the materials"] = "Envoyer les compos",
+	["Send my Enchanting book"] = "Envoyer mon livre d'Enchantement",
 	["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."] = "Un clic : le lien de tout votre livre d'Enchantement part vers ce client, pour qu'il le parcoure.",
-	["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."] = "Un clic : les compos de ce qu'il a commandé partent vers ce client, en liens d'objets. Seulement ce qui manque encore si une partie est arrivée.",
-	["Nothing to send yet: no enchant is ordered."] = "Rien à envoyer pour l'instant : aucun enchantement n'est commandé.",
-	["Not sent: nothing is missing for %s."] = "Rien envoyé : il ne manque rien pour %s.",
-	["Asked %s for: %s"] = "Demandé à %s : %s",
 	["Not cast: you are missing %s."] = "Pas lancé : il vous manque %s.",
 	["Told %s what is missing: %s"] = "Dit à %s ce qu'il manque : %s",
 	["Needs"] = "Il faut", ["received"] = "reçu", ["in the trade window"] = "dans la fenêtre d'échange",
@@ -108,59 +103,24 @@ function E.Reagents()
 end
 
 -- ---------------------------------------------------------------------------------------------
--- Material maths per order.
---   t.enchGot = { [itemID] = n }: what this customer handed over in finished trades, less what the enchants we
---   then cast for them used. Lives on the ticket, so it goes when the ticket goes.
-local window = { items = {} } -- what the other side has put in the trade window now
-local function readWindow()
-	local items = {}
-	for i = 1, (MAX_TRADABLE_ITEMS or 6) do
-		local link = call(GetTradeTargetItemLink, i)
-		local id = type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
-		if id then
-			local _, _, n = call(GetTradeTargetItemInfo, i)
-			items[id] = (items[id] or 0) + (tonumber(n) or 1)
-		end
-	end
-	return items
-end
-local function tradeTicket()
-	local tr = BFF.Trade and BFF.Trade.Current and BFF.Trade.Current()
-	return tr and tr.ticket or nil
-end
+-- Material maths per order: the core does it for every module (BFF/Core/Mats.lua), from this module's matsFor.
+-- What follows keeps the names the bar, the views and the core used to reach here.
+local Mats = BFF.Mats
 function E.OnTradeOpened()
-	window.items, window.kept = {}, nil
+	Mats.OnTradeOpened()
 	if E.BarSoon then E.BarSoon() end
 end
 -- The items in the window changed (accepting = one side pressed Trade: the last look before they change hands).
 function E.OnTradeItems(accepting)
-	local items = readWindow()
-	window.items = items
-	if accepting and next(items) then window.kept = items end
+	Mats.OnTradeItems(accepting)
 	if E.BarSoon then E.BarSoon() end
 	if BFF.UI and BFF.UI.Refresh then pcall(BFF.UI.Refresh) end
 end
 function E.OnTradeClosed()
 	if E.BarHide then E.BarHide() end
 end
--- The trade completed (called before the enchants cast in it are counted).
-function E.onReceived(t)
-	local items = window.kept or window.items
-	window.items, window.kept = {}, nil
-	if not next(items) then return end
-	-- only what their open enchants use is kept: the rest is payment in kind, not our sum
-	local used = {}
-	for _, l in ipairs(t.lines) do
-		local recipe = l.service == E.SERVICE and not l.done and recipeOf(l.item)
-		for _, r in ipairs(recipe and recipe.reagents or {}) do used[r.id or 0] = true end
-	end
-	for id, n in pairs(items) do
-		if used[id] then
-			t.enchGot = t.enchGot or {}
-			t.enchGot[id] = (t.enchGot[id] or 0) + n
-		end
-	end
-end
+-- The trade completed (called before the enchants cast in it are counted): what they handed over is kept.
+function E.onReceived(t) Mats.Received(t) end
 -- An enchant was cast for this line: its materials are used up. On our own materials, what they cost goes to the
 -- core's costs (Earnings shows net income), when a price is known for every reagent.
 function E.consume(t, line)
@@ -171,83 +131,11 @@ function E.consume(t, line)
 		if cost and BFF.Customers and BFF.Customers.Cost then BFF.Customers.Cost(cost, "materials", E.SERVICE) end
 		return
 	end
-	if not t.enchGot then return end
-	for _, r in ipairs(recipe.reagents or {}) do
-		if r.id and t.enchGot[r.id] then
-			local left = t.enchGot[r.id] - (r.count or 1)
-			t.enchGot[r.id] = left > 0 and left or nil
-		end
-	end
+	Mats.Use(t, recipe.reagents, 1)
 end
-
--- The sum for a ticket. Received materials (and what lies in the trade window with them now) are shared out over
--- their open enchants in order; our own bags the same way for the enchants on our materials.
---   lines[line] = { theirs = bool, need = { { id, name, count, got } }, short = { { id, name, count } }, cost = }
---   short = everything still missing from the customer, need = everything they must bring, received = bool,
---   cost = our material cost for the lines on our materials (nil when a price is missing)
-function E.OrderMats(t)
-	local pool, bags, received = {}, {}, false
-	for id, n in pairs(t.enchGot or {}) do pool[id] = n received = true end
-	if tradeTicket() == t then
-		for id, n in pairs(window.items) do pool[id] = (pool[id] or 0) + n end
-	end
-	local out = { lines = {}, short = {}, need = {}, received = received, cost = 0 }
-	local shortAt, needAt = {}, {}
-	local function sum(list, at, r, name, n)
-		local k = r.id or name
-		if not at[k] then
-			at[k] = { id = r.id, name = name, count = 0 }
-			list[#list + 1] = at[k]
-		end
-		at[k].count = at[k].count + n
-	end
-	for _, l in ipairs(t.lines) do
-		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
-		if recipe then
-			local theirs = E.customerBrings(l)
-			local info = { theirs = theirs, need = {}, short = {}, cost = E.Cost(recipe) }
-			for _, r in ipairs(recipe.reagents or {}) do
-				local count = r.count or 1
-				local name = r.name or (r.id and E.itemName(r.id)) or ("#" .. tostring(r.id))
-				local from = pool
-				if not theirs then
-					from = bags
-					if r.id and bags[r.id] == nil then bags[r.id] = E.itemCount(r.id) or 0 end
-				end
-				local got = math.min(count, r.id and from[r.id] or 0)
-				if r.id then from[r.id] = (from[r.id] or 0) - got end
-				info.need[#info.need + 1] = { id = r.id, name = name, count = count, got = got }
-				if got < count then info.short[#info.short + 1] = { id = r.id, name = name, count = count - got } end
-				if theirs then
-					sum(out.need, needAt, r, name, count)
-					if got < count then sum(out.short, shortAt, r, name, count - got) end
-				end
-			end
-			if not theirs and out.cost then out.cost = info.cost and (out.cost + info.cost) or nil end
-			out.lines[l] = info
-		end
-	end
-	return out
-end
--- The chat link of an item, or nil while the game has not loaded it.
-function E.ItemLink(id)
-	if not id then return nil end
-	local _, link = E.call((C_Item and C_Item.GetItemInfo) or GetItemInfo, id)
-	return (type(link) == "string" and link:find("|H", 1, true)) and link or nil
-end
--- "2 Large Brilliant Shard, 1 Righteous Orb"; with links = true each material is its chat link when the game has it.
--- With links = true (what the customer is told) it reads the way players write it: "2x[Large Brilliant Shard]
--- 1x[Righteous Orb]", a material without a link yet as "2x Large Brilliant Shard".
-function E.MatsText(list, links)
-	local parts = {}
-	for _, m in ipairs(list) do
-		local link = links and E.ItemLink(m.id)
-		local name = tostring(m.name or (m.id and E.itemName(m.id)) or "?")
-		if links then parts[#parts + 1] = m.count .. "x" .. (link or (" " .. name))
-		else parts[#parts + 1] = m.count .. " " .. name end
-	end
-	return table.concat(parts, links and " " or ", ")
-end
+E.OrderMats = function(t) return Mats.Order(t) end
+E.ItemLink = function(id) return Mats.ItemLink(id) end
+E.MatsText = function(list, links) return Mats.Text(list, links) end
 -- You pressed an enchant you have no materials for. The customer is told what is missing, as item links: in party
 -- chat when they are in the group, in a whisper otherwise; without a customer it is only printed. Once per
 -- enchant every 20 seconds. Returns the text and "party" | "whisper" | "print", or nil when nothing was said.
@@ -264,166 +152,40 @@ function E.SayMissing(recipe, t)
 	if toldAt[key] and now - toldAt[key] < 20 then return nil end
 	toldAt[key] = now
 	if not t then
-		BFF.Print(L["Not cast: you are missing %s."]:format(E.MatsText(list, true)))
-		return E.MatsText(list, true), "print"
+		BFF.Print(L["Not cast: you are missing %s."]:format(Mats.Text(list, true)))
+		return Mats.Text(list, true), "print"
 	end
-	local text = (lang == "fr" and "pour %s il me manque : %s" or "for %s i still need: %s"):format(what, E.MatsText(list, true))
-	local how = "whisper"
-	if BFF.Group and BFF.Group.UnitFor and BFF.Group.UnitFor(t.key) then
-		how = "party"
-		BFF.GroupSay(text, t.name)
-	else
-		BFF.Whisper(t.name or t.short or t.key, text)
-	end
-	E.SendList(t, list, { recipe.id })
-	BFF.Print(L["Told %s what is missing: %s"]:format(tostring(t.short), E.MatsText(list, true)))
+	local text = (lang == "fr" and "pour %s il me manque : %s" or "for %s i still need: %s"):format(what, Mats.Text(list, true))
+	local how = Mats.Tell(t, text)
+	Mats.SendList(t, list, { recipe.id })
+	BFF.Print(L["Told %s what is missing: %s"]:format(tostring(t.short), Mats.Text(list, true)))
 	return text, how
 end
--- The recipes of the open enchants the customer brings the materials for (what a shopping list is for).
-local function openSpells(t)
-	local out = {}
-	for _, l in ipairs(t.lines or {}) do
-		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
-		if recipe and recipe.id and E.customerBrings(l) then out[#out + 1] = recipe.id end
-	end
-	return out
-end
--- The same list for their Shopper's BFF, when they run it (core ShopList.lua): with the amounts, in their language.
-function E.SendList(t, list, spells)
-	if t and BFF.ShopList and BFF.ShopList.Send then pcall(BFF.ShopList.Send, t.name or t.short or t.key, list, spells) end
-end
--- The one line that asks for materials, or nil when nothing is missing: only what is still short. Also returns
--- that list and the recipes it is for, for the customer's shopping list.
-function E.AskLine(t, lang)
-	local m = E.OrderMats(t)
-	if #m.short == 0 then return nil end
-	local head
-	if lang == "fr" then head = m.received and "il manque encore : " or "compos à apporter : "
-	else head = m.received and "still missing: " or "mats to bring: " end
-	return head .. E.MatsText(m.short, true), m.short, openSpells(t) -- as item links; a long line is cut between links by the sender
-end
--- The "Ask for mats" button: party chat when the customer is in the group (the one-whisper rule), else a whisper.
--- Returns the text and "party" | "whisper", or nil when there was nothing to ask.
-function E.AskMats(t)
-	local text, list, spells = E.AskLine(t, t.lang)
-	if not text then
-		BFF.Print(L["Not sent: nothing is missing for %s."]:format(tostring(t.short)))
-		return nil
-	end
-	local how = "whisper"
-	if BFF.Group and BFF.Group.UnitFor and BFF.Group.UnitFor(t.key) then
-		how = "party"
-		BFF.GroupSay(text, t.name)
-	else
-		BFF.Whisper(t.name, text)
-	end
-	E.SendList(t, list, spells)
-	BFF.Print(L["Asked %s for: %s"]:format(tostring(t.short), text))
-	return text, how
-end
+E.SendList = function(t, list, spells) return Mats.SendList(t, list, spells) end
+E.AskLine = function(t, lang) return Mats.AskLine(t, lang) end
+E.AskMats = function(t) return Mats.Ask(t) end
 
 -- ---------------------------------------------------------------------------------------------
--- The two send icons of a conversation window (the core draws them at the end of the typing line): the book, and
--- the materials of what this customer ordered. Party chat when they are in the group, a whisper otherwise.
-local function tell(name, key, text)
-	if BFF.Group and BFF.Group.UnitFor and key and BFF.Group.UnitFor(key) then
-		BFF.GroupSay(text, name)
-		return "party"
-	end
-	BFF.Whisper(name, text)
-	return "whisper"
-end
+-- The send icons of a conversation window (the core draws them at the end of the typing line): the book, and the
+-- materials of what this customer ordered (the core's, shared with the other professions). Party chat when they
+-- are in the group, a whisper otherwise.
 function E.ChatBook(name, t)
 	if type(name) ~= "string" or name == "" then return nil end
 	local text = E.BookText((t and t.lang) or BFF.Lang())
-	return text, tell(name, (t and t.key) or (BFF.KeyOf and BFF.KeyOf(name)), text)
+	if t then return text, Mats.Tell(t, text) end
+	return text, Mats.Tell({ name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text)
 end
--- What is still to bring when something is; else the whole list of what their enchants take.
-function E.ChatMatsLine(t)
-	local text, list, spells = E.AskLine(t, t.lang)
-	if text then return text, list, spells end
-	local all, at = {}, {}
-	for _, l in ipairs(t.lines or {}) do
-		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
-		for _, r in ipairs(recipe and recipe.reagents or {}) do
-			local k = r.id or r.name
-			if not at[k] then
-				at[k] = { id = r.id, name = r.name, count = 0 }
-				all[#all + 1] = at[k]
-			end
-			at[k].count = at[k].count + (r.count or 1)
-		end
-	end
-	if #all == 0 then return nil end
-	return (t.lang == "fr" and "compos : " or "mats: ") .. E.MatsText(all, true), all, openSpells(t)
-end
-function E.ChatMats(name, t)
-	if not t then return nil end
-	local text, list, spells = E.ChatMatsLine(t)
-	if not text then return nil end
-	local how = tell(t.name or name, t.key, text)
-	E.SendList(t, list, spells)
-	return text, how
-end
--- The same for one enchant of the order: what is still missing for it once part arrived, else all it takes.
-function E.ChatMatsLineOf(t, line)
-	local recipe = line and line.item and recipeOf(line.item)
-	if not recipe then return nil end
-	local info = E.OrderMats(t).lines[line]
-	local list, part = {}, info ~= nil and info.theirs and #info.short > 0 and #info.short < #info.need
-	if not part and info and info.theirs then
-		for i, n in ipairs(info.need) do part = part or (info.short[i] and info.short[i].count < n.count) end
-	end
-	if part then
-		list = info.short
-	else
-		for _, r in ipairs(recipe.reagents or {}) do list[#list + 1] = { id = r.id, name = r.name, count = r.count or 1 } end
-	end
-	if #list == 0 then return nil end
-	local what = E.say(line.item, t.lang)
-	local head
-	if t.lang == "fr" then head = (part and "il manque encore pour %s : " or "compos pour %s : "):format(what)
-	else head = (part and "still missing for %s: " or "mats for %s: "):format(what) end
-	return head .. E.MatsText(list, true), list, { recipe.id }
-end
-function E.ChatMatsOf(name, t, line)
-	if not t then return nil end
-	local text, list, spells = E.ChatMatsLineOf(t, line)
-	if not text then return nil end
-	local how = tell(t.name or name, t.key, text)
-	E.SendList(t, list, spells)
-	return text, how
-end
+E.ChatMatsLine = function(t) return Mats.ChatLine(t) end
+E.ChatMats = function(_, t) return Mats.Chat(t) end
+E.ChatMatsLineOf = function(t, line) return Mats.ChatLineOf(t, line) end
+E.ChatMatsOf = function(_, t, line) return Mats.ChatOf(t, line) end
 function E.ChatSends(name, t)
 	if #E.known() == 0 then return nil end
-	local has, open = false, {}
-	for _, l in ipairs(t and t.lines or {}) do
-		if l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item) then
-			has = true
-			open[#open + 1] = l
-		end
-	end
-	-- several enchants ordered: a right-click lists them, to send the materials of one only
-	local menu
-	if #open > 1 then
-		menu = function()
-			local options = { { text = L["All %d enchants"]:format(#open), pick = function() E.ChatMats(name, t) end } }
-			for _, l in ipairs(open) do
-				local label = E.say(l.item, BFF.Lang())
-				options[#options + 1] = { text = label:sub(1, 1):upper() .. label:sub(2), pick = function() E.ChatMatsOf(name, t, l) end }
-			end
-			return options
-		end
-	end
 	return {
-		{ icon = "Interface\\Icons\\INV_Misc_Book_11", title = L["Send my Enchanting book"],
+		{ id = "enchBook", icon = "Interface\\Icons\\INV_Misc_Book_11", title = L["Send my Enchanting book"],
 			tip = L["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."],
 			run = function() E.ChatBook(name, t) end },
-		{ icon = "Interface\\Icons\\INV_Enchant_ShardBrilliantLarge", title = L["Send the materials"], off = not has,
-			tip = has and L["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."]
-				or L["Nothing to send yet: no enchant is ordered."],
-			menu = menu, menuTip = L["Right-click: the materials of one enchant only."],
-			run = function() E.ChatMats(name, t) end },
+		Mats.SendIcon(name, t),
 	}
 end
 

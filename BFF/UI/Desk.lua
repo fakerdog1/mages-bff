@@ -21,6 +21,7 @@ local function stageText(t)
 	local s = STAGE[t.stage] or STAGE.coming
 	local text = L[s[1]]
 	if t.held then return L["On hold"], 0.6, 0.6, 0.6 end
+	if t.otherGroup and t.stage ~= "done" and not ns.Group.UnitFor(t.key) then return L["In another group"], 1, 0.6, 0.1 end
 	if t.stage == "waiting" and t.waitingFor == "answer" then text = L["Waiting: their answer"]
 	elseif t.stage == "waiting" and t.waitingFor == "payment" then text = L["Waiting: payment"]
 	elseif t.stage == "payment" then text = L["To pay"] .. " " .. ns.Coins(D.Owes(t)) end
@@ -174,10 +175,18 @@ local function paintRow(row, t, isLead)
 		local text, r, g, b = stageText(t)
 		row.stage:SetText(text)
 		row.stage:SetTextColor(r, g, b)
-		row.b1:SetText(t.pinned and L["Is next"] or L["Serve next"])
-		row.b1.tip = L["Put this customer at the front of the queue."]
-		row.b1:SetScript("OnClick", function() D.ServeNext(t) end)
-		row.b1:SetEnabled(t.stage ~= "done" and not t.pinned)
+		if D.NotInGroup(t) then
+			-- taken, but not in our group: in another group when we invited, or they left
+			row.b1:SetText(L["Invite"])
+			row.b1.tip = L["Not in your group: invite them again. Nothing is whispered."]
+			row.b1:SetScript("OnClick", function() D.Reinvite(t) end)
+			row.b1:SetEnabled(true)
+		else
+			row.b1:SetText(t.pinned and L["Is next"] or L["Serve next"])
+			row.b1.tip = L["Put this customer at the front of the queue."]
+			row.b1:SetScript("OnClick", function() D.ServeNext(t) end)
+			row.b1:SetEnabled(t.stage ~= "done" and not t.pinned)
+		end
 		row.b2:Show()
 		row.b2:SetText(t.held and L["Resume"] or L["Hold"])
 		row.b2.tip = L["Park this customer without losing their order."]

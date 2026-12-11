@@ -7,7 +7,7 @@ local T = ns.Text
 local P = {}
 ns.Parser = P
 
-P.PUBLIC_MAX = 140 -- longer public lines are adverts or group posts, not requests
+P.PUBLIC_MAX = 140 -- longer public lines are adverts or group posts, not requests (a matcher may still read them)
 
 -- kind -> list of words; P.french: words that mark a line as French.
 P.words = { ask = {}, reject = {}, invite = {}, price = {}, priceHint = {}, thanks = {}, level = {},
@@ -63,11 +63,14 @@ end
 
 P.matchers = {}
 -- fn(ctx, lines): look at ctx (below) and append request lines to `lines`.
-function P.AddMatcher(id, fn)
-	for i, m in ipairs(P.matchers) do
-		if m.id == id then P.matchers[i] = { id = id, fn = fn } return end
+-- opts.long: the matcher also reads public lines longer than P.PUBLIC_MAX (ctx.long is then true): a craft request
+-- names a recipe, a profession and who brings the materials, and often runs long.
+function P.AddMatcher(id, fn, opts)
+	local m = { id = id, fn = fn, long = opts and opts.long or nil }
+	for i, old in ipairs(P.matchers) do
+		if old.id == id then P.matchers[i] = m return end
 	end
-	P.matchers[#P.matchers + 1] = { id = id, fn = fn }
+	P.matchers[#P.matchers + 1] = m
 end
 
 -- "lvl 45", "level 45", "45 lvl", "niveau 45": the level the player says they are (1-60), or nil.
@@ -162,7 +165,7 @@ function P.parse(message, opts)
 	local direct = opts.direct and true or false
 	-- length as the player typed it: an item or enchant link counts as its name, not as its hidden code
 	local typed = message:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
-	if not direct and #typed > P.PUBLIC_MAX then return nil end
+	local long = not direct and #typed > P.PUBLIC_MAX
 	local t = T.normalize(message)
 	local raw = T.raw(message)
 	if hasOwn(P.user.ignore, t, raw) then return nil end
@@ -175,6 +178,7 @@ function P.parse(message, opts)
 		question = message:find("?", 1, true) ~= nil,
 		rejected = T.hasAny(t, P.words.reject) ~= nil,
 		level = P.level(t),
+		long = long,
 	}
 	ctx.known = opts.known and true or false -- already our customer: take their word for it
 	ctx.triggered = triggered
@@ -189,13 +193,15 @@ function P.parse(message, opts)
 		invite = T.hasAny(t, P.words.invite) ~= nil,
 	}
 	-- "nvm, found a portal" names a service and still cancels: checked before the matchers read it as a request
-	if opts.hasLead and P.cancels(t) then
+	if opts.hasLead and not long and P.cancels(t) then
 		req.cancel = true
 		req.invite = false
 		req.thanks = T.hasAny(t, P.words.thanks) ~= nil
 		return req
 	end
-	for _, m in ipairs(P.matchers) do m.fn(ctx, req.lines) end
+	for _, m in ipairs(P.matchers) do
+		if not long or m.long then m.fn(ctx, req.lines) end
+	end
 	if direct then req.question = P.questionOf(t, req.lines) end
 
 	if #req.lines == 0 then

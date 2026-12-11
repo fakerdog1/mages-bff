@@ -202,6 +202,8 @@ local function finish(t)
 	-- the lines, then the Desk closes the lines (each module through its own hook) and books ONE payment.
 	local ticket = t.name and ns.Desk.FindByUnitName(t.name) or nil
 	if ticket then
+		-- the materials for one more of what they ordered: on the order before the money is shared out (Mats.lua)
+		if t.completed and ns.Mats and ns.Mats.Extra then pcall(ns.Mats.Extra, ticket) end
 		local handed = t.completed and Tr.Match(ticket, t.stacks) or 0
 		local parts, tip = Tr.Split(ticket, money)
 		ticket.lastTrade = { money = money, tip = tip, parts = parts, handed = handed }
@@ -222,6 +224,7 @@ ns.Listen("READY", function()
 		end
 		trade = { name = name, money = 0, given = {}, stacks = {}, startMoney = GetMoney and GetMoney() or nil }
 		trade.ticket = name and ns.Desk.FindByUnitName(name) or nil
+		if ns.Mats then ns.Mats.OnTradeOpened() end
 		if ns.Guards then ns.Guards.OnShow(trade) end
 		if trade.ticket then
 			trade.ticket.tradeOffered = true
@@ -235,10 +238,12 @@ ns.Listen("READY", function()
 	end)
 	ns.On("TRADE_ACCEPT_UPDATE", function(mine, theirs)
 		snapshot()
+		if ns.Mats and trade then ns.Mats.OnTradeItems(true) end
 		if ns.Guards and trade then ns.Guards.OnAccept(trade, mine, theirs) end
 	end)
 	-- their side of the window changed (the event is old and stable, but registering is guarded all the same)
 	pcall(ns.On, "TRADE_TARGET_ITEM_CHANGED", function()
+		if ns.Mats and trade then ns.Mats.OnTradeItems() end
 		if ns.Guards and trade then ns.Guards.OnTargetItems(trade) end
 	end)
 	ns.On("TRADE_PLAYER_ITEM_CHANGED", snapshot)

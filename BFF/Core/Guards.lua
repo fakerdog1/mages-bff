@@ -98,16 +98,18 @@ local function theirItems()
 end
 
 -- What the open lines of the ticket still need from the customer: { [itemID] = { count = , name = } }, or nil when
--- no module can tell (a module exposes reagentsFor(line) -> { { id = , count = , name = }, ... } for a line whose
--- materials the customer brings, nil otherwise). What they already handed over in an earlier trade is taken off
--- (a module exposes reagentsHeld(t) -> { [itemID] = n }): an enchant cast in the trade window uses the materials
--- in YOUR bags, so the trade the enchant is done in usually has no materials in it at all. A material fully covered
--- stays in the list with count 0, so more of it is not called a wrong item.
+-- no module can tell. The core's materials (Mats.lua) know every module that describes its lines (matsFor), less
+-- what the customer handed over in an earlier trade: an enchant cast in the trade window uses the materials in YOUR
+-- bags, so the trade the enchant is done in usually has no materials in it at all. A module without matsFor can
+-- still say reagentsFor(line) -> { { id = , count = , name = } } per item and reagentsHeld(t) -> { [itemID] = n }.
+-- A material fully covered stays in the list with count 0, so more of it is not called a wrong item.
 function G.Needed(t)
+	-- the core's materials know every line of a module that describes them (matsFor)
 	local need, any = {}, false
+	for id, e in pairs(ns.Mats and ns.Mats.Needed(t) or {}) do need[id] = { count = e.count, name = e.name } any = true end
 	for _, l in ipairs(t and t.lines or {}) do
 		local m = ns.modules[l.module or ""]
-		if not l.done and m and m.reagentsFor then
+		if not l.done and m and m.reagentsFor and not m.matsFor then
 			local ok, list = pcall(m.reagentsFor, l)
 			if ok and type(list) == "table" then
 				for _, r in ipairs(list) do

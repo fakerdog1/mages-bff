@@ -1247,19 +1247,39 @@ BFF.RegisterModule({
 	onTradeGiven = onTradeGiven,
 	-- what the customer must put in the trade window for this line (the core's scam guard compares); nil when the
 	-- materials are ours or the recipe's are not read
+	-- they handed over the materials for this enchant n more times (core Mats.lua, M.Extra): the same enchant is on
+	-- the order n more times, right after it, on their materials. Each cast closes one.
+	moreOf = function(t, line, n, lang)
+		local at
+		for i, l in ipairs(t.lines) do if l == line then at = i end end
+		if not at then error("not on this order") end
+		for k = 1, n do
+			local copy = {}
+			for key, v in pairs(line) do copy[key] = v end
+			copy.done, copy.handed, copy.paid, copy.mats, copy.more = nil, nil, nil, "customer", true
+			table.insert(t.lines, at + k, copy)
+		end
+		local count = 0
+		for _, l in ipairs(t.lines) do
+			if not l.done and l.service == line.service and l.item == line.item then count = count + 1 end
+		end
+		return count .. " x " .. say(line.item, lang or BFF.Lang())
+	end,
 	-- the recipe's chat link, for the send button on the order in the conversation window
 	lineLink = function(line)
 		local recipe = line and line.item and recipeOf(line.item)
 		return recipe and recipeLink(recipe.id) or nil
 	end,
-	-- what the customer already handed over in finished trades and no enchant has used yet (Mats.lua)
-	reagentsHeld = function(t) return t and t.enchGot or nil end,
-	reagentsFor = function(line)
-		local recipe = line and line.item and recipeOf(line.item)
-		if not (recipe and customerBrings(line)) or #(recipe.reagents or {}) == 0 then return nil end
+	-- what one enchant takes, for the core's materials (BFF/Core/Mats.lua): the line to the customer, the scam
+	-- guard, their shopping list
+	matsFor = function(line)
+		local recipe = line and line.service == E.SERVICE and line.item and recipeOf(line.item)
+		if not recipe or #(recipe.reagents or {}) == 0 then return nil end
 		local out = {}
 		for i, r in ipairs(recipe.reagents) do out[i] = { id = r.id, count = r.count or 1, name = r.name or (r.id and itemName(r.id)) } end
-		return out
+		return { reagents = out, theirs = customerBrings(line) and true or false, spell = recipe.id,
+			cost = E.Cost and E.Cost(recipe) or nil, icon = "Interface\\Icons\\INV_Enchant_ShardBrilliantLarge",
+			say = function(lang) return E.say(line.item, lang) end }
 	end,
 	offer = offer,
 	adItems = function()

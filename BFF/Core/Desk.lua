@@ -558,6 +558,30 @@ function D.Accept(t, forced)
 	changed()
 end
 
+-- A customer we took who is not in our group and has no invitation waiting: they were in another group when we
+-- invited, the invitation ran out, or they left. The Desk row and their window then offer "Invite" in place of
+-- "Serve next". (An invitation sent a moment ago is still waiting: no button for it.)
+function D.NotInGroup(t)
+	if t == nil or t.stage == "lead" or t.stage == "done" or G.UnitFor(t.key) ~= nil then return false end
+	return t.otherGroup ~= nil or now() - (t.invitedAt or -100000) >= INVITE_COOLDOWN
+end
+-- Invited again by a click. Nothing is whispered: they already had their one whisper.
+function D.Reinvite(t)
+	if not D.NotInGroup(t) then return false end
+	t.otherGroup = nil
+	local ok = invite(t, true)
+	if ok and ns.Log then ns.Log("invite", L["Invited %s again"]:format(t.short or t.name)) end
+	changed()
+	return ok
+end
+-- "Anna is already in a group.": the order stays, marked, until they come or are invited again.
+function D.InOtherGroup(name)
+	local t = q:find(ns.KeyOf(name))
+	if not t or t.stage == "done" or G.UnitFor(t.key) then return end
+	t.otherGroup = now()
+	changed()
+end
+
 -- Add a line to a player's order by hand (the enchant picker in the conversation window). Makes the order if
 -- they have none; never invites or whispers on its own.
 function D.AddLine(name, line)
@@ -832,8 +856,11 @@ function D.Handle(sender, req, source, direct, text)
 				-- another seller with the addon, in this zone, who can? Their addon is handed the request and
 				-- deals with the customer by its own settings. We say nothing more to the customer.
 				if b and b.item and ns.Net and ns.Net.Enabled() then
+					-- noted for the Network tab, where it can still be passed on by hand
+					local missed = ns.Net.NoteMissed(t.name or t.short, b.service, b.item)
 					ns.Net.Ask(b.service, b.item, function(seller)
 						if not seller then return end
+						if missed then missed.to = seller end
 						ns.Net.Refer(seller, t.name or t.short, b.service, b.item)
 						ns.Print(L["%s whispered for %s, which you cannot do. Passed on to %s."]:format(t.name or t.short, describeLines({ b }, ns.Lang()), ns.ShortName(seller) or seller))
 					end)
@@ -881,7 +908,7 @@ function D.OnRoster()
 		if t.stage ~= "lead" then
 			local unit = G.UnitFor(t.key)
 			if unit and not t.joined then
-				t.joined, t.unit = n, unit
+				t.joined, t.unit, t.otherGroup = n, unit, nil
 				if D.contacted then D.contacted[t.key] = nil end
 				if t.stage ~= "done" then D.Restage(t) end
 			elseif not unit and t.joined then
@@ -970,6 +997,8 @@ function D.OnTrade(name, money, given)
 		local dueBefore = D.Owes(t)
 		t.paid = (t.paid or 0) + money
 		t.tradeOffered = true
+		-- the materials they handed over count for their order (Mats.lua), before anything is closed
+		if ns.Mats then pcall(ns.Mats.Received, t) end
 		for _, m in ipairs(ns.ActiveModules()) do
 			if m.onTradeGiven then pcall(m.onTradeGiven, t, given) end
 		end
@@ -977,6 +1006,8 @@ function D.OnTrade(name, money, given)
 		if money > 0 then
 			ns.Customers.Payment(key, short, money, tip, describeLines(t.lines, ns.Lang()))
 			D.Tell(t, "thanks", { gold = Pr.money(money, t.lang) }, false, true)
+			-- sent to us by another seller: they hear it went well (Net.lua)
+			if t.referredBy and ns.Net then pcall(ns.Net.Paid, key) end
 		end
 		if t.stage == "done" then countVisit(t) else D.Advance(t) end
 	elseif money > 0 and key then
@@ -1317,6 +1348,7 @@ end
 function D.SetOpen(on)
 	ns.db.open = on and true or false
 	if ns.Place and ns.Place.Remind then ns.Place.Remind() end -- closed in a city: the reminder counts from now
+	if ns.Net and ns.Net.ShopChanged then pcall(ns.Net.ShopChanged) end -- the other sellers' lists say open / closed
 	changed()
 end
 
@@ -1426,11 +1458,16 @@ ns.Listen("READY", function()
 	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(5, sweep) end
 end)
 
--- "Anna declines your group invitation."
+-- "Anna declines your group invitation." / "Anna is already in a group."
+local function nameIn(text, fmt)
+	if type(fmt) ~= "string" then return nil end
+	return text:match("^" .. fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)") .. "$")
+end
+D.NameIn = nameIn
 ns.On("CHAT_MSG_SYSTEM", function(text)
-	local fmt = ERR_DECLINE_GROUP_S
-	if type(text) ~= "string" or type(fmt) ~= "string" then return end
-	local pattern = "^" .. fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)") .. "$"
-	local name = text:match(pattern)
-	if name then D.Declined(name) end
+	if type(text) ~= "string" then return end
+	local name = nameIn(text, ERR_DECLINE_GROUP_S)
+	if name then D.Declined(name) return end
+	name = nameIn(text, ERR_ALREADY_IN_GROUP_S)
+	if name then D.InOtherGroup(name) end
 end)

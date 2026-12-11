@@ -23,10 +23,25 @@ local NOISE = set("wtb lf lfg need buy buying any anyone anybody someone somebod
 	.. "compo bonjour salut merci moi toi dispo quelqu quelqun est ce que il faut")
 local ENCH = { "ench", "enchant", "enchants", "enchanter", "enchanting", "enchantement", "enchanteur", "enchantements" }
 local NOT_REQUEST = { "lfw", "lf work", "looking for work", "wts", "wtt", "selling", "recruiting", "recrute", "guild",
-	"guilde", "vends", "cherche du travail", "at your service", "a votre service" }
+	"guilde", "vends", "cherche du travail", "at your service", "a votre service", "come join", "join us",
+	"a qui vendre", "vendre mon", "vendre ma", "vendre mes" }
+-- what a crafter says of themself ("can craft Arcanite Reaper"): an advert, unless someone is asked for in it
+-- ("any weaponsmiths able to craft an Arcanite Reaper?")
+local OFFERS = { "can craft", "can make", "able to craft", "able to make", "i craft", "i make", "crafting", "je craft",
+	"je fabrique", "peux craft", "peut craft" }
+local ASKER = { "anyone", "any one", "anybody", "someone", "some one", "somebody", "some1", "any", "who", "lf", "looking for",
+	"wtb", "need", "qqn", "qqun", "quelqu un", "quelqun", "cherche", "recherche", "besoin" }
+-- the core's reject words that also turn up in real craft requests ("whisper me", "mats + tips", "make or sell
+-- plans"): only these are overlooked, and only when someone is clearly asking for a crafter
+local HARD_REJECT = { "wts", "wtt", "selling", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank", "healer", "healers",
+	"heals", "dps", "guild", "recruit", "recruiting", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde",
+	"soigneur", "heal" }
 local CRAFT_VERBS = { "craft", "crafter", "make", "makes", "fabriquer", "crafteur", "artisan", "crafte" }
 local MATS_MINE = { "my mats", "my own mats", "have mats", "have the mats", "got mats", "got the mats", "own mats",
-	"with mats", "i have the materials", "mes compos", "j ai les compos", "avec compos", "avec mes compos", "j ai les mats", "mes mats" }
+	"with mats", "i have the materials", "have all the mats", "have all mats", "got all the mats", "got all mats",
+	"provide mats", "provide the mats", "bring mats", "bring the mats", "mats provided", "mats + tip", "mats+tip", "mats plus tip",
+	"mes compos", "j ai les compos", "avec compos", "avec mes compos", "j ai les mats", "mes mats", "j ai tout les compos",
+	"j ai toutes les compos", "j ai ce qu il faut" }
 local MATS_YOURS = { "your mats", "ur mats", "you have mats", "with your mats", "no mats", "tes compos", "vos compos",
 	"tes mats", "vos mats", "sans compos" }
 local NUMBER = { two = 2, three = 3, four = 4, five = 5, six = 6, ten = 10, deux = 2, trois = 3, quatre = 4, cinq = 5, dix = 10 }
@@ -37,8 +52,32 @@ X.MAX_QTY = 200
 function X.mats(t)
 	if T.hasAny(t, MATS_YOURS) then return "seller" end
 	if T.hasAny(t, MATS_MINE) then return "customer" end
+	-- "je fournis les compos", "je peux fournir les compos", "je fourni bien sur les compos"
+	if t:find(" fourni", 1, true) and (t:find(" compo", 1, true) or t:find(" mats ", 1, true)) then return "customer" end
 	return nil
 end
+
+-- What players call a kind of piece, for the word in a recipe's name: "legs" for Leggings, "gloves" for
+-- Gauntlets, "chest" for a Breastplate. Recipe word (stemmed) -> the words that count for it.
+local SAYS = {
+	legging = "leg pant jambiere", pant = "leg legging", legguard = "leg pant", jambiere = "leg pant legging",
+	gauntlet = "glove gant", glove = "gauntlet gant", handguard = "glove gauntlet", gantelet = "gant glove", gant = "gantelet glove",
+	breastplate = "chest plastron cuirasse", vest = "chest", tunic = "chest", chestpiece = "chest", jerkin = "chest",
+	robe = "chest", harnais = "plastron", cuirasse = "plastron chest", plastron = "cuirasse chest",
+	helm = "helmet hat head", helmet = "helm hat head", heaume = "casque helm", hood = "hat helm", cap = "hat helm",
+	spaulder = "shoulder", pauldron = "shoulder", mantle = "shoulder", shoulder = "spaulder pauldron",
+	bracer = "wrist", wristguard = "bracer wrist", binding = "bracer wrist",
+	girdle = "belt", waistband = "belt", waistcord = "belt", ceinture = "belt", belt = "ceinture girdle",
+	boot = "botte", botte = "boot", gun = "rifle", rifle = "gun",
+}
+for k, v in pairs(SAYS) do SAYS[k] = set(v) end
+-- every word that names a kind of piece (the packs' kind words come with X.CATS)
+local KINDS = {}
+for k, v in pairs(SAYS) do
+	KINDS[k] = true
+	for w in pairs(v) do KINDS[w] = true end
+end
+local function isKind(w) return KINDS[w] or X.CATS[w] or false end
 
 local function words(t)
 	local list, has = {}, {}
@@ -70,6 +109,9 @@ X.prep = prep
 -- Is the recipe word said in the segment? Whole, or cut short ("prot" for "protection", four letters at least).
 local function said(seg, rw)
 	if seg.has[rw] then return true end
+	for w in pairs(SAYS[rw] or {}) do
+		if seg.has[w] then return true end
+	end
 	for _, sw in ipairs(seg.list) do
 		if #sw >= 4 and #sw < #rw and rw:sub(1, #sw) == sw then return true end
 	end
@@ -271,13 +313,44 @@ function X.read(raw, book, opts)
 	local level = (opts.direct and 3) or 2
 	local wishes = {}
 	local cutT = t:gsub(" and ", " zzcut "):gsub(" et ", " zzcut "):gsub(" plus ", " zzcut ")
+	local pieces, got = {}, {}
 	for piece in (cutT .. "zzcut "):gmatch("(.-)zzcut ") do
 		if piece:find("%S") then
 			piece = " " .. piece:gsub("^ +", "")
 			if piece:sub(-1) ~= " " then piece = piece .. " " end
-			local w = readPiece(piece, found, book, level, crafter)
-			if w then wishes[#wishes + 1] = w end
+			pieces[#pieces + 1] = piece
+			got[#pieces] = readPiece(piece, found, book, level, crafter) or false
 		end
+	end
+	-- "devilsaur legs and gloves": a piece that only names a kind takes the name of the piece before it
+	for i = 2, #pieces do
+		local before = got[i - 1]
+		if not got[i] and before and before.e then
+			local kinds, other = 0, 0
+			for _, w in ipairs(segment(pieces[i]).list) do
+				if isKind(w) then kinds = kinds + 1 elseif not (NOISE[w] or STOP[w] or w:find("^%d+$")) then other = other + 1 end
+			end
+			if kinds > 0 and other == 0 then
+				local w = readPiece(" " .. table.concat(prep(before.e).core, " ") .. pieces[i], found, book, level, crafter)
+				if w and w.e and w.e ~= before.e and not w.guess then got[i] = w end
+			end
+		end
+	end
+	-- "mageweave and runecloth bags": a name said without its kind takes the kind of the piece after it
+	for i = #pieces - 1, 1, -1 do
+		local after = got[i + 1]
+		if (not got[i] or got[i].guess) and after and after.e and not after.guess then
+			local kinds, has = {}, false
+			for _, w in ipairs(segment(pieces[i]).list) do has = has or isKind(w) end
+			for _, w in ipairs(segment(pieces[i + 1]).list) do if isKind(w) then kinds[#kinds + 1] = w end end
+			if #kinds > 0 and not has then
+				local w = readPiece(pieces[i] .. table.concat(kinds, " ") .. " ", found, book, level, crafter)
+				if w and w.e and w.e ~= after.e and not w.guess then got[i] = w end
+			end
+		end
+	end
+	for i = 1, #pieces do
+		if got[i] then wishes[#wishes + 1] = got[i] end
 	end
 	if #wishes == 0 and cutT ~= t then -- a name with "and" or "/" in it
 		local w = readPiece(t:gsub(" zzcut ", " "), found, book, level, crafter)
@@ -293,12 +366,24 @@ function X.match(ctx, lines)
 	local book, have = ctx.opts and ctx.opts.profBook, ctx.opts and ctx.opts.profServices
 	if not book or not have or not next(have) then return end
 	if T.hasAny(t, NOT_REQUEST) then return end
-	if not ctx.direct and (ctx.rejected or not ctx.asks) then return end
+	local asker = T.hasAny(t, ASKER) ~= nil
+	if T.hasAny(t, OFFERS) and not asker then return end -- "can craft Arcanite Reaper, Annihilator": an advert
+	if not ctx.direct then
+		-- the core's reject words that real craft requests use too ("whisper me", "sell") count only without someone
+		-- clearly asked for; a hard one ("wts", "lfm", "guild") always does
+		local rejected = ctx.rejected and (T.hasAny(t, HARD_REJECT) or not (asker or X.mats(t) == "customer"))
+		if rejected or not ctx.asks then return end
+	end
 	local wishes, crafter, anyCrafter, nLinks = X.read(ctx.raw, book, ctx)
-	if T.hasAny(t, ENCH) then -- an enchant request: only an exact link of ours is taken from it
+	-- a public line past the usual length (a long request): only when it names one of our crafters or asks with
+	-- their own materials, not a long advert or group post that happens to name a recipe
+	if ctx.long and not (anyCrafter or X.mats(t) == "customer") then return end
+	if T.hasAny(t, ENCH) then
+		-- an enchant request: only an exact link of ours is taken from it; a crafter of ours named in it still counts
+		-- ("LF lw and enchanter")
 		local kept = {}
 		for _, w in ipairs(wishes) do if w.exact then kept[#kept + 1] = w end end
-		wishes, anyCrafter = kept, false
+		wishes = kept
 	end
 	if ctx.direct and #wishes > 0 then
 		-- a whisper is read loosely, but it still has to look like an order
@@ -330,7 +415,7 @@ function X.match(ctx, lines)
 		end
 	end
 end
-P.AddMatcher(X.MODULE, X.match)
+P.AddMatcher(X.MODULE, X.match, { long = true })
 
 -- The recipes of `list` that fit a typed search (name, description, nickname), best first.
 function X.search(text, list, max)

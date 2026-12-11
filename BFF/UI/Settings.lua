@@ -430,7 +430,7 @@ local function buildSell(sec)
 	end
 	percent("low", L["'Low' changes my prices by"], L["Example: -20% makes 20s into 16s. Amounts above one silver are rounded to whole silver."])
 	percent("high", L["'High' changes my prices by"], L["Example: +25% makes 20s into 25s."])
-	tick(sec, L["Work with other BFF sellers"], L["Your addon and theirs talk through a hidden channel, nothing shows in chat. Someone whispers you for a thing you cannot do: a seller nearby who can gets the request on their Desk, and their addon invites or whispers by its own settings. The customer hears nothing extra from you. The Market panel also shows what is asked for in other zones. Never sent: prices, earnings, conversations, your customer list."],
+	tick(sec, L["Work with other BFF sellers"], L["Your addon and theirs talk through a hidden channel, nothing shows in chat. Someone whispers you for a thing you cannot do: a seller nearby who can gets the request on their Desk, and their addon invites or whispers by its own settings; your communities and favourites first (the Community tab). The customer hears nothing extra from you. The Market panel also shows what is asked for in other zones. Sent: where you are, your class, what you sell, whether your shop is open, how many customers you passed on this week, thanks received, whether you teleport to customers in other cities, and the names of the communities you list. Never sent: prices, earnings, conversations, your customer list."],
 		function() return ns.Net.Enabled() end, function(on)
 			ns.db.net = on and true or false
 			if on then ns.Net.Join() else ns.Net.Leave() end
