@@ -27,7 +27,7 @@ ns.AddStrings("frFR", {
 })
 
 local ROW_H, TOP = 22, 108
-local page = { rows = {}, stats = {}, heads = {}, view = "payments", outcome = "all", kind = "service" }
+local page = { rows = {}, stats = {}, heads = {}, view = "analysis", outcome = "all", kind = "service" } -- the business analysis opens first
 local OUTCOME_COLOR = { served = "40e659", paid = "ffd100", unpaid = "ff4c4c", dismissed = "999999" }
 
 local function serviceTitle(id)
@@ -139,7 +139,7 @@ VIEWS.breakdown = {
 	end,
 	fill = function(r, e)
 		r.key, r.tipTitle, r.tipText = nil, nil, nil
-		if e.cost then return "|cffff9933" .. L["cost: %s"]:format(L[e.cost]) .. "|r", "", "|cffff9933-" .. ns.Coins(e.copper) .. "|r", "", nil, e.frac, true end
+		if e.cost then return "|cffff6b63" .. L["cost: %s"]:format(L[e.cost]) .. "|r", "", "|cffff6b63-" .. ns.Coins(e.copper) .. "|r", "", nil, e.frac, true end
 		local label
 		if page.kind == "hour" then label = ("%02d:00"):format(tonumber(e.id) or 0)
 		elseif page.kind == "item" then
@@ -210,7 +210,7 @@ VIEWS.analysis = {
 	subSet = function(v) ns.Analysis.span = v end,
 	list = function() return {} end,
 }
-local ORDER = { "payments", "analysis", "orders", "breakdown", "days", "referrals" }
+local ORDER = { "analysis", "payments", "orders", "breakdown", "days", "referrals" }
 
 local function build(parent)
 	local f = CreateFrame("Frame", nil, parent)

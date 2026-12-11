@@ -7,6 +7,16 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.4.17", {
+		"Fixed: with more than one customer in your group, only the first to pay got 'thank you!' (the same went for the price line when two joined close together). Each customer now gets their own line, with their name in front when another customer is in the group: 'Anna: thank you!'.",
+		"Conversation windows show your party lines: a line said for one customer, or that names them, goes to them only; your answer goes to the one who just spoke; anything else shows in everyone's window in grey, marked (to the group). Someone who is not in your group never gets them. Their lines and yours are now easy to tell apart: gold on the left, blue on the right.",
+		"Fixed: 'too few materials from ...' after an enchant, when they had already given you the materials in an earlier trade.",
+		"A speech-bubble icon on each enchant of a conversation window sends that enchant's recipe link to the customer.",
+		"Not the group leader? Clicking Invite asks the leader to invite them.",
+		"Materials are written the short way: '2x[Strange Dust] 1x[Lesser Magic Essence]'.",
+		"Earnings opens on the business analysis. Gains are green and losses red, as in any profit and loss report.",
+		"Fixed: Open trade no longer pushes Remove out of the conversation window.",
+	} },
 	{ "0.4.16", {
 		"Another crafter's 'LFW [Tailoring] [Enchanting] ...' is never read as a request, even whispered to you: what it lists is what they sell. 'LFW', 'looking for work', 'looking for customers' and 'cherche du travail' set the whole message aside, for every service.",
 	} },
@@ -209,6 +219,14 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Fixed: with more than one customer in your group, only the first to pay got 'thank you!' (the same went for the price line when two joined close together). Each customer now gets their own line, with their name in front when another customer is in the group: 'Anna: thank you!'."] = "Corrigé : avec plus d'un client dans votre groupe, seul le premier à payer recevait « merci ! » (de même pour la ligne du prix quand deux arrivaient presque ensemble). Chaque client a maintenant sa propre ligne, avec son nom devant quand un autre client est dans le groupe : « Anna: merci ! ».",
+	["Conversation windows show your party lines: a line said for one customer, or that names them, goes to them only; your answer goes to the one who just spoke; anything else shows in everyone's window in grey, marked (to the group). Someone who is not in your group never gets them. Their lines and yours are now easy to tell apart: gold on the left, blue on the right."] = "Les fenêtres de conversation montrent vos lignes de groupe : une ligne dite pour un client, ou qui le nomme, ne va qu'à lui ; votre réponse va à celui qui vient de parler ; le reste s'affiche dans la fenêtre de chacun, en gris, marqué (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne les reçoit jamais. Ses lignes et les vôtres se distinguent maintenant d'un coup d'œil : doré à gauche, bleu à droite.",
+	["Fixed: 'too few materials from ...' after an enchant, when they had already given you the materials in an earlier trade."] = "Corrigé : « trop peu de composants de ... » après un enchantement, alors que le client vous avait déjà remis les composants dans un échange précédent.",
+	["A speech-bubble icon on each enchant of a conversation window sends that enchant's recipe link to the customer."] = "Une icône de bulle sur chaque enchantement d'une fenêtre de conversation envoie au client le lien de la recette.",
+	["Not the group leader? Clicking Invite asks the leader to invite them."] = "Vous n'êtes pas chef de groupe ? Cliquer sur Inviter demande au chef de l'inviter.",
+	["Materials are written the short way: '2x[Strange Dust] 1x[Lesser Magic Essence]'."] = "Les composants s'écrivent en court : « 2x[Poussière étrange] 1x[Essence magique inférieure] ».",
+	["Earnings opens on the business analysis. Gains are green and losses red, as in any profit and loss report."] = "Recettes s'ouvre sur l'analyse de l'activité. Les gains sont en vert et les pertes en rouge, comme dans tout compte de résultat.",
+	["Fixed: Open trade no longer pushes Remove out of the conversation window."] = "Corrigé : Échanger ne pousse plus Retirer hors de la fenêtre de conversation.",
 	["Another crafter's 'LFW [Tailoring] [Enchanting] ...' is never read as a request, even whispered to you: what it lists is what they sell. 'LFW', 'looking for work', 'looking for customers' and 'cherche du travail' set the whole message aside, for every service."] = "Le « LFW [Couture] [Enchantement] ... » d'un autre artisan n'est jamais lu comme une demande, même chuchoté : ce qu'il liste, c'est ce qu'il vend. « LFW », « looking for work », « looking for customers » et « cherche du travail » écartent tout le message, pour chaque service.",
 	["Important fix: a request that names no piece is no longer matched to the one enchant of yours with that stat. 'Any spell power enchants?' was taken as your necklace +6 and invited for, even when they then said '+65 on 2H'. A stat that several pieces carry is now only a guess, a guess is never invited for on its own, and a later message that names the piece replaces it."] = "Correctif important : une demande qui ne nomme aucune pièce n'est plus associée au seul enchantement que vous avez avec cette caractéristique. « Any spell power enchants? » était pris pour votre collier +6 et invité, même quand ils précisaient ensuite « +65 sur 2M ». Une caractéristique présente sur plusieurs pièces n'est plus qu'une supposition, une supposition n'est jamais invitée d'elle-même, et un message suivant qui nomme la pièce la remplace.",
 	["Enchant links in a whisper are always read as exact, however long the links make the message. The one answer names every enchant you don't have and offers the closest you have; a yes makes it their order."] = "Les liens d'enchantement dans un chuchotement sont toujours lus comme exacts, quelle que soit la longueur qu'ils donnent au message. L'unique réponse nomme chaque enchantement que vous n'avez pas et propose le plus proche que vous avez ; un oui en fait leur commande.",

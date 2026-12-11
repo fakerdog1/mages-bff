@@ -165,7 +165,7 @@ entry("desk-group", "Invites and the group",
                "<p>If the group is full, the customer is whispered that they will be invited in a moment.</p>"),
       ("where", "Settings &gt; Automation: " + ui("Whisper the customer when inviting them") + ", " + ui("Remove served customers from my group") + ", " + ui("Served customers stay in my group for") + " (10 sec to 5 min)."),
       ("default", "Whisper on invite: on. Remove served customers: on, after 45 sec."),
-      ("limits", "You must be the group leader to invite; otherwise the addon prints \"You can't invite: you are not the group leader.\" Removing a player always needs your key press. Turning a full party into a raid is <a href=\"#wip\">not yet tried in the game</a>."))
+      ("limits", "Automatic invites need you to lead the group. When you are not the leader, clicking " + ui("Invite") + " asks the leader to invite them (the game passes it on as a suggestion) and the addon prints \"Asked the group leader to invite Anna.\" Removing a player always needs your key press. Turning a full party into a raid is <a href=\"#wip\">not yet tried in the game</a>."))
 
 entry("desk-missed", "A portal the customer missed",
       "Puts a cast back on your list when a customer was covered by it but did not take it.",
@@ -189,10 +189,10 @@ entry("chats-windows", "Chat windows",
                "<p>A window shows:</p><ul>"
                "<li>the title with the customer's place in the queue, for example \"2. Anna\", and \"is next\" for the first;</li>"
                "<li>what they want and where their order stands;</li>"
-               "<li>their whispers, your whispers and what was said in group chat, newest at the bottom;</li>"
+               "<li>the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;</li>"
                "<li>the same buttons as their Desk row: " + ui("Invite") + ", " + ui("Dismiss") + ", " + ui("Serve next") + ", " + ui("Hold") + ", and " + ui("+ Enchant") + " when the Enchanting module is active;</li>"
                "<li>a next-action button that does the next thing for this customer: cast, open the trade, or put their order in it;</li>"
-               "<li>when the customer wants more than one thing, one row per thing, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first;</li>"
+               "<li>when the customer wants more than one thing, one row per thing, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first. The speech-bubble icon on an enchant row sends that enchant's recipe link to the customer (on the order line when they want one thing only);</li>"
                "<li>what they owe or have paid, and their visits and total from their card;</li>"
                "<li>your quick replies, and a box to type in;</li>"
                "<li>two small buttons for " + ui("Smaller chat windows") + " and " + ui("Larger chat windows") + ".</li></ul>"
@@ -279,7 +279,7 @@ entry("chats-language", "The customer's language",
 entry("chats-thanks", "Thank-you after payment",
       "Says thanks once a customer has paid or tipped.",
       ("when", "A trade with money completes."),
-      ("does", "Says <code>thank you!</code> in party chat after a short pause, so it does not read like a machine."),
+      ("does", "Says <code>thank you!</code> in party chat after a short pause, so it does not read like a machine. Every customer who pays is thanked, even two who pay seconds apart. When another customer is in the group, the name goes in front, <code>Anna: thank you!</code>, so each knows it is for them."),
       ("where", "The Texts window, row " + ui("After they pay") + "."),
       ("limits", "The addon never asks for a tip, and nobody is marked unpaid for not tipping."))
 
@@ -374,9 +374,9 @@ entry("cust-guards", "Trade warnings",
 
 entry("cust-earnings", "The Earnings tab",
       "Shows what came in, per payment, per order, per service and per day.",
-      ("does", "<p>The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, " + ui("Show") + " switches between five views:</p>"
+      ("does", "<p>The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, " + ui("Show") + " switches between five views. The tab opens on the business analysis.</p>"
                "<table class=\"vals\"><tbody><tr><th scope=\"row\">Payments</th><td>Every payment with the customer and how it divides over the services. Click one to open the conversation.</td></tr>"
-               "<tr><th scope=\"row\">Business analysis</th><td>For the last 7, 30 or 120 days: income, costs, profit and margin, the change against the days before, average payment, profit per day worked and per hour the shop was open. A profit and loss graph day by day, profit by service, best sellers, the best weekdays and hours, returning customers and what unpaid orders left on the table.</td></tr>"
+               "<tr><th scope=\"row\">Business analysis</th><td>For the last 7, 30 or 120 days: income, costs, profit and margin, the change against the days before, average payment, profit per day worked and per hour the shop was open. A profit and loss graph day by day (income in green above the line, costs in red below, a white mark for the day's profit), profit by service, best sellers, the best weekdays and hours, returning customers and what unpaid orders left on the table.</td></tr>"
                "<tr><th scope=\"row\">Orders</th><td>Every finished order with its outcome: served, paid, unpaid or dismissed.</td></tr>"
                "<tr><th scope=\"row\">Breakdown</th><td>Money by service, by city or item, or by hour of the day. A tip is shared between the services of its trade.</td></tr>"
                "<tr><th scope=\"row\">Days</th><td>The last 30 days, with costs taken off for the net.</td></tr></tbody></table>"
@@ -609,7 +609,7 @@ entry("ench-mats", "Material maths and \"Ask for mats\"",
       "Works out what an order needs, what the customer has handed over, and what is still missing.",
       ("when", "A customer brings their own materials for an enchant."),
       ("does", "Counts what the order needs, what was received in finished trades and what lies in the trade window now. Hover an order row to see needed, received, missing and cost. The ask-for-materials button sends one line naming only the materials still missing: in party chat when the customer is in your group, otherwise in a whisper."),
-      ("ex", chat("<span class=\"c-me\">[Party] You: <code>&hellip; 2 Large Brilliant Shard, 1 Righteous Orb</code></span>",
+      ("ex", chat("<span class=\"c-me\">[Party] You: <code>&hellip; 2x[Large Brilliant Shard] 1x[Righteous Orb]</code></span>",
                   "<span class=\"c-note\">Only what is still short is named.</span>")),
       ("limits", "Only what the customer's open enchants use is counted as materials; anything else they hand over is treated as payment in kind."))
 
@@ -828,7 +828,7 @@ SHOTS = {
     "chats": [("trade", "A real sale", "The customer's conversation window beside the trade window, with the next click on its button: Enchant: Weapon Fiery Weapon. Shown with the customer's permission; other players' names are blurred.",
                "In-game screenshot: the trade window, the list of weapon enchants beside it, and the customer's conversation window.")],
     "customers": [("customers", "Customers tab", "A card for each customer: visits, what they paid and tipped, tags, your note and every payment. Names are blurred.", "Screenshot of the Customers tab"),
-                  ("earnings", "Earnings tab", "Every payment with what it was for and the tip in it, totals for today and the last 7 days. Names are blurred.", "Screenshot of the Earnings tab")],
+                  ("earnings", "Earnings tab", "The business analysis: income, costs and profit over the period, and a profit and loss graph day by day.", "Screenshot of the business analysis in the Earnings tab")],
     "adverts": [("adverts", "Adverts tab", "An advert built from a few choices or written by hand, with exactly what people will read and the requests it brought.", "Screenshot of the Adverts tab")],
     "mage": [("mage", "Mage tab", "Portals and teleports you can cast, runes, conjuring ranks, the stock you keep ready and what you learn next.", "Screenshot of the Mage tab"),
              ("mage-guide", "Mage guide tab", "Every conjured water, food and mana gem with the level to learn and use it, and the mage spells and scrolls worth collecting.", "Screenshot of the Mage guide tab")],
@@ -854,7 +854,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.4.16: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.4.17: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

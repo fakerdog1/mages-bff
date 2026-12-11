@@ -97,9 +97,12 @@ local function theirItems()
 	return slots, totals
 end
 
--- What the open lines of the ticket need from the customer: { [itemID] = { count = , name = } }, or nil when no
--- module can tell (a module exposes reagentsFor(line) -> { { id = , count = , name = }, ... } for a line whose
--- materials the customer brings, nil otherwise).
+-- What the open lines of the ticket still need from the customer: { [itemID] = { count = , name = } }, or nil when
+-- no module can tell (a module exposes reagentsFor(line) -> { { id = , count = , name = }, ... } for a line whose
+-- materials the customer brings, nil otherwise). What they already handed over in an earlier trade is taken off
+-- (a module exposes reagentsHeld(t) -> { [itemID] = n }): an enchant cast in the trade window uses the materials
+-- in YOUR bags, so the trade the enchant is done in usually has no materials in it at all. A material fully covered
+-- stays in the list with count 0, so more of it is not called a wrong item.
 function G.Needed(t)
 	local need, any = {}, false
 	for _, l in ipairs(t and t.lines or {}) do
@@ -118,7 +121,17 @@ function G.Needed(t)
 			end
 		end
 	end
-	return any and need or nil
+	if not any then return nil end
+	for _, m in pairs(ns.modules or {}) do
+		if type(m) == "table" and m.reagentsHeld then
+			local ok, held = pcall(m.reagentsHeld, t)
+			for id, n in pairs(ok and type(held) == "table" and held or {}) do
+				local e = need[id]
+				if e then e.count = math.max(0, e.count - (tonumber(n) or 0)) end
+			end
+		end
+	end
+	return need
 end
 
 -- Wrong items are told as soon as they are placed; "too few" only once they accept (until then they may still

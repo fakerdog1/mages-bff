@@ -194,7 +194,7 @@ local function build(parent)
 	d.chat:SetScript("OnClick", function() if page.current then ns.ChatWindows.Open(page.current.key) end end)
 	d.invite = button(d, L["Invite"], 64)
 	d.invite:SetPoint("RIGHT", d.chat, "LEFT", -4, 0)
-	d.invite:SetScript("OnClick", function() if page.current then ns.Group.Invite(page.current.key) end end)
+	d.invite:SetScript("OnClick", function() if page.current then ns.Group.InviteClicked(page.current.key) end end)
 
 	for i, label in ipairs({ "visits", "paid in total", "of that, tips", "usual order" }) do
 		local box = CreateFrame("Frame", nil, d)

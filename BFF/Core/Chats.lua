@@ -144,7 +144,7 @@ end
 function Ch.Quick(name, text)
 	if type(text) ~= "string" or text == "" then return end
 	local key = ns.KeyOf(name)
-	if key and ns.Group and ns.Group.UnitFor(key) then ns.GroupSay(text) else Ch.Send(name, text) end
+	if key and ns.Group and ns.Group.UnitFor(key) then ns.GroupSay(text, name) else Ch.Send(name, text) end
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -207,18 +207,117 @@ function Ch.CleanTabs()
 	return n
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- Your own lines in group chat are said to everyone; whose conversation shows them:
+--   a line the addon said for one customer (a thank you, the price, a quick reply from their window): theirs;
+--   a line the addon said to the whole group (the portal is open): everyone's, as said to the group;
+--   a line you typed with one person in the group: theirs;
+--   a line you typed that names someone in the group ("ty Anna", "anna trade me"): theirs;
+--   else, when only one of them spoke to you in the last minute: theirs (your answer to them; a wrong guess
+--   now and then is better than a conversation with their half only);
+--   else: everyone's, as said to the group ("g": drawn apart from lines meant for them).
+-- Never someone who is not in the group.
+local expected = {} -- lines the addon is about to say in group chat: { text = , about = name or "*", at = }
+local function clock() return (time and time()) or (GetTime and GetTime()) or 0 end
+function Ch.Expect(text, about)
+	if type(text) ~= "string" or text == "" or about == nil then return end
+	local now = clock()
+	for i = #expected, 1, -1 do
+		if now - expected[i].at > 60 then table.remove(expected, i) end
+	end
+	expected[#expected + 1] = { text = text, about = about, at = now }
+end
+local function claim(text)
+	local now = clock()
+	for i, e in ipairs(expected) do
+		if e.text == text and now - e.at <= 60 then
+			table.remove(expected, i)
+			return e.about
+		end
+	end
+	return nil
+end
+-- Who is in the group with us: { { key = , name = } }, ourselves left out.
+local function members()
+	local out = {}
+	for _, unit in ipairs(ns.Group and ns.Group.Units() or {}) do
+		local ok, name, realm = pcall(UnitName, unit)
+		if ok and type(name) == "string" and name ~= "" and not ns.Secret(name) and name ~= UNKNOWNOBJECT then
+			if type(realm) == "string" and realm ~= "" and not ns.Secret(realm) then name = name .. "-" .. realm end
+			local key = Ch.Key(name)
+			if key and not ns.IsMe(name) then out[#out + 1] = { key = key, name = name } end
+		end
+	end
+	return out
+end
+-- The words of a line, links and colours left out, in lower case.
+local function wordsOf(text)
+	local plain = text:gsub("|H.-|h.-|h", " "):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|c[^|]*", ""):gsub("|r", "")
+	local out = {}
+	for w in plain:lower():gmatch("[^%s%p]+") do out[#out + 1] = w end
+	return out
+end
+-- Does the line name this player? Any word of their name ("Mara Stone": mara, stone), or its start ("vic" is
+-- too short; "vicu" will do).
+local function names(words, key)
+	for part in key:gmatch("[^ %-]+") do
+		if #part >= 3 then
+			for _, w in ipairs(words) do
+				if w == part or (#w >= 4 and part:sub(1, #w) == w) then return true end
+			end
+		end
+	end
+	return false
+end
+local function spokeLately(key, seconds)
+	local list = Ch.log[key]
+	local now = clock()
+	for i = #(list or {}), 1, -1 do
+		local l = list[i]
+		if now - (l.stamp or 0) > seconds then return false end
+		if not l.mine then return true end
+	end
+	return false
+end
+-- Where one of your group lines goes: { { name = , where = "p" (for them) | "g" (said to the group) } }.
+function Ch.RouteMine(text)
+	local all = members()
+	if #all == 0 then return {} end
+	local about = claim(text)
+	if about == "*" then
+		local out = {}
+		for _, m in ipairs(all) do out[#out + 1] = { name = m.name, where = "g" } end
+		return out
+	elseif about then
+		local key = Ch.Key(about)
+		for _, m in ipairs(all) do
+			if m.key == key or firstWord(m.key) == firstWord(key or "") then return { { name = m.name, where = "p" } } end
+		end
+		-- they left the group in the meantime: the line is read like one you typed
+	end
+	if #all == 1 then return { { name = all[1].name, where = "p" } } end -- one person with us: it is for them
+	local words, named, recent = wordsOf(text), {}, {}
+	for _, m in ipairs(all) do
+		if names(words, m.key) then named[#named + 1] = { name = m.name, where = "p" } end
+		if spokeLately(m.key, 60) then recent[#recent + 1] = m end
+	end
+	if #named > 0 then return named end
+	if #recent == 1 then return { { name = recent[1].name, where = "p" } } end
+	local out = {}
+	for _, m in ipairs(all) do out[#out + 1] = { name = m.name, where = "g" } end
+	return out
+end
+
 ns.Listen("READY", function()
 	Ch.TabSettings()
 	if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(30, function() pcall(Ch.CleanTabs) end) end
 	ns.On("CHAT_MSG_WHISPER", function(text, sender) add(sender, text, false, "w") end)
 	ns.On("CHAT_MSG_WHISPER_INFORM", function(text, target) add(target, text, true, "w") end)
-	-- Group chat. Their lines go to their own conversation. Yours (typed or sent by the addon) are said to
-	-- everyone, so they go into the conversation of every customer who is in the group at that moment.
+	-- Group chat. Their lines go to their own conversation. Yours go only to people in the group at that moment
+	-- (Ch.RouteMine says to whom).
 	local function group(text, sender)
 		if not ns.IsMe(sender) then add(sender, text, false, "p") return end
-		for _, t in ipairs(ns.queue and ns.queue.tickets or {}) do
-			if t.stage ~= "lead" and ns.Group.UnitFor(t.key) then add(t.name, text, true, "p") end
-		end
+		for _, r in ipairs(Ch.RouteMine(text)) do add(r.name, text, true, r.where) end
 	end
 	ns.On("CHAT_MSG_PARTY", group)
 	ns.On("CHAT_MSG_PARTY_LEADER", group)

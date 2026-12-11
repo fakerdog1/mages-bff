@@ -1,0 +1,43 @@
+-- The words of Shopper's BFF in the player's language: English, and French on a French game. A line without its
+-- French shows in English.
+local ADDON, S = ...
+
+local FR = {
+	["Shopping list"] = "Liste de courses",
+	["From %s"] = "De %s",
+	["From %s, for %s"] = "De %s, pour %s",
+	["Click an item to search for it."] = "Cliquez sur un objet pour le chercher.",
+	["At the auction house, click an item to search for it."] = "À l'hôtel des ventes, cliquez sur un objet pour le chercher.",
+	["Everything is in your bags."] = "Tout est dans vos sacs.",
+	["Auctionator list"] = "Liste Auctionator",
+	["Makes this list in Auctionator's Shopping tab, with how many of each you still need. At the auction house it searches right away."] =
+		"Crée cette liste dans l'onglet Achats d'Auctionator, avec combien de chaque il vous faut encore. À l'hôtel des ventes, la recherche part tout de suite.",
+	["TSM search"] = "Recherche TSM",
+	["Shows the search for TSM's Shopping tab: press Ctrl+C, then paste it into TSM's search box."] =
+		"Affiche la recherche pour l'onglet Shopping de TSM : faites Ctrl+C, puis collez-la dans la recherche de TSM.",
+	["Remove"] = "Retirer",
+	["Removes this list."] = "Retire cette liste.",
+	["Made \"%s\" in Auctionator: %d items."] = "« %s » créée dans Auctionator : %d objets.",
+	["Nothing left to buy."] = "Plus rien à acheter.",
+	["Waiting for the game to load the item names, one moment..."] = "Le jeu charge le nom des objets, un instant...",
+	["Auctionator did not take the list."] = "Auctionator n'a pas pris la liste.",
+	["Ctrl+C to copy, then paste it into TSM's Shopping search."] = "Ctrl+C pour copier, puis collez dans la recherche Shopping de TSM.",
+	["%s sent you a shopping list%s. Type /shopper to see it."] = "%s vous a envoyé une liste de courses%s. Tapez /shopper pour la voir.",
+	[" (%s)"] = " (%s)",
+	["In your bags: %d of %d"] = "Dans vos sacs : %d sur %d",
+	["Shift-click: link it in chat."] = "Maj-clic : le lier dans le chat.",
+	["No shopping list yet. When an enchanter or crafter sends you the materials to bring, they show here."] =
+		"Pas encore de liste. Quand un enchanteur ou un artisan vous envoie les composants à apporter, ils s'affichent ici.",
+	["Reading lists from whispers and group chat: %s."] = "Lecture des listes dans les chuchotements et le groupe : %s.",
+	["on"] = "oui", ["off"] = "non",
+	["All lists removed."] = "Toutes les listes sont retirées.",
+	["/shopper: show or hide the list.  /shopper chat: read lists from whispers on or off.  /shopper test: a sample list.  /shopper clear: remove all lists."] =
+		"/shopper : afficher ou masquer la liste.  /shopper chat : lire les listes dans les chuchotements, oui ou non.  /shopper test : une liste d'essai.  /shopper clear : retirer toutes les listes.",
+	["test"] = "essai",
+}
+S.FR = FR -- the tests check that every English line has its French
+
+S.L = setmetatable({}, { __index = function(_, key)
+	if GetLocale and GetLocale() == "frFR" and FR[key] then return FR[key] end
+	return key
+end })

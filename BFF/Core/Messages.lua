@@ -149,10 +149,12 @@ local function pump()
 	C_Timer.After(0.6, pump)
 end
 -- A line over 255 bytes goes out as several, cut between words and never inside a link or a character.
-local function queue(text, kind, target)
+local function queue(text, kind, target, about)
 	if type(text) ~= "string" or text == "" then return end
 	for _, piece in ipairs(ns.Text.split(text, 255)) do
 		outbox[#outbox + 1] = { text = piece, kind = kind, target = target }
+		-- a group line said for someone: the conversation windows file it under them (Chats.lua)
+		if about and ns.Chats and ns.Chats.Expect then ns.Chats.Expect(piece, about) end
 	end
 	if not pumping then
 		pumping = true
@@ -161,9 +163,10 @@ local function queue(text, kind, target)
 end
 
 function ns.Whisper(name, text) queue(text, "WHISPER", name) end
-function ns.GroupSay(text)
-	if IsInRaid and IsInRaid() then queue(text, "RAID")
-	elseif IsInGroup and IsInGroup() then queue(text, "PARTY") end
+-- about = who the line is for (a name), "*" for the whole group, or nil when nobody can say.
+function ns.GroupSay(text, about)
+	if IsInRaid and IsInRaid() then queue(text, "RAID", nil, about)
+	elseif IsInGroup and IsInGroup() then queue(text, "PARTY", nil, about) end
 end
 
 -- A one-line notice for a customer, from a module: BFF.Notify(ticket or name, "ready", { ... }).
@@ -193,7 +196,7 @@ function ns.Notify(who, key, vars)
 		if tpl == "" then tpl = ns.Msg(key, lang) end
 		if tpl == "" then return false end
 		if t then t.told[key] = true end
-		ns.GroupSay((ns.Fill(tpl, v):gsub("[\r\n]+", " ")))
+		ns.GroupSay((ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name)
 		return true
 	end
 	local tpl = ns.Msg(key, lang)

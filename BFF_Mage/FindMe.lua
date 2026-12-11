@@ -130,7 +130,7 @@ function M.FindMe(marking)
 	end
 	last = now
 	local text = M.WhereLine(BFF.Lang(), placed)
-	BFF.GroupSay(text)
+	BFF.GroupSay(text, "*")
 	return text
 end
 

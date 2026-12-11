@@ -383,8 +383,7 @@ end
 local MENU = {
 	{ "BFF: start order", function(name) BFF.Picker.Open(name) end },
 	{ "BFF: invite", function(name)
-		local ok, why = BFF.Group.Invite(name)
-		if not ok and why == "leader" then BFF.Print(BFF.L["You can't invite: you are not the group leader."]) end
+		BFF.Group.InviteClicked(name) -- not the leader: suggested to them
 	end },
 	{ "BFF: send my book", function(name) E.SendBook(name) end },
 	{ "BFF: ignore", function(name)

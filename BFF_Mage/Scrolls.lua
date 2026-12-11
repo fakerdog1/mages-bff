@@ -267,7 +267,7 @@ function M.scrollButtonUpdate()
 	local t = want.ticket
 	if want.trade and BFF.db.msgOn.lockboxParty and BFF.Desk.Auto() >= 2 and now() - (toldBox[t.key] or -1000) > 120 then
 		toldBox[t.key] = now()
-		BFF.GroupSay(BFF.Fill(BFF.Msg("lockboxParty", t.lang), { name = t.short }))
+		BFF.GroupSay(BFF.Fill(BFF.Msg("lockboxParty", t.lang), { name = t.short }), t.name)
 	end
 end
 
