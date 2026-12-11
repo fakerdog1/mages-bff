@@ -36,7 +36,7 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.5.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.5.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 
@@ -700,7 +700,7 @@
     <h3 id="mage-reading"><a href="#mage-reading">Reading portal requests</a></h3>
     <p class="what">Works out which city a customer wants from the way players really write.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd><p>Knows the cities by name, by short form (SW, IF, Darn, Org, UC, TB) and by common typos, and many spellings of "portal" (port, tp, prt, protal, portail&hellip;). Then:</p><ul><li><strong>Where they are is not where they go.</strong> A city after "from" or "in" is where the player stands.</li><li><strong>A route.</strong> When two cities are joined by a dash, "to" or "&gt;", the first is where they are and the last is where they want to go.</li><li><strong>A choice.</strong> "SW or IF" means either will do: the addon picks one you can open, and not the city you are standing in.</li><li><strong>No city.</strong> The request is listed as "Portal?" and the customer is asked where to, with the list of cities you can open.</li><li><strong>Not for a mage.</strong> Lines about summons or a warlock are ignored.</li></ul></dd></div>
+      <div><dt>What the addon does</dt><dd><p>Knows the cities by name, by short form (SW, IF, Darn, Org, UC, TB) and by common typos, and many spellings of "portal" (port, tp, prt, protal, portail&hellip;). Then:</p><ul><li><strong>Where they are is not where they go.</strong> A city after "from", "in", "at" or "near" is where the player stands: "i am at sw" asks for nothing in Stormwind.</li><li><strong>A route.</strong> When two cities are joined by a dash, "to" or "&gt;", the first is where they are and the last is where they want to go.</li><li><strong>A choice.</strong> "SW or IF" means either will do: the addon picks one you can open, and not the city you are standing in.</li><li><strong>No city.</strong> The request is listed as "Portal?" and the customer is asked where to, with the list of cities you can open.</li><li><strong>Not for a mage.</strong> Lines about summons or a warlock are ignored.</li></ul></dd></div>
       <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Otto: <code>port SW - Darn</code></p></div><p>Read as a portal to Darnassus, from a player standing in Stormwind.</p><div class="chat"><p>Anna whispers: <code>portal pls</code></p><p><span class="c-me">To Anna: <code>hey Anna, where to? (Stormwind, Ironforge) - tips welcome</code></span></p></div></dd></div>
       <div><dt>Where to change it</dt><dd>The "where to" texts are <span class="ui">When they did not say which city</span> and <span class="ui">In the group, when I still need the city</span> in the Texts window.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>A whisper is read loosely, but it still has to look like a request: a short line, an asking word or a question, or a portal word next to a city.</dd></div>
@@ -1161,7 +1161,7 @@
       </ul>
     </nav>
     <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
-    <p>Free software under the MIT licence. Version 0.5.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>Free software under the MIT licence. Version 0.5.1, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
     <p>This site shows adverts from Google, which uses cookies. The addon itself has no adverts and sends nothing anywhere. <a href="privacy.html">Privacy and cookies</a></p>
   </div>
 </footer>

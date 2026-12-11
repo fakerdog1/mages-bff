@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.5.1", {
+		"A city after \"at\" or \"near\" is where the customer is, not a portal they want: \"can I get fiery? I am at SW\" asks for the enchant only.",
+	} },
 	{ "0.5.0", {
 		"New: the Community tab (it replaces the referrals view of Earnings). Sellers with BFF form communities: customers one of you cannot serve go to the others first. Up to three per character, in your order. Members, what you cover together, who helped most, activity, invitations, and thanks sent by themselves when a customer someone sent you pays.",
 		"A mage can say they teleport to customers in other cities (Community tab, Options): other sellers see 'teleports' by their name, and how many members of a community do.",
@@ -229,6 +232,7 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["A city after \"at\" or \"near\" is where the customer is, not a portal they want: \"can I get fiery? I am at SW\" asks for the enchant only."] = "Une ville après « at » ou « near » est l'endroit où se trouve le client, pas un portail qu'il veut : « can I get fiery? I am at SW » ne demande que l'enchantement.",
 	["A mage can say they teleport to customers in other cities (Community tab, Options): other sellers see 'teleports' by their name, and how many members of a community do."] = "Un mage peut dire qu'il se téléporte vers les clients des autres villes (onglet Entraide, Options) : les autres vendeurs voient « se téléporte » à côté de son nom, et combien de membres d'une communauté le font.",
 	["New: the Community tab (it replaces the referrals view of Earnings). Sellers with BFF form communities: customers one of you cannot serve go to the others first. Up to three per character, in your order. Members, what you cover together, who helped most, activity, invitations, and thanks sent by themselves when a customer someone sent you pays."] = "Nouveau : l'onglet Entraide (il remplace la vue des recommandations des Recettes). Les vendeurs avec BFF forment des communautés : les clients que l'un ne peut pas servir vont d'abord aux autres. Jusqu'à trois par personnage, dans votre ordre. Les membres, ce que vous couvrez ensemble, les plus serviables, l'activité, les invitations, et des remerciements envoyés tout seuls quand un client qu'on vous a envoyé paie.",
 	["A list of communities to join, under Communities in that tab. A community is listed unless you keep it off (Options): only its name goes out, for others to find it."] = "Une liste des communautés à rejoindre, sous Communautés dans cet onglet. Une communauté y figure sauf si vous l'en retirez (Options) : seul son nom passe, pour que d'autres la trouvent.",

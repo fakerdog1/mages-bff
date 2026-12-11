@@ -497,7 +497,7 @@ section("mage", "Mage", "BFF_Mage", "t-mage",
 entry("mage-reading", "Reading portal requests",
       "Works out which city a customer wants from the way players really write.",
       ("does", "<p>Knows the cities by name, by short form (SW, IF, Darn, Org, UC, TB) and by common typos, and many spellings of \"portal\" (port, tp, prt, protal, portail&hellip;). Then:</p><ul>"
-               "<li><strong>Where they are is not where they go.</strong> A city after \"from\" or \"in\" is where the player stands.</li>"
+               "<li><strong>Where they are is not where they go.</strong> A city after \"from\", \"in\", \"at\" or \"near\" is where the player stands: \"i am at sw\" asks for nothing in Stormwind.</li>"
                "<li><strong>A route.</strong> When two cities are joined by a dash, \"to\" or \"&gt;\", the first is where they are and the last is where they want to go.</li>"
                "<li><strong>A choice.</strong> \"SW or IF\" means either will do: the addon picks one you can open, and not the city you are standing in.</li>"
                "<li><strong>No city.</strong> The request is listed as \"Portal?\" and the customer is asked where to, with the list of cities you can open.</li>"
@@ -892,7 +892,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.5.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.5.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

@@ -499,7 +499,7 @@ section("mage", "Mage", "BFF_Mage", "t-mage",
 entry("mage-reading", "La lecture des demandes de portail",
       "Trouve quelle ville veut un client d'après la façon dont les joueurs écrivent vraiment.",
       ("does", "<p>Connaît les villes par leur nom, par leur forme courte (SW, IF, Darn, Org, UC, TB) et par les fautes de frappe courantes, et de nombreuses graphies de « portail » (port, tp, prt, protal, portail&hellip;). Ensuite :</p><ul>"
-               "<li><strong>Là où il se trouve n'est pas là où il va.</strong> Une ville après « from », « in » ou « depuis » est l'endroit où se tient le joueur.</li>"
+               "<li><strong>Là où il se trouve n'est pas là où il va.</strong> Une ville après « from », « in », « at », « near », « depuis » ou « je suis à » est l'endroit où se tient le joueur : « i am at sw » ne demande rien pour Hurlevent.</li>"
                "<li><strong>Un trajet.</strong> Quand deux villes sont reliées par un tiret, « to » ou « &gt; », la première est l'endroit où il se trouve et la dernière celui où il veut aller.</li>"
                "<li><strong>Un choix.</strong> « SW or IF » veut dire que l'une ou l'autre convient : l'addon en choisit une que vous pouvez ouvrir, et pas la ville où vous vous tenez.</li>"
                "<li><strong>Pas de ville.</strong> La demande est listée comme « Portail ? » et le client se voit demander où il va, avec la liste des villes que vous pouvez ouvrir.</li>"
@@ -931,7 +931,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.5.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.5.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -944,7 +944,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.5.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.5.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 
