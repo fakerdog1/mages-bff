@@ -6,6 +6,10 @@ local ADDON, ns = ...
 local L = ns.L
 local Ch = ns.Chats
 ns.AddStrings("frFR", {
+	["(to the group)"] = "(à tout le groupe)",
+	["Send the recipe"] = "Envoyer la recette",
+	["Sends the recipe link to %s: in party chat when they are in your group, whispered otherwise."] =
+		"Envoie le lien de la recette à %s : dans le groupe s'il est dans votre groupe, en chuchotement sinon.",
 	["is next"] = "à servir", ["done"] = "fait", ["to do"] = "à faire", ["Owes %s"] = "Doit %s", ["paid %s"] = "payé %s", ["Paid %s"] = "Payé %s",
 	["Everything this customer is here for"] = "Tout ce pour quoi ce client est là",
 	["Shows or hides the whole order as a list: what is done, what is next, what is still to do, and what they owe."] = "Affiche ou masque toute la commande en liste : ce qui est fait, la suite, ce qui reste à faire, et ce qu'il doit.", ["Nothing to do for them right now"] = "Rien à faire pour ce client pour l'instant",
@@ -34,30 +38,116 @@ local function placeOf(t)
 	return nil
 end
 
--- "Open trade" sits right after the customer's name. It is a secure button, so it is anchored to the window
--- (the game refuses to anchor one to a text) and cannot be moved during a fight: then it waits for the next paint.
-local function placeTrade(f)
-	if not f.trade or (InCombatLockdown and InCombatLockdown()) then return end
-	local w = f.title.GetStringWidth and f.title:GetStringWidth() or 0
-	if not w or w <= 0 then w = 108 end
-	f.trade:ClearAllPoints()
-	f.trade:SetPoint("LEFT", f, "TOPLEFT", 12 + w + 12, (f.titleY or -34) - 8)
+
+-- The conversation, one block per message, newest at the bottom; the mouse wheel steps back through older ones.
+-- Who said it shows at a glance: the customer's messages sit on the left on a gold band, yours sit on the right on
+-- a blue band (gold and blue stay apart for colour-blind eyes too), with a gap between messages so a long one never
+-- runs into the next.
+local FONTS = { small = "GameFontHighlightSmall", medium = "GameFontHighlight", large = "GameFontHighlightLarge" }
+local THEM = { bar = { 1, 0.82, 0, 0.9 }, bg = { 1, 0.82, 0, 0.13 }, name = "ffd100", body = { 1, 1, 1 } }
+local ME   = { bar = { 0.38, 0.7, 1, 0.9 }, bg = { 0.3, 0.55, 1, 0.22 }, name = "80c4ff", body = { 0.87, 0.94, 1 } }
+-- a line of yours said to the whole group rather than to them (Chats.RouteMine): on your side, in grey
+local GROUP = { bar = { 0.6, 0.6, 0.6, 0.8 }, bg = { 1, 1, 1, 0.07 }, name = "b8b8b8", body = { 0.82, 0.82, 0.82 } }
+local SIDE, PAD, VPAD, GAP, MAX_SHOWN = 26, 6, 4, 5, 14
+
+local function bubble(f, i)
+	f.bubbles = f.bubbles or {}
+	local b = f.bubbles[i]
+	if b then return b end
+	b = CreateFrame("Frame", nil, f.lines) -- takes no mouse: the wheel still reaches the conversation behind it
+	b.bg = b:CreateTexture(nil, "BACKGROUND")
+	b.bg:SetAllPoints()
+	b.bar = b:CreateTexture(nil, "BORDER")
+	b.bar:SetWidth(3)
+	b.body = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	b.body:SetJustifyH("LEFT")
+	b.body:SetJustifyV("TOP")
+	b.body:SetWordWrap(true)
+	if b.body.SetSpacing then b.body:SetSpacing(2) end
+	f.bubbles[i] = b
+	return b
 end
 
-local function paint(f)
-	-- plain text, newest at the bottom; the mouse wheel steps back through older lines
-	local all, out = Ch.Lines(f.key), {}
+local function drawTalk(f, height)
+	local all = Ch.Lines(f.key)
 	f.back = math.max(0, math.min(f.back or 0, #all - 1))
 	local last = #all - f.back
 	local today = date and date("%d/%m") or nil
-	for i = math.max(1, last - 13), last do
+	local width = math.max(120, ((f.GetWidth and f:GetWidth()) or CW) - 24) - SIDE
+	local font = FONTS[ns.db.ui.chatFont] or FONTS.medium
+	local y, n = 0, 0
+	for i = last, math.max(1, last - MAX_SHOWN + 1), -1 do
+		if n > 0 and y >= height then break end -- the rest is above the top edge
 		local l = all[i]
-		if l.day and l.day ~= today and not l.dated then l = { text = l.text, mine = l.mine, where = l.where, at = l.day .. " " .. l.at } end
-		local tag = l.where == "p" and (" |cff999999" .. L["(group)"] .. "|r") or ""
-		if l.mine then out[#out + 1] = ("|cff999999%s|r |cff8fdca4%s%s:|r %s"):format(l.at, L["me"], tag, l.text)
-		else out[#out + 1] = ("|cff999999%s|r |cffffd100%s%s:|r %s"):format(l.at, f.short, tag, l.text) end
+		local at = (l.day and l.day ~= today and not l.dated) and (l.day .. " " .. l.at) or l.at
+		local tag = (l.where == "p" and (" |cff999999" .. L["(group)"] .. "|r"))
+			or (l.where == "g" and (" |cff999999" .. L["(to the group)"] .. "|r")) or ""
+		local look = (l.mine and l.where == "g" and GROUP) or (l.mine and ME) or THEM
+		n = n + 1
+		local b = bubble(f, n)
+		b.body:SetFontObject(font)
+		b.body:SetTextColor(look.body[1], look.body[2], look.body[3]) -- a link's own colour ends back on this one
+		b.body:SetWidth(width - PAD * 2)
+		b.body:SetText(("|cff999999%s|r |cff%s%s%s:|r %s"):format(at or "", look.name, l.mine and L["me"] or (f.short or ""), tag, l.text or ""))
+		local sh = b.body:GetStringHeight()
+		local h = math.ceil(type(sh) == "number" and sh > 0 and sh or 12) + VPAD * 2
+		b:ClearAllPoints()
+		b:SetPoint("BOTTOMLEFT", f.lines, "BOTTOMLEFT", l.mine and SIDE or 0, y)
+		b:SetSize(width, h)
+		b.body:ClearAllPoints()
+		b.body:SetPoint("TOPLEFT", PAD, -VPAD)
+		b.bg:SetColorTexture(look.bg[1], look.bg[2], look.bg[3], look.bg[4])
+		b.bar:SetColorTexture(look.bar[1], look.bar[2], look.bar[3], look.bar[4])
+		b.bar:ClearAllPoints()
+		b.bar:SetPoint("TOP" .. (l.mine and "RIGHT" or "LEFT"))
+		b.bar:SetPoint("BOTTOM" .. (l.mine and "RIGHT" or "LEFT"))
+		b:Show()
+		y = y + h + GAP
 	end
-	f.text:SetText(#out > 0 and table.concat(out, "\n") or ("|cff999999" .. L["Nothing said yet. Whispers and group chat with this player appear here."] .. "|r"))
+	for i = n + 1, #(f.bubbles or {}) do f.bubbles[i]:Hide() end
+	f.text:SetText(n == 0 and ("|cff999999" .. L["Nothing said yet. Whispers and group chat with this player appear here."] .. "|r") or "")
+end
+
+-- The chat link of what this line is for (an enchant's recipe), when its module can give one (lineLink), else nil.
+local function linkOf(line)
+	local m = line and ns.modules[line.module or ""]
+	if not (m and m.lineLink) then return nil end
+	local ok, link = pcall(m.lineLink, line)
+	return ok and type(link) == "string" and link ~= "" and link or nil
+end
+-- A small speech-bubble button that sends that link to the customer, like a quick reply (party chat when they are
+-- in your group, whispered otherwise). Its own button, so a click on the rest of an order row still does the row.
+-- With nothing to send it is hidden and 1 wide, so what is anchored to it moves up to the edge.
+local function linkButton(parent, f)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(1, 16)
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetSize(14, 14)
+	b.icon:SetPoint("CENTER")
+	b.icon:SetTexture("Interface\\GossipFrame\\GossipGossipIcon")
+	if b.SetHighlightTexture then b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
+	b:SetScript("OnClick", function(self)
+		if self.link and f.name then Ch.Quick(f.name, self.link) end
+	end)
+	b:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L["Send the recipe"])
+		if self.link then GameTooltip:AddLine(self.link) end
+		GameTooltip:AddLine(L["Sends the recipe link to %s: in party chat when they are in your group, whispered otherwise."]:format(f.short or f.name or "?"), 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	b:Hide()
+	return b
+end
+local function setLink(b, link)
+	if not b then return end
+	b.link = link
+	b:SetWidth(link and 16 or 1)
+	b:SetShown(link ~= nil)
+end
+
+local function paint(f)
 	-- the ribbon: what they want (icon and a word each) and where their order stands
 	local t = ns.Desk.FindByUnitName(f.key)
 	if t and t.stage == "done" then t = nil end
@@ -77,7 +167,9 @@ local function paint(f)
 		f.stage:SetText(text .. ((t.weak and t.stage == "lead") and " |cffffd100?|r" or ""))
 		f.stage:SetTextColor(r, g, b)
 		f.ribbon:SetColorTexture(r, g, b, 0.16)
+		setLink(f.link, (#t.lines == 1) and linkOf(t.lines[1]) or nil)
 	else
+		setLink(f.link, nil)
 		f.want:SetText("|cff999999" .. ns.L["No open order"] .. "|r")
 		f.stage:SetText("")
 		f.ribbon:SetColorTexture(1, 1, 1, 0.05)
@@ -89,7 +181,7 @@ local function paint(f)
 		acts = { { t.pinned and L["Is next"] or L["Serve next"], function() D.ServeNext(t) end, not t.pinned },
 			{ t.held and L["Resume"] or L["Hold"], function() D.Hold(t) end }, { L["Dismiss"], function() D.Dismiss(t) end } }
 	elseif not ns.Group.UnitFor(f.key) then
-		acts = { { L["Invite"], function() ns.Group.Invite(f.name) end } }
+		acts = { { L["Invite"], function() ns.Group.InviteClicked(f.name) end } }
 	end
 	local E = ns.Enchanting
 	if E and E.usable() and ns.Picker then
@@ -155,12 +247,12 @@ local function paint(f)
 		shown = shown + 1
 		local row = f.rows[shown]
 		local m = ns.modules[line.module]
-		local icon, label = "Interface\Icons\INV_Misc_QuestionMark", line.service
+		local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
 		if m and m.short then icon, label = m.short(line, lang) end
 		if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
 		local act = D.ActionForLine(t, line)
 		local state
-		if line.done then state = "|TInterface\RaidFrame\ReadyCheck-Ready:12|t"
+		if line.done then state = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t"
 		elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
 		elseif a and not marked and a.kind ~= "idle" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
 			marked = true
@@ -171,6 +263,7 @@ local function paint(f)
 		if row.icon.SetDesaturated then row.icon:SetDesaturated(line.done and true or false) end
 		row.label:SetText((line.done and "|cff808080" or "") .. tostring(label) .. (line.done and "|r" or ""))
 		row.state:SetText(state)
+		setLink(row.link, linkOf(line))
 		row.tip = act and act.text or nil
 		if not combat then
 			local kind = (act and act.kind == "spell" and act.spell) and "spell" or nil
@@ -196,7 +289,7 @@ local function paint(f)
 		local need, paid = D.Required(t), t.paid or 0
 		if need > 0 or paid > 0 then
 			local owes = D.Owes(t)
-			owesText = "|TInterface\MoneyFrame\UI-GoldIcon:12|t " .. (owes > 0
+			owesText = "|TInterface\\MoneyFrame\\UI-GoldIcon:12|t " .. (owes > 0
 				and (L["Owes %s"]:format(ns.Coins(owes)) .. (paid > 0 and ("  |cff808080(" .. L["paid %s"]:format(ns.Coins(paid)) .. ")|r") or ""))
 				or ("|cff808080" .. L["Paid %s"]:format(ns.Coins(paid)) .. "|r"))
 		end
@@ -212,6 +305,7 @@ local function paint(f)
 	f.lines:ClearAllPoints()
 	f.lines:SetPoint("TOPLEFT", 12, f.linesTop - extra)
 	f.lines:SetPoint("BOTTOMRIGHT", -12, f.linesBottom)
+	drawTalk(f, ((f.GetHeight and f:GetHeight()) or CH) + f.linesTop - extra - f.linesBottom)
 	local card = ns.db.customers[f.key] or (t and ns.db.customers[t.key])
 	if card and card.note and card.note ~= "" then sub = "|cff40e659" .. card.note .. "|r" end
 	if card and (card.visits or 0) > 0 then
@@ -250,8 +344,9 @@ local function paint(f)
 		end
 	end
 	local pos = placeOf(t)
-	f.title:SetText((pos and ("|cffffd100" .. pos .. ".|r ") or "") .. f.short .. (pos == 1 and ("  |cff40e659" .. L["is next"] .. "|r") or ""))
-	placeTrade(f)
+	f.title:SetText((pos and ("|cffffd100" .. pos .. ".|r ") or "") .. f.short .. (pos == 1 and (" |cff40e659" .. L["is next"] .. "|r") or ""))
+	-- no room for "is next" beside a long name: the name stays whole and its green "1." says it instead
+	if pos == 1 and f.title.IsTruncated and f.title:IsTruncated() then f.title:SetText("|cff40e659" .. pos .. ".|r " .. f.short) end
 	f.sub:SetText(sub)
 	if f:IsShown() then Ch.Read(f.key) end
 end
@@ -337,8 +432,16 @@ local function build(name, compact, slot)
 		end)
 		f.tabs[i] = b
 	end
-	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	-- the title row: "1. Anna  is next" on the left, "Open trade" and "Remove" in fixed places on the right (in a
+	-- separate window the row also holds the size buttons and the close button). The name gets the room that is
+	-- left and ends in "..." rather than pushing the buttons off the window.
+	local TRADE_W, REMOVE_W = 66, 54
+	local right = compact and 76 or 12 -- clear of the size buttons (they end 69 from the right edge) and the close button
+	f.title = f:CreateFontString(nil, "OVERLAY", compact and "GameFontNormal" or "GameFontNormalLarge")
 	f.title:SetPoint("TOPLEFT", 12, -34 + up)
+	f.title:SetWidth(w - 12 - right - REMOVE_W - 3 - TRADE_W - 6)
+	f.title:SetJustifyH("LEFT")
+	f.title:SetWordWrap(false)
 	f.ribbon = f:CreateTexture(nil, "ARTWORK")
 	f.ribbon:SetPoint("TOPLEFT", 6, -52 + up)
 	f.ribbon:SetPoint("TOPRIGHT", -6, -52 + up)
@@ -348,16 +451,22 @@ local function build(name, compact, slot)
 	f.want:SetJustifyH("LEFT")
 	f.want:SetWordWrap(false)
 	f.stage = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	f.stage:SetPoint("RIGHT", f.ribbon, "RIGHT", -6, 0)
+	f.link = linkButton(f, f)
+	f.link:SetPoint("RIGHT", f.ribbon, "RIGHT", -4, 0)
+	f.stage:SetPoint("RIGHT", f.link, "LEFT", -4, 0)
 	f.want:SetPoint("RIGHT", f.stage, "LEFT", -8, 0)
 	-- what you can do with this customer, right here: the same buttons as their Desk row
 	-- out of the group with one click (the game allows removing only from a click); shown while they are in it
 	f.trade = CreateFrame("Button", name and (name .. "Trade") or nil, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
-	f.trade:SetSize(88, 18)
-	-- a secure button may be anchored only to a frame, never to a text: it is placed against the window and
-	-- moved next to the name by placeTrade whenever the name changes
+	f.trade:SetSize(TRADE_W, 18)
+	-- a secure button may be anchored only to a frame, never to a text, and is never moved: it stands against the
+	-- window, left of the place kept for "Remove" (kept even while Remove is hidden, so nothing jumps)
 	f.titleY = -34 + up
-	f.trade:SetPoint("LEFT", f, "TOPLEFT", 120, f.titleY - 8)
+	f.trade:SetPoint("RIGHT", f, "TOPRIGHT", -right - REMOVE_W - 3, f.titleY - 8)
+	for _, set in ipairs({ { "SetNormalFontObject", "GameFontNormalSmall" }, { "SetHighlightFontObject", "GameFontHighlightSmall" },
+		{ "SetDisabledFontObject", "GameFontDisableSmall" } }) do
+		if f.trade[set[1]] then f.trade[set[1]](f.trade, set[2]) end
+	end
 	f.trade:RegisterForClicks("AnyUp", "AnyDown")
 	f.trade:SetText(L["Open trade"])
 	f.trade:HookScript("OnEnter", function(self)
@@ -368,8 +477,12 @@ local function build(name, compact, slot)
 	end)
 	f.trade:HookScript("OnLeave", function() GameTooltip:Hide() end)
 	f.remove = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-	f.remove:SetSize(74, 18)
-	f.remove:SetPoint("LEFT", f.trade, "RIGHT", 6, 0)
+	f.remove:SetSize(REMOVE_W, 18)
+	f.remove:SetPoint("RIGHT", f, "TOPRIGHT", -right, f.titleY - 8)
+	for _, set in ipairs({ { "SetNormalFontObject", "GameFontNormalSmall" }, { "SetHighlightFontObject", "GameFontHighlightSmall" },
+		{ "SetDisabledFontObject", "GameFontDisableSmall" } }) do
+		if f.remove[set[1]] then f.remove[set[1]](f.remove, set[2]) end
+	end
 	f.remove:SetText("|cffff8080" .. L["Remove"] .. "|r")
 	f.remove:SetScript("OnClick", function()
 		if ns.Group.Remove(f.name) then
@@ -443,13 +556,15 @@ local function build(name, compact, slot)
 		row.bg = row:CreateTexture(nil, "BACKGROUND")
 		row.bg:SetAllPoints()
 		row.bg:SetColorTexture(1, 1, 1, 0.05)
-		row:SetHighlightTexture("Interface\Buttons\UI-Listbox-Highlight2")
+		row:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
 		row.icon = row:CreateTexture(nil, "ARTWORK")
 		row.icon:SetSize(15, 15)
 		row.icon:SetPoint("LEFT", 3, 0)
 		row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		row.link = linkButton(row, f)
+		row.link:SetPoint("RIGHT", -2, 0)
 		row.state = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		row.state:SetPoint("RIGHT", -4, 0)
+		row.state:SetPoint("RIGHT", row.link, "LEFT", -3, 0)
 		row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		row.label:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
 		row.label:SetPoint("RIGHT", row.state, "LEFT", -6, 0)
@@ -594,7 +709,6 @@ end
 -- carried over to the current spelling: one player never gets a second window.
 local function first(key) return (key or ""):match("^[^ %-]+") or key end
 -- Size of the chat windows and of the text in them (Settings > Look), on top of the addon's general scale.
-local FONTS = { small = "GameFontHighlightSmall", medium = "GameFontHighlight", large = "GameFontHighlightLarge" }
 function applyLook(f)
 	if not f then return end
 	local base = ns.Look and tonumber(ns.Look.Get().scale) or 1

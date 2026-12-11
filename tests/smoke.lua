@@ -304,6 +304,27 @@ for i = c0 + 1, #sentChat do check("nothing whispered", sentChat[i].kind ~= "WHI
 leave("Tess")
 advance(130)
 
+step("Not the group leader: a click suggests the invite to the leader, nothing goes out on its own")
+do
+	local lead, i1 = UnitIsGroupLeader, #invites
+	UnitIsGroupLeader = function() return false end
+	join("Xan") -- someone else's group
+	trade("LF portal to SW", "Yul")
+	check("no automatic invite when not the leader", #invites, i1)
+	local said, add = {}, DEFAULT_CHAT_FRAME.AddMessage
+	DEFAULT_CHAT_FRAME.AddMessage = function(_, m) said[#said + 1] = m end
+	BFF.Desk.Accept(ticket("Yul"), true)
+	check("a click sends it (the game makes it a suggestion)", invites[#invites], "Yul-Market")
+	check("and says it asked the leader", (said[#said] or ""):find(locale == "frFR" and "chef de groupe" or "group leader", 1, true) ~= nil, true)
+	BFF.Group.InviteClicked("Zia-Market")
+	check("the chat window's own Invite too", invites[#invites], "Zia-Market")
+	DEFAULT_CHAT_FRAME.AddMessage = add
+	UnitIsGroupLeader = lead
+	BFF.Desk.Dismiss(ticket("Yul"))
+	leave("Xan")
+	advance(130)
+end
+
 step("Uma: whisper on invite switched off")
 db.msgOff.invite = true
 c0 = #sentChat
@@ -372,7 +393,8 @@ BFF.ChatWindows.Open("Kim-Market")
 check("read on open", BFF.Chats.Unread("kim"), 0)
 fire("CHAT_MSG_WHISPER_INFORM", "yes, come over", "Kim-Market")
 check("both directions logged", BFF.Chats.Lines("kim")[#BFF.Chats.Lines("kim")].mine, true)
-local shown = BFFChat.text.text or ""
+local shown = ""
+for _, b in ipairs(BFFChat.bubbles or {}) do if b.shown ~= false then shown = shown .. (b.body.text or "") .. "\n" end end
 check("their line shown", shown:find("still selling", 1, true) ~= nil, true)
 check("my line shown", shown:find("yes, come over", 1, true) ~= nil, true)
 whisper("ok coming", "Kim")
@@ -426,6 +448,42 @@ trade("LF portal to SW", "Yan") join("Yan")
 fire("CHAT_MSG_PARTY_LEADER", "one sec, grabbing runes", "Polymorph-Market") advance(1)
 local yl = BFF.Chats.Lines("Yan-Market")
 check("logged as mine, in group", yl[#yl].mine and yl[#yl].where == "p" and yl[#yl].text, "one sec, grabbing runes")
+-- two in the group: a line that names one goes to that one; an answer to the only one who spoke goes to them;
+-- anything else to both, as said to the group; never to someone who is not in the group
+trade("LF portal to SW", "Zed") join("Zed")
+advance(5)
+local function last(name) local l = BFF.Chats.Lines(name) return l[#l] or {} end
+fire("CHAT_MSG_PARTY_LEADER", "zed trade me pls", "Polymorph-Market") advance(1)
+check("named: theirs", last("Zed-Market").text == "zed trade me pls" and last("Zed-Market").where, "p")
+check("named: not the other's", last("Yan-Market").text ~= "zed trade me pls", true)
+fire("CHAT_MSG_PARTY", "where are you?", "Yan-Market") advance(1)
+fire("CHAT_MSG_PARTY_LEADER", "next to the bank", "Polymorph-Market") advance(1)
+check("an answer to the one who spoke", last("Yan-Market").text == "next to the bank" and last("Yan-Market").where, "p")
+check("not to the other", last("Zed-Market").text ~= "next to the bank", true)
+advance(90)
+fire("CHAT_MSG_PARTY_LEADER", "portal up in a sec", "Polymorph-Market") advance(1)
+check("nobody named, nobody spoke: both, to the group", (last("Yan-Market").where or "") .. (last("Zed-Market").where or ""), "gg")
+local said0 = #sentChat
+BFF.Desk.OnTrade("Yan-Market", 2000, {})
+BFF.Desk.OnTrade("Zed-Market", 2000, {})
+for _ = 1, 10 do advance(1) end -- the thank yous wait a moment and the lines go out one at a time
+local thanks = {}
+for i = said0 + 1, #sentChat do if sentChat[i].kind == "PARTY" then thanks[#thanks + 1] = sentChat[i].text end end
+local ty = "thank you!" -- both wrote in English
+check("two pay within seconds: both thanked, each by name", table.concat(thanks, " / "), "Yan: " .. ty .. " / Zed: " .. ty)
+-- the game echoes our own party lines back to us: that is when they are filed
+for _, text in ipairs(thanks) do fire("CHAT_MSG_PARTY_LEADER", text, "Polymorph-Market") end
+advance(1)
+check("each thank you in its own conversation", (last("Yan-Market").text or "") .. " | " .. (last("Zed-Market").text or ""), "Yan: " .. ty .. " | Zed: " .. ty)
+advance(90)
+BFF.Chats.Quick("Zed-Market", "omw")
+for _ = 1, 3 do advance(1) end
+check("a quick reply from Zed's window goes out in party", sentChat[#sentChat].kind .. " " .. sentChat[#sentChat].text, "PARTY omw")
+fire("CHAT_MSG_PARTY_LEADER", "omw", "Polymorph-Market") advance(1)
+check("and is filed under Zed only, no name needed", tostring(last("Zed-Market").text == "omw" and last("Zed-Market").where) .. " " .. tostring(last("Yan-Market").text == "omw"), "p false")
+leave("Zed")
+fire("CHAT_MSG_PARTY_LEADER", "bye all", "Polymorph-Market") advance(1)
+check("not in the group: not in their conversation", last("Zed-Market").text ~= "bye all", true)
 leave("Yan")
 advance(130)
 
@@ -501,8 +559,22 @@ BFF.Picker.Pick(BFFPicker.list[1])
 check("the pick answers the open line", #fi.lines == 1 and fi.lines[1].item, "weapon:crusader:")
 BFF.Picker.Pick(BFF.Enchanting.Search("7 str bracer", 1)[1])
 check("a second enchant is a second line", #fi.lines, 2)
+-- each enchant of the list in the conversation window has a button that sends its recipe link to the customer
+GetSpellLink = function(id) return "|cffffd000|Henchant:" .. id .. "|h[Enchant " .. id .. "]|h|r" end
+BFF.ChatWindows.Open("Finn-Market")
+check("the list shows a send-recipe button per enchant", tostring(BFFChatRow1.link.shown) .. " " .. tostring(BFFChatRow2.link.shown), "true true")
+check("the one-line ribbon button stays hidden for a list", BFFChat.link.shown, false)
+local before = #sentChat
+BFFChatRow2.link.scripts.OnClick(BFFChatRow2.link)
+check("a click sends that recipe's link to the customer", #sentChat == before + 1 and sentChat[#sentChat].text, BFFChatRow2.link.link)
+check("it is the recipe link", (BFFChatRow2.link.link or ""):find("|Henchant:", 1, true) ~= nil, true)
 BFF.Desk.RemoveLine(fi, fi.lines[2])
 check("removed again", #fi.lines, 1)
+BFF.ChatWindows.Open("Finn-Market")
+check("one enchant: the button sits on the ribbon", BFFChat.link.shown, true)
+GetSpellLink = nil
+BFF.ChatWindows.Open("Finn-Market")
+check("no link to give: no button", BFFChat.link.shown, false)
 trade("LF enchanter crusader + 7 str bracer, boots 4% speed", "Gil")
 check("three enchants from one message", ticket("Gil") and #ticket("Gil").lines, 3)
 BFF.Desk.Dismiss(ticket("Gil"))

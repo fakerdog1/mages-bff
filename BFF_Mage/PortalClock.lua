@@ -87,7 +87,7 @@ function Clock.Nudge()
 	local text = Clock.NudgeText(BFF.Lang())
 	if not text then return nil end
 	state.nudged = now
-	BFF.GroupSay(text)
+	BFF.GroupSay(text, "*")
 	return text
 end
 

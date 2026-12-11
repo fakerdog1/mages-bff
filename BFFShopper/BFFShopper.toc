@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Shopper's BFF
+## Notes: Shopping lists from your enchanter or crafter: the materials and how many of each, ready for Auctionator, TSM or the auction house. /shopper
+## Notes-frFR: Listes de courses de votre enchanteur ou artisan : les composants et combien de chaque, prêts pour Auctionator, TSM ou l'hôtel des ventes. /shopper
+## Author: BFF team
+## Version: 0.1.0
+## SavedVariables: BFFShopperDB
+## IconTexture: Interface\Icons\INV_Misc_Bag_10
+## X-License: MIT
+## X-Website: https://wow-bff.com
+
+Locale.lua
+Lists.lua
+Bridges.lua
+Window.lua
+Main.lua

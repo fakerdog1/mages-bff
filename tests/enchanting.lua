@@ -577,7 +577,8 @@ core.FirstName = function(n) return n end
 core.KeyOf = function(n) return n and n:lower() end
 core.IsMe = function() return false end
 local grouped = {}
-core.Group = { UnitFor = function(key) return grouped[key] end, Invite = function(name) said[#said + 1] = "i:" .. name return true end }
+core.Group = { UnitFor = function(key) return grouped[key] end, Invite = function(name) said[#said + 1] = "i:" .. name return true end,
+	InviteClicked = function(name) said[#said + 1] = "i:" .. name return true end }
 prices.enchant = { mode = "mats_tip" }
 bags = {}
 local function lines(...)
@@ -593,8 +594,8 @@ GetTradeTargetItemLink = function(i) return windowItems[i] and ("|Hitem:" .. win
 GetTradeTargetItemInfo = function(i) if windowItems[i] then return "x", "icon", windowItems[i][2] end end
 local t3 = { key = "dora", name = "Dora", short = "Dora", lang = "en", lines = lines(CRUS, BRACER) }
 core.Trade = { Current = function() return { ticket = t3 } end }
-eq("mats: all to bring", E.AskLine(t3, "en"), "mats to bring: 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
-eq("mats: in French", E.AskLine(t3, "fr"), "compos à apporter : 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
+eq("mats: all to bring", E.AskLine(t3, "en"), "mats to bring: 6x Large Brilliant Shard 2x Righteous Orb 6x Illusion Dust")
+eq("mats: in French", E.AskLine(t3, "fr"), "compos à apporter : 6x Large Brilliant Shard 2x Righteous Orb 6x Illusion Dust")
 E.OnTradeShow()
 windowItems = { { 14344, 4 }, { 9999, 1 } }
 E.OnTradeItems()
@@ -606,12 +607,20 @@ windowItems = {}
 E.OnTradeItems()
 mod.onTradeGiven(t3, {})
 eq("mats: received in the trade, only what the order uses", { t3.enchGot[14344], t3.enchGot[9999] }, { 4, nil })
-eq("mats: only what is still short", E.AskLine(t3, "en"), "still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard")
+eq("mats: only what is still short", E.AskLine(t3, "en"), "still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard")
+-- the same list goes to their Shopper's BFF as a hidden addon message (core ShopList.lua)
+local shop = {}
+core.Secret = core.Secret or function() return false end
+C_ChatInfo = { SendAddonMessage = function(prefix, text, kind, target) shop[#shop + 1] = { prefix = prefix, text = text, kind = kind, target = target } end }
+load("BFF/Core/ShopList.lua", "BFF", core)
 eq("mats: asked by whisper when not in the group", { select(2, E.AskMats(t3)), said[#said] },
-	{ "whisper", "w:Dora:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard" })
+	{ "whisper", "w:Dora:still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard" })
+eq("shopping list: sent with it, to them", { #shop, shop[1].prefix, shop[1].kind, shop[1].target }, { 1, "BFFShop", "WHISPER", "Dora" })
+eq("shopping list: the same items and amounts", shop[1].text:match(";([%d:,]+)$"), "12811:2,16204:6,14344:2")
+eq("shopping list: names the recipes", shop[1].text:match("^L1;([%d,]*);") ~= "", true)
 grouped.dora = "party1"
 eq("mats: asked in party chat when in the group", { select(2, E.AskMats(t3)), said[#said] },
-	{ "party", "p:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard" })
+	{ "party", "p:still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard" })
 t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 local before = #said
 eq("mats: nothing short, nothing sent", { E.AskMats(t3), #said }, { nil, before })
@@ -621,10 +630,11 @@ do
 	eq("chat: a book icon and a materials icon", { #sends, sends[1].off, sends[2].off }, { 2, nil, false })
 	sends[2].run()
 	eq("chat: nothing short, the whole list is sent (party, they are in the group)", said[#said],
-		"p:mats: 6 Large Brilliant Shard, 2 Righteous Orb, 6 Illusion Dust")
+		"p:mats: 6x Large Brilliant Shard 2x Righteous Orb 6x Illusion Dust")
+	eq("shopping list: the send icon sends it too", shop[#shop].text:match(";([%d:,]+)$"), "14344:6,12811:2,16204:6")
 	t3.enchGot = { [14344] = 4 }
 	sends[2].run()
-	eq("chat: part arrived, only what is missing", said[#said], "p:still missing: 2 Righteous Orb, 6 Illusion Dust, 2 Large Brilliant Shard")
+	eq("chat: part arrived, only what is missing", said[#said], "p:still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard")
 	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 	grouped.dora = nil
 	sends[1].run()
@@ -635,10 +645,12 @@ do
 	eq("chat: the list names all and each enchant", { #menu, menu[1].text, menu[2].text, menu[3].text },
 		{ 3, "All 2 enchants", "Weapon Crusader", "Bracer +9 strength" })
 	menu[2].pick()
-	eq("chat: one enchant, all it takes", said[#said], "p:mats for weapon Crusader: 4 Large Brilliant Shard, 2 Righteous Orb")
+	eq("chat: one enchant, all it takes", said[#said], "p:mats for weapon Crusader: 4x Large Brilliant Shard 2x Righteous Orb")
+	eq("shopping list: one enchant, its recipe and its materials", { shop[#shop].text:match("^L1;(%d+);"), shop[#shop].text:match(";([%d:,]+)$") },
+		{ "20034", "14344:4,12811:2" })
 	t3.enchGot = { [14344] = 3 }
 	menu[2].pick()
-	eq("chat: one enchant, what is still missing for it", said[#said], "p:still missing for weapon Crusader: 1 Large Brilliant Shard, 2 Righteous Orb")
+	eq("chat: one enchant, what is still missing for it", said[#said], "p:still missing for weapon Crusader: 1x Large Brilliant Shard 2x Righteous Orb")
 	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 	local one = mod.chatSends("Dora", { key = "dora", name = "Dora", short = "Dora", lang = "en", lines = lines(CRUS) })
 	eq("chat: a single enchant has no list", one[2].menu, nil)
@@ -1029,7 +1041,10 @@ do
 	eq("named exactly: no link", mod.describe({ service = "enchant", item = CRUS }, "en"), "weapon Crusader")
 	eq("to the customer: the link of the enchant", mod.describeChat({ service = "enchant", item = CRUS }, "en"),
 		"|cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r")
+	eq("lineLink: the recipe's link", mod.lineLink({ service = "enchant", item = CRUS }), "|cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r")
+	eq("lineLink: no enchant named, nothing", mod.lineLink({ service = "enchant" }), nil)
 	GetSpellLink = nil
+	eq("lineLink: no link to give, nothing", mod.lineLink({ service = "enchant", item = CRUS }), nil)
 	eq("to the customer: no link to give, the words", mod.describeChat({ service = "enchant", item = CRUS }, "en"), "weapon Crusader")
 end
 
@@ -1045,14 +1060,14 @@ do
 	bags = { [14344] = 4 }
 	local n = #said
 	eq("missing: whispered when not in the group", { select(2, E.SayMissing(crus, t6)), said[#said] },
-		{ "whisper", "w:Eve:for weapon Crusader i still need: 2 Righteous Orb" })
+		{ "whisper", "w:Eve:for weapon Crusader i still need: 2x Righteous Orb" })
 	eq("missing: not repeated at once", { E.SayMissing(crus, t6), #said }, { nil, n + 1 })
 	clock = 200
 	grouped.eve = "party2"
 	GetItemInfo = function(id) return "n", "|cff1eff00|Hitem:" .. id .. "::|h[item " .. id .. "]|h|r" end
 	local text, how = E.SayMissing(crus, t6)
 	eq("missing: in party chat when in the group", how, "party")
-	eq("missing: as item links", text:find("2 |cff1eff00|Hitem:12811::|h[item 12811]|h|r", 1, true) ~= nil, true)
+	eq("missing: as item links", text:find("2x|cff1eff00|Hitem:12811::|h[item 12811]|h|r", 1, true) ~= nil, true)
 	clock = 300
 	eq("missing: no customer, only printed", select(2, E.SayMissing(crus, nil)), "print")
 	GetItemInfo, GetTime, bags, grouped.eve = nil, nil, {}, nil

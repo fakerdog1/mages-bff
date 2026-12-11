@@ -17,7 +17,7 @@ ns.AddStrings("frFR", {
 	["shop open %s"] = "boutique ouverte %s", ["counted from now on"] = "compté à partir de maintenant",
 	["nothing recorded before"] = "rien d'enregistré avant", ["%.1f h"] = "%.1f h",
 	["Profit and loss, day by day"] = "Bénéfices et pertes, jour par jour",
-	["|cffffd100Income|r goes up, |cffff9933costs|r go down, the white mark is the day's profit."] = "Les |cffffd100recettes|r montent, les |cffff9933coûts|r descendent, la marque blanche est le bénéfice du jour.",
+	["|cff5fd36fIncome|r goes up, |cffff6b63costs|r go down, the white mark is the day's profit."] = "Les |cff5fd36frecettes|r montent, les |cffff6b63coûts|r descendent, la marque blanche est le bénéfice du jour.",
 	["Profit so far in this period"] = "Bénéfice cumulé sur la période",
 	["No income and no cost recorded in this period."] = "Ni recette ni coût enregistrés sur cette période.",
 	["Profit by service"] = "Bénéfice par service",
@@ -47,15 +47,35 @@ ns.Analysis = An
 An.SPANS = { { 7, "Last 7 days" }, { 30, "Last 30 days" }, { 120, "Last 120 days" } }
 local WEEK = { 1, 2, 3, 4, 5, 6, 0 } -- Monday first; date("%w") counts from Sunday = 0
 local WD_NAME = { [0] = "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
-local GOLD, ORANGE, GREEN, RED = { 1, 0.82, 0 }, { 1, 0.6, 0.2 }, { 0.3, 0.8, 0.35 }, { 1, 0.3, 0.3 }
+-- Gains are green and losses red, as in any profit and loss report: money in or kept is green, money out or lost
+-- is red. Colour-blind readers tell the pair apart too on the dark panel (their lightness differs), and the sign
+-- never rests on colour alone: a loss sits below the zero line and has a minus sign.
+local GOLD = { 1, 0.82, 0 }
+local GAIN, LOSS = { 0.247, 0.725, 0.314 }, { 0.788, 0.235, 0.216 } -- #3fb950, #c93c37: bars
+local GAIN_TXT, LOSS_TXT = "ff5fd36f", "ffff6b63" -- brighter, for text on the dark panel
+local SOLID = 1
 
--- Money that may be negative: a loss is red with a minus sign.
+-- Money that may be negative: a gain is green (with a plus sign when `plus`), a loss red with a minus sign.
 local function money(copper, plus)
 	copper = math.floor((tonumber(copper) or 0) + 0.5)
-	if copper < 0 then return "|cffff4c4c-" .. ns.Coins(-copper) .. "|r" end
-	return ((plus and copper > 0) and "+" or "") .. ns.Coins(copper)
+	if copper < 0 then return "|c" .. LOSS_TXT .. "-" .. ns.Coins(-copper) .. "|r" end
+	if copper == 0 then return ns.Coins(0) end
+	return "|c" .. GAIN_TXT .. (plus and "+" or "") .. ns.Coins(copper) .. "|r"
 end
 An.Money = money
+-- A cost: money out, red with a minus sign.
+local function spent(copper)
+	copper = math.floor((tonumber(copper) or 0) + 0.5)
+	if copper <= 0 then return ns.Coins(0) end
+	return "|c" .. LOSS_TXT .. "-" .. ns.Coins(copper) .. "|r"
+end
+An.Spent = spent
+-- A change in percent: green up, red down.
+local function change(frac)
+	local n = math.floor((frac or 0) * 100 + 0.5)
+	if n == 0 then return "0%" end
+	return "|c" .. (n > 0 and GAIN_TXT or LOSS_TXT) .. ("%+d%%"):format(n) .. "|r"
+end
 local function pct(frac) return math.floor((frac or 0) * 100 + 0.5) end
 local function dayLabel(de)
 	return L[WD_NAME[de.wd] or "Mon"] .. " " .. tostring(de.day)
@@ -88,9 +108,10 @@ local function hover(frame)
 end
 local function rect(parent, layer, c, a)
 	local t = parent:CreateTexture(nil, layer or "ARTWORK")
-	t:SetColorTexture(c[1], c[2], c[3], a or 0.85)
+	t:SetColorTexture(c[1], c[2], c[3], a or SOLID)
 	return t
 end
+local function paint(t, c, a) t:SetColorTexture(c[1], c[2], c[3], a or SOLID) end
 
 function An.Build(parent)
 	local f = CreateFrame("Frame", nil, parent)
@@ -219,17 +240,35 @@ local function tableRows(store, name, cols, list, fill, y, W)
 	return y
 end
 
+-- Bar width for a slot of `bw` pixels: a 2 px gap between bars, and never fatter than 22 px.
+local function barWidth(bw)
+	local gap = bw >= 6 and 2 or (bw >= 3 and 1 or 0)
+	return math.max(1, math.min(22, bw - gap))
+end
 -- A row of bars over `host`: values[i] = { v = number, title = , lines = { } , text = label under it }.
-local function bars(store, host, values, W, H, color)
-	local top = 1
-	for _, e in ipairs(values) do top = math.max(top, math.abs(e.v)) end
+-- Above the zero line in green, below it in red, on one scale.
+local function bars(store, host, values, W, H)
+	local up, down = 0, 0
+	for _, e in ipairs(values) do
+		if e.v > 0 then up = math.max(up, e.v) elseif e.v < 0 then down = math.max(down, -e.v) end
+	end
+	local room = H - 16
+	local zero = 14 + ((up + down) > 0 and room * down / (up + down) or 0)
+	local scale = (up + down) > 0 and room / (up + down) or 0
+	if not host.zero then
+		host.zero = rect(host, "BORDER", { 1, 1, 1 }, 0.25)
+		host.zero:SetHeight(1)
+	end
+	host.zero:ClearAllPoints()
+	host.zero:SetPoint("BOTTOMLEFT", 0, zero)
+	host.zero:SetWidth(W)
 	local bw = W / math.max(1, #values)
+	local inner = barWidth(bw)
 	for i, e in ipairs(values) do
 		local b = store[i]
 		if not b then
 			b = CreateFrame("Frame", nil, host)
-			b.bar = rect(b, "ARTWORK", color)
-			b.bar:SetPoint("BOTTOM", 0, 14)
+			b.bar = rect(b, "ARTWORK", GAIN)
 			b.text = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 			b.text:SetPoint("BOTTOM", 0, 0)
 			hover(b)
@@ -238,9 +277,17 @@ local function bars(store, host, values, W, H, color)
 		b:ClearAllPoints()
 		b:SetPoint("BOTTOMLEFT", (i - 1) * bw, 0)
 		b:SetSize(math.max(1, bw), H)
-		b.bar:SetWidth(math.max(1, bw - 2))
-		b.bar:SetHeight(math.max(1, math.abs(e.v) / top * (H - 16)))
-		if e.v < 0 then b.bar:SetColorTexture(RED[1], RED[2], RED[3], 0.85) else b.bar:SetColorTexture(color[1], color[2], color[3], e.v == 0 and 0.15 or 0.85) end
+		b.bar:SetShown(e.v ~= 0)
+		b.bar:ClearAllPoints()
+		b.bar:SetWidth(inner)
+		b.bar:SetHeight(math.max(1, math.abs(e.v) * scale))
+		if e.v < 0 then
+			paint(b.bar, LOSS)
+			b.bar:SetPoint("TOP", b, "BOTTOM", 0, zero)
+		else
+			paint(b.bar, GAIN)
+			b.bar:SetPoint("BOTTOM", 0, zero)
+		end
 		b.text:SetText(e.text or "")
 		b.tipTitle, b.tipLines = e.title, e.lines
 	end
@@ -290,11 +337,11 @@ local function drawGraphs(r, y, W)
 		local de, c = r.days[i], An.cols[i]
 		if de and not c then
 			c = CreateFrame("Frame", nil, g)
-			c.inc, c.cost = rect(c, "ARTWORK", GOLD), rect(c, "ARTWORK", ORANGE)
+			c.inc, c.cost = rect(c, "ARTWORK", GAIN), rect(c, "ARTWORK", LOSS)
 			c.mark = rect(c, "OVERLAY", { 1, 1, 1 }, 1)
 			c.mark:SetHeight(2)
 			hover(c)
-			c.run = rect(run, "ARTWORK", GREEN)
+			c.run = rect(run, "ARTWORK", GAIN)
 			An.cols[i] = c
 		end
 		if c then
@@ -304,6 +351,7 @@ local function drawGraphs(r, y, W)
 				c:ClearAllPoints()
 				c:SetPoint("BOTTOMLEFT", (i - 1) * bw, 0)
 				c:SetSize(math.max(1, bw), GH)
+				-- the day's income in green above the line, its costs in red below, the white mark its profit
 				local hi = maxI > 0 and de.income / maxI * up or 0
 				local hc = maxC > 0 and de.cost / maxC * down or 0
 				c.inc:SetShown(hi >= 0.5)
@@ -322,17 +370,18 @@ local function drawGraphs(r, y, W)
 				c.mark:SetPoint("BOTTOMLEFT", 0, zeroY + py - 1)
 				c.mark:SetWidth(inner)
 				c.tipTitle = dayLabel(de)
-				c.tipLines = { L["Income"] .. ": " .. ns.Coins(de.income), L["Costs"] .. ": " .. ns.Coins(de.cost),
+				c.tipLines = { L["Income"] .. ": " .. ns.Coins(de.income), L["Costs"] .. ": " .. spent(de.cost),
 					L["Profit"] .. ": " .. money(de.profit), L["%d customers"]:format(de.customers or 0) }
 				local hr = maxRun > 0 and math.abs(de.run) / maxRun * runRoom or 0
 				c.run:ClearAllPoints()
 				if de.run < 0 then
-					c.run:SetColorTexture(RED[1], RED[2], RED[3], 0.85)
+					paint(c.run, LOSS)
 					c.run:SetPoint("TOPLEFT", run, "BOTTOMLEFT", (i - 1) * bw, runZero)
 				else
-					c.run:SetColorTexture(GREEN[1], GREEN[2], GREEN[3], 0.85)
+					paint(c.run, GAIN)
 					c.run:SetPoint("BOTTOMLEFT", (i - 1) * bw, runZero)
 				end
+				c.run:SetShown(de.run ~= 0)
 				c.run:SetSize(inner, math.max(1, hr))
 			end
 		end
@@ -363,10 +412,10 @@ function An.Refresh(w, h)
 	local grew = r.profit - r.prev.profit
 	local tiles = {
 		{ L["Income"], ns.Coins(r.income), L["%d payments"]:format(r.payments) },
-		{ L["Costs"], ns.Coins(r.cost), r.income > 0 and L["%d%% of income"]:format(pct(r.cost / r.income)) or "" },
+		{ L["Costs"], spent(r.cost), r.income > 0 and L["%d%% of income"]:format(pct(r.cost / r.income)) or "" },
 		{ L["Profit"], money(r.profit), r.margin and L["margin %d%%"]:format(pct(r.margin)) or "" },
 		{ L["Against the %d days before"]:format(r.span), (r.prev.income > 0 or r.prev.cost > 0) and money(grew, true) or "-",
-			(r.prev.profit > 0 and ("%+d%%"):format(pct(grew / r.prev.profit))) or ((r.prev.income > 0 or r.prev.cost > 0) and "" or L["nothing recorded before"]) },
+			(r.prev.profit > 0 and change(grew / r.prev.profit)) or ((r.prev.income > 0 or r.prev.cost > 0) and "" or L["nothing recorded before"]) },
 		{ L["Average payment"], r.perPayment and ns.Coins(r.perPayment) or "-", r.profitPerPayment and L["profit %s each"]:format(money(r.profitPerPayment)) or "" },
 		{ L["Profit per day worked"], r.perDay and money(r.perDay) or "-", L["%d days worked of %d"]:format(r.active, #r.days) },
 		{ L["Profit per hour open"], r.perHour and money(r.perHour) or "-",
@@ -389,14 +438,16 @@ function An.Refresh(w, h)
 	local legend = label("legend")
 	legend:ClearAllPoints()
 	legend:SetPoint("TOPLEFT", 2, y)
-	legend:SetText(L["|cffffd100Income|r goes up, |cffff9933costs|r go down, the white mark is the day's profit."])
+	legend:SetText(L["|cff5fd36fIncome|r goes up, |cffff6b63costs|r go down, the white mark is the day's profit."])
 	y = drawGraphs(r, y - 16, W)
 
 	y = header(2, L["Profit by service"], y, W)
 	y = tableRows(An.rows, "svc", { { "What", 0, 0.30 }, { "Sales", 0.30, 0.09 }, { "Income", 0.39, 0.14 }, { "Costs", 0.53, 0.13 },
 		{ "Profit", 0.66, 0.14 }, { "Margin", 0.80, 0.08 }, { "Per sale", 0.88, 0.12 } }, r.services, function(s)
-		return An.ServiceLabel(s), s.n > 0 and tostring(s.n) or "", ns.Coins(s.income), s.cost > 0 and ("|cffff9933-" .. ns.Coins(s.cost) .. "|r") or "",
-			money(s.profit), s.margin and (pct(s.margin) .. "%") or "", s.each and money(s.each) or ""
+		local margin = s.margin and (pct(s.margin) .. "%") or ""
+		if s.margin and s.margin < 0 then margin = "|c" .. LOSS_TXT .. margin .. "|r" end
+		return An.ServiceLabel(s), s.n > 0 and tostring(s.n) or "", ns.Coins(s.income), s.cost > 0 and spent(s.cost) or "",
+			money(s.profit), margin, s.each and money(s.each) or ""
 	end, y, W)
 
 	local best = {}
@@ -444,8 +495,8 @@ function An.Refresh(w, h)
 	An.day:ClearAllPoints()
 	An.day:SetPoint("TOPLEFT", leftW + gap, y)
 	An.day:SetSize(W - leftW - gap, BH)
-	bars(An.wd, An.week, wv, leftW, BH, GREEN)
-	bars(An.hr, An.day, hv, W - leftW - gap, BH, GOLD)
+	bars(An.wd, An.week, wv, leftW, BH)
+	bars(An.hr, An.day, hv, W - leftW - gap, BH)
 	y = y - BH - 4
 
 	-- who pays

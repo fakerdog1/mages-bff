@@ -288,7 +288,7 @@ function X.notices()
 				local t = job.t
 				if t.unit and BFF.db.msgOn.profReadyParty then
 					t.profReadyTold = true
-					BFF.GroupSay(BFF.Fill(BFF.Msg("profReadyParty", t.lang), { name = t.short }))
+					BFF.GroupSay(BFF.Fill(BFF.Msg("profReadyParty", t.lang), { name = t.short }), t.name)
 				elseif not t.unit and BFF.db.msgOn.profReady and t.accepted then
 					t.profReadyTold = true
 					BFF.Whisper(t.name, BFF.Fill(BFF.Msg("profReady", t.lang), { name = t.short, service = X.describe(job.line, t.lang) }))

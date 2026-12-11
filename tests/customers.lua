@@ -173,6 +173,7 @@ BFF.RegisterModule({
 		end
 	end,
 	reagentsFor = function(l) return l.service == "ench" and { { id = SHARD, count = 2, name = "Large Shard" } } or nil end,
+	reagentsHeld = function(t) return t.held end,
 })
 BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
@@ -408,6 +409,28 @@ check("switched off: silent", #G.log, 0)
 closeTrade(0, false)
 G.Set("money", true)
 check("back on", G.Enabled("money"), true)
+-- the materials came in an earlier trade: the trade the enchant is cast in has none, and that is fine
+eve.held = { [SHARD] = 2 }
+openTrade("Eve")
+n = #G.log
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+check("materials given before: no too-few warning", #G.log, n)
+closeTrade(0, false)
+eve.held = { [SHARD] = 1 }
+openTrade("Eve")
+n = #G.log
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+check("part given before, rest missing: still warns", #G.log == n + 1 and G.log[#G.log].text:find(locale == "frFR" and "0 sur 1" or "0 of 1", 1, true) ~= nil, true)
+closeTrade(0, false)
+eve.held = { [SHARD] = 1 }
+openTrade("Eve")
+theirItems[1] = { id = SHARD, name = "Large Shard", count = 1 }
+fire("TRADE_TARGET_ITEM_CHANGED", 1)
+n = #G.log
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+check("part before, rest now: no warning", #G.log, n)
+closeTrade(0, false)
+eve.held = nil
 openTrade("Zed")
 check("no order with us warns", G.log[1] and G.log[1].id, "stranger")
 closeTrade(0, false)
@@ -507,6 +530,8 @@ check("rubbish is skipped, never run", added == 0 and skipped, 3)
 step("The tabs draw")
 SlashCmdList.BFF("")
 for _, id in ipairs({ "customers", "ledger" }) do BFF.UI.ShowPage(id) end
+check("Earnings opens on the business analysis", BFF.LedgerPage.view, "analysis")
+check("the analysis is drawn", BFF.Analysis.frame and BFF.Analysis.frame.shown, true)
 for _, v in ipairs({ { "orders", "unpaid" }, { "orders", "all" }, { "breakdown", "service" }, { "breakdown", "item" }, { "breakdown", "hour" }, { "days" }, { "payments" } }) do
 	BFF.UI.LedgerView(v[1], v[2])
 end
@@ -602,6 +627,11 @@ check("unpaid orders", r.orders.unpaid >= 1, true)
 check("left on the table", r.lost >= 1500, true)
 check("thirty days hold the older day too", Bk.Report(30).income, 19000)
 check("a loss shows a minus", An.Money(-150):find("-", 1, true) ~= nil, true)
+check("a loss is red", An.Money(-150):find("|cffff6b63", 1, true) ~= nil, true)
+check("a gain is green", An.Money(150):find("|cff5fd36f", 1, true) ~= nil, true)
+check("a gain with its sign", An.Money(150, true):find("+", 1, true) ~= nil, true)
+check("nothing is neither", An.Money(0):find("|c", 1, true), nil)
+check("a cost is red, with a minus", An.Spent(300):find("|cffff6b63-", 1, true) ~= nil, true)
 
 step("The analysis draws for every period")
 BFF.UI.ShowPage("ledger")

@@ -1,7 +1,13 @@
 -- Group handling: who is in our party or raid, invites, and removing served customers.
 local ADDON, ns = ...
+local L = ns.L
 local G = {}
 ns.Group = G
+
+ns.AddStrings("frFR", {
+	["Asked the group leader to invite %s."] = "Demande envoyée au chef de groupe pour inviter %s.",
+	["The group is full."] = "Le groupe est complet.",
+})
 
 function G.InGroup() return IsInGroup and IsInGroup() or false end
 function G.InRaid() return IsInRaid and IsInRaid() or false end
@@ -72,15 +78,27 @@ function G.Room()
 end
 
 -- Returns true, or false and a reason: "leader" (we may not invite) or "full".
-function G.Invite(name)
-	if not G.CanInvite() then return false, "leader" end
+-- suggest = asked for by a click: in a group someone else leads, the invite then goes to the leader as a
+-- suggestion (the game asks them "X would like to invite Y"), and the answer is true, "suggested". Never from
+-- automatic invites: the leader would get a question for every whisper.
+function G.Invite(name, suggest)
+	local mine = G.CanInvite()
+	if not mine and not suggest then return false, "leader" end
 	if G.Room() <= 0 then
-		if ns.db.autoRaid and G.InGroup() and not G.InRaid() and ConvertToRaid then pcall(ConvertToRaid) end
+		if mine and ns.db.autoRaid and G.InGroup() and not G.InRaid() and ConvertToRaid then pcall(ConvertToRaid) end
 		return false, "full"
 	end
 	local fn = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
-	if fn and pcall(fn, name) then return true end
+	if fn and pcall(fn, name) then return true, (not mine) and "suggested" or nil end
 	return false, "error"
+end
+-- An invite from a click, with a word in your chat frame when it went to the leader or the group is full.
+function G.InviteClicked(name)
+	local ok, why = G.Invite(name, true)
+	local short = ns.ShortName and ns.ShortName(name) or name
+	if ok and why == "suggested" then ns.Print(L["Asked the group leader to invite %s."]:format(tostring(short or name)))
+	elseif why == "full" then ns.Print(L["The group is full."]) end
+	return ok, why
 end
 
 -- Only from a click: the client blocks it from timers and events.

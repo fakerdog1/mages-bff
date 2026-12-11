@@ -1247,6 +1247,13 @@ BFF.RegisterModule({
 	onTradeGiven = onTradeGiven,
 	-- what the customer must put in the trade window for this line (the core's scam guard compares); nil when the
 	-- materials are ours or the recipe's are not read
+	-- the recipe's chat link, for the send button on the order in the conversation window
+	lineLink = function(line)
+		local recipe = line and line.item and recipeOf(line.item)
+		return recipe and recipeLink(recipe.id) or nil
+	end,
+	-- what the customer already handed over in finished trades and no enchant has used yet (Mats.lua)
+	reagentsHeld = function(t) return t and t.enchGot or nil end,
 	reagentsFor = function(line)
 		local recipe = line and line.item and recipeOf(line.item)
 		if not (recipe and customerBrings(line)) or #(recipe.reagents or {}) == 0 then return nil end

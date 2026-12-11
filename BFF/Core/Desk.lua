@@ -162,6 +162,14 @@ end
 -- Being quiet is the rule. A customer gets ONE whisper from us per visit (the invite, or the one answer that
 -- replaces it). Everything after that is said in party chat, where it reads like a person talking, and only when
 -- they are in the group: otherwise it is not said at all.
+-- How many other customers (with an order) are in the group besides t.
+local function customersInGroup(t)
+	local n = 0
+	for _, x in ipairs(q.tickets) do
+		if x ~= t and x.key ~= t.key and x.stage ~= "lead" and G.UnitFor(x.key) then n = n + 1 end
+	end
+	return n
+end
 local IN_PARTY = { thanks = true, payFirst = true, whereTo = true, invite = true, whatEnchant = true, invitePartial = true, whatCraft = true }
 local SILENT = { trade = true, pay = true } -- the trade window opening says it already
 local lastParty = {}
@@ -190,15 +198,22 @@ function D.Tell(t, key, extra, forced, again)
 	local inGroup = G.UnitFor(t.key) ~= nil
 	if inGroup and IN_PARTY[key] then
 		if ns.db.msgOff[key .. "Party"] then return end
-		if now() - (lastParty[key] or -100) < 20 then return end -- never the same line twice in a row
-		lastParty[key] = now()
+		-- never the same line twice in a row to one customer. Another customer gets theirs all the same, with
+		-- their name in front ("Bob: thank you!") when someone else is in the group or just heard the same words:
+		-- they know it is for them, and the conversation windows file it under them.
+		local last = lastParty[key]
+		if last and last.who == t.key and now() - last.at < 20 then return end
+		local named = (last ~= nil and last.who ~= t.key and now() - last.at < 20) or customersInGroup(t) > 0
+		lastParty[key] = { who = t.key, at = now() }
 		t.told[key] = true
 		local text = ns.Fill(ns.Msg(say .. "Party", t.lang), tokens(t, t.lang, extra))
+		local short = t.short or ns.FirstName(t.name) or ""
+		if named and short ~= "" and not text:lower():find(short:lower(), 1, true) then text = short .. ": " .. text end
 		if key == "thanks" and C_Timer and C_Timer.After then
 			-- a person takes a moment to type it: an instant "thank you!" reads like a machine
-			C_Timer.After(1.3 + math.random() * 0.6, function() ns.GroupSay(text) end)
+			C_Timer.After(1.3 + math.random() * 0.6, function() ns.GroupSay(text, t.name) end)
 		else
-			ns.GroupSay(text)
+			ns.GroupSay(text, t.name)
 		end
 		return
 	end
@@ -355,7 +370,7 @@ function D.Restage(t)
 	if t.unit and not t.posSaid and ns.db.msgOn.positionParty and D.Auto() >= 2 then
 		t.posSaid = true
 		local pos = q:position(t, now())
-		if pos and pos > 1 then ns.GroupSay(ns.Fill(ns.Msg("positionParty", t.lang), { name = t.short, pos = pos })) end
+		if pos and pos > 1 then ns.GroupSay(ns.Fill(ns.Msg("positionParty", t.lang), { name = t.short, pos = pos }), t.name) end
 	end
 	local open = D.Open(t)
 	if #open == 0 then
@@ -461,16 +476,16 @@ end
 local function invite(t, forced)
 	if t.unit then return true end
 	if t.invitedAt and now() - t.invitedAt < INVITE_COOLDOWN and not forced then return true end
-	local ok, why = G.Invite(t.name)
+	-- clicked: in a group someone else leads, the invite goes to the leader as a suggestion
+	local ok, why = G.Invite(t.name, forced)
 	if ok then
 		t.invitedAt, t.wantInvite = now(), nil
+		if why == "suggested" then ns.Print(L["Asked the group leader to invite %s."]:format(t.short or t.name)) end
 		return true
 	end
 	if why == "full" then
 		t.wantInvite = true
 		D.Tell(t, "full", nil, forced)
-	elseif why == "leader" and forced then
-		ns.Print(L["You can't invite: you are not the group leader."])
 	end
 	return false
 end
@@ -914,7 +929,7 @@ function D.OnSpell(spellID)
 					end
 				end
 				if served.announce and (#hit > 0 or G.InGroup()) then
-					ns.GroupSay(ns.Fill(ns.Msg(served.announce, ns.Lang()), served.vars))
+					ns.GroupSay(ns.Fill(ns.Msg(served.announce, ns.Lang()), served.vars), "*")
 				end
 				local day = ns.Customers.Day()
 				day[served.service] = (day[served.service] or 0) + 1
@@ -1038,7 +1053,7 @@ local function collectState(action, n)
 	local paid, name = #sharers - #unpaid, action.shareName or action.item
 	if D.Auto() >= 2 and (toldCollect[action.item] or -1000) < n - 120 and not ns.db.msgOff.collectParty then
 		toldCollect[action.item] = n
-		ns.GroupSay(ns.Fill(ns.Msg("collectParty", ns.Lang()), { gold = Pr.money(D.Owes(unpaid[1]), ns.Lang()), dest = name }))
+		ns.GroupSay(ns.Fill(ns.Msg("collectParty", ns.Lang()), { gold = Pr.money(D.Owes(unpaid[1]), ns.Lang()), dest = name }), "*")
 	end
 	local count = "  |cff999999" .. L["%s: %d of %d paid"]:format(name, paid, #sharers) .. "|r"
 	local trades, waiting = {}, {}
@@ -1396,7 +1411,7 @@ ns.Listen("READY", function()
 				local ok, vars = pcall(m.onCastStart, spellID)
 				if ok and vars then
 					lastOpening = now()
-					ns.GroupSay(ns.Fill(ns.Msg("openingParty", ns.Lang()), vars))
+					ns.GroupSay(ns.Fill(ns.Msg("openingParty", ns.Lang()), vars), "*")
 					return
 				end
 			end

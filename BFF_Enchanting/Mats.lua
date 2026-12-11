@@ -236,13 +236,17 @@ function E.ItemLink(id)
 	return (type(link) == "string" and link:find("|H", 1, true)) and link or nil
 end
 -- "2 Large Brilliant Shard, 1 Righteous Orb"; with links = true each material is its chat link when the game has it.
+-- With links = true (what the customer is told) it reads the way players write it: "2x[Large Brilliant Shard]
+-- 1x[Righteous Orb]", a material without a link yet as "2x Large Brilliant Shard".
 function E.MatsText(list, links)
 	local parts = {}
 	for _, m in ipairs(list) do
-		local name = (links and E.ItemLink(m.id)) or tostring(m.name or (m.id and E.itemName(m.id)) or "?")
-		parts[#parts + 1] = m.count .. " " .. name
+		local link = links and E.ItemLink(m.id)
+		local name = tostring(m.name or (m.id and E.itemName(m.id)) or "?")
+		if links then parts[#parts + 1] = m.count .. "x" .. (link or (" " .. name))
+		else parts[#parts + 1] = m.count .. " " .. name end
 	end
-	return table.concat(parts, ", ")
+	return table.concat(parts, links and " " or ", ")
 end
 -- You pressed an enchant you have no materials for. The customer is told what is missing, as item links: in party
 -- chat when they are in the group, in a whisper otherwise; without a customer it is only printed. Once per
@@ -267,26 +271,41 @@ function E.SayMissing(recipe, t)
 	local how = "whisper"
 	if BFF.Group and BFF.Group.UnitFor and BFF.Group.UnitFor(t.key) then
 		how = "party"
-		BFF.GroupSay(text)
+		BFF.GroupSay(text, t.name)
 	else
 		BFF.Whisper(t.name or t.short or t.key, text)
 	end
+	E.SendList(t, list, { recipe.id })
 	BFF.Print(L["Told %s what is missing: %s"]:format(tostring(t.short), E.MatsText(list, true)))
 	return text, how
 end
--- The one line that asks for materials, or nil when nothing is missing: only what is still short.
+-- The recipes of the open enchants the customer brings the materials for (what a shopping list is for).
+local function openSpells(t)
+	local out = {}
+	for _, l in ipairs(t.lines or {}) do
+		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
+		if recipe and recipe.id and E.customerBrings(l) then out[#out + 1] = recipe.id end
+	end
+	return out
+end
+-- The same list for their Shopper's BFF, when they run it (core ShopList.lua): with the amounts, in their language.
+function E.SendList(t, list, spells)
+	if t and BFF.ShopList and BFF.ShopList.Send then pcall(BFF.ShopList.Send, t.name or t.short or t.key, list, spells) end
+end
+-- The one line that asks for materials, or nil when nothing is missing: only what is still short. Also returns
+-- that list and the recipes it is for, for the customer's shopping list.
 function E.AskLine(t, lang)
 	local m = E.OrderMats(t)
 	if #m.short == 0 then return nil end
 	local head
 	if lang == "fr" then head = m.received and "il manque encore : " or "compos à apporter : "
 	else head = m.received and "still missing: " or "mats to bring: " end
-	return head .. E.MatsText(m.short, true) -- as item links; a long line is cut between links by the sender
+	return head .. E.MatsText(m.short, true), m.short, openSpells(t) -- as item links; a long line is cut between links by the sender
 end
 -- The "Ask for mats" button: party chat when the customer is in the group (the one-whisper rule), else a whisper.
 -- Returns the text and "party" | "whisper", or nil when there was nothing to ask.
 function E.AskMats(t)
-	local text = E.AskLine(t, t.lang)
+	local text, list, spells = E.AskLine(t, t.lang)
 	if not text then
 		BFF.Print(L["Not sent: nothing is missing for %s."]:format(tostring(t.short)))
 		return nil
@@ -294,10 +313,11 @@ function E.AskMats(t)
 	local how = "whisper"
 	if BFF.Group and BFF.Group.UnitFor and BFF.Group.UnitFor(t.key) then
 		how = "party"
-		BFF.GroupSay(text)
+		BFF.GroupSay(text, t.name)
 	else
 		BFF.Whisper(t.name, text)
 	end
+	E.SendList(t, list, spells)
 	BFF.Print(L["Asked %s for: %s"]:format(tostring(t.short), text))
 	return text, how
 end
@@ -307,7 +327,7 @@ end
 -- the materials of what this customer ordered. Party chat when they are in the group, a whisper otherwise.
 local function tell(name, key, text)
 	if BFF.Group and BFF.Group.UnitFor and key and BFF.Group.UnitFor(key) then
-		BFF.GroupSay(text)
+		BFF.GroupSay(text, name)
 		return "party"
 	end
 	BFF.Whisper(name, text)
@@ -320,8 +340,8 @@ function E.ChatBook(name, t)
 end
 -- What is still to bring when something is; else the whole list of what their enchants take.
 function E.ChatMatsLine(t)
-	local text = E.AskLine(t, t.lang)
-	if text then return text end
+	local text, list, spells = E.AskLine(t, t.lang)
+	if text then return text, list, spells end
 	local all, at = {}, {}
 	for _, l in ipairs(t.lines or {}) do
 		local recipe = l.service == E.SERVICE and not l.done and l.item and recipeOf(l.item)
@@ -335,12 +355,15 @@ function E.ChatMatsLine(t)
 		end
 	end
 	if #all == 0 then return nil end
-	return (t.lang == "fr" and "compos : " or "mats: ") .. E.MatsText(all, true)
+	return (t.lang == "fr" and "compos : " or "mats: ") .. E.MatsText(all, true), all, openSpells(t)
 end
 function E.ChatMats(name, t)
-	local text = t and E.ChatMatsLine(t)
+	if not t then return nil end
+	local text, list, spells = E.ChatMatsLine(t)
 	if not text then return nil end
-	return text, tell(t.name or name, t.key, text)
+	local how = tell(t.name or name, t.key, text)
+	E.SendList(t, list, spells)
+	return text, how
 end
 -- The same for one enchant of the order: what is still missing for it once part arrived, else all it takes.
 function E.ChatMatsLineOf(t, line)
@@ -361,12 +384,15 @@ function E.ChatMatsLineOf(t, line)
 	local head
 	if t.lang == "fr" then head = (part and "il manque encore pour %s : " or "compos pour %s : "):format(what)
 	else head = (part and "still missing for %s: " or "mats for %s: "):format(what) end
-	return head .. E.MatsText(list, true)
+	return head .. E.MatsText(list, true), list, { recipe.id }
 end
 function E.ChatMatsOf(name, t, line)
-	local text = t and E.ChatMatsLineOf(t, line)
+	if not t then return nil end
+	local text, list, spells = E.ChatMatsLineOf(t, line)
 	if not text then return nil end
-	return text, tell(t.name or name, t.key, text)
+	local how = tell(t.name or name, t.key, text)
+	E.SendList(t, list, spells)
+	return text, how
 end
 function E.ChatSends(name, t)
 	if #E.known() == 0 then return nil end

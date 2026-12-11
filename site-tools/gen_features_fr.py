@@ -167,7 +167,7 @@ entry("desk-group", "Les invitations et le groupe",
                "<p>Si le groupe est plein, le client reçoit un chuchotement lui disant qu'il sera invité dans un instant.</p>"),
       ("where", "Réglages &gt; Automatisation : " + ui("Chuchoter au client en l'invitant") + ", " + ui("Retirer les clients servis de mon groupe") + ", " + ui("Les clients servis restent dans mon groupe pendant") + " (10 s à 5 min)."),
       ("default", "Chuchotement à l'invitation : activé. Retirer les clients servis : activé, après 45 s."),
-      ("limits", "Vous devez être chef de groupe pour inviter ; sinon l'addon affiche « Vous ne pouvez pas inviter : vous n'êtes pas chef de groupe. » Retirer un joueur demande toujours votre appui de touche. Transformer un groupe plein en raid n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
+      ("limits", "Les invitations automatiques demandent que vous meniez le groupe. Quand vous n'êtes pas chef, cliquer sur " + ui("Inviter") + " demande au chef de l'inviter (le jeu le transmet comme une suggestion) et l'addon affiche « Demande envoyée au chef de groupe pour inviter Anna. » Retirer un joueur demande toujours votre appui de touche. Transformer un groupe plein en raid n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
 
 entry("desk-missed", "Un portail que le client a raté",
       "Remet un sort sur votre liste quand un client était couvert par lui mais ne l'a pas pris.",
@@ -191,10 +191,10 @@ entry("chats-windows", "Les fenêtres de discussion",
                "<p>Une fenêtre montre :</p><ul>"
                "<li>le titre avec la place du client dans la file, par exemple « 2. Anna », et « à servir » pour le premier ;</li>"
                "<li>ce qu'il veut et où en est sa commande ;</li>"
-               "<li>ses chuchotements, les vôtres et ce qui s'est dit dans le chat de groupe, le plus récent en bas ;</li>"
+               "<li>la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;</li>"
                "<li>les mêmes boutons que sa ligne du Comptoir : " + ui("Inviter") + ", " + ui("Écarter") + ", " + ui("Servir ensuite") + ", " + ui("Attente") + ", et " + ui("+ Enchant.") + " quand le module Enchantement est actif ;</li>"
                "<li>un bouton d'action suivante qui fait la prochaine chose pour ce client : lancer le sort, ouvrir l'échange ou y placer sa commande ;</li>"
-               "<li>quand le client veut plus d'une chose, une ligne par chose, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier ;</li>"
+               "<li>quand le client veut plus d'une chose, une ligne par chose, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. L'icône de bulle sur une ligne d'enchantement envoie au client le lien de la recette (sur la ligne de commande quand il ne veut qu'une chose) ;</li>"
                "<li>ce qu'il doit ou a payé, et ses visites et son total d'après sa fiche ;</li>"
                "<li>vos réponses rapides, et un champ pour écrire ;</li>"
                "<li>deux petits boutons pour " + ui("Fenêtres de discussion plus petites") + " et " + ui("Fenêtres de discussion plus grandes") + ".</li></ul>"
@@ -281,7 +281,7 @@ entry("chats-language", "La langue du client",
 entry("chats-thanks", "Le merci après le paiement",
       "Dit merci une fois qu'un client a payé ou laissé un pourboire.",
       ("when", "Un échange avec de l'argent se termine."),
-      ("does", "Dit <code>merci !</code> dans le chat de groupe après une courte pause, pour que cela ne fasse pas machine."),
+      ("does", "Dit <code>merci !</code> dans le chat de groupe après une courte pause, pour que cela ne fasse pas machine. Chaque client qui paie est remercié, même deux qui paient à quelques secondes d'écart. Quand un autre client est dans le groupe, le nom vient devant, <code>Anna: merci !</code>, pour que chacun sache que c'est pour lui."),
       ("where", "La fenêtre Textes, ligne " + ui("Après le paiement") + "."),
       ("limits", "L'addon ne réclame jamais de pourboire, et personne n'est marqué impayé faute de pourboire."))
 
@@ -376,9 +376,9 @@ entry("cust-guards", "Les alertes d'échange",
 
 entry("cust-earnings", "L'onglet Recettes",
       "Montre ce qui est rentré, par paiement, par commande, par service et par jour.",
-      ("does", "<p>Le haut de l'onglet montre ce qui est rentré aujourd'hui, cette semaine et au total, et ce qui reste après les coûts. En dessous, " + ui("Afficher") + " bascule entre cinq vues :</p>"
+      ("does", "<p>Le haut de l'onglet montre ce qui est rentré aujourd'hui, cette semaine et au total, et ce qui reste après les coûts. En dessous, " + ui("Afficher") + " bascule entre cinq vues. L'onglet s'ouvre sur l'analyse de l'activité.</p>"
                "<table class=\"vals\"><tbody><tr><th scope=\"row\">Paiements</th><td>Chaque paiement avec le client et sa répartition sur les services. Cliquez sur l'un d'eux pour ouvrir la conversation.</td></tr>"
-               "<tr><th scope=\"row\">Analyse de l'activité</th><td>Sur les 7, 30 ou 120 derniers jours : recettes, coûts, bénéfice et marge, l'évolution par rapport aux jours d'avant, le paiement moyen, le bénéfice par jour travaillé et par heure d'ouverture de la boutique. Un graphique des bénéfices et pertes jour par jour, le bénéfice par service, les meilleures ventes, les meilleurs jours et heures, les clients revenus et ce que les commandes impayées ont laissé sur la table.</td></tr>"
+               "<tr><th scope=\"row\">Analyse de l'activité</th><td>Sur les 7, 30 ou 120 derniers jours : recettes, coûts, bénéfice et marge, l'évolution par rapport aux jours d'avant, le paiement moyen, le bénéfice par jour travaillé et par heure d'ouverture de la boutique. Un graphique des bénéfices et pertes jour par jour (les recettes en vert au-dessus de la ligne, les coûts en rouge en dessous, une marque blanche pour le bénéfice du jour), le bénéfice par service, les meilleures ventes, les meilleurs jours et heures, les clients revenus et ce que les commandes impayées ont laissé sur la table.</td></tr>"
                "<tr><th scope=\"row\">Commandes</th><td>Chaque commande terminée avec son issue : servie, payée, impayée ou renvoyée.</td></tr>"
                "<tr><th scope=\"row\">Répartition</th><td>L'argent par service, par ville ou objet, ou par heure de la journée. Un pourboire est partagé entre les services de son échange.</td></tr>"
                "<tr><th scope=\"row\">Jours</th><td>Les 30 derniers jours, coûts déduits pour le net.</td></tr></tbody></table>"
@@ -611,7 +611,7 @@ entry("ench-mats", "Le calcul des composants et « Demander les compos »",
       "Calcule ce qu'il faut pour une commande, ce que le client a remis, et ce qui manque encore.",
       ("when", "Un client apporte ses propres composants pour un enchantement."),
       ("does", "Compte ce qu'il faut pour la commande, ce qui a été reçu dans les échanges terminés et ce qui se trouve dans la fenêtre d'échange en ce moment. Survolez une ligne de commande pour voir le nécessaire, le reçu, le manquant et le coût. Le bouton de demande de composants envoie une ligne qui ne nomme que les composants encore manquants : dans le chat de groupe quand le client est dans votre groupe, sinon en chuchotement."),
-      ("ex", chat("<span class=\"c-me\">[Groupe] Vous : <code>&hellip; 2 Grand éclat brillant, 1 Orbe de piété</code></span>",
+      ("ex", chat("<span class=\"c-me\">[Groupe] Vous : <code>&hellip; 2x[Grand éclat brillant] 1x[Orbe de piété]</code></span>",
                   "<span class=\"c-note\">Seul ce qui manque encore est nommé.</span>")),
       ("limits", "Seul ce qu'utilisent les enchantements ouverts du client est compté comme composants ; tout ce qu'il remet d'autre est traité comme un paiement en nature."))
 
@@ -830,7 +830,7 @@ SHOTS = {
     "chats": [("trade", "Une vraie vente", "La fenêtre de conversation du client à côté de la fenêtre d'échange, avec le prochain clic sur son bouton : Enchanter : Arme Arme flamboyante. Montré avec l'accord du client ; les noms des autres joueurs sont floutés.",
                "Capture d'écran en jeu : la fenêtre d'échange, la liste des enchantements d'arme à côté, et la fenêtre de conversation du client.")],
     "customers": [("customers", "Onglet Clients", "Une fiche par client : visites, sommes payées et pourboires, étiquettes, votre note et chaque paiement. Les noms sont floutés.", "Capture d'écran de l'onglet Clients"),
-                  ("earnings", "Onglet Recettes", "Chaque paiement, ce qu'il réglait et le pourboire compris, avec les totaux du jour et des 7 derniers jours. Les noms sont floutés.", "Capture d'écran de l'onglet Recettes")],
+                  ("earnings", "Onglet Recettes", "L'analyse de l'activité : recettes, coûts et bénéfice sur la période, et un graphique des bénéfices et pertes jour par jour.", "Capture d'écran de l'analyse de l'activité dans l'onglet Recettes")],
     "adverts": [("adverts", "Onglet Annonces", "Une annonce composée en quelques choix ou écrite à la main, avec exactement ce que les gens liront et les demandes qu'elle a rapportées.", "Capture d'écran de l'onglet Annonces")],
     "mage": [("mage", "Onglet Mage", "Les portails et téléportations que vous pouvez lancer, les runes, les rangs d'invocation, le stock à garder prêt et ce que vous apprendrez ensuite.", "Capture d'écran de l'onglet Mage"),
              ("mage-guide", "Onglet Guide du mage", "Chaque eau, nourriture et gemme de mana invoquées, avec le niveau pour l'apprendre et l'utiliser, et les sorts et parchemins de mage à collectionner.", "Capture d'écran de l'onglet Guide du mage")],
@@ -893,7 +893,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.4.16, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.4.17, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -906,7 +906,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.4.16 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.4.17 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

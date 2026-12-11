@@ -402,7 +402,7 @@ local function partyLine(t, key, vars)
 	said[t.key] = now()
 	vars = vars or {}
 	vars.name = t.short
-	BFF.GroupSay(BFF.Fill(BFF.Msg(key, t.lang), vars))
+	BFF.GroupSay(BFF.Fill(BFF.Msg(key, t.lang), vars), t.name)
 end
 M.partyLine = partyLine
 
