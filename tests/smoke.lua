@@ -1431,6 +1431,13 @@ do
 	whisper("do you have +6 sp", "Wren")
 	check("+6 sp is our necklace: invited", #invites, inv + 1)
 	BFF.Desk.Dismiss(ticket("Wren"))
+	-- "hello, can i get fiery? got hte mat and i am at sw" (a real whisper, 2026-12-11): SW is where they are
+	whisper("hello, can i get fiery? got hte mat and i am at sw", "Fen")
+	local fe = ticket("Fen")
+	local fs = {}
+	for _, l in ipairs(fe and fe.lines or {}) do fs[#fs + 1] = l.service .. ":" .. tostring(l.item) end
+	check("i am at sw: the enchant, no portal", table.concat(fs, ", "), "enchant:weapon:fiery:")
+	BFF.Desk.Dismiss(fe)
 	-- a portal word and the city they are in: a portal, where to is asked
 	whisper("port pls, im in sw", "Ivo")
 	local i = ticket("Ivo")

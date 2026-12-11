@@ -18,7 +18,7 @@ local SUPPLY_ASK = { "wtb", "need", "needs", "buy", "buying", "lf", "any", "anyo
 -- Summons are a warlock's job, and "lock" is a warlock: not a request for a mage.
 local NOT_MAGE = { "summon", "summons", "warlock", "lock", "invocation", "demoniste", "demo" }
 -- The city after one of these is where the player stands, not where they want to go.
-local ORIGIN_WORDS = { "from", "in", "depuis", "suis a", "je suis a" }
+local ORIGIN_WORDS = { "from", "in", "at", "near", "outside", "depuis", "suis a", "je suis a" } -- "i am at sw": where they are
 local EITHER_WORDS = { "or", "ou", "either", "any", "soit" }
 local TO_WORDS = { "to", "for", "pour", "vers" }
 local STACK_WORDS = { "stacks", "stack", "piles", "pile" }
