@@ -613,13 +613,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.4.17"
+tocVersion = "0.5.0"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.4.17"
+tocVersion = "0.5.0"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
@@ -680,7 +680,8 @@ if locale == "frFR" then
 	-- every text of this task's files must have its French
 	local mine, bad = "", {}
 	for _, file in ipairs({ "Core/Game.lua", "Core/Data.lua", "Core/Log.lua", "Core/Stations.lua", "Core/Look.lua", "Core/Share.lua",
-		"UI/Settings.lua", "UI/Main.lua", "UI/Welcome.lua", "UI/Minimap.lua", "UI/Menu.lua", "UI/Log.lua", "UI/News.lua" }) do
+		"UI/Settings.lua", "UI/Main.lua", "UI/Welcome.lua", "UI/Minimap.lua", "UI/Menu.lua", "UI/Log.lua", "UI/News.lua",
+		"Core/Net.lua", "Core/Mats.lua", "UI/Network.lua" }) do
 		local fh = assert(io.open("BFF/" .. file))
 		mine = mine .. fh:read("*a")
 		fh:close()

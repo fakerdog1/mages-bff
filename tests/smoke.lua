@@ -952,6 +952,21 @@ do
 	BFF.db.declineQuiet = nil
 	fresh("Finn")
 
+	step("In another group: the order stays, and Invite comes back")
+	ERR_ALREADY_IN_GROUP_S = "%s is already in a group."
+	n, t = heard("WTB portal to stormwind", "Hana")
+	fire("CHAT_MSG_SYSTEM", "Hana-Market is already in a group.")
+	t = ticket("Hana")
+	check("still taken, marked", j(t.stage, t.otherGroup ~= nil, D.NotInGroup(t)), j("coming", true, true))
+	check("the Desk and the chat window say so", (BFF.UI.StageText(t)), BFF.L["In another group"])
+	local i0, s0 = #invites, #sentChat
+	check("Invite again", D.Reinvite(t), true)
+	check("invited, nothing whispered", j(#invites - i0, invites[#invites], #sentChat - s0, t.otherGroup), j(1, "Hana-Market", 0, nil))
+	check("an invitation waiting: no Invite button", D.NotInGroup(t), false)
+	advance(125)
+	check("the invitation ran out: Invite again", D.NotInGroup(t), true)
+	fresh("Hana")
+
 	step("Whispered, never came, asks again: not whispered twice")
 	n = heard("WTB portal to stormwind", "Gwen")
 	check("first time: invited", n, 1)
@@ -982,6 +997,13 @@ do
 	C_ChatInfo = { SendAddonMessage = function(prefix, text, kind, target) sentNet[#sentNet + 1] = prefix .. "|" .. text .. "|" .. kind .. "|" .. tostring(target) end }
 	local function net(text, who) fire("CHAT_MSG_ADDON", "BFF", text, "CHANNEL", who .. "-Market") end
 	local function last() return sentNet[#sentNet] or "" end
+	-- the last message of one kind we sent on the channel ("H": our hello)
+	local function lastOf(kind)
+		for i = #sentNet, 1, -1 do
+			if sentNet[i]:find("|1^" .. kind .. "^", 1, true) or sentNet[i]:find("^BFF|1%^" .. kind .. "%^") then return sentNet[i] end
+		end
+		return ""
+	end
 	BFF.db.open = true
 	advance(10)
 	-- out: a whisper for a city we cannot open, another seller answers
@@ -1061,6 +1083,225 @@ do
 	advance(3)
 	check("our own count goes out without a name", last(), "BFF|1^D^Ironforge^portal:SW=1|CHANNEL|5")
 	fresh("Olaf")
+
+	-- the Network tab: who the other sellers are, our circle, favourites, a customer passed by hand, thanks
+	local function whisperNet(text, who) fire("CHAT_MSG_ADDON", "BFF", text, "WHISPER", who) end
+	local function lastWhisper()
+		for i = #sentNet, 1, -1 do if sentNet[i]:find("|WHISPER|", 1, true) then return sentNet[i] end end
+		return ""
+	end
+	net("1^H^Ironforge^portal,water^1^", "Mara")
+	local s = N.Seller("Mara-Market")
+	check("a hello: where, what they sell, shop open", j(s.zone, s.sells, s.open, s.tags), j("Ironforge", "portal,water", true, nil))
+	check("an older addon's hello keeps what we knew", (function() net("1^H^Ironforge", "Mara") return j(s.sells, s.open) end)(), j("portal,water", true))
+	check("customers passed each way are counted", j(s.sent, s.got), j(1, 1))
+	N.JoinCircle("  IF Crafters ")
+	advance(3)
+	local tag = N.Tag()
+	check("our hello carries a fingerprint of the circle, never its name",
+		j(lastOf("H"):find("IF Crafters", 1, true) == nil, lastOf("H"):match("%^H%^Ironforge%^[^%^]*%^[01]%^(%x+)%^") == tag), j(true, true))
+	advance(2) advance(2) -- one message a second or so on the channel: the second one waits its turn
+	check("listed (the default): its name follows the hello, for the list of communities", lastOf("C"), "BFF|1^C^IF Crafters|CHANNEL|5")
+	N.SetListed("IF Crafters", false)
+	advance(2) advance(2)
+	check("kept off the list: the name goes nowhere", j(lastOf("C"), N.Circles()[1].listed), j("BFF|1^C^|CHANNEL|5", false))
+	N.SetListed("if crafters", true)
+	advance(2) advance(2)
+	check("listed again", lastOf("C"), "BFF|1^C^IF Crafters|CHANNEL|5")
+	check("the same name typed another way is the same community", j(N.TagOf("if  crafters") == tag, N.JoinCircle("if  crafters")), j(true, false, "already"))
+	net("1^H^Ironforge^enchant^1^" .. tag, "Zed")
+	net("1^H^Ironforge^portal^1^0badc0de", "Kim")
+	check("same fingerprint: in our circle", j(N.InCircle(N.Seller("Zed-Market")), N.InCircle(N.Seller("Kim-Market"))), j(true, false))
+	check("who gets the customer: our circle first", N.Pick({ "Mara-Market", "Zed-Market" }), "Zed-Market")
+	N.SetFavourite("Mara-Market", true)
+	check("then a favourite, before a stranger who answered first", N.Pick({ "Kim-Market", "Mara-Market" }), "Mara-Market")
+	N.SetBlocked("Zed-Market", true)
+	check("never a blocked seller", N.Pick({ "Zed-Market" }), nil)
+	N.SetBlocked("Zed-Market", false)
+	BFF.db.netMine = true
+	check("only my circle and favourites: a stranger gets nobody", N.Pick({ "Kim-Market" }), nil)
+	BFF.db.netMine = nil
+	check("anyone else: the first to answer", N.Pick({ "Kim-Market" }), "Kim-Market")
+	-- passed to us by hand: believed from our circle only (and our favourites), and their addon is told
+	whisperNet("1^R^Polymorph^Vera-Market^portal^SW", "Zed-Market")
+	advance(2)
+	t = ticket("Vera")
+	check("by hand from our circle: on the Desk", j(t ~= nil, t and t.lines[1].item), j(true, "SW"))
+	check("and their addon hears it was taken", lastWhisper(), "BFF|1^K^Vera-Market|WHISPER|Zed-Market")
+	fresh("Vera")
+	whisperNet("1^R^Polymorph^Walt-Market^portal^SW", "Kim-Market")
+	advance(2)
+	check("by hand from a stranger: refused", ticket("Walt"), nil)
+	local vin
+	for _, e in ipairs(N.Referrals()) do if e.dir == "in" and e.customer == "Vera-Market" then vin = e break end end
+	check("a thank-you: one addon whisper to that seller", j(N.Thank(vin), lastWhisper()), j(true, "BFF|1^T^Vera-Market|WHISPER|Zed-Market"))
+	check("thanked once", N.Thank(vin), false)
+	-- a whisper we cannot serve: noted, and passed on by hand
+	fire("CHAT_MSG_WHISPER", "port to darnassus pls", "Xan-Market")
+	advance(5)
+	local m = N.Missed()[1]
+	check("noted as not served", j(m and m.customer, m and m.service, m and m.item, m and m.to), j("Xan-Market", "portal", "DN", "nil"))
+	local cands = N.Candidates("portal")
+	check("who could take it: online, sells it, favourites first", j(#cands, cands[1].name, cands[1].fav, cands[2].name), j(2, "Mara-Market", true, "Kim-Market"))
+	N.ReferTo("Mara-Market", m)
+	check("passed by hand: one addon whisper to that seller", lastWhisper(), "BFF|1^R^Mara-Market^Xan-Market^portal^DN|WHISPER|Mara-Market")
+	check("noted", j(m.to, N.Referrals()[1].dir, N.Referrals()[1].direct), j("Mara-Market", "out", true))
+	whisperNet("1^K^Xan-Market", "Mara-Market")
+	advance(10)
+	check("their addon took it", j(N.Referrals()[1].taken, N.Referrals()[1].lost), j(true, nil))
+	whisperNet("1^T^Xan-Market", "Mara-Market")
+	whisperNet("1^T^Xan-Market", "Mara-Market")
+	check("their thanks, counted once", j(N.Referrals()[1].thankedBack, N.Seller("Mara-Market").thanksIn), j(true, 1))
+	whisperNet("1^T^Nobody-Market", "Kim-Market")
+	check("thanks for nothing we sent: ignored", N.Seller("Kim-Market").thanksIn, nil)
+	N.ReferTo("Kim-Market", N.NoteMissed("Yul-Market", "portal", "DN"))
+	advance(10)
+	check("no word back: not taken", N.Referrals()[1].lost, true)
+	-- the shop opens and closes: the others' lists say so
+	advance(31)
+	BFF.Desk.SetOpen(false)
+	advance(2)
+	check("closed: a hello says so", lastOf("H"):match("%^H%^Ironforge%^[^%^]*%^([01])%^") , "0")
+	BFF.Desk.SetOpen(true)
+	-- a community: members say their class, the customers they passed on this week and the thanks they got
+	net("1^H^Ironforge^portal^1^" .. tag .. "^MAGE^4^2", "Zed")
+	local zed = N.Seller("Zed-Market")
+	check("a member's hello: class, helped this week, thanks", j(zed.class, N.HelpedBy(zed), zed.kudos), j("MAGE", 4, 2))
+	check("an older addon's hello: nothing helped", N.HelpedBy(N.Seller("Kim-Market")), 0)
+	local mem = N.Members()
+	check("members: ourselves and who said our fingerprint", j(#mem, mem[1].me, mem[2] and mem[2].s.name), j(2, true, "Zed-Market"))
+	check("our own hello says it too", lastOf("H"):match("%^H%^Ironforge%^[^%^]*%^[01]%^%x+%^(%u*)%^%d+%^%d+%^[01]|") ~= nil, true)
+	net("1^H^Ironforge^portal^1^" .. tag .. "^PRIEST^0^0", "Kim")
+	check("a seller we knew comes in: news", j(N.Feed()[1].kind, N.Feed()[1].who), j("joined", "Kim-Market"))
+	net("1^H^Ironforge^portal^1^^PRIEST^0^0", "Kim")
+	check("and goes out again: news", j(N.Feed()[1].kind, #N.Members()), j("left", 2))
+	-- invitations: the name goes to that one seller, in a whisper
+	check("invite: one addon whisper with the name", j(N.Invite("Kim-Market"), lastWhisper()), j(true, "BFF|1^I^IF Crafters|WHISPER|Kim-Market"))
+	check("not twice in a minute", N.Invite("Kim-Market"), false)
+	check("noted", j(N.Feed()[1].kind, N.Feed()[1].who), j("invited", "Kim-Market"))
+	whisperNet("1^I^Gold Hands", "Mara-Market")
+	whisperNet("1^I^IF crafters", "Kim-Market")
+	N.SetBlocked("Yul-Market", true)
+	whisperNet("1^I^Bad Bunch", "Yul-Market")
+	local invs = N.Invites()
+	check("invited: kept, asked; ours and a blocked seller's are not", j(#invs, invs[1] and invs[1].name, N.Feed()[1].kind), j(1, "Gold Hands", "invite"))
+	N.SetBlocked("Yul-Market", false)
+	check("joined from the invitation, and still in the first", j(N.AcceptInvite(invs[1]), N.Circle(), N.Circles()[2].name, #N.Invites()),
+		j(true, "IF Crafters", "Gold Hands", 0))
+	check("news: joined", j(N.Feed()[1].kind, N.Feed()[1].community, N.Feed()[1].me), j("joined", "Gold Hands", true))
+	check("each community its members", j(#N.Members("IF Crafters"), #N.Members("Gold Hands")), j(2, 1))
+	advance(2) advance(2)
+	check("our hello says both", lastOf("H"):match("%^H%^Ironforge%^[^%^]*%^[01]%^([%x,]+)%^"), tag .. "," .. N.TagOf("Gold Hands"))
+	-- several communities: the first gets our customers first
+	advance(31)
+	net("1^H^Ironforge^portal^1^" .. N.TagOf("gold hands") .. ",0badc0de^MAGE^1^0", "Kim")
+	check("Kim in Gold Hands only", j(N.IsMember(N.Seller("Kim-Market"), "Gold Hands"), N.IsMember(N.Seller("Kim-Market"), "IF Crafters"), (N.CircleRank(N.Seller("Kim-Market")))),
+		j(true, false, 2))
+	check("the first community before the second", N.Pick({ "Kim-Market", "Zed-Market" }), "Zed-Market")
+	check("the second before a favourite", N.Pick({ "Mara-Market", "Kim-Market" }), "Kim-Market")
+	N.FirstChoice("Gold Hands")
+	check("first choice changed", j(N.Circle(), N.Pick({ "Zed-Market", "Kim-Market" })), j("Gold Hands", "Kim-Market"))
+	N.FirstChoice("IF Crafters")
+	-- three at most: then an invitation asks which one to leave
+	check("a third", N.JoinCircle("Night Market"), true)
+	check("no fourth", select(2, N.JoinCircle("Fourth")), "full")
+	whisperNet("1^I^Dawn Guild", "Kim-Market")
+	local dawn = N.Invites()[1]
+	check("invited while full: not joined yet", j(N.AcceptInvite(dawn)), j(false, "full"))
+	check("leaving one for it", j(N.AcceptInvite(dawn, "Night Market"), N.HasCircle("Night Market"), N.Circles()[3].name), j(true, false, "Dawn Guild"))
+	N.LeaveCircle("Dawn Guild")
+	check("left: news, and that community's members are none of ours", j(N.Feed()[1].kind, N.Feed()[1].community, #N.Circles()), j("left", "Dawn Guild", 2))
+	-- a customer sent to us pays: the seller who sent them is thanked by itself, once
+	advance(40)
+	whisperNet("1^R^Polymorph^Uma-Market^portal^SW", "Zed-Market")
+	advance(2)
+	BFF.Desk.OnTrade("Uma-Market", 2000, {})
+	local uin
+	for _, e in ipairs(N.Referrals()) do if e.dir == "in" and e.customer == "Uma-Market" then uin = e break end end
+	check("paid: served, and thanked by itself", j(uin.served, uin.thanked, lastWhisper()), j(true, true, "BFF|1^T^Uma-Market^1|WHISPER|Zed-Market"))
+	local sentBefore = #sentNet
+	N.Paid(BFF.KeyOf("Uma-Market"))
+	check("paid again: not thanked twice", #sentNet, sentBefore)
+	fresh("Uma")
+	-- one we sent was served
+	local wes = N.NoteMissed("Wes-Market", "portal", "DN")
+	N.ReferTo("Mara-Market", wes)
+	whisperNet("1^K^Wes-Market", "Mara-Market")
+	advance(2)
+	whisperNet("1^T^Wes-Market^1", "Mara-Market")
+	check("they served ours: said so", j(N.Referrals()[1].served, N.Feed()[1].kind, N.Feed()[1].served), j(true, "thanks", true))
+	local _, by = N.Catalogue()
+	check("every service the modules can sell, for what we cover", j(by.portal ~= nil, by.enchant ~= nil), j(true, true))
+	check("everything that happened, newest first", N.Activity(3)[1].kind, "thanks")
+	-- the tab draws its three views
+	BFF.UI.ShowPage("network")
+	local NP = BFF.NetworkPage
+	NP.SetView("members")
+	check("the banner: the first community", NP.banner.name.text, "IF Crafters")
+	check("members: both of us, both online in the figures", j(#NP.shown.members, (NP.tiles[1].value.text:gsub("%D+", "/"))), j(2, "2/2"))
+	check("who helped most this week", NP.shown.helpers[1] ~= nil, true)
+	NP.SetView("activity")
+	check("activity: the whispers we could not serve, then what happened", j(#NP.shown.missed > 0, NP.shown.activity[1].kind), j(true, "thanks"))
+	NP.SetView("sellers")
+	local others = {}
+	for _, e in ipairs(NP.shown.sellers) do others[#others + 1] = e.s.name end
+	check("other sellers: everyone but the members, favourites first", others[1], "Mara-Market")
+	check("not a member among them", table.concat(others, ","):find("Zed", 1, true), nil)
+	check("the same emblem for the same name", BFF.NetworkPage.Emblem(N.TagOf("if  CRAFTERS")), (BFF.NetworkPage.Emblem(tag)))
+	NP.sel = "gold hands"
+	NP.SetView("members")
+	check("another community picked: its banner and members", j(NP.banner.name.text, #NP.shown.members), j("Gold Hands", 2))
+	-- the list of communities: each member's addon says which it lists, by name, after its hello
+	local sun = N.TagOf("Sun Traders")
+	net("1^H^Ironforge^portal,enchant^1^" .. sun .. "^MAGE^0^0", "Ola")
+	net("1^C^Sun Traders,Not Theirs", "Ola")
+	check("listed: only a name whose fingerprint is in their hello", N.Seller("Ola-Market").lists, "Sun Traders")
+	net("1^H^Ironforge^water^1^" .. sun .. "^PRIEST^0^0", "Pia") -- in it, lists nothing
+	net("1^H^Ironforge^portal^1^" .. N.TagOf("Spam Inc") .. "^MAGE^0^0", "Quin")
+	net("1^C^Spam Inc", "Quin")
+	N.SetBlocked("Quin-Market", true)
+	local function inList(name)
+		for _, d in ipairs(N.Directory()) do if d.name == name then return d end end
+	end
+	local d = inList("Sun Traders")
+	check("in the list: its members, listing it or not, who is online, what they sell", j(d and d.members, d and d.online, d and d.services.water, d and d.rank),
+		j(2, 2, true, nil))
+	check("a blocked seller's community is not listed", inList("Spam Inc"), nil)
+	check("ours are in it too, after the others", j(N.Directory()[1].name, inList("IF Crafters").rank, inList("IF Crafters").members), j("Sun Traders", 1, 2))
+	N.Seller("Ola-Market").seen = time() - 8 * 86400
+	check("listed by nobody heard this week: gone", inList("Sun Traders"), nil)
+	N.Seller("Ola-Market").seen = time()
+	NP.SetView("communities")
+	check("the view: the ones to join, then ours", j(NP.shown.communities[1].name, NP.shown.communities[#NP.shown.communities].rank ~= nil), j("Sun Traders", true))
+	NP.JoinListed(nil, NP.shown.communities[1])
+	check("joined from the list: its banner and members", j(N.HasCircle("Sun Traders"), NP.view, NP.banner.name.text, #NP.shown.members), j(true, "members", "Sun Traders", 3))
+	-- every place taken: Join asks which one to leave
+	net("1^H^Ironforge^food^1^" .. N.TagOf("Moon Guild") .. "^MAGE^0^0", "Rae")
+	net("1^C^Moon Guild", "Rae")
+	local menu
+	local open = BFF.UI.OpenMenu
+	BFF.UI.OpenMenu = function(_, options) menu = options end
+	NP.JoinListed({}, inList("Moon Guild"))
+	BFF.UI.OpenMenu = open
+	check("full: a menu to leave one", j(N.HasCircle("Moon Guild"), menu and #menu, menu and menu[3].text), j(false, 3, BFF.L["Leave %s and join"]:format("Sun Traders")))
+	menu[3].pick()
+	check("left it, joined", j(N.HasCircle("Sun Traders"), N.HasCircle("Moon Guild")), j(false, true))
+	-- teleporting to customers in other cities: each seller's own word (a mage's, for now), shown to the others
+	check("a mage may say it; off at first", j(N.CanTravel(), N.Travels()), j(true, false))
+	N.SetTravels(true)
+	for _ = 1, 8 do advance(2) end -- the queue: one message a second or so
+	check("our hello says it", lastOf("H"):match("%^(%d)|CHANNEL"), "1")
+	check("and so do we in our own list", N.Me().travel, true)
+	net("1^H^Ironforge^portal^1^" .. sun .. "^MAGE^0^0^1", "Ola")
+	check("theirs, heard", N.Seller("Ola-Market").travel, true)
+	check("counted in the list of communities", inList("Sun Traders").travel, 1)
+	net("1^H^Ironforge^portal^1^" .. sun .. "^MAGE^0^0", "Ola")
+	check("an older addon's hello leaves it as it was", N.Seller("Ola-Market").travel, true)
+	net("1^H^Ironforge^portal^1^" .. sun .. "^MAGE^0^0^0", "Ola")
+	check("and they can take it back", N.Seller("Ola-Market").travel, nil)
+	N.SetTravels(false)
+	for _, cc in ipairs(N.Circles()) do N.LeaveCircle(cc.name) end
+	check("left them all", j(N.Circle(), N.Tag()), j(nil, ""))
 	GetChannelName, C_ChatInfo = nil, nil
 end
 

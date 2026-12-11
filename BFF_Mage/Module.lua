@@ -523,6 +523,8 @@ BFF.RegisterModule({
 		return class == "MAGE"
 	end,
 	services = M.services,
+	-- every service a mage sells, for a community's "what we cover" (whoever is playing now)
+	catalogue = { M.services[1], M.services[2], M.services[3] },
 	parseOpts = function()
 		return { here = M.here(), canOpen = function(code) return M.portalState(code, M.player()) == "ready" end }
 	end,

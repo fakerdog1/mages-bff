@@ -248,6 +248,8 @@ function X.crafted(e)
 	for _, job in ipairs(X.queue()) do
 		if not credited and job.e == e and job.line and job.how == "theirs" and (job.line.made or 0) < job.pieces then
 			job.line.made = (job.line.made or 0) + e.makes
+			-- made out of what they handed over: that much of it is used up
+			if BFF.Mats and job.t then BFF.Mats.Use(job.t, e.reagents, 1) end
 			credited = true
 		end
 	end

@@ -805,9 +805,22 @@ function E.match(ctx, lines)
 	local function asksForPiece()
 		wish = wish or E.read(t)
 		local what = (wish.slot and wish.slot ~= "other") or (not wish.slot and wish.amount)
-		return ctx.direct and ctx.asks and wish.effect and what and T.wordCount(t) <= 12
+		if not (ctx.direct and ctx.asks and wish.effect and what) then return false end
+		if T.wordCount(t) <= 12 then return true end
+		-- longer when it names several: "can i get superior stam for chest, advanced mining for gloves? ive got the mats"
+		local n = 0
+		for _, w in ipairs(E.readAll(ctx.raw)) do
+			if w.effect and ((w.slot and w.slot ~= "other") or w.amount) then n = n + 1 end
+		end
+		return n >= 2 and T.wordCount(t) <= 12 * n
 	end
-	if not (ench or named or (ctx.direct and ctx.known) or asksForPiece()) then return end
+	-- a short whisper naming a piece, a stat and how strong is an order without any other word: "superior stam
+	-- chest", "+8 stam chest", "advanced mining gloves"
+	local function bareOrder()
+		wish = wish or E.read(t)
+		return ctx.direct and wish.effect and wish.slot and wish.slot ~= "other" and (wish.tier or wish.amount) and T.wordCount(t) <= 5
+	end
+	if not (ench or named or (ctx.direct and ctx.known) or asksForPiece() or bareOrder()) then return end
 	wish = wish or E.read(t)
 	if ctx.direct then
 		-- A whisper is read loosely, but it still has to look like an order: "nice enchant bro" is talk.
@@ -816,7 +829,7 @@ function E.match(ctx, lines)
 			or (named and (wanted or T.wordCount(t) <= 4 or #linked > 0))
 			-- our customer answering "what do you need?": "+7 str bracer"
 			or (ctx.known and wish.slot and wish.effect and T.wordCount(t) <= 12)
-			or asksForPiece()
+			or asksForPiece() or bareOrder()
 		if not ok then return end
 	else
 		if T.hasAny(t, SELL) then return end

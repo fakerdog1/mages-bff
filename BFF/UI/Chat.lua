@@ -178,7 +178,10 @@ local function paint(f)
 	if t and t.stage == "lead" then
 		acts = { { L["Invite"], function() D.Accept(t, true) end }, { L["Dismiss"], function() D.Dismiss(t) end } }
 	elseif t then
-		acts = { { t.pinned and L["Is next"] or L["Serve next"], function() D.ServeNext(t) end, not t.pinned },
+		-- taken, but not in our group (they were in another one, or left): "Invite" again where "Serve next" was
+		local first = { t.pinned and L["Is next"] or L["Serve next"], function() D.ServeNext(t) end, not t.pinned }
+		if D.NotInGroup(t) then first = { L["Invite"], function() D.Reinvite(t) end } end
+		acts = { first,
 			{ t.held and L["Resume"] or L["Hold"], function() D.Hold(t) end }, { L["Dismiss"], function() D.Dismiss(t) end } }
 	elseif not ns.Group.UnitFor(f.key) then
 		acts = { { L["Invite"], function() ns.Group.InviteClicked(f.name) end } }
@@ -312,15 +315,21 @@ local function paint(f)
 		sub = sub .. (sub ~= "" and "   " or "") .. L["%d visits, paid %s"]:format(card.visits, ns.Coins(card.paid or 0))
 	end
 	-- the send icons at the end of the typing line, rightmost first
-	local sends = {}
+	-- (an icon two modules both offer, the materials, shows once and comes last, at the far right)
+	local sends, seen, last = {}, {}, nil
 	for _, m in ipairs(ns.ActiveModules()) do
 		if m.chatSends then
 			local ok, list = pcall(m.chatSends, f.name, t)
 			for _, s in ipairs(ok and type(list) == "table" and list or {}) do
-				if #sends < #(f.sends or {}) then sends[#sends + 1] = s end
+				if type(s) == "table" and not (s.id and seen[s.id]) then
+					if s.id then seen[s.id] = true end
+					if s.id == "mats" then last = s else sends[#sends + 1] = s end
+				end
 			end
 		end
 	end
+	while #sends > #(f.sends or {}) - (last and 1 or 0) do table.remove(sends) end
+	if last then sends[#sends + 1] = last end
 	for i, b in ipairs(f.sends or {}) do
 		local s = sends[#sends - i + 1]
 		b.send = s

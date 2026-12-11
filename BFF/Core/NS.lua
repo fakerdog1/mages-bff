@@ -3,7 +3,7 @@
 local ADDON, ns = ...
 BFF = ns
 
-ns.VERSION = "0.4.17"
+ns.VERSION = "0.5.0"
 
 -- Translation: L["English text"] gives the text in the client's language, or the English text itself.
 ns.locale = (GetLocale and GetLocale()) or "enUS"

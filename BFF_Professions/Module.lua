@@ -120,7 +120,7 @@ local function step(t)
 	return nil
 end
 
--- The trade completed: what we handed over closes lines, what they handed over is remembered for the check.
+-- The trade completed: what we handed over closes lines. What they handed over is kept by the core (Mats.lua).
 local function onTradeGiven(t, given)
 	local left = {}
 	for id, n in pairs(given or {}) do left[id] = n end
@@ -138,11 +138,7 @@ local function onTradeGiven(t, given)
 			if l.given >= (l.qty or 1) then l.done = true end
 		end
 	end
-	if next(X.tradeIn) then
-		t.profGot = t.profGot or {}
-		for id, n in pairs(X.tradeIn) do t.profGot[id] = (t.profGot[id] or 0) + n end
-		X.tradeIn = {}
-	end
+	X.tradeIn = {}
 end
 
 -- "transmute: arcanite ready": this character's tracked cooldowns that are off, for {cooldowns} in the advert.
@@ -178,6 +174,15 @@ local MODULE = {
 	pageOrder = 60,
 	usable = function() return X.total() > 0 end,
 	services = X.services,
+	-- every profession, for a community's "what we cover"; cooking, first aid and smelting are not missed when nobody has them
+	catalogue = function()
+		local out = {}
+		for _, pid in ipairs({ 171, 164, 202, 165, 197, 185, 129, 186 }) do
+			local p = X.PROFS[pid]
+			out[#out + 1] = { id = p.service, title = X.profTitle(pid), icon = p.icon, gap = not (pid == 185 or pid == 129 or pid == 186) }
+		end
+		return out
+	end,
 	parseOpts = function() return { profBook = X.book(), profServices = X.has or {} } end,
 	verdict = verdict,
 	priceOf = priceOf,

@@ -188,7 +188,8 @@ function X.needs(t)
 			end
 		end
 	end
-	for id, n in pairs(t.profGot or {}) do
+	-- what they handed over in earlier trades and nothing made for them has used yet (the core's Mats.lua)
+	for id, n in pairs(t.matsGot or {}) do
 		if need[id] then need[id].n = need[id].n - n end
 	end
 	return need, any

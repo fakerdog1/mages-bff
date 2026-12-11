@@ -293,6 +293,24 @@ for _, msg in ipairs({ "LFM UBRS need tank and healer", "LF port to IF pls", "WT
 end
 ok("search like a customer", X.search("fire prot", X.own(171))[1].name, "Greater Fire Protection Potion")
 
+
+step("Not in the book: the nearest we have")
+local function lineOf(msg, direct)
+	local req = BFF.Parser.parse(msg, { direct = direct, profBook = X.book(), profServices = X.has, enchants = {} })
+	for _, l in ipairs(req and req.lines or {}) do if l.module == "professions" then return l end end
+end
+local near = module.closest(lineOf("wtb superior healing potion"), "en")
+ok("same potion, nearest strength", near and X.entry(near.key).name, "Major Healing Potion")
+ok("a different thing of the same kind is not near", module.closest(lineOf("wtb flask of chromatic resistance"), "en"), nil)
+ok("nothing near", module.closest(lineOf("wtb 2 major mana potion"), "en"), nil)
+ok("a recipe we have needs no offer", module.closest(lineOf("wtb major healing potion"), "en"), nil)
+ok("the bubble: no real link, no bubble", module.lineLink(lineOf("wtb flask of the titans")), nil)
+C_TradeSkillUI.GetRecipeLink = function(id) return "|cffffd000|Henchant:" .. id .. "|h[Alchemy: x]|h|r" end
+ok("the bubble: the recipe's link", module.lineLink(lineOf("wtb flask of the titans")), "|cffffd000|Henchant:17635|h[Alchemy: x]|h|r")
+ok("in a whisper: amount and link", module.describeChat(lineOf("wtb 2 flasks of the titans"), "en"), "2 x |cffffd000|Henchant:17635|h[Alchemy: x]|h|r")
+ok("an offer names it by its link", module.closest(lineOf("wtb superior healing potion"), "en").text, "|cffffd000|Henchant:17556|h[Alchemy: x]|h|r")
+C_TradeSkillUI.GetRecipeLink = nil
+
 soft = false
 if failed > 0 then error(failed .. " matching checks failed") end
 step("Their materials: trade check, craft queue, hand-over")
@@ -307,6 +325,15 @@ join("Anna")
 advance(2)
 local a = module.step(anna)
 ok("first: a trade for the materials", a.kind, "trade")
+ok("mats: all to bring", BFF.Mats.AskLine(anna, "en"), "mats to bring: 60x Gromsblood 20x Stonescale Oil 2x Black Lotus 2x Crystal Vial")
+do
+	local sends = module.chatSends("Anna", anna)
+	ok("chat: the book icon (off: no link kept yet) and the materials icon", sends and (#sends .. " " .. tostring(sends[1].off) .. " " .. tostring(sends[2].off)), "2 true false")
+	local n = #sentChat
+	sends[2].run()
+	ok("chat: the materials go to her in party chat", sentChat[n + 1] and (sentChat[n + 1].kind .. " " .. sentChat[n + 1].text),
+		"PARTY mats to bring: 60x Gromsblood 20x Stonescale Oil 2x Black Lotus 2x Crystal Vial")
+end
 openTrade("Anna")
 theirItems = { { id = 8846, name = "Gromsblood", count = 60 }, { id = 13423, name = "Stonescale Oil", count = 20 }, { id = 2589, name = "Linen Cloth", count = 3 } }
 fire("TRADE_TARGET_ITEM_CHANGED", 1)
@@ -320,7 +347,9 @@ ok("all in", X.tradeCheck(anna).ok, true)
 give(8846, 60) give(13423, 20) give(13468, 2) give(8925, 2)
 completeTrade("Anna", 0)
 theirItems = {}
-ok("their materials remembered", anna.profGot[13468], 2)
+ok("their materials remembered", anna.matsGot and anna.matsGot[13468], 2)
+ok("not the wrong item", anna.matsGot and anna.matsGot[2589], nil)
+ok("mats: nothing missing, nothing to ask", BFF.Mats.AskLine(anna, "en"), nil)
 a = module.step(anna)
 ok("then: craft", a.kind .. " " .. a.count, "craft 2")
 ok("queue", #X.queue() .. " " .. X.queue()[1].crafts, "1 2")
@@ -335,6 +364,7 @@ fire("UNIT_SPELLCAST_SUCCEEDED", "player", "x", 17635) fire("UNIT_SPELLCAST_SUCC
 give(13510, 2)
 fire("BAG_UPDATE_DELAYED")
 ok("made for her", anna.lines[1].made, 2)
+ok("her materials are used up", anna.matsGot, nil)
 a = module.step(anna)
 ok("then: hand over", a.kind, "trade")
 openTrade("Anna")
@@ -346,6 +376,33 @@ ok("line done", anna.lines[1].done, true)
 ok("counted as done", BFFProfCharDB.done["171:17635"], 2)
 ok("flasks left the bags", GetItemCount(13510), 0)
 leave("Anna")
+
+step("The materials for more than they ordered: more on the order")
+trade("WTB flask of the titans", "Bea")
+local bea = ticket("Bea")
+BFF.Desk.Accept(bea, true)
+join("Bea")
+advance(2)
+ok("one flask ordered", bea.lines[1].qty or 1, 1)
+openTrade("Bea")
+theirItems = { { id = 8846, name = "Gromsblood", count = 60 }, { id = 13423, name = "Stonescale Oil", count = 20 },
+	{ id = 13468, name = "Black Lotus", count = 2 }, { id = 8925, name = "Crystal Vial", count = 2 } }
+fire("TRADE_TARGET_ITEM_CHANGED", 4)
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+give(8846, 60) give(13423, 20) give(13468, 2) give(8925, 2)
+completeTrade("Bea", 0)
+theirItems = {}
+ok("the materials for two: two on the order", bea.lines[1].qty, 2)
+ok("the order says so", X.describe(bea.lines[1], "en"), "2 x Flask of the Titans")
+ok("nothing more is missing", BFF.Mats.AskLine(bea, "en"), nil)
+ok("then: craft two", module.step(bea).count, 2)
+-- a whole set more again, a second time: counted once
+local qty = bea.lines[1].qty
+BFF.Mats.Extra(bea, {})
+ok("the same materials looked at again add nothing", bea.lines[1].qty, qty)
+take(8846) take(13423) take(13468) take(8925)
+BFF.Desk.Dismiss(bea)
+leave("Bea")
 
 step("Stock shelf: a sale from the bags, split to the count")
 BFFProfCharDB.way["171:17574"] = "stock"
@@ -371,6 +428,17 @@ completeTrade("Bob", 250000)
 ok("sold", bob.lines[1].done, true)
 ok("the count follows the bags", X.shelf()[1].count, 15)
 leave("Bob")
+
+step("Not in the book, by whisper: the nearest is offered, a yes takes it")
+local before = #sentChat
+whisper("can you make superior healing potion? my mats", "Eli")
+advance(3)
+local eli = ticket("Eli")
+local said = sentChat[before + 1]
+ok("one whisper names the nearest", said and said.text, "sorry Eli, I don't have superior healing potion - the closest I have is Major Healing Potion, want that one?")
+whisper("yes please", "Eli")
+advance(3)
+ok("a yes makes it their order", eli and X.entry(eli.lines[1].item).name .. " " .. eli.lines[1].state, "Major Healing Potion ready")
 
 step("My materials, profit")
 BFF.db.prices.alchemy = { mode = "own_mats", amount = 10000 }
@@ -450,5 +518,133 @@ X.page.show = "alts"
 BFF.UI.Refresh()
 ok("the tab drew its rows", #X.page.rows > 0, true)
 ok("memory is bounded", #BFFProfCharDB.orders <= X.MAX_ORDERS, true)
+
+step("Real requests: what players wrote, read with the recipes they name")
+-- Lines players wrote on the public Blizzard forums (WoW Forever, Classic and others; English and French), kept as
+-- written, typos and all, December 2026. Most are thread titles or posts, the nearest thing to a Trade line on record.
+-- The second half are look-alikes that are not requests: crafter adverts, sales, groups, guilds, enchanters.
+X.page.sel = nil
+TAILORING[12065] = { name = "Mageweave Bag", item = 10050, reagents = {} }
+TAILORING[18436] = { name = "Robe of Winter Night", item = 14136, reagents = {} }
+TAILORING[18454] = { name = "Gloves of Spell Mastery", item = 14146, reagents = {} }
+TAILORING[23664] = { name = "Bloodvine Vest", item = 19682, reagents = {} }
+open(197, "Tailoring", TAILORING)
+open(164, "Blacksmithing", {
+	[16729] = { name = "Lionheart Helm", item = 12640, reagents = {} }, [16991] = { name = "Arcanite Reaper", item = 12784, reagents = {} },
+	[21161] = { name = "Sulfuron Hammer", item = 17193, reagents = {} }, [23043] = { name = "Nightfall", item = 19169, reagents = {} },
+	[16731] = { name = "Enchanted Thorium Breastplate", item = 12618, reagents = {} },
+	[24139] = { name = "Dawnbringer Shoulders", item = 19691, reagents = {} }, [16650] = { name = "Thorium Belt", item = 12424, reagents = {} },
+	[9811] = { name = "Phantom Blade", item = 7961, reagents = {} } })
+open(165, "Leatherworking", {
+	[19107] = { name = "Devilsaur Leggings", item = 15062, reagents = {} }, [19084] = { name = "Devilsaur Gauntlets", item = 15063, reagents = {} },
+	[19050] = { name = "Red Dragonscale Breastplate", item = 15047, reagents = {} },
+	[20855] = { name = "Black Dragonscale Boots", item = 16984, reagents = {} }, [22727] = { name = "Core Armor Kit", item = 18251, reagents = {} },
+	[20849] = { name = "Chromatic Gauntlets", item = 16980, reagents = {} }, [99001] = { name = "Sewing Machine", item = 99001, reagents = {} } })
+open(202, "Engineering", { [22795] = { name = "Core Marksman Rifle", item = 18282, reagents = {} },
+	[12594] = { name = "Fire Goggles", item = 10501, reagents = {} } })
+soft = true
+for _, r in ipairs({
+	{ "LF BS lionheart my mats + tip", "Lionheart Helm [customer]" },
+	{ "Looking for a BS alliance pve side that can craft lionheart my mats + tip.", "Lionheart Helm [customer]" },
+	{ "LF Blacksmith to make Lionheart helm. My mats + tip", "Lionheart Helm [customer]" },
+	{ "Looking for lionheart crafter my mats+tip", "Lionheart Helm [customer]" },
+	{ "Looking for Axemaster Blacksmith", "?blacksmithing" },
+	{ "Looking for blacksmith (rp pve, horde)", "?blacksmithing" },
+	{ "LF Master Axesmith on Horde with Nightfall my mats + nice tip", "Nightfall [customer]" },
+	{ "LF Master Axesmith with Nightfall recipe in Classic Era Horde Mankrik server. My mats +69g tip. Whisper Tztokjad-Mankrik. Ty!", "Nightfall [customer]" },
+	{ "Looking for someone to craft arcanite reaper with my mats. Will tip.", "Arcanite Reaper [customer]" },
+	{ "Any weaponsmiths able to craft an Arcanite Reaper on Nightslayer (h)?", "Arcanite Reaper" },
+	{ "(Destromath) LF BS who can craft Sulfuron Hammer", "Sulfuron Hammer" },
+	{ "<A> LF BS with Dawnbringer Shoulders and WTB Belt of the Ordained", "Dawnbringer Shoulders" },
+	{ "who can make Lionheart Helm, HMU so we can trade in neutral AH", "Lionheart Helm" },
+	{ "Looking for someone to craft Lionheart Helm on Pagle Horde. DM me in game Rickas.", "Lionheart Helm" },
+	{ "Hi new on Earthfury and wondering if anyone has LionHeart recipe yet?", "Lionheart Helm" },
+	{ "LF BS to make Enchanted Thorium Breastplate", "Enchanted Thorium Breastplate" },
+	{ "LF Blacksmith", "?blacksmithing" },
+	{ "LF BS on Dreadmaul to craft Inflatable Mount Shoes. Have mats.", "?blacksmithing [customer]" },
+	{ "LF Blacksmith to upgrade my weapon to 476ilvl I have mats and will tip", "?blacksmithing [customer]" },
+	{ "Cherche forgeron lame fantome Sulfuron [A]", "?blacksmithing" },
+	{ "je cherche un forgeron sur Sulfuron côté ally pour craft une lame fantome, j'ai les compos. Bien entendu je paie une commission.", "?blacksmithing [customer]" },
+	{ "Need Forgeron SVP", "?blacksmithing" },
+	{ "Je cherche un forgeron pouvant me craft cette pièce \" Cuirasse en thorium enchanté \" svp.", "Enchanted Thorium Breastplate" },
+	{ "Cherche forgeron pour craft [Cuirasse flamboyante du Murloc]", "?blacksmithing" },
+	{ "je cherche un forgeron coté horde sachant crafter l'épée Garde noire", "?blacksmithing" },
+	{ "Cherche Forgeron HL spé épée sur Finkle", "?blacksmithing" },
+	{ "je cherche un forgeron coté alliance capable de crafter la Rapière Flamboyante, épée niveau 51 j'ai les compos et je laisserais une petite commission", "?blacksmithing [customer]" },
+	{ "j'ai besoin d'un forgeron avec le craft de la dague amnistie noire. J'ai les compos", "?blacksmithing [customer]" },
+	{ "y'a t il un forgeron spé hache ayant le plan de crépuscule sur le serveur svp ?", "?blacksmithing" },
+	{ "I am looking for a tailor who is at least 225 skill or preferably 260. I have mats for mageweave and runecloth bags. Will tip for sure. Please hit me up in game Xfk", "Mageweave Bag [customer] + Runecloth Bag [customer]" },
+	{ "[A] LF Tailor w/ Pattern: Robe Of Winter Night", "Robe of Winter Night" },
+	{ "Does any tailor have gloves of spell mastery yet?", "Gloves of Spell Mastery" },
+	{ "[A] LF tailor to make Gloves of Spell Mastery", "Gloves of Spell Mastery" },
+	{ "LF Tailor: Stormcloth Vest", "?tailoring" },
+	{ "LF a Tailor to craft the Flameheart Vest. Have mats // Will tip!", "?tailoring [customer]" },
+	{ "I need a tailor to make two seabreeze saddle blankets. I have the mats and will tip.", "?tailoring [customer]" },
+	{ "LF tailor - 262 hands - got mats and tip", "?tailoring [customer]" },
+	{ "Cherche couturier pour faire un torse qu'ont peut plus apprendre", "?tailoring" },
+	{ "je cherche un couturier qui pourrait me faire le [ Gilet en étoffe-tempête ]", "?tailoring" },
+	{ "LF LW With Sewing machine pattern tipping 15g, have mats", "Sewing Machine [customer]" },
+	{ "WTB Sewing machine craft 5g Alliance PVE", "Sewing Machine" },
+	{ "i need a red dragonscale breastplate made. my mats will tip horde whitemane cluster", "Red Dragonscale Breastplate [customer]" },
+	{ "Looking for a Horde Leatherworker that can craft Devilsaur Legs and Gloves", "Devilsaur Leggings + Devilsaur Gauntlets" },
+	{ "LF LW w/ Black dragonscale boots", "Black Dragonscale Boots" },
+	{ "Looking for a LW to make the leather chest piece from the trolls, have mats and will tip. Pst Grimfate in game", "?leatherworking [customer]" },
+	{ "I am looking to have some core leather armor kits crafted. Will tip generously!", "Core Armor Kit" },
+	{ "Lf lw and Enchanter, old world recipes", "?leatherworking" },
+	{ "I'm looking for a LW capable of crafting Scourged Scales", "?leatherworking" },
+	{ "LF LW Magtheridon Alliance to craft rank 4 legendary boots. Got mats. Will tip", "?leatherworking [customer]" },
+	{ "Je cherche un travailleur du cuir pouvant craft les Gantelets chromatiques coté Horde.", "?leatherworking" },
+	{ "Cherche Tdc côté alliance svp", "?leatherworking" },
+	{ "LF TDC Bottes cuir rang 6 ELUNE/VARI", "?leatherworking" },
+	{ "Je cherche un crafteur TDC rang 6. Je fourni bien sur les compos + un commission.", "?leatherworking [customer]" },
+	{ "Cherche TDC pour R6 Gants en mailles", "?leatherworking" },
+	{ "Cherche un tdc spe toxine sur dalaran", "?leatherworking" },
+	{ "[H] LF Alchemist - Transmute Arcanite Bars (my mats)", "Transmute: Arcanite [customer]" },
+	{ "Need 2x Flask of the Titans crafted (have mats + tip)", "2x Flask of the Titans [customer]" },
+	{ "LF ALCH/LF ENCH LINK", "?alchemy" },
+	{ "LF Alchemist or LF Mage", "?alchemy" },
+	{ "[H] LF alchemist rank 3 flasks", "?alchemy" },
+	{ "is there any alchemist who could make me an unbending potion from Legion", "?alchemy" },
+	{ "Je cherche un alchimiste pour me fabriquer une Potion d'intelligence draenique. Je peux fournir les compos ou l'acheter à prix raisonnable.", "?alchemy [customer]" },
+	{ "Looking for a max engineer", "?engineering" },
+	{ "looking for some one that can make or sell plans for Core Marksman Rifle", "Core Marksman Rifle" },
+	{ "Cant seem to find engineers in trade chat - Im looking for someone on Bleeding Hollow to make [Khorium Power Core]", "?engineering" },
+	{ "Cherche ingénieur pour faire des lunettes standard", "?engineering" },
+	{ "J'ai les compos pour des lunettes standard et je recherche donc un ingénieur s'il vous plait.", "?engineering [customer]" },
+	{ "LF BS/LW/chanter", "?blacksmithing + ?leatherworking" },
+	{ "Leatherworker LFW, free with your mats.", "" },
+	{ "Blacksmith LFW 20G payment", "" },
+	{ "Come to Farmer Joes Enchanting Emporium!300 enchanter LFW [Enchant Weapon - Crusader] 75g my mats", "" },
+	{ "300 JC LFW, pst", "" },
+	{ "[Tradeskill] LFW, free your mat", "" },
+	{ "/2 LFW [Leatherworking] Meri's Crafts is Open! Mail Boots and Belt ready", "" },
+	{ "LFW 225 LW", "" },
+	{ "225 Enchanting LFW", "" },
+	{ "Armoursmith LFW - Alliance (message me your offer for service charge, your mats) DI Legs DI Bracers DI Chest FC Shoulders LIONHEART HELM", "" },
+	{ "[A] Tailor LFW - Gloves of Spell Mastery", "" },
+	{ "Horde Engineer with Core Marksman Rifle pattern LFW!", "" },
+	{ "Your mats plus a modest crafting fee to be discussed. Arcanite Reaper HOOOOOOOO!!", "" },
+	{ "Can craft Arcanite Reaper, Annihilator, and other rare recipes.", "" },
+	{ "is now able to craft the Lionheart Helm. Message in game or discord", "" },
+	{ "Please contact me here or in game for crafts! No fees, but a tip is always appreciated of course.", "" },
+	{ "Crafting Plate Legendaries - your mats, no tips", "" },
+	{ "Selling mooncloth bags 27g per bag pst Notahippo", "" },
+	{ "wts 4str 4stam leather belt", "" },
+	{ "wts Peacebloom 100 stacks, 5k each stack. PST.", "" },
+	{ "WTS RFC quest run 7 min 5g PST", "" },
+	{ "WTS PORTAL", "" },
+	{ "LF1M DPS RFC, pst!", "" },
+	{ "LF1M DM No Rouges", "" },
+	{ "<GoldenGill> is recruiting! [H] [NA] [PVP] [LGBT Friendly] [Wed-Thurs]", "" },
+	{ "Need someone to craft that armor piece quickly? Come join Currently Online!", "" },
+	{ "[Uldaman/ Drek'Thar] commerce tout métier, passez vos commandes", "" },
+	{ "cherche des travailleur du cuir a qui vendre mon depecage", "" },
+	{ "lf enchanter X enchant my mats", "" },
+	{ "LF Enchanter", "" },
+}) do
+	ok("real: " .. r[1], read(r[1]), r[2])
+end
+soft = false
+if failed > 0 then error(failed .. " real-request checks failed") end
 
 print(("\nprofessions (%s): all %d checks passed"):format(locale, checks))

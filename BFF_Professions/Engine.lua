@@ -427,6 +427,9 @@ function X.Scan()
 	local hadProf = X.db().profs[pid] ~= nil
 	local p = profTable(pid, pname)
 	for _, r in ipairs(found) do store(pid, p, r, true) end
+	-- the link of the whole book, kept for the conversation windows (the game gives it only while it is open)
+	local link = call(C and C.GetTradeSkillListLink) or call(GetTradeSkillListLink)
+	if type(link) == "string" and link:find("|H", 1, true) then p.bookLink = link end
 	-- recipes the game lists that are not learned: kept by name so a request for one is named exactly (capped)
 	local n = 0
 	for _, r in pairs(p.recipes) do if r.learned == false then n = n + 1 end end

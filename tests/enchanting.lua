@@ -194,7 +194,15 @@ eq("w named, short", whisper("crusader"), "Weapon - Crusader (en)")
 eq("w named, talk", whisper("my crusader procs all the time on this boss lol"), "-")
 eq("w talk", whisper("nice enchant bro"), "-")
 eq("w answer from a customer", whisper("+7 str bracer", true), "Bracer - Greater Strength (en)")
-eq("w same from a stranger", whisper("+7 str bracer"), "-")
+-- a stranger whispering a piece, a stat and how strong is ordering it (it used to wait for a word like "enchant")
+eq("w same from a stranger", whisper("+7 str bracer"), "Bracer - Greater Strength (en)")
+eq("w a stranger, tier and piece", whisper("superior stam chest"), "Chest - Superior Stamina (en)")
+eq("w a stranger, talk about a piece", whisper("my chest has superior stam already"), "-")
+eq("w a stranger, a piece and a stat but no strength", whisper("mining gloves"), "-")
+-- long, two enchants, no "enchant" anywhere: what was missed in game on 11 Dec
+eq("w two enchants in a long whisper", read("poly, can i get superior stam for chest, advanced mining for gloves? ive got the mats",
+	{ direct = true, enchants = E.recipes({ "Enchant Chest - Superior Stamina", "Enchant Gloves - Advanced Mining" }) }),
+	"Chest - Superior Stamina [my] + Gloves - Advanced Mining [my] (en)")
 eq("w a stranger who asks for a stat on a piece", whisper("want +7 str on bracers"), "Bracer - Greater Strength (en)")
 eq("w the same, another stat and piece", whisper("want +10 int on chest"), "Chest - Major Intellect (en)")
 eq("w a piece no enchanter works on", whisper("want +5 str ring"), "-")
@@ -569,6 +577,7 @@ eq("town: our customer is not held", parsed("LF enchanter in IF crusader", { zon
 eq("town: here, nothing marked", parsed("LF enchanter in IF crusader", { zone = "Ironforge" }).elsewhere, nil)
 
 -- ---- the module's sums
+load("BFF/Core/Mats.lua", "BFF", core) -- the materials engine the module hands its sums to
 for _, f in ipairs({ "Mats", "Views", "Bar" }) do load("BFF_Enchanting/" .. f .. ".lua", "BFF_Enchanting", E) end
 local said = {}
 core.Whisper = function(name, text) said[#said + 1] = "w:" .. name .. ":" .. text end
@@ -606,7 +615,7 @@ E.OnTradeItems(true)
 windowItems = {}
 E.OnTradeItems()
 mod.onTradeGiven(t3, {})
-eq("mats: received in the trade, only what the order uses", { t3.enchGot[14344], t3.enchGot[9999] }, { 4, nil })
+eq("mats: received in the trade, only what the order uses", { t3.matsGot[14344], t3.matsGot[9999] }, { 4, nil })
 eq("mats: only what is still short", E.AskLine(t3, "en"), "still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard")
 -- the same list goes to their Shopper's BFF as a hidden addon message (core ShopList.lua)
 local shop = {}
@@ -621,7 +630,7 @@ eq("shopping list: names the recipes", shop[1].text:match("^L1;([%d,]*);") ~= ""
 grouped.dora = "party1"
 eq("mats: asked in party chat when in the group", { select(2, E.AskMats(t3)), said[#said] },
 	{ "party", "p:still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard" })
-t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+t3.matsGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 local before = #said
 eq("mats: nothing short, nothing sent", { E.AskMats(t3), #said }, { nil, before })
 -- the two send icons of the conversation window
@@ -632,10 +641,10 @@ do
 	eq("chat: nothing short, the whole list is sent (party, they are in the group)", said[#said],
 		"p:mats: 6x Large Brilliant Shard 2x Righteous Orb 6x Illusion Dust")
 	eq("shopping list: the send icon sends it too", shop[#shop].text:match(";([%d:,]+)$"), "14344:6,12811:2,16204:6")
-	t3.enchGot = { [14344] = 4 }
+	t3.matsGot = { [14344] = 4 }
 	sends[2].run()
 	eq("chat: part arrived, only what is missing", said[#said], "p:still missing: 2x Righteous Orb 6x Illusion Dust 2x Large Brilliant Shard")
-	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+	t3.matsGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 	grouped.dora = nil
 	sends[1].run()
 	eq("chat: the book goes by whisper when they are not in the group", said[#said]:sub(1, 7), "w:Dora:")
@@ -643,15 +652,15 @@ do
 	-- one enchant only, from the right-click list
 	local menu = sends[2].menu()
 	eq("chat: the list names all and each enchant", { #menu, menu[1].text, menu[2].text, menu[3].text },
-		{ 3, "All 2 enchants", "Weapon Crusader", "Bracer +9 strength" })
+		{ 3, "All of it (2)", "Weapon Crusader", "Bracer +9 strength" })
 	menu[2].pick()
 	eq("chat: one enchant, all it takes", said[#said], "p:mats for weapon Crusader: 4x Large Brilliant Shard 2x Righteous Orb")
 	eq("shopping list: one enchant, its recipe and its materials", { shop[#shop].text:match("^L1;(%d+);"), shop[#shop].text:match(";([%d:,]+)$") },
 		{ "20034", "14344:4,12811:2" })
-	t3.enchGot = { [14344] = 3 }
+	t3.matsGot = { [14344] = 3 }
 	menu[2].pick()
 	eq("chat: one enchant, what is still missing for it", said[#said], "p:still missing for weapon Crusader: 1x Large Brilliant Shard 2x Righteous Orb")
-	t3.enchGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
+	t3.matsGot = { [14344] = 6, [12811] = 2, [16204] = 6 }
 	local one = mod.chatSends("Dora", { key = "dora", name = "Dora", short = "Dora", lang = "en", lines = lines(CRUS) })
 	eq("chat: a single enchant has no list", one[2].menu, nil)
 	local none = mod.chatSends("Zoe", nil)
@@ -663,7 +672,32 @@ end
 E.OnTradeShow()
 E.OnCast("player", "cast-9", 20034)
 mod.onTradeGiven(t3, {})
-eq("mats: a cast uses them up", { t3.lines[1].done, t3.enchGot[14344], t3.enchGot[12811], t3.enchGot[16204] }, { true, 2, nil, 6 })
+eq("mats: a cast uses them up", { t3.lines[1].done, t3.matsGot[14344], t3.matsGot[12811], t3.matsGot[16204] }, { true, 2, nil, 6 })
+-- one enchant ordered and the materials for two handed over: the enchant is on the order twice
+do
+	core.Lang = core.Lang or function() return "en" end
+	local Extra = core.Mats.Extra
+	local t9 = { key = "mo", name = "Mo", short = "Mo", lang = "en", lines = { mod.Line(CRUS, "customer") } }
+	local added = Extra(t9, { [14344] = 8, [12811] = 4 })
+	eq("more: two sets for one Crusader, it is on the order twice", { #added, added[1] and added[1].n, #t9.lines, t9.lines[2].item,
+		t9.lines[2].more, t9.lines[2].mats, t9.lines[1].more }, { 1, 1, 2, CRUS, true, "customer", nil })
+	eq("more: the seller is told", printed[#printed], "Mo handed over the materials for more: 2 x weapon Crusader on their order now. A tip? Remove it in their window.")
+	t9.matsGot = { [14344] = 8, [12811] = 4 }
+	eq("more: the same materials looked at again add nothing", { #Extra(t9, {}), #t9.lines }, { 0, 2 })
+	local t10 = { key = "mo", name = "Mo", short = "Mo", lang = "en", lines = { mod.Line(CRUS, "customer") } }
+	eq("more: not a whole second set, nothing added", { #Extra(t10, { [14344] = 8, [12811] = 3 }), #t10.lines }, { 0, 1 })
+	eq("more: at most three more", { Extra(t10, { [14344] = 40, [12811] = 20 })[1].n, #t10.lines }, { 3, 4 })
+	local t11 = { key = "lu", name = "Lu", short = "Lu", lang = "en", lines = { mod.Line(BOOTS, "customer") } }
+	eq("more: one material, a heap of it is a tip", { #Extra(t11, { [14344] = 5 }), #t11.lines }, { 0, 1 })
+	eq("more: one material, exactly twice is two", { #Extra(t11, { [14344] = 2 }), #t11.lines }, { 1, 2 })
+	local t12 = { key = "ra", name = "Ra", short = "Ra", lang = "en", lines = { mod.Line(CRUS, "seller") } }
+	eq("more: on our materials, what they hand over is no order", { #Extra(t12, { [14344] = 8, [12811] = 4 }), #t12.lines }, { 0, 1 })
+	-- each cast closes one of them
+	E.OnTradeShow()
+	E.OnCast("player", "cast-11", 20034)
+	mod.onTradeGiven(t9, {})
+	eq("more: one cast closes one", { t9.lines[1].done, t9.lines[2].done }, { true, nil })
+end
 prices.enchant = { mode = "own_mats", amount = 0 }
 bags[14344] = 5
 local t6 = { key = "eve", name = "Eve", short = "Eve", lang = "en", lines = lines(CRUS, BOOTS) }
@@ -674,9 +708,11 @@ prices.enchant = { mode = "mats_tip" }
 bags = {}
 
 -- for the core's scam guard, and the cost of our own materials for Earnings
-eq("reagentsFor: their materials", mod.reagentsFor(mod.Line(CRUS, "customer")),
-	{ { id = 14344, count = 4, name = "Large Brilliant Shard" }, { id = 12811, count = 2, name = "Righteous Orb" } })
-eq("reagentsFor: our materials, or no enchant named", { mod.reagentsFor(mod.Line(CRUS, "seller")), mod.reagentsFor({ service = "enchant" }) }, { nil, nil })
+local theirs = mod.matsFor(mod.Line(CRUS, "customer"))
+eq("matsFor: their materials", { theirs.reagents, theirs.theirs, theirs.spell, theirs.say("en") },
+	{ { { id = 14344, count = 4, name = "Large Brilliant Shard" }, { id = 12811, count = 2, name = "Righteous Orb" } }, true, 20034, "weapon Crusader" })
+eq("matsFor: our materials, or no enchant named", { mod.matsFor(mod.Line(CRUS, "seller")).theirs, mod.matsFor({ service = "enchant" }) }, { false, nil })
+eq("scam guard: what they still owe", core.Mats.Needed({ lines = { mod.Line(CRUS, "customer") }, matsGot = { [14344] = 1 } })[14344].count, 3)
 local spent = {}
 core.Customers = { Cost = function(copper, what) spent[#spent + 1] = what .. ":" .. copper end }
 local t8 = { key = "ivy", short = "Ivy", lines = { mod.Line(BOOTS, "seller"), mod.Line(BOOTS, "customer") } }
