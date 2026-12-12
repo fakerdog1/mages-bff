@@ -1,7 +1,7 @@
 -- Shopper's BFF (the buyers' addon) against a stand-in for the WoW API, Auctionator and TSM.
 -- Run:  lua5.1 tests/shopper.lua [frFR]
 local locale = arg and arg[1] or "enUS"
-local frames, printed, inserted, made = {}, {}, {}, {}
+local frames, printed, inserted, made, searched = {}, {}, {}, {}, {}
 local clock, combat, bags = 1000, false, {}
 
 local function widget()
@@ -59,6 +59,7 @@ Auctionator = { API = { v1 = {
 			"#", "", tostring(term.quantity or "") }, ";")
 	end,
 	CreateShoppingList = function(_, name, strings) made[#made + 1] = { name = name, strings = strings } end,
+	MultiSearchAdvanced = function(_, terms) searched[#searched + 1] = terms end,
 } } }
 TSM_API = {}
 AuctionFrame = widget()
@@ -147,6 +148,16 @@ check("one item: the ticked one is left out", #made[1].strings, 1)
 check("exact name and amount", made[1].strings[1], '"' .. NAMES[12811] .. '";;;;;;;;;;;#;;2')
 check("told in the window", (win().msg.text or ""):find("BFF: Testmagus", 1, true) ~= nil, true)
 bags[12811] = 1
+local open = AuctionFrame.shown
+AuctionFrame.shown = false
+local before = #searched
+S.ToAuctionator(S.Lists()[1])
+check("away from the auction house: a list, no search", #searched, before)
+AuctionFrame.shown = true
+S.ToAuctionator(S.Lists()[1])
+check("at the auction house: searched too, so its tab opens", #searched, before + 1)
+check("for the item still to buy", searched[#searched][1].searchString .. " " .. searched[#searched][1].quantity, NAMES[12811] .. " 1")
+AuctionFrame.shown = open
 check("amount is what is still missing", ({ S.ToAuctionator(S.Lists()[1]) })[1] and made[#made].strings[1], '"' .. NAMES[12811] .. '";;;;;;;;;;;#;;1')
 bags[12811] = 2
 check("all bought: nothing made", select(2, S.ToAuctionator(S.Lists()[1])), "none")

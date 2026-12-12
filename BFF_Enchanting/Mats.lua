@@ -18,16 +18,6 @@ BFF.AddStrings("frFR", {
 })
 
 -- ---------------------------------------------------------------------------------------------
--- Where we stand, for the town filter of the matcher.
-function E.Zone()
-	local zone = call(GetRealZoneText)
-	if type(zone) == "string" and zone ~= "" then return zone end
-	local map = call(C_Map and C_Map.GetBestMapForUnit, "player")
-	local info = map and call(C_Map.GetMapInfo, map)
-	return type(info) == "table" and type(info.name) == "string" and info.name or nil
-end
-
--- ---------------------------------------------------------------------------------------------
 -- What a reagent costs: Auctionator's last scan when that addon is loaded, else the price the user typed.
 -- Auctionator's public API (Auctionator.API.v1): GetAuctionPriceByItemID(callerID, itemID) -> copper or nil;
 -- MultiSearch / MultiSearchExact(callerID, { names }) search the open auction house. Everything is guarded: another

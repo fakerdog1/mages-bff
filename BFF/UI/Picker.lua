@@ -65,7 +65,7 @@ local function build()
 	f:RegisterForDrag("LeftButton")
 	f:SetScript("OnDragStart", function(self) if ns.Look and ns.Look.Locked() then return end self:StartMoving() end)
 	if ns.Look then ns.Look.Apply(f) end
-	f:SetScript("OnDragStop", f.StopMovingOrSizing)
+	f:SetScript("OnDragStop", function(self) self.placed = true self:StopMovingOrSizing() end) -- where you put it, it stays
 	f:SetClampedToScreen(true)
 	if f.SetBackdrop then
 		f:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -154,7 +154,7 @@ end
 
 function P.Pick(entry)
 	if not (f and f.name and ns.Enchanting) then return end
-	ns.Desk.AddLine(f.name, ns.Enchanting.Line(entry.key))
+	ns.Desk.Pick(f.name, ns.Enchanting.Line(entry.key)) -- on the order, and with them in the group the next thing to do
 	f.search:SetText("")
 	refresh()
 end
@@ -166,9 +166,16 @@ function P.Open(name, anchor)
 	f.offset = 0
 	f.search:SetText("")
 	if anchor and not f.placed then
+		-- beside the conversation window, on the side with room for it: it must not cover what it fills
+		local es, ps = anchor.GetEffectiveScale and anchor:GetEffectiveScale() or 1, UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
+		local right, wide = anchor.GetRight and anchor:GetRight(), UIParent.GetWidth and UIParent:GetWidth()
+		local fs = f.GetEffectiveScale and f:GetEffectiveScale() or 1
 		f:ClearAllPoints()
-		f:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 4, 0)
-		f.placed = true
+		if tonumber(right) and tonumber(wide) and right * (tonumber(es) or 1) + (W + 4) * (tonumber(fs) or 1) > wide * (tonumber(ps) or 1) then
+			f:SetPoint("TOPRIGHT", anchor, "TOPLEFT", -4, 0)
+		else
+			f:SetPoint("TOPLEFT", anchor, "TOPRIGHT", 4, 0)
+		end
 	end
 	f:Show()
 	if f.Raise then f:Raise() end

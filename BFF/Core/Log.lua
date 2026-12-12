@@ -96,7 +96,12 @@ ns.Listen("READY", function()
 		local invite = G.Invite
 		G.Invite = function(name, ...)
 			local ok, why = invite(name, ...)
-			if ok then ns.Log("invite", L["Invited %s"]:format(tostring(name)))
+			local at = ns.heard and debugprofilestop and debugprofilestop() - ns.heard
+			ns.heard = nil
+			if ok then
+				local line = L["Invited %s"]:format(tostring(name))
+				if at and at >= 0 and at < 1000 then line = line .. "  (" .. L["%.1f ms after their message"]:format(at) .. ")" end
+				if ns.Desk and ns.Desk.rush then Lg.rushed = line else ns.Log("invite", line) end
 			else ns.Log("invite", L["Could not invite %s (%s)"]:format(tostring(name), tostring(why or "?"))) end
 			return ok, why
 		end
@@ -113,6 +118,7 @@ ns.Listen("READY", function()
 			local why = ns.Desk.WhyNot and ns.Desk.WhyNot(t)
 			ns.Log("invite", L["New request from %s: %s"]:format(t.name, wants(t)) .. (why and ("  (" .. why .. ")") or ""))
 		end
+		if Lg.rushed then ns.Log("invite", Lg.rushed) Lg.rushed = nil end
 	end)
 	ns.Listen("CUSTOMER_ACCEPTED", function(t)
 		if t and t.name then ns.Log("invite", L["Took %s on: %s"]:format(t.name, wants(t))) end
@@ -145,7 +151,7 @@ end)
 
 ns.AddStrings("frFR", {
 	["To %s: %s"] = "À %s : %s",
-	["Invited %s"] = "%s invité",
+	["Invited %s"] = "%s invité", ["%.1f ms after their message"] = "%.1f ms après son message",
 	["Could not invite %s (%s)"] = "Impossible d'inviter %s (%s)",
 	["Blocked %s"] = "%s bloqué",
 	["Unblocked %s"] = "%s débloqué",

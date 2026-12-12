@@ -106,6 +106,10 @@ local function check(msg, r, number)
 	for _, l in ipairs(res.lines) do
 		if l.service == "enchant" and l.item and not l.guess then
 			local got = bookBy[l.item] or catBy[l.item]
+			if not got and not number then -- not in the book, no strength named: right when piece and effect are
+				local slot, eff = E.split(l.item)
+				if slot == r.slot and (eff == r.effect or (r.alt and eff == r.alt.effect)) then got = r end
+			end
 			local slotOk = got and got.slot == r.slot
 			local numOk = not number or (got and (got.amount == number or (got.alt and got.alt.amount == number)))
 			-- a several-enchant line: this line may be the other enchant; count only the one on this piece

@@ -1,7 +1,14 @@
 -- Conversations with customers, in one of two ways (Settings > Look):
---   separate windows (the default): a small window per customer, side by side, so you see them all at once;
+--   separate windows (the default): a small window per customer, in one block on the screen. People in your group
+--   first, the same service together; the ones there is no room for are folded to a line each ("Where the separate
+--   windows stand" below). They start small, without the chat; the button in the corner makes one large;
 --   one window: a single larger window with a strip of names along the top to switch between people.
--- Each shows its customer's place in the queue ("2. Anna"). Windows are solid, so nothing shows through.
+-- Green: they are in your group. Purple: they are not (yet). Windows are solid, so nothing shows through.
+--
+-- From the top: their name; where the order stands and what they owe; the next thing to do, as one big button, with
+-- "Open trade" beside it; the order, a row per thing (a guess has a tick and a cross: accept it or dismiss it); the
+-- buttons for the order; then the conversation, or the materials of the order (two tabs); your quick replies and the
+-- typing line. The corner at the bottom right makes the windows larger or smaller.
 local ADDON, ns = ...
 local L = ns.L
 local Ch = ns.Chats
@@ -11,24 +18,78 @@ ns.AddStrings("frFR", {
 	["Sends the recipe link to %s: in party chat when they are in your group, whispered otherwise."] =
 		"Envoie le lien de la recette à %s : dans le groupe s'il est dans votre groupe, en chuchotement sinon.",
 	["is next"] = "à servir", ["done"] = "fait", ["to do"] = "à faire", ["Owes %s"] = "Doit %s", ["paid %s"] = "payé %s", ["Paid %s"] = "Payé %s",
-	["Everything this customer is here for"] = "Tout ce pour quoi ce client est là",
-	["Shows or hides the whole order as a list: what is done, what is next, what is still to do, and what they owe."] = "Affiche ou masque toute la commande en liste : ce qui est fait, la suite, ce qui reste à faire, et ce qu'il doit.", ["Nothing to do for them right now"] = "Rien à faire pour ce client pour l'instant",
+	["Nothing to do for them right now"] = "Rien à faire pour ce client pour l'instant",
+	["Chat"] = "Discussion", ["Materials"] = "Compos", ["guess"] = "supposition",
+	["Invite %s"] = "Inviter %s", ["Invite %s again"] = "Réinviter %s",
+	["Waiting for %s to join your group"] = "En attente : %s doit rejoindre votre groupe",
+	["Waiting for their answer"] = "En attente de sa réponse",
+	["On hold: press Resume to go on"] = "En pause : appuyez sur Reprendre pour continuer",
+	["Nothing of this is something you can do"] = "Rien de tout ça n'est possible pour vous",
+	["Materials are missing: see the list"] = "Il manque des compos : voir la liste",
+	["Yes, that is what they want"] = "Oui, c'est ce qu'il veut",
+	["The addon was guessing. Accepted, it is an order like any other."] = "L'addon supposait. Une fois accepté, c'est une commande comme une autre.",
+	["No, dismiss it"] = "Non, refuser", ["Take it off their order"] = "Retirer de sa commande",
+	["Nothing is said to the customer."] = "Rien n'est dit au client.",
+	["%d-%d of %d: the mouse wheel shows the rest"] = "%d-%d sur %d : la molette montre le reste",
+	["Drag: the chat windows larger or smaller"] = "Glisser : agrandir ou réduire les fenêtres de discussion",
+	["Right-click: back to the usual size."] = "Clic droit : retour à la taille d'origine.",
+	["What their order takes, what is here already, what is missing, and the way to the auction house."] =
+		"Ce que demande sa commande, ce qui est déjà là, ce qui manque, et l'accès à l'hôtel des ventes.",
+	["What you and this customer said."] = "Ce que vous et ce client avez dit.",
 	["Click to do the next thing for this customer: cast, open the trade, or put their order in it."] = "Cliquez pour l'étape suivante de ce client : lancer le sort, ouvrir l'échange ou y placer sa commande.",
-	["Sent to this customer: whispered, or said in party chat when they are in your group. Edit the list in the Texts window (/bff texts)."] =
-		"Envoyé à ce client : chuchoté, ou dit dans le groupe s'il est dans votre groupe. Modifiez la liste dans la fenêtre Textes (/bff texts).",
+	["Sent to this customer, whispered or in party chat as chosen beside the typing line. Edit the list in the Texts window (/bff texts)."] =
+		"Envoyé à ce client, en chuchotement ou dans le groupe selon le choix à côté de la ligne de saisie. Modifiez la liste dans la fenêtre Textes (/bff texts).",
+	["In your group, asking"] = "Dans votre groupe, demande", ["Take %s on"] = "Prendre la commande de %s", ["Take on"] = "Accepter",
+	["Looking up where they are"] = "Recherche de sa position", ["Invite %s anyway"] = "Inviter %s quand même",
+	["In another city: it goes on when they are here"] = "Dans une autre ville : la suite à son arrivée",
+	["Party"] = "Groupe", ["Whisper"] = "Chuchoter", ["Party chat"] = "Discussion de groupe",
+	["Party chat, once they are in your group"] = "Discussion de groupe, dès son arrivée dans le groupe",
+	["Whisper or party chat"] = "Chuchoter ou parler au groupe",
+	["Where what you type here and your quick replies go, for this customer. Party chat needs them in your group; until then it is whispered."] =
+		"Où va ce que vous tapez ici et vos réponses rapides, pour ce client. Le groupe seulement si le client en fait partie ; d'ici là, c'est chuchoté.",
+	["Make this window large"] = "Agrandir cette fenêtre", ["Make this window small"] = "Réduire cette fenêtre",
+	["The conversation, the quick replies, the materials and the other buttons."] = "La discussion, les réponses rapides, les compos et les autres boutons.",
+	["Only the order and the next step. How the windows start is in Settings > Look."] = "Seulement la commande et l'étape suivante. La taille de départ se règle dans Réglages > Apparence.",
+	["Click to write to them"] = "Cliquez pour lui écrire", ["Nothing said yet"] = "Rien de dit pour l'instant",
+	["The window changes when the fight is over."] = "La fenêtre changera après le combat.",
+	["Click to open this conversation"] = "Cliquez pour ouvrir cette discussion",
+	["In your group"] = "Dans votre groupe", ["Not in your group"] = "Pas dans votre groupe", ["%d new"] = "%d nouveau(x)",
+	["Takes their order off your list and closes this window. Shift-click: never show this player again."] =
+		"Retire sa commande de la liste et ferme cette fenêtre. Maj-clic : ne plus jamais afficher ce joueur.",
+	["Close this window"] = "Fermer cette fenêtre", ["Their order stays on your list. Dismiss takes it off."] = "Sa commande reste dans la liste. Écarter l'en retire.",
+	["%s's window opens when the fight is over."] = "La fenêtre de %s s'ouvrira après le combat.",
 })
 local Chat = {}
 ns.ChatWindows = Chat
 
-local W, H, MAX_TABS = 360, 440, 4
-local CW, CH, MAX_WINS = 300, 340, 6 -- a separate window, and how many of them at most
-local MAX_ROWS, ROW_H = 5, 19      -- the rows of an order in a window
+local MAX_TABS, MAX_WINS = 4, 10   -- names in the one window; separate windows at most
+local MAX_ROWS, ROW_H = 6, 22      -- the rows of an order in a window
+-- A separate window is large (everything) or small: their name and stage, the next step, "Open trade", the order and
+-- the last thing they said. Small is how they start (db.ui.chatLarge = true: large); the button in the corner switches.
+local SMALL_ROWS, SMALL_TOP, LARGE_TOP = 4, -62, -89
+local DISMISS_W = 62 -- "Dismiss", in the corner of a small window
+local function smallHeight(order)
+	local n = order and #order.lines or 0
+	return -SMALL_TOP + math.min(n, SMALL_ROWS) * ROW_H + (n > SMALL_ROWS and 14 or 0) + 24
+end
+-- The size of a separate window and of the one window, until the corner is dragged (db.ui.chatSize, chatSizeOne).
+local USUAL = { [true] = { 360, 440 }, [false] = { 420, 520 } }
+local MIN_W, MIN_H, MAX_W, MAX_H = 320, 380, 640, 800
+local function sizeOf(compact)
+	local usual, own = USUAL[compact and true or false], ns.db.ui[compact and "chatSize" or "chatSizeOne"]
+	local w, h = usual[1], usual[2]
+	if type(own) == "table" then w, h = tonumber(own.w) or w, tonumber(own.h) or h end
+	return math.max(MIN_W, math.min(MAX_W, w)), math.max(MIN_H, math.min(MAX_H, h))
+end
 local frame      -- the one window with tabs
 local wins = {}  -- the separate windows, by slot
-local placeWin
-local talks = {} -- { key, name, short, win }
+local talks = {} -- { key, name, short, seq, win or card }
 local applyLook
 local function separate() return ns.db.ui.chatWindows ~= "tabs" end
+local function byTurn() return ns.db.ui.chatOrder == "turn" end
+-- in your group / not in your group: the window behind, its edge, and the strip with their name
+local IN  = { bg = { 0.04, 0.10, 0.06 }, edge = { 0.35, 0.85, 0.45 }, head = { 0.20, 0.75, 0.35, 0.26 } }
+local OUT = { bg = { 0.09, 0.06, 0.14 }, edge = { 0.66, 0.52, 0.95 }, head = { 0.55, 0.38, 0.95, 0.26 } }
 -- Where a customer stands in the queue (1 = served next), or nil when they are not in it.
 local function placeOf(t)
 	if not t or t.stage == "lead" then return nil end
@@ -73,7 +134,7 @@ local function drawTalk(f, height)
 	f.back = math.max(0, math.min(f.back or 0, #all - 1))
 	local last = #all - f.back
 	local today = date and date("%d/%m") or nil
-	local width = math.max(120, ((f.GetWidth and f:GetWidth()) or CW) - 24) - SIDE
+	local width = math.max(120, (f.viewW or 300)) - SIDE
 	local font = FONTS[ns.db.ui.chatFont] or FONTS.medium
 	local y, n = 0, 0
 	for i = last, math.max(1, last - MAX_SHOWN + 1), -1 do
@@ -147,36 +208,219 @@ local function setLink(b, link)
 	b:SetShown(link ~= nil)
 end
 
-local function paint(f)
-	-- the ribbon: what they want (icon and a word each) and where their order stands
+-- A secure button can only be changed out of combat: what its click does in the game (a spell, an item, a macro).
+local function arm(b, a)
+	local kind = (a and a.kind == "spell" and a.spell) and "spell" or nil
+	local spell, item, unit = kind and a.spell or nil, nil, nil
+	if a and a.kind == "item" and a.itemUse then kind, item, unit = "item", a.itemUse, a.unit end
+	local macro = a and a.macro or nil -- an enchant cast inside the open trade: "/cast <its name>"
+	if macro then kind = "macro" end
+	if b:GetAttribute("type") ~= kind or b:GetAttribute("spell") ~= spell or b:GetAttribute("item") ~= item or b:GetAttribute("unit") ~= unit
+		or b:GetAttribute("macrotext") ~= macro then
+		b:SetAttribute("macrotext", macro)
+		b:SetAttribute("type", kind)
+		b:SetAttribute("spell", spell)
+		b:SetAttribute("item", item)
+		b:SetAttribute("unit", unit)
+	end
+end
+
+-- Where the order stands, in words and a colour: the strip of a window, the second line of a card.
+local function stageOf(t)
+	if not t then return L["No open order"], 0.7, 0.7, 0.7 end
+	if t.stage ~= "lead" then return ns.UI.StageText(t) end
+	if ns.Group.UnitFor(t.key) then return L["In your group, asking"], 1, 0.82, 0 end
+	if t.looking then return L["Looking up where they are"], 0.7, 0.7, 0.7 end
+	local away = ns.UI.AwayText(t)
+	if away then return L["Asking, not invited yet"] .. ": " .. away, 1, 0.6, 0.1 end
+	return L["Asking, not invited yet"], 0.7, 0.7, 0.7
+end
+local paint
+local ICON_INVITE, ICON_MATS, ICON_WAIT = "Interface\\Icons\\INV_Letter_15", "Interface\\Icons\\INV_Misc_Bag_10", "Interface\\Icons\\INV_Misc_PocketWatch_01"
+-- What the big button does: the Desk's next action for this customer, and when there is none, the step that gets
+-- them there (the invitation, the materials), or in plain words what is being waited for.
+local function nextFor(f, t)
+	local D = ns.Desk
+	if not t then return nil end
+	local a = D.ActionFor(t)
+	if a then return a end
+	local function idle(text) return { kind = "idle", icon = ICON_WAIT, text = text } end
+	if t.stage == "lead" then
+		if #D.Open(t) == 0 and #t.lines > 0 then return idle(L["Nothing of this is something you can do"]) end
+		if ns.Group.UnitFor(t.key) then -- they are here already: taken on, nothing to invite
+			return { kind = "do", icon = ICON_INVITE, text = L["Take %s on"]:format(t.short or f.short), click = function() D.Accept(t, true) end }
+		end
+		if t.looking then return idle(L["Looking up where they are"]) end
+		local away = ns.Where.On() and t.away
+		return { kind = "do", icon = ICON_INVITE, text = (away and L["Invite %s anyway"] or L["Invite %s"]):format(t.short or f.short), click = function() D.InviteClick(t) end }
+	end
+	if t.held then return idle(L["On hold: press Resume to go on"]) end
+	if D.NotInGroup(t) then
+		return { kind = "do", icon = ICON_INVITE, text = L["Invite %s again"]:format(t.short or f.short), click = function() D.Reinvite(t) end }
+	end
+	if t.stage == "coming" then return idle(L["Waiting for %s to join your group"]:format(t.short or f.short)) end
+	for _, l in ipairs(t.lines) do
+		if not l.done and l.state == "materials" then
+			return { kind = "do", icon = ICON_MATS, text = L["Materials are missing: see the list"], click = function() f.view = "mats" paint(f) end }
+		end
+	end
+	if t.stage == "waiting" and t.waitingFor == "place" then return idle(L["In another city: it goes on when they are here"]) end
+	if t.stage == "waiting" and t.waitingFor == "answer" then return idle(L["Waiting for their answer"]) end
+	return nil
+end
+
+-- Their name on top: "Anna  is next", and a number only when the windows stand by turn.
+local function drawTitle(f, t, width)
+	local pos = placeOf(t)
+	local number = byTurn() and pos and ("|cffffd100" .. pos .. ".|r ") or ""
+	f.title:SetWidth(math.max(60, width))
+	f.title:SetText(number .. f.short .. (pos == 1 and (" |cff40e659" .. L["is next"] .. "|r") or ""))
+	-- no room for "is next" beside a long name: the name stays whole and its green "1." says it instead
+	if pos == 1 and f.title.IsTruncated and f.title:IsTruncated() then f.title:SetText("|cff40e659" .. pos .. ".|r " .. f.short) end
+end
+-- The bottom line of a small window: the last thing they said, gold until you have seen it.
+local function drawLast(f)
+	local all = Ch.Lines(f.key)
+	local said
+	for i = #all, 1, -1 do
+		if not all[i].mine then said = all[i].text break end
+	end
+	local unread = Ch.Unread(f.key)
+	if unread > 0 and f.IsMouseOver and f:IsMouseOver() == true then
+		Ch.Read(f.key)
+		unread = 0
+	end
+	f.last.text:SetText((unread > 1 and ("|cff40e659" .. L["%d new"]:format(unread) .. "|r  ") or "") .. (said or ("|cff808080" .. L["Nothing said yet"] .. "|r")))
+	if unread > 0 then f.last.text:SetTextColor(1, 0.82, 0) else f.last.text:SetTextColor(0.75, 0.75, 0.75) end
+end
+
+function paint(f)
 	local t = ns.Desk.FindByUnitName(f.key)
 	if t and t.stage == "done" then t = nil end
-	local sub, want, lang = "", {}, ns.Lang()
-	for _, line in ipairs(t and t.lines or {}) do
-		local m = ns.modules[line.module]
-		local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
-		if m and m.short then icon, label = m.short(line, lang) end
-		if line.done then label = "|cff808080" .. label .. "|r |TInterface\\RaidFrame\\ReadyCheck-Ready:12|t" end
-		want[#want + 1] = "|T" .. tostring(icon) .. ":16:16:0:0:64:64:5:59:5:59|t " .. label
+	local D, lang = ns.Desk, ns.Lang()
+	local combat = InCombatLockdown and InCombatLockdown()
+	local width, height = (f.GetWidth and f:GetWidth()) or 0, (f.GetHeight and f:GetHeight()) or 0
+	if f.w then width, height = f.w, f.h end
+	local lines = (t and t.lines) or {}
+	-- green for who is in your group, purple for who is not
+	local inGroup = ns.Group.UnitFor(f.key) ~= nil
+	local side = inGroup and IN or OUT
+	f.inGroup = inGroup
+	if f.SetBackdropColor then
+		f:SetBackdropColor(side.bg[1], side.bg[2], side.bg[3], 1)
+		f:SetBackdropBorderColor(side.edge[1], side.edge[2], side.edge[3], 1)
 	end
+	f.head:SetColorTexture(side.head[1], side.head[2], side.head[3], side.head[4])
+	-- where the order stands, and what they owe
 	if t then
-		local text, r, g, b = "", 0.7, 0.7, 0.7
-		if t.stage == "lead" then text = ns.L["Asking, not invited yet"] else text, r, g, b = ns.UI.StageText(t) end
-		f.want:SetText(#want > 0 and table.concat(want, "    ") or ns.L["asked for an invite"])
+		local text, r, g, b = stageOf(t)
+		if #lines == 0 then text = text .. ": " .. L["asked for an invite"] end
 		-- a request the parser is not sure about carries a "?" until you take it
 		f.stage:SetText(text .. ((t.weak and t.stage == "lead") and " |cffffd100?|r" or ""))
 		f.stage:SetTextColor(r, g, b)
 		f.ribbon:SetColorTexture(r, g, b, 0.16)
-		setLink(f.link, (#t.lines == 1) and linkOf(t.lines[1]) or nil)
 	else
-		setLink(f.link, nil)
-		f.want:SetText("|cff999999" .. ns.L["No open order"] .. "|r")
-		f.stage:SetText("")
+		f.stage:SetText(L["No open order"])
+		f.stage:SetTextColor(0.7, 0.7, 0.7)
 		f.ribbon:SetColorTexture(1, 1, 1, 0.05)
 	end
-	local D, acts = ns.Desk, {}
+	local owesText = ""
+	if t and t.stage ~= "lead" then
+		local need, paid = D.Required(t), t.paid or 0
+		local owes = D.Owes(t)
+		if owes > 0 then owesText = L["Owes %s"]:format(ns.Coins(owes))
+		elseif need > 0 and paid > 0 then owesText = "|cff40e659" .. L["Paid %s"]:format(ns.Coins(paid)) .. "|r" end
+	end
+	f.todo:SetText(owesText)
+	-- "Open trade": opens a trade with this player whatever the big button is offering, so a portal can be cast and
+	-- the trade opened at the same moment. The game lets addons open a trade only through a secure button: it
+	-- targets the player by name and trades (no such player nearby: nothing happens).
+	if f.trade and not combat then
+		local text = f.name and ("/cleartarget\n/targetexact " .. f.name .. "\n/trade") or nil
+		if f.trade:GetAttribute("macrotext") ~= text then
+			f.trade:SetAttribute("type", text and "macro" or nil)
+			f.trade:SetAttribute("macrotext", text)
+		end
+	end
+	-- in your group: "Remove" sits next to their name, away from the order buttons, so it is not hit by mistake
+	if f.remove then
+		f.remove:SetShown(inGroup and not f.small)
+		f.remove:SetEnabled(ns.Group.CanInvite())
+	end
+	-- the next thing to do for this customer, as a button: the same click the one-key bar would make
+	local a = nextFor(f, t)
+	f.action = a
+	f.next.text:SetText(a and a.text or ("|cff999999" .. L["Nothing to do for them right now"] .. "|r"))
+	f.next.icon:SetTexture(a and a.icon or "Interface\\Icons\\INV_Misc_Book_11")
+	if f.next.icon.SetDesaturated then f.next.icon:SetDesaturated(not a or a.kind == "idle") end
+	f.next.bg:SetColorTexture(1, 0.82, 0, (a and a.kind ~= "idle") and 0.22 or 0.06)
+	if not combat then arm(f.next, a) end -- a cast button cannot be changed during a fight
+
+	-- everything this customer is here for: one row per thing, and a click on a row does that thing (this enchant,
+	-- that portal), whatever the queue would have done first
+	local shown, marked = 0, false
+	-- (a small window is as high as its order; one more thing on it shows once the window may grow)
+	local maxRows = f.small and math.max(0, math.min(SMALL_ROWS, math.floor((f.h + SMALL_TOP - 24) / ROW_H + 0.01))) or MAX_ROWS
+	f.rowOff = math.max(0, math.min(f.rowOff or 0, #lines - maxRows))
+	for i = f.rowOff + 1, math.min(#lines, f.rowOff + maxRows) do
+		local line = lines[i]
+		shown = shown + 1
+		local row = f.rows[shown]
+		local m = ns.modules[line.module]
+		local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
+		if m and m.short then icon, label = m.short(line, lang) end
+		if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
+		local act = D.ActionForLine(t, line)
+		-- the addon's own reading, which it is not sure of: the seller says yes or no
+		local guess = not line.done and (line.guess or (t.weak and t.stage == "lead")) and true or false
+		local state
+		if line.done then state = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t"
+		elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
+		elseif guess then state = "|cffffd100" .. L["guess"] .. "|r"
+		elseif a and not marked and a.kind ~= "idle" and a.kind ~= "do" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
+			marked = true
+			state = "|cff40e659" .. L["next"] .. "|r"
+		elseif t.stage == "lead" then state = ""
+		else state = "|cffffd100" .. L["to do"] .. "|r" end
+		row.action, row.line, row.ticket, row.guess = act, line, t, guess
+		row.icon:SetTexture(icon)
+		if row.icon.SetDesaturated then row.icon:SetDesaturated(line.done and true or false) end
+		row.label:SetText((line.done and "|cff808080" or "") .. tostring(label) .. (line.done and "|r" or ""))
+		row.state:SetText(state)
+		row.bg:SetColorTexture(1, guess and 0.82 or 1, guess and 0 or 1, guess and 0.16 or 0.06)
+		setLink(row.link, linkOf(line))
+		row.yes:SetShown(guess)
+		row.yes:SetWidth(guess and 20 or 1)
+		row.no:SetShown(not line.done)
+		row.no:SetAlpha(guess and 1 or 0.45)
+		row.tip = act and act.text or nil
+		if not combat then arm(row, act) end
+	end
+	if not combat then -- a cast button cannot be shown or hidden during a fight
+		for i, row in ipairs(f.rows) do row:SetShown(i <= shown) end
+		f.rowsShown = shown
+	end
+	local y = f.rowsTop - (f.rowsShown or shown) * ROW_H
+	local hidden = #lines > (f.small and SMALL_ROWS or MAX_ROWS)
+	f.more:SetShown(hidden)
+	if hidden then
+		f.more:SetText(L["%d-%d of %d: the mouse wheel shows the rest"]:format(f.rowOff + 1, f.rowOff + shown, #lines))
+		f.more:ClearAllPoints()
+		f.more:SetPoint("TOPLEFT", f, "TOPLEFT", 14, y)
+		y = y - 14
+	end
+	if f.small then
+		f.stage:SetWidth(0) -- as wide as its words, within reason; the name has the rest
+		local sw = math.min(190, (tonumber(f.stage:GetStringWidth()) or 80) + 6)
+		f.stage:SetWidth(sw)
+		drawTitle(f, t, width - 12 - sw - 8 - 52)
+		drawLast(f)
+		return
+	end
+	-- what you can do with this order: the same buttons as their Desk row
+	local acts = {}
 	if t and t.stage == "lead" then
-		acts = { { L["Invite"], function() D.Accept(t, true) end }, { L["Dismiss"], function() D.Dismiss(t) end } }
+		acts = { { inGroup and L["Take on"] or L["Invite"], function() D.InviteClick(t) end, not t.looking }, { L["Dismiss"], function() D.Dismiss(t) end } }
 	elseif t then
 		-- taken, but not in our group (they were in another one, or left): "Invite" again where "Serve next" was
 		local first = { t.pinned and L["Is next"] or L["Serve next"], function() D.ServeNext(t) end, not t.pinned }
@@ -190,129 +434,81 @@ local function paint(f)
 	if E and E.usable() and ns.Picker then
 		acts[#acts + 1] = { L["+ Enchant"], function() ns.Picker.Open(f.name, f) end }
 	end
-	-- "Trade" next to their name: opens a trade with this player whatever the big button is offering, so a
-	-- portal can be cast and the trade opened at the same moment. The game lets addons open a trade only through
-	-- a secure button: it targets the player by name and trades (no such player nearby: nothing happens).
-	if f.trade and not (InCombatLockdown and InCombatLockdown()) then
-		local text = f.name and ("/cleartarget\n/targetexact " .. f.name .. "\n/trade") or nil
-		if f.trade:GetAttribute("macrotext") ~= text then
-			f.trade:SetAttribute("type", text and "macro" or nil)
-			f.trade:SetAttribute("macrotext", text)
-		end
-	end
-	-- in your group: "Remove" sits next to their name, away from the order buttons, so it is not hit by mistake
-	if f.remove then
-		f.remove:SetShown(ns.Group.UnitFor(f.key) ~= nil)
-		f.remove:SetEnabled(ns.Group.CanInvite())
-	end
-	local bw = ((f.actW or 300) - 20) / math.max(4, #acts)
+	y = y - 3
+	local bw = (width - 20 + 3) / math.max(3, #acts)
 	for i, b in ipairs(f.acts) do
-		local a = acts[i]
-		b:SetShown(a ~= nil)
-		b:SetSize(bw - 3, 20)
+		local act = acts[i]
+		b:SetShown(act ~= nil)
+		b:SetSize(bw - 3, 22)
 		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", 10 + (i - 1) * bw, f.actY or -80)
-		if a then
-			b:SetText(a[1])
-			b.act = a[2]
-			b:SetEnabled(a[3] ~= false)
+		b:SetPoint("TOPLEFT", f, "TOPLEFT", 10 + (i - 1) * bw, y)
+		if act then
+			b:SetText(act[1])
+			b.act = act[2]
+			b:SetEnabled(act[3] ~= false)
 		end
 	end
-	-- the next thing to do for this customer, as a button: the same click the one-key bar would make
-	local a = t and D.ActionFor(t) or nil
-	f.action = a
-	f.next.text:SetText(a and a.text or ("|cff808080" .. L["Nothing to do for them right now"] .. "|r"))
-	f.next.icon:SetTexture(a and a.icon or "Interface\\Icons\\INV_Misc_Book_11")
-	if f.next.icon.SetDesaturated then f.next.icon:SetDesaturated(not a or a.kind == "idle") end
-	if not (InCombatLockdown and InCombatLockdown()) then -- a cast button cannot be changed during a fight
-		local kind = (a and a.kind == "spell" and a.spell) and "spell" or nil
-		local spell, item, unit = kind and a.spell or nil, nil, nil
-		if a and a.kind == "item" and a.itemUse then kind, item, unit = "item", a.itemUse, a.unit end
-		local macro = a and a.macro or nil -- an enchant cast inside the open trade: "/cast <its name>"
-		if macro then kind = "macro" end
-		local b = f.next
-		if b:GetAttribute("type") ~= kind or b:GetAttribute("spell") ~= spell or b:GetAttribute("item") ~= item or b:GetAttribute("unit") ~= unit
-			or b:GetAttribute("macrotext") ~= macro then
-			b:SetAttribute("macrotext", macro)
-			b:SetAttribute("type", kind)
-			b:SetAttribute("spell", spell)
-			b:SetAttribute("item", item)
-			b:SetAttribute("unit", unit)
-		end
+	y = y - 28
+	-- the two tabs: the conversation, or the materials of the order; beside them what you know about the customer
+	local sheet = ns.Mats.Sheet(t)
+	local onMats = f.view == "mats"
+	local unread = onMats and Ch.Unread(f.key) or 0
+	local count, tabsW = "", 0
+	if sheet.kinds > 0 then count = " " .. (sheet.ready >= sheet.kinds and "|cff40e659" or "|cffff9919") .. sheet.ready .. "/" .. sheet.kinds .. "|r"
+	elseif #sheet.loose > 0 then count = " |cffffd100?|r" end
+	for i, d in ipairs({ { L["Chat"] .. (unread > 0 and (" |cff40e659" .. unread .. "|r") or ""), not onMats }, { L["Materials"] .. count, onMats } }) do
+		local b = f.views[i]
+		b.text:SetText(d[1])
+		b.text:SetTextColor(1, d[2] and 0.82 or 1, d[2] and 0 or 1)
+		b.line:SetShown(d[2])
+		b.bg:SetColorTexture(1, 1, 1, d[2] and 0.1 or 0.04)
+		local tw = math.max(64, (tonumber(b.text:GetStringWidth()) or 50) + 18)
+		tabsW = tabsW + tw + 3
+		b:SetSize(tw, 20)
+		b:ClearAllPoints()
+		if i == 1 then b:SetPoint("TOPLEFT", f, "TOPLEFT", 10, y) else b:SetPoint("LEFT", f.views[1], "RIGHT", 3, 0) end
 	end
-	-- everything this customer is here for, always in view under the button: one row per thing, and a click on a
-	-- row does that thing (this enchant, that portal), whatever the queue would have done first
-	local lines = (t and t.lines) or {}
-	local shown, combat = 0, InCombatLockdown and InCombatLockdown()
-	local marked = false
-	for _, line in ipairs((#lines > 1) and lines or {}) do
-		if shown >= #f.rows then break end
-		shown = shown + 1
-		local row = f.rows[shown]
-		local m = ns.modules[line.module]
-		local icon, label = "Interface\\Icons\\INV_Misc_QuestionMark", line.service
-		if m and m.short then icon, label = m.short(line, lang) end
-		if (line.qty or 1) > 1 and not tostring(label):find(tostring(line.qty), 1, true) then label = line.qty .. " x " .. label end
-		local act = D.ActionForLine(t, line)
-		local state
-		if line.done then state = "|TInterface\\RaidFrame\\ReadyCheck-Ready:12|t"
-		elseif line.state and line.state ~= "ready" then state = "|cffff5555" .. ns.Reason(line.state, line.unlock, lang) .. "|r"
-		elseif a and not marked and a.kind ~= "idle" and (a.service == nil or a.service == line.service) and (a.item == nil or a.item == line.item) then
-			marked = true
-			state = "|cff40e659" .. L["next"] .. "|r"
-		else state = "|cffffd100" .. L["to do"] .. "|r" end
-		row.action, row.line = act, line
-		row.icon:SetTexture(icon)
-		if row.icon.SetDesaturated then row.icon:SetDesaturated(line.done and true or false) end
-		row.label:SetText((line.done and "|cff808080" or "") .. tostring(label) .. (line.done and "|r" or ""))
-		row.state:SetText(state)
-		setLink(row.link, linkOf(line))
-		row.tip = act and act.text or nil
-		if not combat then
-			local kind = (act and act.kind == "spell" and act.spell) and "spell" or nil
-			local spell, item, unit = kind and act.spell or nil, nil, nil
-			if act and act.kind == "item" and act.itemUse then kind, item, unit = "item", act.itemUse, act.unit end
-			local macro = act and act.macro or nil
-			if macro then kind = "macro" end
-			if row:GetAttribute("type") ~= kind or row:GetAttribute("spell") ~= spell or row:GetAttribute("item") ~= item or row:GetAttribute("unit") ~= unit
-				or row:GetAttribute("macrotext") ~= macro then
-				row:SetAttribute("macrotext", macro)
-				row:SetAttribute("type", kind)
-				row:SetAttribute("spell", spell)
-				row:SetAttribute("item", item)
-				row:SetAttribute("unit", unit)
-			end
-		end
-	end
-	if not combat then -- a cast button cannot be shown or hidden during a fight
-		for i, row in ipairs(f.rows) do row:SetShown(i <= shown) end
-	end
-	local owesText = ""
-	if t then
-		local need, paid = D.Required(t), t.paid or 0
-		if need > 0 or paid > 0 then
-			local owes = D.Owes(t)
-			owesText = "|TInterface\\MoneyFrame\\UI-GoldIcon:12|t " .. (owes > 0
-				and (L["Owes %s"]:format(ns.Coins(owes)) .. (paid > 0 and ("  |cff808080(" .. L["paid %s"]:format(ns.Coins(paid)) .. ")|r") or ""))
-				or ("|cff808080" .. L["Paid %s"]:format(ns.Coins(paid)) .. "|r"))
-		end
-	end
-	f.todo:SetText(owesText)
-	f.todo:ClearAllPoints()
-	f.todo:SetPoint("TOPLEFT", 14, f.rowsTop - shown * ROW_H - 2)
-	f.todo:SetPoint("RIGHT", -12, 0)
-	local extra = shown * ROW_H + (owesText ~= "" and 16 or 0) + ((shown > 0 or owesText ~= "") and 2 or 0)
-	f.sub:ClearAllPoints()
-	f.sub:SetPoint("TOPLEFT", 12, f.subTop - extra)
-	f.sub:SetPoint("RIGHT", -12, 0)
-	f.lines:ClearAllPoints()
-	f.lines:SetPoint("TOPLEFT", 12, f.linesTop - extra)
-	f.lines:SetPoint("BOTTOMRIGHT", -12, f.linesBottom)
-	drawTalk(f, ((f.GetHeight and f:GetHeight()) or CH) + f.linesTop - extra - f.linesBottom)
+	local sub = ""
 	local card = ns.db.customers[f.key] or (t and ns.db.customers[t.key])
 	if card and card.note and card.note ~= "" then sub = "|cff40e659" .. card.note .. "|r" end
 	if card and (card.visits or 0) > 0 then
 		sub = sub .. (sub ~= "" and "   " or "") .. L["%d visits, paid %s"]:format(card.visits, ns.Coins(card.paid or 0))
+	end
+	f.sub:SetText(sub)
+	f.sub:ClearAllPoints()
+	f.sub:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, y - 4)
+	f.sub:SetWidth(math.max(10, width - 10 - tabsW - 18))
+	y = y - 25
+	-- quick replies, in the customer's language: two rows of three where the window is tall enough
+	local quick = ns.Quick((t and t.lang) or ns.Lang())
+	local quickRows = (#quick > 3 and height + y - 82 >= 110) and 2 or 1
+	local qw = (width - 24 + 2) / 3
+	for i, b in ipairs(f.quick or {}) do
+		local line = i <= quickRows * 3 and quick[i] or nil
+		b:SetShown(line ~= nil)
+		if line then
+			b.line = line
+			b:SetText(line)
+			b:SetSize(qw - 2, 20)
+			b:ClearAllPoints()
+			b:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 12 + ((i - 1) % 3) * qw, 35 + (quickRows - math.ceil(i / 3)) * 22)
+		end
+	end
+	local bottom = 38 + quickRows * 22
+	f.viewW = width - 24
+	local viewH = math.max(20, height + y - bottom)
+	for _, v in ipairs({ f.lines, f.mats }) do
+		v:ClearAllPoints()
+		v:SetPoint("TOPLEFT", f, "TOPLEFT", 12, y)
+		v:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, bottom)
+	end
+	f.lines:SetShown(not onMats)
+	f.mats:SetShown(onMats)
+	if onMats then
+		f.mats.width, f.mats.height = f.viewW, viewH
+		if ns.MatsPanel then ns.MatsPanel.Paint(f.mats, t, sheet) end
+	else
+		drawTalk(f, viewH)
 	end
 	-- the send icons at the end of the typing line, rightmost first
 	-- (an icon two modules both offer, the materials, shows once and comes last, at the far right)
@@ -341,29 +537,75 @@ local function paint(f)
 			if b.more then b.more:SetShown(s.menu ~= nil and not s.off) end
 		end
 	end
-	f.box:SetPoint("RIGHT", -14 - #sends * 22 - (#sends > 0 and 2 or 0), 0)
-	-- quick replies, in the customer's language
-	local quick = ns.Quick((t and t.lang) or ns.Lang())
-	for i, b in ipairs(f.quick or {}) do
-		local line = quick[i]
-		b:SetShown(line ~= nil)
-		if line then
-			b.line = line
-			b:SetText(line)
-		end
-	end
-	local pos = placeOf(t)
-	f.title:SetText((pos and ("|cffffd100" .. pos .. ".|r ") or "") .. f.short .. (pos == 1 and (" |cff40e659" .. L["is next"] .. "|r") or ""))
-	-- no room for "is next" beside a long name: the name stays whole and its green "1." says it instead
-	if pos == 1 and f.title.IsTruncated and f.title:IsTruncated() then f.title:SetText("|cff40e659" .. pos .. ".|r " .. f.short) end
-	f.sub:SetText(sub)
-	if f:IsShown() then Ch.Read(f.key) end
+	f.box:SetPoint("RIGHT", -24 - #sends * 22 - (#sends > 0 and 2 or 0), 0)
+	-- where what you send from here goes
+	local party = Ch.Route(f.name) == "p"
+	f.via:SetText((party and "|cffaaaaff" or "|cffff9cff") .. (party and L["Party"] or L["Whisper"]) .. "|r |TInterface\\ChatFrame\\ChatFrameExpandArrow:9|t")
+	drawTitle(f, t, width - 12 - (f.compact and 94 or 12) - 66) -- up to "Remove"
+	if f:IsShown() and not onMats then Ch.Read(f.key) end
 end
 
+-- Large or small (not during a fight: the next step and the rows are the game's protected buttons).
+local function shape(f, small)
+	if f.small == small then return end
+	f.small = small
+	f.rowsTop = small and SMALL_TOP or LARGE_TOP
+	local top = small and -31 or -53
+	for _, b in ipairs({ f.next, f.trade }) do
+		b:ClearAllPoints()
+		b:SetHeight(small and 28 or 32)
+	end
+	f.trade:SetPoint("TOPRIGHT", f, "TOPRIGHT", -9, top)
+	f.next:SetPoint("TOPLEFT", f, "TOPLEFT", 10, top)
+	f.next:SetPoint("TOPRIGHT", f, "TOPRIGHT", -95, top)
+	for i, row in ipairs(f.rows) do
+		row:ClearAllPoints()
+		row:SetPoint("TOPLEFT", f, "TOPLEFT", 10, f.rowsTop - (i - 1) * ROW_H)
+		row:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, f.rowsTop - (i - 1) * ROW_H)
+	end
+	f.stage:ClearAllPoints()
+	f.todo:ClearAllPoints()
+	if small then
+		f.stage:SetFontObject("GameFontHighlightSmall")
+		f.stage:SetJustifyH("RIGHT")
+		f.stage:SetPoint("TOPRIGHT", -52, -12)
+		f.todo:SetFontObject("GameFontHighlightSmall")
+		f.todo:SetPoint("BOTTOMRIGHT", -14 - DISMISS_W, 8)
+	else
+		f.stage:SetFontObject("GameFontNormal")
+		f.stage:SetJustifyH("LEFT")
+		f.stage:SetPoint("LEFT", f.ribbon, "LEFT", 6, 0)
+		f.stage:SetPoint("RIGHT", f.todo, "LEFT", -8, 0)
+		f.todo:SetFontObject("GameFontHighlight")
+		f.todo:SetPoint("RIGHT", f.ribbon, "RIGHT", -6, 0)
+	end
+	for _, w in ipairs(f.largeOnly) do w:SetShown(not small) end
+	if small then
+		for _, list in ipairs({ f.acts, f.quick, f.sends }) do
+			for _, b in ipairs(list) do b:Hide() end
+		end
+		f.lines:Hide()
+		f.mats:Hide()
+	end
+	f.last:SetShown(small)
+	f.dismiss:SetShown(small)
+	local art = small and "RedButton-Expand" or "RedButton-Condense"
+	if f.sizer.SetNormalAtlas then
+		pcall(f.sizer.SetNormalAtlas, f.sizer, art)
+		pcall(f.sizer.SetPushedAtlas, f.sizer, art .. "-Pressed")
+	else f.sizer:SetText(small and "+" or "_") end
+end
+
+local views -- the conversations in their order, below
 local function showTalk(i)
 	local t = talks[i]
 	if not t then frame:Hide() return end
-	if frame.key ~= t.key then frame.back = 0 end
+	-- the names along the top stand in the same order as separate windows would (not while the mouse is on them)
+	if not (frame.IsMouseOver and frame:IsMouseOver() == true and frame.key == t.key and frame:IsShown()) then
+		local list = views()
+		for n, v in ipairs(list) do talks[n] = v.talk end
+	end
+	if frame.key ~= t.key then frame.back, frame.rowOff, frame.view = 0, 0, "chat" end
 	frame.key, frame.name, frame.short = t.key, t.name, t.short
 	for n, b in ipairs(frame.tabs) do
 		local x = talks[n]
@@ -371,21 +613,116 @@ local function showTalk(i)
 		if x then
 			local unread = Ch.Unread(x.key)
 			local pos = placeOf(ns.Desk.FindByUnitName(x.key))
-			b:SetText((pos and (pos .. ". ") or "") .. x.short .. (unread > 0 and x.key ~= t.key and (" |cff40e659" .. unread .. "|r") or ""))
+			b:SetText((ns.Group.UnitFor(x.key) and "|cff59e673" or "|cffc0a0ff") .. (byTurn() and pos and (pos .. ". ") or "") .. x.short .. "|r" .. (unread > 0 and x.key ~= t.key and (" |cff40e659" .. unread .. "|r") or ""))
 			b:SetEnabled(x.key ~= t.key)
 		end
 	end
 	paint(frame)
 end
 
--- compact = one of the separate windows (no strip of names, one row of quick replies); slot = which one.
-local function build(name, compact, slot)
+local function smallFont(b)
+	for _, set in ipairs({ { "SetNormalFontObject", "GameFontNormalSmall" }, { "SetHighlightFontObject", "GameFontHighlightSmall" },
+		{ "SetDisabledFontObject", "GameFontDisableSmall" } }) do
+		if b[set[1]] then b[set[1]](b, set[2]) end
+	end
+end
+local function tooltip(b, fill)
+	local hook = b.HookScript and "HookScript" or "SetScript"
+	b[hook](b, "OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		fill(self)
+		GameTooltip:Show()
+	end)
+	b[hook](b, "OnLeave", function() GameTooltip:Hide() end)
+end
+-- Every chat window of this kind takes the size set by the corner of one of them.
+local function resizeAll()
+	if InCombatLockdown and InCombatLockdown() then return end -- they hold cast buttons: the game refuses it in a fight
+	local function one(f)
+		if not f then return end
+		f.w, f.h = sizeOf(f.compact)
+		f:SetSize(f.w, f.h)
+	end
+	one(frame) -- (the separate ones: when they are placed again, below)
+end
+-- The corner that is dragged to size the windows.
+local function addGrip(f)
+	if not f.SetResizable then return end
+	f:SetResizable(true)
+	if f.SetResizeBounds then pcall(f.SetResizeBounds, f, MIN_W, MIN_H, MAX_W, MAX_H)
+	elseif f.SetMinResize then pcall(f.SetMinResize, f, MIN_W, MIN_H) pcall(f.SetMaxResize, f, MAX_W, MAX_H) end
+	local key = f.compact and "chatSize" or "chatSizeOne"
+	local g = CreateFrame("Button", nil, f)
+	f.grip = g
+	g:SetSize(16, 16)
+	g:SetPoint("BOTTOMRIGHT", -4, 4)
+	g:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+	g:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+	g:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+	g:SetScript("OnMouseDown", function(_, button)
+		if button == "RightButton" or (ns.Look and ns.Look.Locked()) or (InCombatLockdown and InCombatLockdown()) then return end
+		f.sizing = true
+		f:StartSizing("BOTTOMRIGHT")
+	end)
+	local function stop(_, button)
+		if button == "RightButton" then
+			ns.db.ui[key] = nil
+		elseif f.sizing then
+			f:StopMovingOrSizing()
+			local w, h = f:GetSize()
+			if tonumber(w) and tonumber(h) then ns.db.ui[key] = { w = math.floor(w + 0.5), h = math.floor(h + 0.5) } end
+		else return end
+		f.sizing = nil
+		resizeAll()
+		if not f.compact then
+			local point, _, relPoint, x, y = f:GetPoint(1)
+			ns.db.ui.chat = { point = point, relPoint = relPoint, x = x, y = y }
+		end
+		Chat.ApplyLook()
+	end
+	g:SetScript("OnMouseUp", stop)
+	f:SetScript("OnSizeChanged", function(self, w, h)
+		if not (self.sizing and self.key and tonumber(w) and tonumber(h)) then return end
+		self.w, self.h = w, h
+		local now = GetTime()
+		if now - (self.sizedAt or 0) < 0.03 then return end
+		self.sizedAt = now
+		paint(self)
+	end)
+	tooltip(g, function()
+		GameTooltip:SetText(L["Drag: the chat windows larger or smaller"])
+		GameTooltip:AddLine(L["Right-click: back to the usual size."], 1, 1, 1, true)
+	end)
+end
+
+-- "Dismiss" on a small window: the order off the list and the window gone, also for someone in the group. The next
+-- window moves up under the mouse, so a second click right after does not count: it would dismiss the next customer.
+local dismissedAt
+local function dismiss(f, forever)
+	local now = GetTime()
+	if not f.key or (dismissedAt and now - dismissedAt < 0.6) then return end
+	dismissedAt = now
+	local talk
+	for _, x in ipairs(talks) do if x.win == f then talk = x end end
+	local t = ns.Desk.FindByUnitName(f.key)
+	if t and t.stage ~= "done" then
+		if forever then ns.Desk.Ignore(t) else ns.Desk.Dismiss(t) end
+	end
+	for _, x in ipairs(talks) do -- (dismissing may have closed it already)
+		if x == talk then Chat.Close(x.key) break end
+	end
+end
+
+-- compact = one of the separate windows (no strip of names).
+local function build(name, compact)
 	local f = CreateFrame("Frame", name, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-	local w, up = compact and CW or W, compact and 24 or 0
-	f.compact, f.slot = compact, slot
-	f:SetSize(w, compact and CH or H)
+	local up = compact and 0 or -26 -- the one window has the strip of names on top
+	f.compact, f.view = compact, "chat"
+	f.w, f.h = sizeOf(compact)
+	f:SetSize(f.w, f.h)
 	if f.SetBackdrop then
-		f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
+		-- (a pale edge, which takes the green or purple; the gold one would turn it brown)
+		f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
 			edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
 		f:SetBackdropColor(0.06, 0.05, 0.04, 1) -- solid: nothing behind shows through
 	end
@@ -396,31 +733,56 @@ local function build(name, compact, slot)
 	f:EnableMouse(true)
 	f:RegisterForDrag("LeftButton")
 	f:SetScript("OnMouseDown", function(self) if self.Raise then self:Raise() end end)
-	f:SetScript("OnDragStart", function(self) if ns.Look and ns.Look.Locked() then return end self:StartMoving() end)
+	f:SetScript("OnDragStart", function(self) if (ns.Look and ns.Look.Locked()) or (InCombatLockdown and InCombatLockdown()) then return end self.moving = true self:StartMoving() end)
 	if ns.Look then ns.Look.Apply(f) end
 	f:SetScript("OnDragStop", function(self)
+		if not self.moving then return end
+		self.moving = nil
 		self:StopMovingOrSizing()
 		local point, _, relPoint, x, y = self:GetPoint(1)
 		local at = { point = point, relPoint = relPoint, x = x, y = y }
 		if compact then
-			Chat.RowMoved(self) -- the separate windows stand in one row: moving one moves the row
+			Chat.Moved(self) -- the separate windows stand in one block: moving one moves them all
 		else
 			ns.db.ui.chat = at
 		end
 	end)
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 0, 0)
+	if compact then
+		close:SetScript("OnClick", function() if f.key then Chat.Close(f.key) else f:Hide() end end)
+		tooltip(close, function()
+			GameTooltip:SetText(L["Close this window"])
+			GameTooltip:AddLine(L["Their order stays on your list. Dismiss takes it off."], 1, 1, 1, true)
+		end)
+	end
+	f.head = f:CreateTexture(nil, "BORDER")
+	f.head:SetPoint("TOPLEFT", 6, -5)
+	f.head:SetPoint("TOPRIGHT", -6, -5)
+	f.head:SetHeight(compact and 25 or 51)
+	f.largeOnly = {} -- what a small window leaves out
+	if compact then
+		f.sizer = CreateFrame("Button", nil, f, not close.SetNormalAtlas and "UIPanelButtonTemplate" or nil)
+		f.sizer:SetSize(20, 20)
+		f.sizer:SetPoint("TOPRIGHT", -27, -6)
+		f.sizer:SetScript("OnClick", function() Chat.Size(f) end)
+		tooltip(f.sizer, function()
+			GameTooltip:SetText(f.small and L["Make this window large"] or L["Make this window small"])
+			GameTooltip:AddLine(f.small and L["The conversation, the quick replies, the materials and the other buttons."]
+				or L["Only the order and the next step. How the windows start is in Settings > Look."], 1, 1, 1, true)
+		end)
+	end
 	-- smaller / larger, right on the window (the same size as Settings > Look > Chat window size)
 	for i, d in ipairs({ { "+", 0.1 }, { "-", -0.1 } }) do
 		local z = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 		z:SetSize(20, 18)
-		z:SetPoint("TOPRIGHT", -28 - (i - 1) * 21, -7)
+		z:SetPoint("TOPRIGHT", (compact and -49 or -28) - (i - 1) * 21, -7)
 		z:SetText(d[1])
+		f.largeOnly[i] = z
 		z:SetScript("OnClick", function()
 			local v = (tonumber(ns.db.ui.chatScale) or 1) + d[2]
 			ns.db.ui.chatScale = math.max(0.7, math.min(2, math.floor(v * 10 + 0.5) / 10))
 			Chat.ApplyLook()
-			Chat.Arrange()
 		end)
 		z:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -441,57 +803,13 @@ local function build(name, compact, slot)
 		end)
 		f.tabs[i] = b
 	end
-	-- the title row: "1. Anna  is next" on the left, "Open trade" and "Remove" in fixed places on the right (in a
-	-- separate window the row also holds the size buttons and the close button). The name gets the room that is
-	-- left and ends in "..." rather than pushing the buttons off the window.
-	local TRADE_W, REMOVE_W = 66, 54
-	local right = compact and 76 or 12 -- clear of the size buttons (they end 69 from the right edge) and the close button
-	f.title = f:CreateFontString(nil, "OVERLAY", compact and "GameFontNormal" or "GameFontNormalLarge")
-	f.title:SetPoint("TOPLEFT", 12, -34 + up)
-	f.title:SetWidth(w - 12 - right - REMOVE_W - 3 - TRADE_W - 6)
-	f.title:SetJustifyH("LEFT")
-	f.title:SetWordWrap(false)
-	f.ribbon = f:CreateTexture(nil, "ARTWORK")
-	f.ribbon:SetPoint("TOPLEFT", 6, -52 + up)
-	f.ribbon:SetPoint("TOPRIGHT", -6, -52 + up)
-	f.ribbon:SetHeight(24)
-	f.want = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	f.want:SetPoint("LEFT", f.ribbon, "LEFT", 6, 0)
-	f.want:SetJustifyH("LEFT")
-	f.want:SetWordWrap(false)
-	f.stage = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	f.link = linkButton(f, f)
-	f.link:SetPoint("RIGHT", f.ribbon, "RIGHT", -4, 0)
-	f.stage:SetPoint("RIGHT", f.link, "LEFT", -4, 0)
-	f.want:SetPoint("RIGHT", f.stage, "LEFT", -8, 0)
-	-- what you can do with this customer, right here: the same buttons as their Desk row
-	-- out of the group with one click (the game allows removing only from a click); shown while they are in it
-	f.trade = CreateFrame("Button", name and (name .. "Trade") or nil, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
-	f.trade:SetSize(TRADE_W, 18)
-	-- a secure button may be anchored only to a frame, never to a text, and is never moved: it stands against the
-	-- window, left of the place kept for "Remove" (kept even while Remove is hidden, so nothing jumps)
-	f.titleY = -34 + up
-	f.trade:SetPoint("RIGHT", f, "TOPRIGHT", -right - REMOVE_W - 3, f.titleY - 8)
-	for _, set in ipairs({ { "SetNormalFontObject", "GameFontNormalSmall" }, { "SetHighlightFontObject", "GameFontHighlightSmall" },
-		{ "SetDisabledFontObject", "GameFontDisableSmall" } }) do
-		if f.trade[set[1]] then f.trade[set[1]](f.trade, set[2]) end
-	end
-	f.trade:RegisterForClicks("AnyUp", "AnyDown")
-	f.trade:SetText(L["Open trade"])
-	f.trade:HookScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine(L["Open trade"])
-		GameTooltip:AddLine(L["Opens a trade with this player, whatever else you are doing. They must be next to you. Your target changes to them."], 1, 1, 1, true)
-		GameTooltip:Show()
-	end)
-	f.trade:HookScript("OnLeave", function() GameTooltip:Hide() end)
+	-- the title row: "1. Anna  is next" on the left; "Remove" in a fixed place on the right, clear of the size buttons
+	-- and the close button (kept free while it is hidden, so nothing jumps). A long name ends in "...".
+	local REMOVE_W = 60
 	f.remove = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 	f.remove:SetSize(REMOVE_W, 18)
-	f.remove:SetPoint("RIGHT", f, "TOPRIGHT", -right, f.titleY - 8)
-	for _, set in ipairs({ { "SetNormalFontObject", "GameFontNormalSmall" }, { "SetHighlightFontObject", "GameFontHighlightSmall" },
-		{ "SetDisabledFontObject", "GameFontDisableSmall" } }) do
-		if f.remove[set[1]] then f.remove[set[1]](f.remove, set[2]) end
-	end
+	f.remove:SetPoint("TOPRIGHT", compact and -94 or -12, -7 + up)
+	smallFont(f.remove)
 	f.remove:SetText("|cffff8080" .. L["Remove"] .. "|r")
 	f.remove:SetScript("OnClick", function()
 		if ns.Group.Remove(f.name) then
@@ -500,42 +818,58 @@ local function build(name, compact, slot)
 			ns.Print(L["You can't remove them: you are not the group leader."])
 		end
 	end)
-	f.remove:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:SetText(L["Remove from the group"])
-		GameTooltip:Show()
-	end)
-	f.remove:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	tooltip(f.remove, function() GameTooltip:SetText(L["Remove from the group"]) end)
 	f.remove:Hide()
-	f.acts, f.actW, f.actY = {}, w, -80 + up
-	for i = 1, 4 do
-		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-		local bw = (w - 20) / 4
-		b:SetSize(bw - 3, 20)
-		b:SetPoint("TOPLEFT", 10 + (i - 1) * bw, -80 + up)
-		b:SetScript("OnClick", function(self) if self.act then self.act() end end)
-		f.acts[i] = b
-	end
-	-- the next action for this customer: a cast, a trade, putting their order in the trade window
+	f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	f.title:SetPoint("TOPLEFT", 12, -8 + up)
+	f.title:SetJustifyH("LEFT")
+	f.title:SetWordWrap(false)
+	-- where the order stands on the left, what they owe on the right
+	f.ribbon = f:CreateTexture(nil, "ARTWORK")
+	f.ribbon:SetPoint("TOPLEFT", 6, -30 + up)
+	f.ribbon:SetPoint("TOPRIGHT", -6, -30 + up)
+	f.ribbon:SetHeight(20)
+	f.todo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+	f.todo:SetPoint("RIGHT", f.ribbon, "RIGHT", -6, 0)
+	f.todo:SetJustifyH("RIGHT")
+	f.stage = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	f.stage:SetPoint("LEFT", f.ribbon, "LEFT", 6, 0)
+	f.stage:SetPoint("RIGHT", f.todo, "LEFT", -8, 0)
+	f.stage:SetJustifyH("LEFT")
+	f.stage:SetWordWrap(false)
+	-- the next action for this customer: a cast, a trade, putting their order in the trade window, the invitation.
+	-- It and "Open trade" are secure buttons: anchored only to the window, and never moved.
+	local TRADE_W = 82
+	f.trade = CreateFrame("Button", name and (name .. "Trade") or nil, f, "SecureActionButtonTemplate,UIPanelButtonTemplate")
+	f.trade:SetSize(TRADE_W, 32)
+	f.trade:SetPoint("TOPRIGHT", f, "TOPRIGHT", -9, -53 + up)
+	smallFont(f.trade)
+	f.trade:RegisterForClicks("AnyUp", "AnyDown")
+	f.trade:SetText(L["Open trade"])
+	tooltip(f.trade, function()
+		GameTooltip:AddLine(L["Open trade"])
+		GameTooltip:AddLine(L["Opens a trade with this player, whatever else you are doing. They must be next to you. Your target changes to them."], 1, 1, 1, true)
+	end)
 	local nb = CreateFrame("Button", name and (name .. "Next") or nil, f, "SecureActionButtonTemplate")
 	f.next = nb
-	nb:SetHeight(24)
-	nb:SetPoint("TOPLEFT", 10, -103 + up)
-	nb:SetPoint("RIGHT", -10, 0)
+	nb:SetHeight(32)
+	nb:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -53 + up)
+	nb:SetPoint("TOPRIGHT", f, "TOPRIGHT", -13 - TRADE_W, -53 + up)
 	nb:RegisterForClicks("AnyUp", "AnyDown")
 	nb.bg = nb:CreateTexture(nil, "BACKGROUND")
 	nb.bg:SetAllPoints()
-	nb.bg:SetColorTexture(1, 0.82, 0, 0.12)
+	nb.bg:SetColorTexture(1, 0.82, 0, 0.22)
 	nb:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
 	nb.icon = nb:CreateTexture(nil, "ARTWORK")
-	nb.icon:SetSize(20, 20)
-	nb.icon:SetPoint("LEFT", 2, 0)
+	nb.icon:SetSize(26, 26)
+	nb.icon:SetPoint("LEFT", 3, 0)
 	nb.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 	nb.text = nb:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	nb.text:SetPoint("LEFT", nb.icon, "RIGHT", 6, 0)
+	nb.text:SetPoint("LEFT", nb.icon, "RIGHT", 7, 0)
 	nb.text:SetPoint("RIGHT", -4, 0)
 	nb.text:SetJustifyH("LEFT")
-	nb.text:SetWordWrap(false)
+	nb.text:SetWordWrap(true) -- "Open trade with Anna  -  weapon Crusader" needs two lines
+	if nb.text.SetMaxLines then nb.text:SetMaxLines(2) end
 	nb:SetScript("PostClick", function(self, _, down)
 		-- a cast started by the button itself: its module looks at the result when the button is released
 		if f.action and f.action.afterClick then
@@ -547,35 +881,63 @@ local function build(name, compact, slot)
 		self.last = now
 		if f.action then ns.Desk.ClickAction(f.action) end
 	end)
-	nb:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+	tooltip(nb, function()
 		GameTooltip:SetText(f.action and f.action.text or L["Nothing to do for them right now"])
 		GameTooltip:AddLine(L["Click to do the next thing for this customer: cast, open the trade, or put their order in it."], 1, 1, 1, true)
-		GameTooltip:Show()
 	end)
-	nb:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	-- the rows of the order, each one a button that does its own thing
-	f.rows, f.rowsTop = {}, -130 + up
+	f.rows, f.rowsTop = {}, -89 + up
+	local function scrollRows(_, delta)
+		if InCombatLockdown and InCombatLockdown() then return end
+		f.rowOff = math.max(0, (f.rowOff or 0) - delta)
+		paint(f)
+	end
 	for i = 1, MAX_ROWS do
 		local row = CreateFrame("Button", name and (name .. "Row" .. i) or nil, f, "SecureActionButtonTemplate")
 		row:SetHeight(ROW_H - 1)
-		row:SetPoint("TOPLEFT", 10, f.rowsTop - (i - 1) * ROW_H)
-		row:SetPoint("RIGHT", -10, 0)
+		row:SetPoint("TOPLEFT", f, "TOPLEFT", 10, f.rowsTop - (i - 1) * ROW_H)
+		row:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, f.rowsTop - (i - 1) * ROW_H)
 		row:RegisterForClicks("AnyUp", "AnyDown")
 		row.bg = row:CreateTexture(nil, "BACKGROUND")
 		row.bg:SetAllPoints()
-		row.bg:SetColorTexture(1, 1, 1, 0.05)
+		row.bg:SetColorTexture(1, 1, 1, 0.06)
 		row:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
 		row.icon = row:CreateTexture(nil, "ARTWORK")
-		row.icon:SetSize(15, 15)
+		row.icon:SetSize(17, 17)
 		row.icon:SetPoint("LEFT", 3, 0)
 		row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+		-- right to left: take it off / no, yes (a guess only), send the recipe, where this line stands
+		for _, d in ipairs({ { "no", "Interface\\RaidFrame\\ReadyCheck-NotReady" }, { "yes", "Interface\\RaidFrame\\ReadyCheck-Ready" } }) do
+			local b = CreateFrame("Button", nil, row)
+			b:SetSize(20, 20)
+			b.icon = b:CreateTexture(nil, "ARTWORK")
+			b.icon:SetSize(16, 16)
+			b.icon:SetPoint("CENTER")
+			b.icon:SetTexture(d[2])
+			if b.SetHighlightTexture then b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
+			row[d[1]] = b
+		end
+		row.no:SetPoint("RIGHT", -2, 0)
+		row.yes:SetPoint("RIGHT", row.no, "LEFT", -2, 0)
+		row.no:SetScript("OnClick", function()
+			if not (row.ticket and row.line) then return end
+			if row.guess then ns.Desk.RejectLine(row.ticket, row.line) else ns.Desk.RemoveLine(row.ticket, row.line) end
+		end)
+		row.yes:SetScript("OnClick", function() if row.ticket and row.line then ns.Desk.ApproveLine(row.ticket, row.line) end end)
+		tooltip(row.yes, function()
+			GameTooltip:SetText(L["Yes, that is what they want"])
+			GameTooltip:AddLine(L["The addon was guessing. Accepted, it is an order like any other."], 1, 1, 1, true)
+		end)
+		tooltip(row.no, function()
+			GameTooltip:SetText(row.guess and L["No, dismiss it"] or L["Take it off their order"])
+			GameTooltip:AddLine(L["Nothing is said to the customer."], 1, 1, 1, true)
+		end)
 		row.link = linkButton(row, f)
-		row.link:SetPoint("RIGHT", -2, 0)
+		row.link:SetPoint("RIGHT", row.yes, "LEFT", -2, 0)
 		row.state = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 		row.state:SetPoint("RIGHT", row.link, "LEFT", -3, 0)
-		row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-		row.label:SetPoint("LEFT", row.icon, "RIGHT", 5, 0)
+		row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		row.label:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
 		row.label:SetPoint("RIGHT", row.state, "LEFT", -6, 0)
 		row.label:SetJustifyH("LEFT")
 		row.label:SetWordWrap(false)
@@ -589,38 +951,79 @@ local function build(name, compact, slot)
 			self.last = now
 			if self.action then ns.Desk.ClickAction(self.action) end
 		end)
-		row:SetScript("OnEnter", function(self)
-			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		tooltip(row, function(self)
 			GameTooltip:SetText(self.tip or self.label:GetText() or "")
 			GameTooltip:AddLine(self.action and L["Click to do this one now."] or L["Nothing to click here right now: it is done, or the customer is not ready for it."], 1, 1, 1, true)
-			GameTooltip:Show()
 		end)
-		row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		row:EnableMouseWheel(true)
+		row:SetScript("OnMouseWheel", scrollRows)
 		row:Hide()
 		f.rows[i] = row
 	end
-	f.todo = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	f.todo:SetPoint("TOPLEFT", 14, -130 + up)
-	f.todo:SetPoint("RIGHT", -12, 0)
-	f.todo:SetJustifyH("LEFT")
-	f.todo:SetJustifyV("TOP")
-	f.todo:SetWordWrap(false)
-	if f.todo.SetSpacing then f.todo:SetSpacing(3) end
-	f.subTop, f.linesTop, f.linesBottom = -132 + up, -148 + up, compact and 58 or 80
+	f.more = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall") -- "1-6 of 9"
+	f.more:SetTextColor(0.8, 0.8, 0.8)
+	f.more:Hide()
+	-- what you can do with this customer, right here: the same buttons as their Desk row
+	f.acts = {}
+	for i = 1, 4 do
+		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		b:SetScript("OnClick", function(self) if self.act then self.act() end end)
+		f.acts[i] = b
+	end
+	-- the conversation, or the materials of the order: which of the two is on view
+	f.views = {}
+	for i, d in ipairs({ { "chat", "What you and this customer said." },
+		{ "mats", "What their order takes, what is here already, what is missing, and the way to the auction house." } }) do
+		local b = CreateFrame("Button", name and (name .. "View" .. i) or nil, f)
+		b:SetHeight(20)
+		b.bg = b:CreateTexture(nil, "BACKGROUND")
+		b.bg:SetAllPoints()
+		b.line = b:CreateTexture(nil, "ARTWORK")
+		b.line:SetPoint("BOTTOMLEFT")
+		b.line:SetPoint("BOTTOMRIGHT")
+		b.line:SetHeight(2)
+		b.line:SetColorTexture(1, 0.82, 0, 0.9)
+		b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+		b.text:SetPoint("CENTER", 0, 1)
+		b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
+		b:SetScript("OnClick", function()
+			f.view = d[1]
+			paint(f)
+		end)
+		tooltip(b, function() GameTooltip:SetText(L[d[2]], 1, 1, 1, 1, true) end)
+		f.views[i] = b
+	end
+	-- your note on them, and their visits
 	f.sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	f.sub:SetPoint("TOPLEFT", 12, -132 + up)
-	f.sub:SetPoint("RIGHT", -12, 0)
-	f.sub:SetJustifyH("LEFT")
+	f.sub:SetJustifyH("RIGHT")
 	f.sub:SetWordWrap(false)
 
+	-- whispered, or said in party chat: what you type and your quick replies
+	f.via = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	f.via:SetSize(74, 22)
+	f.via:SetPoint("BOTTOMLEFT", 10, 9)
+	smallFont(f.via)
+	f.via:SetScript("OnClick", function(self)
+		local party = Ch.Route(f.name) == "p"
+		local function go(v) return function() Ch.SetRoute(f.name, v) paint(f) end end
+		GameTooltip:Hide()
+		ns.UI.OpenMenu(self, {
+			{ text = L["Whisper"], checked = not party, pick = go("w") },
+			{ text = ns.Group.UnitFor(f.key) and L["Party chat"] or L["Party chat, once they are in your group"], checked = party, pick = go("p") },
+		}, "left")
+	end)
+	tooltip(f.via, function()
+		GameTooltip:SetText(L["Whisper or party chat"])
+		GameTooltip:AddLine(L["Where what you type here and your quick replies go, for this customer. Party chat needs them in your group; until then it is whispered."], 1, 1, 1, true)
+	end)
 	f.box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
 	f.box:SetHeight(20)
-	f.box:SetPoint("BOTTOMLEFT", 16, 10)
-	f.box:SetPoint("RIGHT", -14, 0)
+	f.box:SetPoint("BOTTOMLEFT", 92, 10)
+	f.box:SetPoint("RIGHT", -24, 0)
 	f.box:SetAutoFocus(false)
 	f.box:SetMaxLetters(255)
 	f.box:SetScript("OnEnterPressed", function(self)
-		Ch.Send(f.name, self:GetText())
+		Ch.Say(f.name, self:GetText())
 		self:SetText("")
 	end)
 	f.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
@@ -630,7 +1033,7 @@ local function build(name, compact, slot)
 	for i = 1, 3 do
 		local b = CreateFrame("Button", name and (name .. "Send" .. i) or nil, f)
 		b:SetSize(20, 20)
-		b:SetPoint("BOTTOMRIGHT", -12 - (i - 1) * 22, 10)
+		b:SetPoint("BOTTOMRIGHT", -24 - (i - 1) * 22, 10)
 		b.icon = b:CreateTexture(nil, "ARTWORK")
 		b.icon:SetAllPoints()
 		b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -671,11 +1074,8 @@ local function build(name, compact, slot)
 
 	-- quick replies: the lines you type all day, one click each (party chat when they are in your group)
 	f.quick = {}
-	for i = 1, compact and 3 or (ns.QUICK_MAX or 6) do
+	for i = 1, ns.QUICK_MAX or 6 do
 		local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-		local qw = (w - 24) / 3
-		b:SetSize(qw - 2, 20)
-		b:SetPoint("BOTTOMLEFT", 12 + ((i - 1) % 3) * qw, 34 + ((compact or i > 3) and 0 or 22))
 		local fs = b.GetFontString and b:GetFontString()
 		if fs and fs.SetWordWrap then fs:SetWordWrap(false) end
 		b:SetScript("OnClick", function(self)
@@ -684,7 +1084,7 @@ local function build(name, compact, slot)
 		b:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(self.line or "")
-			GameTooltip:AddLine(L["Sent to this customer: whispered, or said in party chat when they are in your group. Edit the list in the Texts window (/bff texts)."], 1, 1, 1, true)
+			GameTooltip:AddLine(L["Sent to this customer, whispered or in party chat as chosen beside the typing line. Edit the list in the Texts window (/bff texts)."], 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -692,8 +1092,6 @@ local function build(name, compact, slot)
 	end
 
 	f.lines = CreateFrame("Frame", nil, f)
-	f.lines:SetPoint("TOPLEFT", 12, -148 + up)
-	f.lines:SetPoint("BOTTOMRIGHT", -12, compact and 58 or 80)
 	if f.lines.SetClipsChildren then f.lines:SetClipsChildren(true) end
 	f.text = f.lines:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	f.text:SetPoint("BOTTOMLEFT")
@@ -707,6 +1105,47 @@ local function build(name, compact, slot)
 		f.back = math.max(0, (f.back or 0) + (delta > 0 and 3 or -3))
 		paint(f)
 	end)
+	-- (a file added by an update is read only when the game starts: after a mere /reload the panel can be missing)
+	f.mats = ns.MatsPanel and ns.MatsPanel.Build(f) or CreateFrame("Frame", nil, f)
+	addGrip(f)
+	if compact then
+		-- in the corner of a small window, away from the big button: dismiss this customer
+		f.dismiss = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+		f.dismiss:SetSize(DISMISS_W, 18)
+		f.dismiss:SetPoint("BOTTOMRIGHT", -8, 4)
+		smallFont(f.dismiss)
+		f.dismiss:SetText("|cffff8080" .. L["Dismiss"] .. "|r")
+		f.dismiss:SetScript("OnClick", function() dismiss(f, IsShiftKeyDown and IsShiftKeyDown()) end)
+		tooltip(f.dismiss, function()
+			GameTooltip:SetText(L["Dismiss"])
+			GameTooltip:AddLine(L["Takes their order off your list and closes this window. Shift-click: never show this player again."], 1, 1, 1, true)
+			GameTooltip:AddLine(L["Nothing is said to the customer."], 0.6, 0.6, 0.6, true)
+		end)
+		-- a small window's bottom line: the last thing they said; the pointer shows the last few, a click the whole window
+		f.last = CreateFrame("Button", nil, f)
+		f.last:SetHeight(16)
+		f.last:SetPoint("BOTTOMLEFT", 10, 5)
+		f.last:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W, 5)
+		f.last:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
+		f.last.text = f.last:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		f.last.text:SetPoint("LEFT", 3, 0)
+		f.last.text:SetPoint("RIGHT", f.todo, "LEFT", -6, 0)
+		f.last.text:SetJustifyH("LEFT")
+		f.last.text:SetWordWrap(false)
+		f.last:SetScript("OnClick", function() Chat.Size(f) end)
+		tooltip(f.last, function()
+			GameTooltip:SetText(f.short or "?")
+			local all = Ch.Lines(f.key)
+			for i = math.max(1, #all - 5), #all do
+				local l = all[i]
+				local look = l.mine and ME or THEM
+				GameTooltip:AddLine(("|cff%s%s:|r %s"):format(look.name, l.mine and L["me"] or (f.short or ""), l.text or ""), look.body[1], look.body[2], look.body[3], true)
+			end
+			GameTooltip:AddLine(L["Click to write to them"], 0.6, 0.6, 0.6)
+			Ch.Read(f.key)
+		end)
+		for _, w in ipairs({ f.ribbon, f.views[1], f.views[2], f.sub, f.via, f.box, f.grip }) do f.largeOnly[#f.largeOnly + 1] = w end
+	end
 	applyLook(f)
 	f:Hide()
 	return f
@@ -718,20 +1157,15 @@ end
 -- carried over to the current spelling: one player never gets a second window.
 local function first(key) return (key or ""):match("^[^ %-]+") or key end
 -- Size of the chat windows and of the text in them (Settings > Look), on top of the addon's general scale.
-function applyLook(f)
-	if not f then return end
+local function chatScale()
 	local base = ns.Look and tonumber(ns.Look.Get().scale) or 1
 	local own = math.max(0.7, math.min(2, tonumber(ns.db.ui.chatScale) or 1))
-	f:SetScale(math.max(0.5, math.min(2.5, base * own)))
-	if f.text and f.text.SetFontObject then f.text:SetFontObject(FONTS[ns.db.ui.chatFont] or FONTS.medium) end
+	return math.max(0.5, math.min(2.5, base * own))
 end
-function Chat.ApplyLook()
-	applyLook(frame)
-	for _, w in pairs(wins) do applyLook(w) end
-	for _, t in ipairs(talks) do
-		if t.win and t.win:IsShown() then paint(t.win) end
-	end
-	if frame and frame:IsShown() and frame.key then paint(frame) end
+function applyLook(f)
+	if not f then return end
+	f:SetScale(chatScale())
+	if f.text and f.text.SetFontObject then f.text:SetFontObject(FONTS[ns.db.ui.chatFont] or FONTS.medium) end
 end
 local function talkOf(key)
 	for i, t in ipairs(talks) do
@@ -741,144 +1175,488 @@ local function talkOf(key)
 		if Ch.Key(t.key) == key or first(t.key) == first(key) then
 			if frame and frame.key == t.key then frame.key = key end
 			if t.win and t.win.key == t.key then t.win.key = key end
+			if t.card and t.card.key == t.key then t.card.key = key end
 			t.key = key
 			return t, i
 		end
 	end
 	return nil
 end
--- Where the separate windows stand: one column from a single saved corner (db.ui.chatCol), by default down the right
--- side of the screen (the game puts its own things on the left). The first customer is at the top; when the column
--- reaches the bottom of the screen the next column starts beside it, towards the middle. Dragging any window moves
--- them all, so the windows never end up scattered. Offsets are in the windows' own scale.
-local GAP = 6
-local function rowGeometry(f)
-	local es = (f.GetEffectiveScale and f:GetEffectiveScale()) or 1
-	if not es or es <= 0 then es = 1 end
-	local ps = (UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
-	local sw = ((UIParent.GetWidth and UIParent:GetWidth()) or 1024) * ps / es
-	local sh = ((UIParent.GetHeight and UIParent:GetHeight()) or 768) * ps / es
-	local at = ns.db.ui.chatCol
-	local ax, ay = sw - CW - 20, -140
-	if type(at) == "table" then ax, ay = tonumber(at.x) or ax, tonumber(at.y) or ay end
-	ax = math.max(0, math.min(ax, sw - CW))
-	ay = math.min(0, math.max(ay, -(sh - CH)))
-	local perCol = math.max(1, math.floor((sh + ay + GAP) / (CH + GAP)))
-	return ax, ay, perCol, sh, sw
+local opened = 0
+local function newTalk(key, name)
+	opened = opened + 1
+	local t = { key = key, name = Ch.names[key] or name, short = ns.FirstName(name), seq = opened }
+	t.wasIn = ns.Group.UnitFor(key) ~= nil or nil -- opened when they were in the group already: closes when they leave
+	talks[#talks + 1] = t
+	return t
 end
--- column, row of a window: rows fill first
-local function cellOf(f, perCol)
-	local i = (f.slot or 1) - 1
-	return math.floor(i / perCol), i % perCol
+local function fighting() return InCombatLockdown and InCombatLockdown() and true or false end
+
+-- ---- The order of the conversations
+-- People in your group come first, the others after them. Within each, the same service stands together (always in the
+-- same order of services), and within a service whoever came first. It changes only when somebody joins, leaves or is
+-- new, so nothing jumps while you work; who is served next shows by "is next", not by moving about.
+-- db.ui.chatOrder = "turn": by the turn they are served in, instead of by service.
+local function serviceOf(order)
+	local line = order and order.lines[1]
+	if not line then return nil, 1000 end
+	local n, rank, names, seen = 0, 999, {}, {}
+	for _, m in ipairs(ns.ActiveModules()) do
+		for _, s in ipairs(m.services or {}) do
+			n = n + 1
+			if s.id == line.service then rank = n end
+			for _, l in ipairs(order.lines) do
+				if l.service == s.id and not seen[s.id] then
+					seen[s.id] = true
+					table.insert(names, s.id == line.service and 1 or #names + 1, ns.Tr(tostring(s.title or s.id)))
+				end
+			end
+		end
+	end
+	return names[1] and table.concat(names, " + ") or nil, rank
 end
--- columns grow towards the side with more room
-local function colX(ax, col, sw)
-	local dir = (ax + CW / 2 >= sw / 2) and -1 or 1
-	local x = ax + dir * col * (CW + GAP)
-	if x < 0 or x > sw - CW then x = ax - dir * col * (CW + GAP) end
-	return math.max(0, math.min(x, sw - CW)), dir
+function views()
+	local out = {}
+	for _, t in ipairs(talks) do
+		local o = ns.Desk.FindByUnitName(t.key)
+		if o and o.stage == "done" then o = nil end
+		local label, rank = serviceOf(o)
+		out[#out + 1] = { talk = t, order = o, inGroup = ns.Group.UnitFor(t.key) ~= nil, pos = placeOf(o), service = label, rank = rank }
+	end
+	local turn = byTurn()
+	table.sort(out, function(a, b)
+		if a.inGroup ~= b.inGroup then return a.inGroup end
+		local x, y = turn and (a.pos or 999) or a.rank, turn and (b.pos or 999) or b.rank
+		if x ~= y then return x < y end
+		return a.talk.seq < b.talk.seq
+	end)
+	return out
 end
-function placeWin(f)
-	local ax, ay, perCol, _, sw = rowGeometry(f)
-	local col, row = cellOf(f, perCol)
+
+-- ---- Where the separate windows stand
+-- One block, from the place on the screen you dragged it to (db.ui.chatAt: the nearer side of the screen, how far from
+-- it, and the top): the windows on top, the conversations there is no room for as one-line cards beneath them, always
+-- in the order above. When the block reaches the bottom of the screen it moves up as far as it must; what is taller
+-- than the screen goes into the next column, always towards the middle.
+--   db.ui.chatOpen = "one"   one customer at a time: who is next has the window, everyone else a card
+--                    "fit"   (default) as many windows as fit under each other, the rest are cards
+--                    "all"   every conversation a window, as long as the screen has room for it
+-- A click on a card opens it. The windows hold the game's protected buttons, so they cannot be opened, sized or moved
+-- during a fight; and nothing moves by itself while the mouse is on them or you are typing.
+local CARD_H, GAP = 42, 6
+local TOP, INSET = -20, 230 -- beside the minimap and the quest list, which the game keeps at the right edge
+local cards = {}
+local layout
+local function openMode()
+	local m = ns.db.ui.chatOpen
+	return (m == "one" or m == "all") and m or "fit"
+end
+local function positive(v, other) return type(v) == "number" and v > 0 and v or other end
+local function screen()
+	local any = wins[1] or cards[1]
+	local ps = positive(UIParent:GetEffectiveScale(), 1)
+	local k = ps / (any and positive(any:GetEffectiveScale(), 1) or ps * chatScale())
+	return positive(UIParent:GetWidth(), 1024) * k, positive(UIParent:GetHeight(), 768) * k, k
+end
+-- The block: which side, its distance from it, the top you gave it, and the screen. In the windows' own scale.
+local function block()
+	local CW = sizeOf(true)
+	local sw, sh, k = screen()
+	local at = type(ns.db.ui.chatAt) == "table" and ns.db.ui.chatAt or {}
+	local inset = math.max(0, math.min(tonumber(at.inset) or INSET * k, sw - CW))
+	local top = math.min(0, math.max(tonumber(at.top) or TOP * k, -(sh - CARD_H)))
+	return at.side == "LEFT" and "LEFT" or "RIGHT", inset, top, sw, sh
+end
+-- Hands out places one under the other, column after column, for things of these heights.
+local function flow(heights)
+	local CW = sizeOf(true)
+	local side, inset, top, sw, sh = block()
+	local need, tallest = -GAP, 0
+	for _, h in ipairs(heights) do need, tallest = need + h + GAP, math.max(tallest, h) end
+	-- up as far as it must: to keep it all in one column, or (side by side) to keep the tallest on the screen
+	top = math.min(0, math.max(top, -(sh - math.min(sh, openMode() == "all" and tallest or need))))
+	local col, y = 0, 0
+	return function(h)
+		if y > 0 and y + h > sh + top then col, y = col + 1, 0 end
+		local off = inset + col * (CW + GAP)
+		local x = math.max(0, math.min(side == "LEFT" and off or sw - CW - off, sw - CW))
+		local at = { x = x, y = top - y, top = top }
+		y = y + h + GAP
+		return at
+	end
+end
+local function put(f, at)
+	if f.at and f.at.x == at.x and f.at.y == at.y then return end
+	f.at = at
 	f:ClearAllPoints()
-	f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", (colX(ax, col, sw)), math.min(0, ay - row * (CH + GAP)))
+	f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", at.x, at.y)
 end
-function Chat.RowMoved(f)
-	if not (f.GetLeft and f.GetTop and f:GetLeft() and f:GetTop()) then return end
-	local ax, _, perCol, sh, sw = rowGeometry(f)
-	local col, row = cellOf(f, perCol)
-	local _, dir = colX(ax, col, sw)
-	ns.db.ui.chatCol = { x = f:GetLeft() - dir * col * (CW + GAP), y = (f:GetTop() - sh) + row * (CH + GAP) }
-	Chat.Arrange()
+-- Dropped somewhere else: the whole block goes along, by as much as this window was moved.
+function Chat.Moved(f)
+	local x, y = f:GetLeft(), f:GetTop()
+	if not (type(x) == "number" and type(y) == "number" and f.at) then return end
+	local CW = sizeOf(true)
+	local side, inset, _, sw, sh = block()
+	local x0 = (side == "LEFT" and inset or sw - CW - inset) + (x - f.at.x)
+	x0 = math.max(0, math.min(x0, sw - CW))
+	local left = x0 + CW / 2 < sw / 2
+	ns.db.ui.chatAt = { side = left and "LEFT" or "RIGHT", inset = left and x0 or sw - CW - x0, top = math.min(0, f.at.top + (y - sh - f.at.y)) }
+	f.at = nil
+	layout(true)
 end
 function Chat.Arrange()
-	for _, w in pairs(wins) do
-		if w:IsShown() then placeWin(w) end
+	for _, w in pairs(wins) do w.at = nil end
+	for _, c in pairs(cards) do c.at = nil end
+	layout(true)
+end
+
+-- ---- A folded conversation: their name and service, and the last thing they said or where the order stands
+-- The one you clicked open last keeps its window, whoever is next; the one before it goes back to its turn.
+local function setWanted(t)
+	for _, x in ipairs(talks) do x.wanted = nil end
+	t.wanted, t.hadOrder = true, ns.Desk.FindByUnitName(t.key) ~= nil
+end
+local function closeTalk(key)
+	local t, i = talkOf(key)
+	if not t then return end
+	if t.win and fighting() then t.closing = true return end -- the game refuses it now: when the fight is over
+	table.remove(talks, i)
+	if t.win then t.win.key = nil t.win:Hide() end
+	if t.card then t.card.key = nil t.card:Hide() end
+	layout(true)
+end
+Chat.Close = closeTalk
+local function buildCard()
+	local c = CreateFrame("Button", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	c:SetSize((sizeOf(true)), CARD_H)
+	if c.SetBackdrop then
+		c:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+	end
+	c:SetFrameStrata("HIGH")
+	c:SetClampedToScreen(true)
+	c:SetMovable(true)
+	c:RegisterForDrag("LeftButton")
+	c:SetScript("OnDragStart", function(self)
+		if ns.Look and ns.Look.Locked() then return end
+		self.moving = true
+		self:StartMoving()
+	end)
+	c:SetScript("OnDragStop", function(self)
+		if not self.moving then return end
+		self:StopMovingOrSizing()
+		self.moving = nil
+		Chat.Moved(self)
+	end)
+	c:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2")
+	c.bar = c:CreateTexture(nil, "ARTWORK")
+	c.bar:SetPoint("TOPLEFT", 4, -4)
+	c.bar:SetPoint("BOTTOMLEFT", 4, 4)
+	c.bar:SetWidth(4)
+	c.x = CreateFrame("Button", nil, c, "UIPanelCloseButton")
+	c.x:SetPoint("RIGHT", 2, 0)
+	c.x:SetScript("OnClick", function() if c.key then closeTalk(c.key) end end)
+	c.service = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	c.service:SetPoint("TOPRIGHT", -30, -8)
+	c.service:SetTextColor(0.75, 0.75, 0.75)
+	c.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	c.name:SetPoint("TOPLEFT", 14, -7)
+	c.name:SetPoint("RIGHT", c.service, "LEFT", -6, 0)
+	c.name:SetJustifyH("LEFT")
+	c.name:SetWordWrap(false)
+	c.text = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	c.text:SetPoint("BOTTOMLEFT", 14, 7)
+	c.text:SetPoint("RIGHT", -30, 0)
+	c.text:SetJustifyH("LEFT")
+	c.text:SetWordWrap(false)
+	c:SetScript("OnClick", function(self)
+		local t = self.key and talkOf(self.key)
+		if not t then return end
+		setWanted(t)
+		if fighting() then ns.Print(L["%s's window opens when the fight is over."]:format(t.short or "?")) return end
+		layout(true)
+	end)
+	tooltip(c, function(self)
+		GameTooltip:SetText(L["Click to open this conversation"])
+		GameTooltip:AddLine(self.inGroup and L["In your group"] or L["Not in your group"], 1, 1, 1, true)
+	end)
+	applyLook(c)
+	c:Hide()
+	return c
+end
+local function paintCard(c, v)
+	local t, o = v.talk, v.order
+	local look = v.inGroup and IN or OUT
+	c.key, c.inGroup = t.key, v.inGroup
+	if c.SetBackdropColor then
+		c:SetBackdropColor(look.bg[1], look.bg[2], look.bg[3], 1)
+		c:SetBackdropBorderColor(look.edge[1], look.edge[2], look.edge[3], 0.9)
+	end
+	c.bar:SetColorTexture(look.edge[1], look.edge[2], look.edge[3], 1)
+	local unread = Ch.Unread(t.key)
+	c.name:SetText((byTurn() and v.pos and (v.pos .. ". ") or "") .. (t.short or "?") .. (v.pos == 1 and (" |cff40e659" .. L["is next"] .. "|r") or "")
+		.. (unread > 0 and (" |cff40e659(" .. L["%d new"]:format(unread) .. ")|r") or ""))
+	c.service:SetText(v.service or "")
+	local said
+	if unread > 0 then
+		local lines = Ch.Lines(t.key)
+		for i = #lines, 1, -1 do
+			if not lines[i].mine then said = lines[i].text break end
+		end
+	end
+	if said then
+		c.text:SetText(said)
+		c.text:SetTextColor(1, 0.82, 0)
+	else
+		local text, r, g, b = stageOf(o)
+		c.text:SetText(text)
+		c.text:SetTextColor(r, g, b)
 	end
 end
--- A separate window nobody is using: a hidden one, or a new one while there is room.
-local function freeWin()
-	for slot = 1, MAX_WINS do
-		local w = wins[slot]
-		if not w then
-			w = build("BFFChatWin" .. slot, true, slot)
-			wins[slot] = w
-			return w
-		end
-		if not w:IsShown() then
-			for i = #talks, 1, -1 do -- closed with its X: that conversation is no longer open
-				if talks[i].win == w then table.remove(talks, i) end
+
+-- ---- Open or folded, and where
+local function inUse()
+	for _, list in ipairs({ wins, cards }) do
+		for _, f in pairs(list) do
+			if f:IsShown() then
+				if f.sizing or f.moving then return true end
+				if f.IsMouseOver and f:IsMouseOver() == true then return true end
+				if f.box and f.box:HasFocus() then return true end
 			end
-			return w
 		end
 	end
-	return nil
+	return false
 end
-local function showWin(t, raise)
+local function fold(t)
+	local w = t.win
+	if not w then return end
+	t.draft = w.box:GetText()
+	t.view = w.view
+	w.key, t.win = nil, nil
+	w:Hide()
+end
+local function unfold(t)
+	if t.card then t.card.key = nil t.card:Hide() t.card = nil end
 	local f = t.win
-	if not f or not f:IsShown() then
-		f = freeWin()
+	if not f then
+		for slot = 1, MAX_WINS do
+			local w, used = wins[slot], false
+			if not w then
+				w = build("BFFChatWin" .. slot, true)
+				wins[slot] = w
+			end
+			for _, x in ipairs(talks) do used = used or x.win == w end
+			if not used then f = w break end
+		end
 		if not f then return false end
-		t.win, f.back = f, 0
-		placeWin(f)
+		t.win, f.back, f.rowOff, f.view = f, 0, 0, t.view or "chat"
+		f.box:SetText(t.draft or "")
+		t.draft = nil
 	end
 	f.key, f.name, f.short = t.key, t.name, t.short
-	f:Show()
-	if raise and f.Raise then f:Raise() end
-	paint(f)
 	return true
 end
+local function cardFor(t)
+	if t.card then return t.card end
+	for i = 1, #cards + 1 do
+		local c = cards[i]
+		if not c then
+			c = buildCard()
+			cards[i] = c
+		end
+		local used = false
+		for _, x in ipairs(talks) do used = used or x.card == c end
+		if not used then
+			t.card, c.at = c, nil
+			return c
+		end
+	end
+end
+local function isLarge(t)
+	if t.large ~= nil then return t.large end
+	return ns.db.ui.chatLarge == true
+end
+-- Which conversations get a window: the one you clicked open, then who is served next, then the order.
+local function chooseOpen(list)
+	local CW, CH = sizeOf(true)
+	local side, inset, top, sw, sh = block()
+	local can, rest = {}, 0
+	for i, v in ipairs(list) do
+		v.i = i
+		v.large = isLarge(v.talk)
+		v.h = v.large and CH or smallHeight(v.order)
+		local t = v.talk
+		if t.wanted and t.hadOrder and not v.order then t.wanted, t.hadOrder = nil, nil end -- served: no longer held open
+		can[i] = v
+		rest = rest + CARD_H + GAP
+	end
+	table.sort(can, function(a, b)
+		local x, y = a.talk.wanted or false, b.talk.wanted or false
+		if x ~= y then return x end
+		if (a.pos == 1) ~= (b.pos == 1) then return a.pos == 1 end
+		return a.i < b.i
+	end)
+	local mode, open = openMode(), {}
+	local cols = mode == "all" and math.max(1, math.floor((sw - inset + GAP) / (CW + GAP))) or 1
+	local room = (mode == "all" and sh + top or sh) + GAP
+	local col, used = 1, 0
+	for n, v in ipairs(can) do
+		if n > MAX_WINS or (mode == "one" and n > 1) then break end
+		rest = rest - CARD_H - GAP
+		-- no room for it large: small, before it becomes a card
+		if v.large and n > 1 and mode ~= "all" and used + v.h + GAP + rest > room then v.large, v.h = false, smallHeight(v.order) end
+		if mode == "all" then
+			if used > 0 and used + v.h + GAP > room then col, used = col + 1, 0 end
+			if col > cols or (col == cols and cols > 1 and used + v.h + GAP + rest > room and rest > 0) then break end
+		elseif n > 1 and used + v.h + GAP + rest > room then break end
+		used = used + v.h + GAP
+		open[v.talk] = true
+	end
+	return open
+end
+local laying, again, later, waiting, place = false, false, false, false, nil
+local function heightsOf(list, open)
+	local out = {}
+	for _, v in ipairs(list) do if open[v.talk] then out[#out + 1] = v.h end end
+	for _, v in ipairs(list) do if not open[v.talk] then out[#out + 1] = CARD_H end end
+	return out
+end
+local function arrange(now)
+	for i = #talks, 1, -1 do -- hidden by something else than us: that conversation is closed
+		local t = talks[i]
+		if not fighting() and (t.closing or (t.win and not t.win:IsShown())) then
+			if t.win then t.win.key = nil t.win:Hide() end
+			if t.card then t.card.key = nil t.card:Hide() end
+			table.remove(talks, i)
+		end
+	end
+	local list = views()
+	local free = not fighting() and (now or not inUse())
+	if free then
+		later = false
+		local open = chooseOpen(list)
+		for _, v in ipairs(list) do if not open[v.talk] then fold(v.talk) end end
+		place = flow(heightsOf(list, open))
+		for _, v in ipairs(list) do
+			if open[v.talk] and unfold(v.talk) then
+				local w = v.talk.win
+				shape(w, not v.large)
+				w.w, w.h = (sizeOf(true)), v.h
+				w:SetSize(w.w, w.h)
+				put(w, place(v.h))
+				w:Show()
+			end
+		end
+		for _, v in ipairs(list) do
+			if not v.talk.win then
+				local c = cardFor(v.talk)
+				put(c, place(CARD_H))
+				c:Show()
+			end
+		end
+	else
+		later = true -- the mouse is on them, you are typing, or a fight is on: somebody new goes to the end for now
+		place = place or flow(heightsOf(list, {}))
+		for _, v in ipairs(list) do
+			if not v.talk.win and not v.talk.card then
+				local c = cardFor(v.talk)
+				put(c, place(CARD_H))
+				c:Show()
+			end
+		end
+	end
+	for _, v in ipairs(list) do
+		if v.talk.win then paint(v.talk.win) elseif v.talk.card then paintCard(v.talk.card, v) end
+	end
+	return free
+end
+function layout(now)
+	if not separate() then return end
+	if laying then again = true return end -- (drawing a window marks it read, which asks for a redraw)
+	laying, again = true, false
+	local ok, free = pcall(arrange, now)
+	laying = false
+	if not ok then geterrorhandler()(free) return end
+	if later and not waiting and not fighting() and C_Timer and C_Timer.After then
+		waiting = true
+		C_Timer.After(0.7, function() waiting = false if later then layout() end end)
+	end
+	if again and free then
+		again = false
+		layout(now)
+	end
+end
+-- The button in the corner: large or small, for this one.
+function Chat.Size(f)
+	local t = f.key and talkOf(f.key)
+	if not t then return end
+	t.large = f.small == true
+	if t.large then setWanted(t) else t.wanted = nil end
+	if fighting() then ns.Print(L["The window changes when the fight is over."]) return end
+	layout(true)
+end
+
 -- Every conversation on screen, redrawn (the order moved on, a line arrived).
 local function paintAll()
+	if separate() then return layout() end
 	if frame and frame:IsShown() and frame.key then
 		for i, t in ipairs(talks) do
 			if t.key == frame.key then showTalk(i) break end
 		end
 	end
-	for _, t in ipairs(talks) do
-		if t.win and t.win:IsShown() and t.win.key == t.key then paint(t.win) end
-	end
 end
 -- Switching between one window and separate windows starts clean.
 function Chat.Reset()
 	if frame then frame:Hide() end
-	for _, w in pairs(wins) do w:Hide() end
-	talks = {}
+	for _, w in pairs(wins) do w.key = nil w:Hide() end
+	for _, c in pairs(cards) do c.key = nil c:Hide() end
+	talks, place, later = {}, nil, false
 end
-function Chat.Windows()
+function Chat.Windows() -- the open ones, as they stand
 	local out = {}
-	for _, t in ipairs(talks) do
-		if t.win and t.win:IsShown() then out[#out + 1] = t.win end
+	for _, v in ipairs(views()) do
+		if v.talk.win and v.talk.win:IsShown() then out[#out + 1] = v.talk.win end
 	end
 	return out
 end
+function Chat.Cards() -- the folded ones
+	local out = {}
+	for _, v in ipairs(views()) do
+		if v.talk.card and v.talk.card:IsShown() then out[#out + 1] = v.talk.card end
+	end
+	return out
+end
+function Chat.ApplyLook()
+	applyLook(frame)
+	for _, w in pairs(wins) do applyLook(w) end
+	for _, c in pairs(cards) do
+		applyLook(c)
+		c:SetSize((sizeOf(true)), CARD_H)
+	end
+	if separate() then Chat.Arrange() end
+	if frame and frame:IsShown() and frame.key then paint(frame) end
+end
 
 -- Opens the conversation with a player, beside the main window unless you moved it.
--- Working from chats: a customer's conversation is added as a tab on its own (when they are invited, when they
--- whisper). It never takes you away from the conversation you are reading.
+-- Working from chats: a customer's conversation is added on its own (when they are invited, when they whisper). It
+-- never takes you away from the conversation you are reading.
 local held = {} -- conversations that wanted to open during a fight
 function Chat.Add(name)
 	local key = Ch.Key(name)
 	if not key then return end
 	-- nothing pops up in the middle of a fight unless you asked for it (Settings > Look); it opens when the fight ends
-	if InCombatLockdown and InCombatLockdown() and not ns.db.ui.chatCombat then
+	if fighting() and not ns.db.ui.chatCombat then
 		held[key] = name
 		return
 	end
 	if separate() then
-		local have = talkOf(key)
-		if have and have.win and have.win:IsShown() then paint(have.win) return end -- already open: just bring it up to date
-		local _, at = talkOf(key)
-		if at then table.remove(talks, at) end
-		local t = { key = key, name = Ch.names[key] or name, short = ns.FirstName(name) }
-		if showWin(t, false) then talks[#talks + 1] = t end -- all windows in use: their unread count shows on the Desk
-		return
+		if not talkOf(key) then newTalk(key, name) end
+		return layout()
 	end
 	if not (frame and frame:IsShown() and #talks > 0) then return Chat.Open(name) end
 	if talkOf(key) then return end
 	if #talks >= MAX_TABS then return end -- full: their unread count shows on the Desk instead
-	talks[#talks + 1] = { key = key, name = Ch.names[key] or name, short = ns.FirstName(name) }
+	newTalk(key, name)
 	for i, t in ipairs(talks) do
 		if t.key == frame.key then showTalk(i) return end
 	end
@@ -886,26 +1664,50 @@ function Chat.Add(name)
 end
 function Chat.Style() return ns.db.ui.style == "chat" end
 -- A customer who was in the group and has left is done with: their tab closes (the conversation itself is kept
--- for the session and opens again from their card). Not while you are typing to them. Off in Settings if unwanted.
+-- for the session and opens again from their card). So is one who never came and whose request is gone: dismissed, or
+-- it ran out. Not while you are typing to them, nor right after they wrote. Off in Settings if unwanted.
+local FRESH, checkAgain = 15, false
+local function requestGone(t)
+	if ns.Desk.FindAny(t.key) then t.order, t.dropped = true, nil return false end
+	if t.dropped then return true end
+	if not t.order then return false end -- a conversation you opened yourself, with no request in it
+	local list = Ch.log[t.key]
+	local last = list and list[#list]
+	if last and not last.mine and last.stamp and time and time() - last.stamp < FRESH then return false, true end
+	return true
+end
 local function closeGone()
-	if ns.db.ui.chatKeep then return end
+	if ns.db.ui.chatKeep then return paintAll() end
 	local current, removed = frame and frame.key, false
 	for i = #talks, 1, -1 do
 		local t = talks[i]
 		local here = ns.Group.UnitFor(t.key) ~= nil
+		local gone, soon = false, false
+		if not here and not t.wasIn then gone, soon = requestGone(t) end
 		if here then
 			t.wasIn = true
-		elseif t.wasIn then
+		elseif soon then
+			if not checkAgain and C_Timer and C_Timer.After then
+				checkAgain = true
+				C_Timer.After(FRESH, function() checkAgain = false Chat.CloseGone() end)
+			end
+		elseif t.wasIn or gone then
 			local f = t.win or (t.key == current and frame) or nil
 			local typing = f and f.box and f.box.HasFocus and f.box:HasFocus() and (f.box:GetText() or "") ~= ""
 			if not typing then
-				table.remove(talks, i)
-				if t.win then t.win.key = nil t.win:Hide() end
-				removed = true
+				if t.win and fighting() then
+					t.closing = true -- the game does not let it go during a fight: right after
+				else
+					table.remove(talks, i)
+					if t.win then t.win.key = nil t.win:Hide() end
+					if t.card then t.card.key = nil t.card:Hide() end
+					removed = true
+				end
 			end
 		end
 	end
-	if not removed or not frame or separate() then return end
+	if separate() then return layout() end
+	if not removed or not frame then return end
 	if #talks == 0 then frame:Hide() return end
 	for i, t in ipairs(talks) do
 		if t.key == current then showTalk(i) return end
@@ -914,18 +1716,16 @@ local function closeGone()
 end
 Chat.CloseGone = closeGone
 ns.Listen("READY", function()
+	ns.db.ui.chatCol = nil -- the place of the older rows of windows
 	ns.On("PLAYER_REGEN_ENABLED", function()
 		local list = held
 		held = {}
 		for _, name in pairs(list) do Chat.Add(name) end
+		paintAll()
 	end)
-end)
-ns.Listen("READY", function()
 	ns.On("GROUP_ROSTER_UPDATE", function()
 		if C_Timer and C_Timer.After then C_Timer.After(0.5, closeGone) else closeGone() end
 	end)
-end)
-ns.Listen("READY", function()
 	ns.Listen("CUSTOMER_ACCEPTED", function(t)
 		if Chat.Style() and t and t.name then Chat.Add(t.name) end
 	end)
@@ -935,33 +1735,32 @@ ns.Listen("READY", function()
 		-- t.quiet: we only said "can't do"; the window waits for their answer (CUSTOMER_REPLIED)
 		if t and t.stage ~= "done" and (t.stage ~= "lead" or t.direct) and not t.quiet then Chat.Add(t.name) end
 	end)
+	ns.Listen("CUSTOMER_DISMISSED", function(t) -- by your own click: nothing left to read
+		local talk = t and talkOf(t.key)
+		if talk then talk.dropped = true end
+	end)
 	ns.Listen("CUSTOMER_REPLIED", function(t)
 		if Chat.Style() and t and t.name and t.stage ~= "done" then Chat.Add(t.name) end
 	end)
 end)
 
+-- Asked for by hand (a Chat button): it is opened, whatever else is on screen.
 function Chat.Open(name)
 	local key = Ch.Key(name)
 	if not key then return end
 	if separate() then
-		local t = talkOf(key)
-		if not t then
-			t = { key = key, name = Ch.names[key] or name, short = ns.FirstName(name) }
-			talks[#talks + 1] = t
-		end
-		if not showWin(t, true) then
-			-- every window is in use: this one was asked for by hand, so it takes the oldest conversation's window
-			local old = table.remove(talks, 1)
-			old.win:Hide()
-			showWin(t, true)
-		end
+		local t = talkOf(key) or newTalk(key, name)
+		t.large = true -- to write to them
+		setWanted(t)
+		layout(true)
+		if t.win and t.win.Raise then t.win:Raise() end
 		return
 	end
 	if not frame then frame = build("BFFChat", false) end
-	local _, had = talkOf(key)
+	local t, had = talkOf(key)
 	if had then table.remove(talks, had) end
-	table.insert(talks, 1, { key = key, name = Ch.names[key] or name, short = ns.FirstName(name) })
-	while #talks > MAX_TABS do table.remove(talks) end
+	while #talks >= MAX_TABS do table.remove(talks) end
+	if t then talks[#talks + 1] = t else newTalk(key, name) end
 	frame:ClearAllPoints()
 	local s = ns.db.ui.chat
 	if s and s.point then frame:SetPoint(s.point, UIParent, s.relPoint or s.point, s.x or 0, s.y or 0)
@@ -969,11 +1768,21 @@ function Chat.Open(name)
 	else frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end
 	frame:Show()
 	if frame.Raise then frame:Raise() end
-	showTalk(1)
+	showTalk(#talks)
 end
 
 ns.Listen("READY", function()
-	ns.Listen("DESK_CHANGED", paintAll) -- the order moved on: keep the ribbons and the places in the queue current
+	-- materials put in the trade window count at once
+	pcall(ns.On, "TRADE_TARGET_ITEM_CHANGED", function() C_Timer.After(0.1, paintAll) end)
+	ns.Listen("DESK_CHANGED", function() -- the order moved on: keep the ribbons and the places in the queue current
+		for _, t in ipairs(talks) do
+			if not t.wasIn then
+				local gone, soon = requestGone(t)
+				if gone or soon then return Chat.CloseGone() end
+			end
+		end
+		paintAll()
+	end)
 	ns.Listen("CHAT_LINE", function(key)
 		-- a first line can rename a conversation ("anna" becomes "anna stone"): follow it
 		local shown = false

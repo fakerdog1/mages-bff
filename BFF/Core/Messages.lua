@@ -15,8 +15,15 @@ ns.MSG_DEFAULTS = {
 		whereToParty = "where to, {name}? ({dests})",
 		whatEnchant = "hey {name}, which enchant do you need? {book} - {price}",
 		whatEnchantParty = "which enchant, {name}? {book}",
+		whatPiece = "hey {name}, {wish} for which piece? I have it for {pieces} - {price}",
+		whatPieceParty = "{wish} for which piece, {name}? ({pieces})",
 		whatCraftParty = "what do you need crafted, {name}?",
 		inviteParty = "{name}: {service}, {price}",
+		matsHint = "whisper \"link mats\" for a list of mats",
+		matsWhat = "got {mats} - what do you need with it?",
+		matsWhich = "got {mats} - is it for {options}?",
+		farAway = "hey {name}, I'm in {here} - whisper me when you're here and I'll invite you",
+		wrongCityParty = "{name}, you're in {zone} and I'm in {here} - can you come over?",
 		what = "hey {name}, what do you need? I have {offer}",
 		payFirstParty = "{name}: {price}, trade me first please",
 		portalUp = "{dest} portal is up, safe travels!",
@@ -49,8 +56,15 @@ ns.MSG_DEFAULTS = {
 		whereToParty = "tu vas où, {name} ? ({dests})",
 		whatEnchant = "salut {name}, quel enchantement veux-tu ? {book} - {price}",
 		whatEnchantParty = "quel enchantement, {name} ? {book}",
+		whatPiece = "salut {name}, {wish} sur quelle pièce ? je l'ai pour {pieces} - {price}",
+		whatPieceParty = "{wish} sur quelle pièce, {name} ? ({pieces})",
 		whatCraftParty = "qu'est-ce que je te fabrique, {name} ?",
 		inviteParty = "{name} : {service}, {price}",
+		matsHint = "chuchote \"liste compos\" pour la liste des compos",
+		matsWhat = "j'ai bien {mats} - c'est pour quoi ?",
+		matsWhich = "j'ai bien {mats} - c'est pour {options} ?",
+		farAway = "salut {name}, je suis à {here} - chuchote-moi quand tu y es et je t'invite",
+		wrongCityParty = "{name}, tu es à {zone} et moi à {here} - tu peux venir ?",
 		what = "salut {name}, il te faut quoi ? j'ai {offer}",
 		payFirstParty = "{name} : {price}, échange d'abord stp",
 		portalUp = "portail {dest} ouvert, bon voyage !",
@@ -169,6 +183,38 @@ function ns.GroupSay(text, about)
 	elseif IsInGroup and IsInGroup() then queue(text, "PARTY", nil, about) end
 end
 
+-- The addon's name behind a few lines, so people who liked the service can find it: "thank you! (via Mage's BFF
+-- addon)". Added to the finished text, whatever the player wrote in their own (so never part of the template).
+--   * Only behind lines to one customer who asked for something: SIGNS below. The first whisper (the invitation, or
+--     the question that stands in for it) carries it; it is sent after the invitation, so it costs no time. Never
+--     the advert or any public channel (the game's rules want no advertising by addons).
+--   * A customer reads it once a day; in party chat everybody in the group has read it.
+--   * Not when it would make a second message of one, nor when the text names the addon already.
+-- Off with one tick (Settings > Automation; db.sign = false).
+ns.SIGNS = { invite = true, inviteReferred = true, inviteUsual = true, invitePartial = true, whereTo = true, whatEnchant = true, whatPiece = true,
+	whatCraft = true, thanksParty = true, mats = true, busy = true, ready = true, readyParty = true }
+ns.SIGNATURE = { en = " (via Mage's BFF addon)", fr = " (via l'addon Mage's BFF)" }
+function ns.Sign(what, text, who, lang)
+	local db = ns.db
+	if not db or db.sign == false or not ns.SIGNS[what] or type(text) ~= "string" or text == "" then return text end
+	local key = ns.KeyOf(who)
+	if not key then return text end
+	local day = date and date("%Y%m%d") or ""
+	if type(db.signed) ~= "table" or db.signed.day ~= day then db.signed = { day = day, who = {} } end
+	local seen = db.signed.who
+	if seen[key] then return text end
+	local named = text:lower():find("mage's bff", 1, true) ~= nil
+	local out = named and text or (text .. (ns.SIGNATURE[lang] or ns.SIGNATURE.en))
+	if not named and #ns.Text.split(out, 255) > #ns.Text.split(text, 255) then return text end
+	seen[key] = true
+	if ns.Group and ns.Group.UnitFor(key) then
+		for _, t in ipairs(ns.queue and ns.queue.tickets or {}) do
+			if ns.Group.UnitFor(t.key) then seen[t.key] = true end
+		end
+	end
+	return out
+end
+
 -- A one-line notice for a customer, from a module: BFF.Notify(ticket or name, "ready", { ... }).
 -- Opt-in (db.msgOn[key], off by default), once per order and key. In the group it is said in party chat (template
 -- key .. "Party" when there is one); otherwise it is whispered, and only when that customer has had no whisper from
@@ -196,7 +242,7 @@ function ns.Notify(who, key, vars)
 		if tpl == "" then tpl = ns.Msg(key, lang) end
 		if tpl == "" then return false end
 		if t then t.told[key] = true end
-		ns.GroupSay((ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name)
+		ns.GroupSay(ns.Sign("readyParty", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name, lang), name)
 		return true
 	end
 	local tpl = ns.Msg(key, lang)
@@ -211,6 +257,6 @@ function ns.Notify(who, key, vars)
 		for _ in pairs(notified) do n = n + 1 end
 		if n > 60 then notified = { [id] = clock } end
 	end
-	ns.Whisper(name, (ns.Fill(tpl, v):gsub("[\r\n]+", " ")))
+	ns.Whisper(name, ns.Sign("ready", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name, lang))
 	return true
 end

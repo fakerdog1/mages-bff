@@ -10,9 +10,9 @@ DISCORD = "https://discord.gg/5tMBJrMn4V"
 LOADER = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-%s" '
           'crossorigin="anonymous"></script>' % PUB)
 FOOT = {
-    "en": ('<p>This site shows adverts from Google, which uses cookies. The addon itself has no adverts and sends nothing anywhere. '
+    "en": ('<p>This site shows adverts from Google, which uses cookies. The addon itself shows you no adverts and sends nothing out of the game. '
            '<a href="%sprivacy.html">Privacy and cookies</a></p>'),
-    "fr": ('<p>Ce site affiche des publicités de Google, qui utilise des cookies. L\'addon lui-même n\'a aucune publicité et n\'envoie rien nulle part. '
+    "fr": ('<p>Ce site affiche des publicités de Google, qui utilise des cookies. L\'addon lui-même ne vous montre aucune publicité et n\'envoie rien hors du jeu. '
            '<a href="%sprivacy.html">Confidentialité et cookies</a></p>'),
 }
 OLD = {"en": "<p>This site uses no cookies, no trackers and no external resources.</p>",
@@ -29,7 +29,7 @@ BODY = {
   </ul>
   <p>This site sets no cookies of its own and has no analytics.</p>
   <h2>The addon</h2>
-  <p>Mage's BFF shows no adverts in the game and sends nothing to this site or anywhere else. Everything it records (customers, earnings, settings) stays in the saved-variables files on your own computer.</p>
+  <p>Mage's BFF shows you no adverts in the game and sends nothing to this site or anywhere else outside the game. It names itself in a message to your customer, once a day per customer, unless you switch that off. Everything it records (customers, earnings, settings) stays in the saved-variables files on your own computer.</p>
   <h2>The feedback form</h2>
   <p>A message sent from the Feedback page is stored on the site's server: the kind of message, your text, and the contact detail if you chose to give one. Your IP address is not stored with it. It is read by the addon's author and used only to fix or improve the addon. Ask through the same form to have a message deleted.</p>
   <h2>Server logs</h2>
@@ -47,7 +47,7 @@ BODY = {
   </ul>
   <p>Ce site ne dépose aucun cookie lui-même et n'a pas d'outil de mesure d'audience.</p>
   <h2>L'addon</h2>
-  <p>Mage's BFF n'affiche aucune publicité en jeu et n'envoie rien à ce site ni ailleurs. Tout ce qu'il enregistre (clients, gains, réglages) reste dans les fichiers de variables sauvegardées, sur votre ordinateur.</p>
+  <p>Mage's BFF ne vous affiche aucune publicité en jeu et n'envoie rien à ce site ni ailleurs hors du jeu. Il se nomme dans un message à votre client, une fois par jour et par client, sauf si vous le désactivez. Tout ce qu'il enregistre (clients, gains, réglages) reste dans les fichiers de variables sauvegardées, sur votre ordinateur.</p>
   <h2>Le formulaire de retours</h2>
   <p>Un message envoyé depuis la page Retours est conservé sur le serveur du site&nbsp;: le type de message, votre texte, et le moyen de contact si vous en avez donné un. Votre adresse IP n'est pas enregistrée avec lui. Il est lu par l'auteur de l'addon et sert uniquement à corriger ou améliorer l'addon. Demandez sa suppression par le même formulaire.</p>
   <h2>Journaux du serveur</h2>

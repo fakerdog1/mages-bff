@@ -58,7 +58,7 @@ Ch.Trim = trim
 function Ch.Forget(key)
 	if key then
 		key = Ch.Key(key) or key
-		Ch.log[key], Ch.unread[key], Ch.names[key] = nil, nil, nil
+		Ch.log[key], Ch.unread[key], Ch.names[key], Ch.via[key] = nil, nil, nil, nil
 	else
 		Ch.log, Ch.unread, Ch.names = {}, {}, {}
 		if ns.db and ns.db.chatLog then ns.db.chatLog = { log = Ch.log, names = Ch.names } end
@@ -140,11 +140,32 @@ function Ch.Send(name, text)
 	-- 255 letters can be more than 255 bytes: cut between words, never inside a character or a link
 	for _, piece in ipairs(ns.Text.split(text, 255)) do pcall(SendChatMessage, piece, "WHISPER", nil, name) end
 end
--- A quick reply: said in party chat when that customer is in your group, whispered otherwise.
+-- Whisper or party chat, chosen per conversation (the small list before the typing line): "p" = party chat as long as
+-- they are in your group, "w" = always whispered. Not chosen: db.ui.chatVia, which is party chat unless it says "w".
+Ch.via = {}
+function Ch.SetRoute(name, via)
+	local key = Ch.Key(name)
+	if key then Ch.via[key] = via end
+end
+-- Where a line for them goes right now.
+function Ch.Route(name)
+	local key = Ch.Key(name)
+	local via = key and Ch.via[key] or ns.db.ui.chatVia
+	if via == "w" then return "w" end
+	return key and ns.Group and (ns.Group.UnitFor(ns.KeyOf(name)) or ns.Group.UnitFor(key)) and "p" or "w"
+end
+-- What you typed in their conversation.
+function Ch.Say(name, text)
+	if type(text) ~= "string" or text:gsub("%s", "") == "" then return end
+	if Ch.Route(name) ~= "p" then return Ch.Send(name, text) end
+	local t = ns.Desk and ns.Desk.FindByUnitName and ns.Desk.FindByUnitName(name)
+	Ch.Typed(text, (t and t.lang) or ns.Lang())
+	ns.GroupSay(text, name)
+end
+-- A quick reply, or a link: the same way.
 function Ch.Quick(name, text)
 	if type(text) ~= "string" or text == "" then return end
-	local key = ns.KeyOf(name)
-	if key and ns.Group and ns.Group.UnitFor(key) then ns.GroupSay(text, name) else Ch.Send(name, text) end
+	if Ch.Route(name) == "p" then ns.GroupSay(text, name) else Ch.Send(name, text) end
 end
 
 -- ---------------------------------------------------------------------------------------------

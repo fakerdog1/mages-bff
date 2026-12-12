@@ -37,6 +37,8 @@ local MATS_SELLER = { "your mats", "ur mats", "you have mats", "tes compos", "vo
 	"tes composants", "vos composants" }
 -- A number followed by one of these is money, not a stat.
 local MONEY = { g = true, s = true, c = true, gold = true, silver = true, po = true, pa = true, pc = true, k = true }
+-- ... and by one of these, time: "back in 2 min".
+for w in ("min mins minute minutes sec secs second seconds hour hours hr hrs minuten heure heures"):gmatch("%S+") do MONEY[w] = true end
 
 BFF.Parser.AddFrenchHints({ "enchanteur", "enchanteuse", "enchantement", "enchantements", "brassards", "plastron",
 	"bottes", "gants", "bouclier", "compos", "agilite", "esprit" })
@@ -54,11 +56,11 @@ local SLOTS = {
 	-- (slotFit below).
 	{ "offhand", { "off hand", "offhand", "oh", "held in off hand", "objet en main gauche", "main gauche", "tenu en main gauche" } },
 	{ "neck", { "necklace", "necklaces", "neck", "amulet", "amulets", "ammy", "collier", "colliers", "amulette", "cou" } },
-	{ "bracer", { "bracer", "bracers", "bracelet", "bracelets", "bracres", "bracor", "wrist", "wrists", "brassards", "brassard", "poignets",
+	{ "bracer", { "bracer", "bracers", "bracelet", "bracelets", "bracres", "bracor", "bracors", "wrist", "wrists", "wristguard", "wristguards", "wristband", "wristbands", "wrist guards", "brassards", "brassard", "poignets",
 		"poignet" } },
 	{ "chest", { "chest", "chestpiece", "robe", "robes", "tunic", "breastplate", "torse", "plastron", "poitrine" } },
 	{ "cloak", { "cloak", "cloaks", "cloack", "cape", "capes" } },
-	{ "boots", { "boots", "boot", "feet", "bottes", "botte", "pieds" } },
+	{ "boots", { "boots", "boot", "feet", "foot", "shoes", "bottes", "botte", "pieds" } },
 	{ "gloves", { "gloves", "glove", "hands", "gants", "gant", "mains" } },
 	{ "shield", { "shield", "shields", "sheild", "bouclier", "boucliers" } },
 }
@@ -134,7 +136,7 @@ local EFFECTS = {
 	{ "stats", "all stats", "toutes caractéristiques", { "all stats", "stats", "stat", "toutes les caracteristiques",
 		"caracteristiques", "caracs", "carac", "toutes les stats" } },
 	{ "strength", "strength", "force", { "strength", "str", "stre", "strenght", "strengh", "force" } },
-	{ "agility", "agility", "agilité", { "agility", "agi", "agil", "agillity", "agilty", "agilite" } },
+	{ "agility", "agility", "agilité", { "agility", "agi", "agil", "agillity", "agilty", "agilite", "dex", "dexterity", "dexterite", "dext" } },
 	{ "stamina", "stamina", "endurance", { "stamina", "stam", "sta", "stamnia", "endurance", "endu" } },
 	{ "intellect", "intellect", "intelligence", { "intellect", "int", "intel", "intelect", "intellec", "intelligence" } },
 	{ "spirit", "spirit", "esprit", { "spirit", "spi", "spr", "spirt", "esprit" } },
@@ -174,7 +176,7 @@ local TIERS = {
 	{ "minor", { "minor", "mineur", "mineure", "mineurs", "mineures" } },
 	{ "lesser", { "lesser", "inferieur", "inferieure", "inferieurs", "inferieures" } },
 	{ "greater", { "greater", "superieur", "superieure", "superieurs", "superieures" } },
-	{ "superior", { "superior", "excellent", "excellente", "excellents", "excellentes", "remarquable" } },
+	{ "superior", { "superior", "superiour", "superier", "supirior", "superoir", "suprior", "excellent", "excellente", "excellents", "excellentes", "remarquable" } },
 	{ "major", { "major", "majeur", "majeure", "majeurs", "majeures" } },
 	{ "mighty", { "mighty", "puissant", "puissante" } },
 	{ "advanced", { "advanced", "avance", "avancee" } },
@@ -190,13 +192,15 @@ local RANK = { inferior = 0, minor = 1, lesser = 2, [""] = 3, advanced = 4, grea
 -- Short forms of the tiers ("gr str", "sup striking", "min stam"). They are common words too ("sup", "5 min"), so
 -- they count only with a word after them, not after a number, and "sup" not as the first word of the line.
 local ABBR = { gr = "greater", gtr = "greater", grt = "greater", sup = "superior", min = "minor", maj = "major" }
+local STARTS = {} -- the first words of the stats: "sup impact" is superior, "sup man" is a greeting
+for _, e in ipairs(EFFECTS) do for _, p in ipairs(e[4]) do STARTS[p:match("^%S+")] = true end end
 local function expand(w)
 	if not (w:find(" g[rt][rt]? ") or w:find(" sup ", 1, true) or w:find(" min ", 1, true) or w:find(" maj ", 1, true)) then return w end
 	local toks = {}
 	for tok in w:gmatch("%S+") do toks[#toks + 1] = tok end
 	for i, tok in ipairs(toks) do
 		local full = ABBR[tok]
-		if full and toks[i + 1] and not (toks[i - 1] or ""):match("^%d+$") and not (tok == "sup" and i == 1) then toks[i] = full end
+		if full and toks[i + 1] and not (toks[i - 1] or ""):match("^%d+$") and not (tok == "sup" and i == 1 and not STARTS[toks[i + 1]]) then toks[i] = full end
 	end
 	return " " .. table.concat(toks, " ") .. " "
 end
@@ -235,7 +239,7 @@ end
 E.distance = distance
 -- The words a misspelling may stand for: the one-word wordings of five letters and more. Every word any list
 -- knows is left alone ("stats" is never "stam").
-local VOCAB, KNOWN_WORD = { effect = {}, slot = {} }, {}
+local VOCAB, KNOWN_WORD = { effect = {}, slot = {}, tier = {} }, {}
 local function learn(words, class, id)
 	for _, word in ipairs(words) do
 		for part in word:gmatch("%S+") do KNOWN_WORD[part] = true end
@@ -246,12 +250,13 @@ local function learn(words, class, id)
 end
 for _, e in ipairs(EFFECTS) do learn(e[4], "effect", e[1]) end
 for _, s in ipairs(SLOTS) do learn(s[2], "slot", s[1]) end
-for _, tier in ipairs(TIERS) do learn(tier[2]) end
-learn(TWO_HAND) learn(OTHER_SLOTS) learn(ENCH_WORDS)
+for _, tier in ipairs(TIERS) do learn(tier[2], "tier", tier[1]) end
+learn({ "might", "great", "super", "miner", "miners", "mayor", "manor", "mirror", "letter", "lessen", "create" }) -- words of their own, no tier written wrongly
+learn(TWO_HAND) learn(OTHER_SLOTS) learn(ENCH_WORDS) learn({ "black" }) -- "black gloves" is not "block"
 -- The effect or slot a misspelt word of w stands for, and that word. One slip in a word of five or six letters,
 -- two in a longer one; the first letter must be right, and two different answers at the same distance mean none.
 local function fuzzy(w, class)
-	local found, foundWord, foundDist, clash
+	local found, foundWord, foundDist, clash, meant
 	for tok in w:gmatch("%a+") do
 		if #tok >= 5 and not KNOWN_WORD[tok] then
 			for _, v in ipairs(VOCAB[class]) do
@@ -259,7 +264,7 @@ local function fuzzy(w, class)
 				if tok:byte(1) == v.word:byte(1) then
 					local d = distance(tok, v.word, allowed)
 					if d <= allowed then
-						if not found or d < foundDist then found, foundWord, foundDist, clash = v.id, tok, d, false
+						if not found or d < foundDist then found, foundWord, foundDist, clash, meant = v.id, tok, d, false, v.word
 						elseif d == foundDist and v.id ~= found then clash = true end
 					end
 				end
@@ -267,7 +272,33 @@ local function fuzzy(w, class)
 		end
 	end
 	if clash then return nil end
-	return found, foundWord
+	return found, foundWord, meant
+end
+
+-- "3 agi to back", "all res on my back", "enchant back": the cloak. Not "im back", "back in 5", "port back to sw":
+-- it counts only beside a stat, a strength, a number, "my" / "on" or the word enchant.
+local BACK_NEAR, NOT_BACK = {}, { of = true, to = true, from = true, home = true, soon = true, up = true, later = true, min = true, mins = true }
+for _, e in ipairs(EFFECTS) do
+	for _, w in ipairs(e[4]) do for part in w:gmatch("%S+") do if #part > 1 and part ~= "per" and part ~= "to" and part ~= "of" and part ~= "de" and part ~= "la" then BACK_NEAR[part] = true end end end
+end
+for _, tier in ipairs(TIERS) do for _, w in ipairs(tier[2]) do BACK_NEAR[w] = true end end
+for _, w in ipairs(ENCH_WORDS) do BACK_NEAR[w] = true end
+local BACK_LEAD = { my = true, on = true, ["for"] = true, to = true, the = true }
+local IM_BACK = { im = true, m = true, am = true, be = true, is = true, are = true, was = true, come = true, came = true, coming = true, go = true, going = true, got = true,
+	get = true, right = true, just = true, welcome = true, brb = true, when = true }
+local function backIsCloak(w)
+	if not w:find(" back ", 1, true) then return w end
+	local toks = {}
+	for tok in w:gmatch("%S+") do toks[#toks + 1] = tok end
+	for i, tok in ipairs(toks) do
+		if tok == "back" then
+			local a, b, c = toks[i - 1] or "", toks[i + 1] or "", toks[i + 2] or ""
+			local away = NOT_BACK[b] or IM_BACK[a] or ((b == "in" or b == "at") and (c:find("^%d") or c == "a" or c == "few"))
+				or (b:find("^%d") and (c == "" or c:find("^min") or c:find("^sec") or c == "m" or c == "s"))
+			if not away and (BACK_NEAR[a] or BACK_LEAD[a] or a:find("^%d+$") or BACK_NEAR[b] or (b:find("^%d+$") and BACK_NEAR[c])) then toks[i] = "cloak" end
+		end
+	end
+	return " " .. table.concat(toks, " ") .. " "
 end
 
 -- Reads a normalized text. Returns { slot = , effect = , tier = , amount = } (each may be nil) and what is left of
@@ -279,8 +310,10 @@ local function prep(t)
 	w = w:gsub(" (%d+) hit ", " %1 hit chance "):gsub(" hit (%d+) ", " hit chance %1 ")
 	-- "a piece of chest armor" in a recipe description is the slot, not an armor enchant
 	w = w:gsub(" chest armor ", " chest "):gsub(" body armor ", " chest ")
-	return expand(w)
+	return expand(backIsCloak(w))
 end
+-- The name of an enchant that exists for one piece only: Impact is for two-handers, Striking for one-handers.
+local IMPLIES = { impact = "2h", striking = "weapon" }
 function E.read(t, prepped)
 	local w = prepped and t or prep(t)
 	local wish, word = {}, nil
@@ -297,8 +330,8 @@ function E.read(t, prepped)
 	if phrase then w = take(w, { phrase })
 	else
 		-- no effect in any spelling we list: one written wrongly ("agily")
-		local id, tok = fuzzy(w, "effect")
-		if id then wish.effect, w = id, take(w, { tok }) end
+		local id, tok, meant = fuzzy(w, "effect")
+		if id then wish.effect, w, phrase = id, take(w, { tok }), meant end
 	end
 	if not wish.slot then
 		local best, bestWord
@@ -319,10 +352,17 @@ function E.read(t, prepped)
 			end
 		end
 	end
+	if phrase and IMPLIES[phrase] and (not wish.slot or wish.slot == "weapon") then wish.slot = IMPLIES[phrase] end
 	for _, tier in ipairs(TIERS) do
 		local rest, hit = take(w, tier[2])
 		if hit then wish.tier, w = tier[1], rest break end
 	end
+	if wish.effect and not wish.tier then -- "supewrior impact"
+		local id, tok = fuzzy(w, "tier")
+		if id then wish.tier, w = id, take(w, { tok }) end
+	end
+	-- what they call it: "can't do superior impact", not "can't do 2H weapon +9 damage"
+	if phrase and IMPLIES[phrase] then wish.called = (wish.tier and wish.tier .. " " or "") .. phrase end
 	local words = {}
 	for tok in w:gmatch("%S+") do words[#words + 1] = tok end
 	for i, tok in ipairs(words) do
@@ -515,21 +555,34 @@ local findIn
 --   None, with a number: that number is what they asked for, and no enchant has it. Not a guess.
 --   Several: whatever we pick is a guess (a necklace +6 is no answer to "+65 sp"), and a guess is never invited
 --   for on our own (Desk, mayAct).
+--   With a tier ("superior impact"), only the pieces that have it in that tier, when any has.
+function E.pieces(wish, ...)
+	local function count(byTier, ...)
+		local slots, list, n = {}, {}, 0
+		for i = 1, select("#", ...) do
+			for _, r in ipairs((select(i, ...)) or {}) do
+				local byName, byAlt = r.effect == wish.effect, r.alt ~= nil and r.alt.effect == wish.effect
+				local amount = (byName and r.amount) or (byAlt and r.alt.amount) or nil
+				if (byName or byAlt) and r.slot and r.slot ~= "" and not slots[r.slot]
+					and (not wish.amount or amount == wish.amount) and (not byTier or r.tier == wish.tier) then
+					slots[r.slot], n = true, n + 1
+					list[n] = r.slot
+				end
+			end
+		end
+		return slots, n, list
+	end
+	if wish.tier then
+		local slots, n, list = count(true, ...)
+		if n > 0 then return slots, n, list end
+	end
+	return count(false, ...)
+end
 function E.find(wish, known)
 	if not wish.effect then return nil end
 	local several = false
 	if not wish.slot then
-		local slots, n = {}, 0
-		for _, list in ipairs({ known or {}, E.CATALOG }) do
-			for _, r in ipairs(list) do
-				local byName, byAlt = r.effect == wish.effect, r.alt ~= nil and r.alt.effect == wish.effect
-				local amount = (byName and r.amount) or (byAlt and r.alt.amount) or nil
-				if (byName or byAlt) and r.slot and r.slot ~= "" and not slots[r.slot]
-					and (not wish.amount or amount == wish.amount) then
-					slots[r.slot], n = true, n + 1
-				end
-			end
-		end
+		local slots, n = E.pieces(wish, known or {}, E.CATALOG)
 		if n == 1 then
 			for s in pairs(slots) do wish.slot = s end
 		elseif n == 0 and wish.amount then
@@ -584,65 +637,6 @@ function E.mats(t)
 	if T.hasAny(t, MATS_NONE) or T.hasAny(t, MATS_SELLER) then return "seller" end
 	if T.hasAny(t, MATS_CUSTOMER) then return "customer" end
 	return nil
-end
-
--- Towns, English and French: id, names that count anywhere, short codes that count only after "in" / "at" / "à"
--- or as the last word ("if" and "org" are words too).
-local TOWNS = {
-	{ "stormwind", { "stormwind city", "stormwind", "hurlevent" }, { "sw" } },
-	{ "ironforge", { "ironforge", "forgefer" }, { "if" } },
-	{ "darnassus", { "darnassus", "darna" }, { "darn" } },
-	{ "orgrimmar", { "orgrimmar", "orgri" }, { "org", "og" } },
-	{ "thunderbluff", { "thunder bluff", "thunderbluff", "pitons du tonnerre", "les pitons" }, { "tb" } },
-	{ "undercity", { "undercity", "fossoyeuse" }, { "uc" } },
-	{ "bootybay", { "booty bay", "baie du butin" }, { "bb" } },
-	{ "gadgetzan", { "gadgetzan", "gadget" }, {} },
-	{ "everlook", { "everlook", "long guet" }, {} },
-	{ "ratchet", { "ratchet", "cabestan" }, {} },
-}
-local TOWN_AFTER = { "in", "at", "a", "en", "sur", "dans", "inside" }
--- "port to IF" names where they are going, not where they are
-local TOWN_NOT_AFTER = { to = true, vers = true, port = true, portal = true, portail = true, tp = true, pour = true }
--- The towns a normalized text names: { id = true }, or nil when it names none.
-function E.towns(t)
-	local out
-	for _, town in ipairs(TOWNS) do
-		local hit
-		for _, name in ipairs(town[2]) do
-			local pos = t:find(" " .. name .. " ", 1, true)
-			if pos and not TOWN_NOT_AFTER[t:sub(1, pos):match("(%S+) $") or ""] then hit = true end
-		end
-		for _, code in ipairs(town[3]) do
-			local tail = t:sub(-#code - 2) == " " .. code .. " " and t:match("(%S+) %S+ $")
-			if tail and not TOWN_NOT_AFTER[tail] then hit = true end
-			for _, before in ipairs(TOWN_AFTER) do
-				if t:find(" " .. before .. " " .. code .. " ", 1, true) then hit = true end
-			end
-		end
-		if hit then
-			out = out or {}
-			out[town[1]] = true
-		end
-	end
-	return out
-end
--- The town a zone name is ("Stormwind City", "Hurlevent"), or nil for anywhere else.
-function E.townOf(zone)
-	local z = T.normalize(zone or "")
-	for _, town in ipairs(TOWNS) do
-		for _, name in ipairs(town[2]) do
-			if z:find(" " .. name .. " ", 1, true) then return town[1] end
-		end
-	end
-	return nil
-end
--- true when the text names a town and none of them is where we stand (zone = the game's zone name).
-function E.elsewhere(t, zone)
-	if type(zone) ~= "string" or zone == "" then return false end
-	local named = E.towns(t)
-	if not named then return false end
-	local here = E.townOf(zone)
-	return not (here and named[here])
 end
 
 local GENERIC = { en = "an enchant", fr = "un enchantement" }
@@ -767,15 +761,46 @@ function E.links(raw)
 	return out, rest
 end
 
+-- "LF enchanter mongoose": which one, in a word we do not know (Parser, P.unread).
+function E.unread(t)
+	return P.unread(t, function(w)
+		if KNOWN_WORD[w] then return true end
+		for _, e in ipairs(ENCH_WORDS) do if #w >= 5 and distance(w, e, 2) <= 2 then return true end end
+	end)
+end
+
+-- Enchants called by a plain name, without a strength: enough on their own in a whisper. Not the everyday ones
+-- ("speed", "spirit", "mining", "resistance", "intellect": a mage is asked for that buff; "str" and "stam" are short for too much).
+local ALONE = { "stealth", "threat", "subtlety", "riding skill", "stats", "all stats", "spell power", "spellpower", "healing power", "mana regeneration",
+	"mana regen", "natural power", "shadow power", "frost power", "fire power", "arcane power", "holy power", "fire resistance", "frost resistance",
+	"shadow resistance", "nature resistance", "impact", "striking", "deflection", "absorption", "critical strike",
+	"agility", "agi", "dex", "strength", "stamina", "camouflage", "puissance des sorts", "pouvoir de guerison" }
+
+local AMOUNT_TALK = { "lot", "lots", "much", "enough", "more", "some", "beaucoup", "assez" } -- "do you have a lot of stamina"
+
+-- The names of enchants that are in names of items too (Parser, P.plain).
+local CLASH = { names = { "enchantment" }, own = {}, before = "scarlet argent mystic",
+	about = function(t) return T.hasAny(t, ENCH_WORDS) ~= nil or E.mats(t) ~= nil end,
+	stat = function(t) return E.read(t).effect ~= nil end }
+do
+	local seen = {}
+	local function add(w)
+		if not seen[w] and not w:find("weapon") and not w:find("^arme ") and not w:find(" .* ") then seen[w] = true CLASH.names[#CLASH.names + 1] = w end
+	end
+	for _, w in ipairs(STRONG) do add(w) end
+	for _, e in ipairs(EFFECTS) do
+		for _, w in ipairs(e[4]) do if e.weapon then add(w) else CLASH.own[w] = true end end
+	end
+end
 function E.match(ctx, lines)
-	local t = ctx.t
+	local t, whole, doubt = P.plain(ctx, CLASH)
 	local known = ctx.opts and ctx.opts.enchants
-	local linked, rest = {}, ctx.raw
+	local linked, rest = {}, whole
 	local links
-	links, rest = E.links(ctx.raw)
+	links, rest = E.links(whole)
 	-- A linked formula is an order when the line is about enchanting besides ("any enchanter with [Formula: ...]?")
 	-- or is whispered to us; alone ("WTB [Formula: ...]") it is the formula they are after.
-	local formulas, tn = false, t
+	local formulas, tn = false, ctx.t
 	for _, l in ipairs(links) do formulas = formulas or l.formula end
 	if formulas then
 		local bare = T.normalize(rest)
@@ -809,27 +834,68 @@ function E.match(ctx, lines)
 		if T.wordCount(t) <= 12 then return true end
 		-- longer when it names several: "can i get superior stam for chest, advanced mining for gloves? ive got the mats"
 		local n = 0
-		for _, w in ipairs(E.readAll(ctx.raw)) do
+		for _, w in ipairs(E.readAll(whole)) do
 			if w.effect and ((w.slot and w.slot ~= "other") or w.amount) then n = n + 1 end
 		end
 		return n >= 2 and T.wordCount(t) <= 12 * n
 	end
 	-- a short whisper naming a piece, a stat and how strong is an order without any other word: "superior stam
-	-- chest", "+8 stam chest", "advanced mining gloves"
+	-- chest", "+8 stam chest", "advanced mining gloves"; and so are the piece and the stat alone: "dex gloves"
 	local function bareOrder()
 		wish = wish or E.read(t)
-		return ctx.direct and wish.effect and wish.slot and wish.slot ~= "other" and (wish.tier or wish.amount) and T.wordCount(t) <= 5
+		-- several at once: "7 agi gloves and 3 agi back"
+		if ctx.direct and ctx.n > 5 and ctx.n <= 20 and wish.effect and wish.slot then
+			local n = 0
+			for _, w in ipairs(E.readAll(whole)) do
+				if w.effect and w.slot and w.slot ~= "other" and (w.tier or w.amount) then n = n + 1 end
+			end
+			return n >= 2 and ctx.n <= 4 * n
+		end
+		return ctx.direct and wish.effect and wish.slot and wish.slot ~= "other" and (((wish.tier or wish.amount) and ctx.n <= 5) or ctx.n <= 3)
 	end
-	if not (ench or named or (ctx.direct and ctx.known) or asksForPiece() or bareOrder()) then return end
+	-- "superior impact", "can you do superior stamina?", "stealth?": an enchant by the name the game gives it, and no
+	-- piece. Only when nothing else is said: "greater healing potion" is not for us.
+	local function namedAlone()
+		if not ctx.direct or ctx.n > 8 then return false end
+		local w, left = E.read(t)
+		if not w.effect or w.slot then return false end
+		if not (w.tier or (T.hasAny(t, ALONE) and not T.hasAny(t, AMOUNT_TALK))) then return false end
+		return P.unread(left, function(x) return KNOWN_WORD[x] end) == nil
+	end
+	-- they were asked for which piece ("superior stamina for which piece?"): "chest", "bracers and chest pls"
+	local half = ctx.direct and ctx.known and ctx.opts and ctx.opts.half
+	if half then
+		local done = {}
+		for part in (T.normalize((tostring(whole):gsub("[,;&/+|]", " and "))):gsub(" et ", " and ") .. "and "):gmatch("(.-)and ") do
+			local w = E.read(" " .. part)
+			if w.slot and w.slot ~= "other" and (not w.effect or (w.effect == half.effect and not w.tier and not w.amount)) and not done[w.slot] then
+				done[w.slot] = true
+				local full = { slot = w.slot, effect = half.effect, tier = half.tier, amount = half.amount }
+				local key, guess = E.find(full, known)
+				if key then
+					lines[#lines + 1] = { service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = E.mats(t),
+						slot = full.slot, amount = full.amount, wish = full.effect }
+				end
+			end
+		end
+		if next(done) then return end
+	end
+	if not named and not ctx.direct and ctx.asks and (t:find(" impact ", 1, true) or t:find(" striking ", 1, true)) then
+		wish = E.read(t) -- "WTB superior impact": no item is called that
+		named = wish.tier ~= nil or T.hasAny(t, TWO_HAND) ~= nil
+	end
+	local alone = not (ench or named) and namedAlone()
+	if not (ench or named or alone or (ctx.direct and ctx.known) or asksForPiece() or bareOrder()) then return end
 	wish = wish or E.read(t)
 	if ctx.direct then
+		if ctx.talk and #linked == 0 then return end
 		-- A whisper is read loosely, but it still has to look like an order: "nice enchant bro" is talk.
 		local wanted = ctx.known or ctx.asks
 		local ok = (ench and (wanted or wish.effect or wish.slot))
-			or (named and (wanted or T.wordCount(t) <= 4 or #linked > 0))
+			or (named and (wanted or ctx.n <= 4 or #linked > 0))
 			-- our customer answering "what do you need?": "+7 str bracer"
 			or (ctx.known and wish.slot and wish.effect and T.wordCount(t) <= 12)
-			or asksForPiece() or bareOrder()
+			or alone or asksForPiece() or bareOrder()
 		if not ok then return end
 	else
 		if T.hasAny(t, SELL) then return end
@@ -837,15 +903,12 @@ function E.match(ctx, lines)
 		if not ctx.asks and not (ench and wish.effect and T.wordCount(t) <= 8) then return end
 	end
 	local mats, seen, added = E.mats(t), {}, 0
-	-- A town we are not in ("LF enchanter in IF"): the request is listed, nobody is invited on their own.
-	-- noAuto = the same for any reason (the town, or an enchant the user does not invite for): the core lists such a
-	-- request and invites nobody until the user accepts it. Never for someone who is already a customer; an enchant
-	-- asked for in a whisper is only held back by the town.
-	local away = (ctx.opts and ctx.opts.zone and E.elsewhere(t, ctx.opts.zone)) or nil
+	-- noAuto: an enchant the user does not invite for by themselves. The core lists such a request and invites nobody
+	-- until the user accepts it. Never for someone who is already a customer, nor for a whisper. (A customer in
+	-- another town is the core's business: Where.lua.)
 	local function hold(line)
-		line.elsewhere = away
 		local manual = line.item and E.holdFor and E.holdFor(line.item)
-		if not ctx.known and (away or (manual and not ctx.direct)) then line.noAuto = true end
+		if not ctx.known and manual and not ctx.direct then line.noAuto = true end
 		lines[#lines + 1] = line
 	end
 	local function add(key, guess, w, link)
@@ -858,10 +921,10 @@ function E.match(ctx, lines)
 		-- linked: they clicked the very enchant into the message, nothing to doubt (the parser counts it sure)
 		hold({ service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = mats,
 			slot = w and w.slot, amount = w and w.amount, vague = vague or nil, linked = link or nil,
-			wish = w and w.effect or nil })
+			wish = w and w.effect or nil, called = w and w.called or nil })
 	end
 	for _, key in ipairs(linked) do add(key, nil, nil, true) end
-	local wishes = E.readAll(#linked > 0 and rest or ctx.raw)
+	local wishes = E.readAll(#linked > 0 and rest or whole)
 	-- one enchant, or none made out piece by piece: the whole line read as one, as before
 	if #wishes <= 1 then wishes = (#linked > 0) and wishes or { wish } end
 	local slot
@@ -871,10 +934,30 @@ function E.match(ctx, lines)
 			local try = { slot = slot, effect = w.effect, tier = w.tier, amount = w.amount }
 			if E.resolve(try, known or {}) or E.resolve(try, E.CATALOG) then w = try end
 		end
+		-- no piece said, and several carry it ("superior stamina"): they are asked which, when we have it for any; a
+		-- named strength we have for none is a plain "no"
+		if not w.slot and w.effect and #wishes == 1 and #linked == 0 then
+			local _, n = E.pieces(w, known, E.CATALOG)
+			if n > 1 then
+				local offered = {}
+				for _, r in ipairs(known or {}) do if not (E.isOff and E.isOff(r.key)) then offered[#offered + 1] = r end end
+				local slots, have, list = E.pieces(w, offered)
+				local exact = not w.tier
+				for _, r in ipairs(offered) do exact = exact or (slots[r.slot] and r.effect == w.effect and r.tier == w.tier) end
+				if have > 0 and exact then
+					hold({ service = E.SERVICE, module = E.MODULE, mats = mats, amount = w.amount,
+						half = { effect = w.effect, tier = w.tier, amount = w.amount, pieces = list, all = have == n } })
+				else
+					add(E.key(nil, w.effect, w.tier or (w.amount and ("+" .. w.amount)) or ""), nil, w)
+				end
+				return
+			end
+		end
 		local key, guess = E.find(w, known)
 		-- after the lookup: the piece an enchant implies ("crusader": a weapon) carries over as well
 		slot = w.slot or slot
-		if key then add(key, guess, w) end
+		-- "LF fiery axe", and not a word about enchanting: the enchant, or the axe of that name
+		if key then add(key, guess or (doubt and not ctx.known) or nil, w) end
 	end
 	if added > 0 then return end
 	local key
@@ -882,7 +965,8 @@ function E.match(ctx, lines)
 	for _, r in ipairs(known or {}) do
 		if r.phrase and T.hasWord(t, r.phrase) then key = r.key break end
 	end
-	hold({ service = E.SERVICE, item = key, module = E.MODULE, mats = mats, slot = wish.slot, amount = wish.amount })
+	hold({ service = E.SERVICE, item = key, module = E.MODULE, mats = mats, slot = wish.slot, amount = wish.amount,
+		unread = not key and E.unread(t) or nil })
 end
 
 

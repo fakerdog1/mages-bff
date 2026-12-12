@@ -36,6 +36,7 @@ local function widget()
 end
 function CreateFrame(kind, name) local f = widget() frames[#frames + 1] = f if name then _G[name] = f end return f end
 UIParent, UISpecialFrames, SlashCmdList = widget(), {}, {}
+UIParent.GetWidth, UIParent.GetHeight = function() return 1600 end, function() return 900 end
 Minimap = widget()
 afk = false
 function UnitIsAFK() return afk end
@@ -76,7 +77,11 @@ function UnitIsGroupLeader() return true end
 function IsInGroup() return #party > 0 end
 function IsInRaid() return false end
 function GetNumGroupMembers() return #party + 1 end
-function GetRealZoneText() return "Ironforge" end
+-- kept by the game for its own windows: calling it puts up "BFF has been blocked from an action ..."
+ALLIES_ASKED = 0
+C_RecentAllies = { TryRequestRecentAlliesData = function() ALLIES_ASKED = ALLIES_ASKED + 1 end, GetRecentAllyByFullName = function() return nil end }
+TEST_ZONE = "Dustwallow Marsh" -- not a town of theirs: portals to every city are a sale here
+function GetRealZoneText() return TEST_ZONE end
 function GetRealmName() return "Market" end
 function Ambiguate(n) return (n:gsub("%-.*", "")) end
 local KNOWN = { [10059] = true, [11416] = true, [3561] = true, [3562] = true, [5504] = true, [5505] = true, [587] = true }
@@ -164,6 +169,7 @@ fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 local db = BFF.db
+db.sign = false -- the addon's name behind a few lines has its own step ("The addon names itself")
 check("default portal price", db.prices.portal.mode, "tips")
 db.prices.portal = { mode = "fixed_tip", amount = 2000 } -- 20s + optional tip, as the user sells
 db.setupDone = false
@@ -304,13 +310,31 @@ for i = c0 + 1, #sentChat do check("nothing whispered", sentChat[i].kind ~= "WHI
 leave("Tess")
 advance(130)
 
-step("Not the group leader: a click suggests the invite to the leader, nothing goes out on its own")
+step("Not the group leader: the leader is asked to invite, by itself or by a click")
 do
 	local lead, i1 = UnitIsGroupLeader, #invites
 	UnitIsGroupLeader = function() return false end
 	join("Xan") -- someone else's group
+	BFF.db.suggest = false
 	trade("LF portal to SW", "Yul")
-	check("no automatic invite when not the leader", #invites, i1)
+	check("switched off: nothing on its own when not the leader", #invites, i1)
+	BFF.db.suggest = nil
+	local c1 = #sentChat
+	trade("LF portal to SW", "Yves") advance(3)
+	check("the leader is asked", invites[#invites] .. " " .. (#invites - i1), "Yves-Market 1")
+	check("nothing is whispered to them yet", #sentChat - c1, 0)
+	trade("LF portal to SW pls", "Yves") advance(3)
+	check("asked once", #invites - i1, 1)
+	join("Yves") advance(3)
+	check("in the group: the price is said there", sentChat[#sentChat].kind, "PARTY")
+	leave("Yves") BFF.Desk.Dismiss(ticket("Yves"))
+	-- their group is full: nobody is asked, nobody is told to wait
+	for _, w in ipairs({ "Fa", "Fb", "Fc" }) do join(w) end
+	i1, c1 = #invites, #sentChat
+	trade("LF portal to SW", "Yara") advance(3)
+	check("their group is full: nothing", (#invites - i1) .. " " .. (#sentChat - c1), "0 0")
+	BFF.Desk.Dismiss(ticket("Yara"))
+	for _, w in ipairs({ "Fa", "Fb", "Fc" }) do leave(w) end
 	local said, add = {}, DEFAULT_CHAT_FRAME.AddMessage
 	DEFAULT_CHAT_FRAME.AddMessage = function(_, m) said[#said + 1] = m end
 	BFF.Desk.Accept(ticket("Yul"), true)
@@ -428,7 +452,7 @@ fire("CHAT_MSG_PARTY", "thanks!", "Vera Stone-Market") advance(1)
 check("three lines in one conversation", #BFF.Chats.Lines("Vera Stone"), 3)
 BFF.ChatWindows.Open("vera")
 check("opened by first name finds it", BFFChat.key, "vera stone")
-check("ribbon shows the order", (BFFChat.want.text or ""):find(locale == "frFR" and "Hurlevent" or "Stormwind", 1, true) ~= nil, true)
+check("the order is a row, a single thing too", BFFChat.rows[1].shown and (BFFChat.rows[1].label.text or ""):find(locale == "frFR" and "Hurlevent" or "Stormwind", 1, true) ~= nil, true)
 advance(700)
 
 step("Sort drop-down")
@@ -563,7 +587,6 @@ check("a second enchant is a second line", #fi.lines, 2)
 GetSpellLink = function(id) return "|cffffd000|Henchant:" .. id .. "|h[Enchant " .. id .. "]|h|r" end
 BFF.ChatWindows.Open("Finn-Market")
 check("the list shows a send-recipe button per enchant", tostring(BFFChatRow1.link.shown) .. " " .. tostring(BFFChatRow2.link.shown), "true true")
-check("the one-line ribbon button stays hidden for a list", BFFChat.link.shown, false)
 local before = #sentChat
 BFFChatRow2.link.scripts.OnClick(BFFChatRow2.link)
 check("a click sends that recipe's link to the customer", #sentChat == before + 1 and sentChat[#sentChat].text, BFFChatRow2.link.link)
@@ -571,10 +594,10 @@ check("it is the recipe link", (BFFChatRow2.link.link or ""):find("|Henchant:", 
 BFF.Desk.RemoveLine(fi, fi.lines[2])
 check("removed again", #fi.lines, 1)
 BFF.ChatWindows.Open("Finn-Market")
-check("one enchant: the button sits on the ribbon", BFFChat.link.shown, true)
+check("one enchant: the button is on its row", BFFChatRow1.link.shown, true)
 GetSpellLink = nil
 BFF.ChatWindows.Open("Finn-Market")
-check("no link to give: no button", BFFChat.link.shown, false)
+check("no link to give: no button", BFFChatRow1.link.shown, false)
 trade("LF enchanter crusader + 7 str bracer, boots 4% speed", "Gil")
 check("three enchants from one message", ticket("Gil") and #ticket("Gil").lines, 3)
 BFF.Desk.Dismiss(ticket("Gil"))
@@ -695,6 +718,7 @@ advance(400)
 step("Separate chat windows with the place in the queue and the next action; adverts per topic")
 advance(400)
 db.ui.chatWindows, db.ui.style = "separate", "chat"
+db.ui.chatOpen, db.ui.chatOrder, db.ui.chatLarge = "all", "turn", true -- (the other ways: a step of their own at the end)
 BFF.ChatWindows.Reset()
 trade("LF portal to SW", "Pia")
 trade("LF portal to IF", "Quin")
@@ -989,6 +1013,7 @@ end
 
 do
 	step("Sellers helping sellers: referral out, referral in, shared demand")
+	TEST_ZONE = "Ironforge"
 	local N, D = BFF.Net, BFF.Desk
 	local function j(...) local o = {} for i = 1, select("#", ...) do o[i] = tostring((select(i, ...))) end return table.concat(o, ",") end
 	local function fresh(who) local t = ticket(who) if t then D.Dismiss(t) end end
@@ -1023,6 +1048,33 @@ do
 	advance(5)
 	check("no answer: the plain sorry, once, nothing passed on", j(#sentChat - before, last():find("^R^", 1, true) == nil), j(1, true))
 	fresh("Nils")
+	-- out: first "LF enchanter", asked which one, and the answer is one we do not have
+	do
+		local wasApproach = BFF.db.approach
+		BFF.db.approach = { enchant = "whisper" }
+		local function asks() local n = 0 for _, m in ipairs(sentNet) do if m:find("|1^Q^", 1, true) then n = n + 1 end end return n end
+		local function sentOut(who) for _, m in ipairs(sentNet) do if m:find("|1^R^", 1, true) and m:find(who .. "-Market", 1, true) then return true end end return false end
+		local function inMissed(who) for _, m in ipairs(N.Missed()) do if m.customer == who .. "-Market" then return m end end end
+		local q0, i0 = asks(), #invites
+		trade("LF enchanter", "Nell") advance(3)
+		check("asked which one, nobody else asked yet", asks() - q0, 0)
+		fire("CHAT_MSG_WHISPER", "demonslaying", "Nell-Market")
+		check("the answer is one we lack: listed for passing on by hand", inMissed("Nell") ~= nil, true)
+		advance(5)
+		check("but not given away by itself, nor invited", j(asks() - q0, sentOut("Nell"), #invites - i0), j(0, false, 0))
+		fresh("Nell")
+		-- public chat only: the other sellers see that themselves
+		q0 = asks()
+		trade("LF enchanter demonslaying", "Nico") advance(5)
+		check("public chat is not passed on", asks() - q0, 0)
+		fresh("Nico")
+		-- switched off
+		BFF.db.net = false
+		fire("CHAT_MSG_WHISPER", "LF enchanter demonslaying", "Nora-Market") advance(5)
+		check("switched off: nobody is asked", asks() - q0, 0)
+		BFF.db.net, BFF.db.approach = nil, wasApproach
+		fresh("Nora")
+	end
 	-- in: asked for something we can do, here
 	local n = #sentNet
 	net("1^Q^777^portal^SW^Ironforge", "Mara")
@@ -1303,6 +1355,7 @@ do
 	for _, cc in ipairs(N.Circles()) do N.LeaveCircle(cc.name) end
 	check("left them all", j(N.Circle(), N.Tag()), j(nil, ""))
 	GetChannelName, C_ChatInfo = nil, nil
+	TEST_ZONE = "Dustwallow Marsh"
 end
 
 step("Can't do: one answer, the closest enchant offered, no window until they write back")
@@ -1387,7 +1440,9 @@ do
 	BFF.Desk.Dismiss(q)
 	BFF.ChatWindows.Reset()
 	-- "I'd like [Greater Impact] please, Im in SW": SW is where they are, not a portal they want
+	TEST_ZONE = "Stormwind City"
 	whisper("Hey, I'd like " .. link(13937, "Enchant 2H Weapon - Greater Impact") .. " please, Im in SW", "Hal")
+	TEST_ZONE = "Dustwallow Marsh"
 	local h = ticket("Hal")
 	local services = {}
 	for _, l in ipairs(h and h.lines or {}) do services[#services + 1] = l.service .. ":" .. tostring(l.item) end
@@ -1410,8 +1465,8 @@ do
 	local inv = #invites
 	whisper("do you have spell power enchant", "Uma")
 	local u = ticket("Uma")
-	check("no piece, no number: our necklace only a guess", u and u.lines[1] and u.lines[1].guess, true)
-	check("a guess: nobody invited", #invites, inv)
+	check("no piece, no number: asked which piece", lastTo("Uma"), "hey Uma, spell power for which piece? I have it for necklace - your mats, tips welcome")
+	check("nobody invited yet", #invites, inv)
 	whisper("+65 sp on 2h", "Uma")
 	check("the piece named: the same line, said better", u and #u.lines, 1)
 	check("it is Spellblasting, +65 on a two-hander", u.lines[1].item, "2h:spellblasting:")
@@ -1423,9 +1478,10 @@ do
 	whisper("and crusader", "Vera")
 	local v = ticket("Vera")
 	local items = {}
-	for _, l in ipairs(v and v.lines or {}) do items[#items + 1] = l.item .. (l.guess and "?" or "") end
-	check("both lines kept", table.concat(items, ", "), "neck:spellpower:?, weapon:crusader:")
-	check("a guess in the ticket: nobody invited", #invites, inv)
+	for _, l in ipairs(v and v.lines or {}) do items[#items + 1] = l.item or (l.half and l.half.effect .. "?") or "?" end
+	check("both lines kept", table.concat(items, ", "), "spellpower?, weapon:crusader:")
+	check("invited for the one we have", #invites, inv + 1)
+	inv = #invites
 	BFF.Desk.Dismiss(v)
 	-- asked for exactly what we have: invited
 	whisper("do you have +6 sp", "Wren")
@@ -1445,6 +1501,894 @@ do
 	BFF.Desk.Dismiss(i)
 	db.ui.style, db.ui.chatWindows = "desk", "tabs"
 	BFF.ChatWindows.Reset()
+end
+
+step("The invitation tells how to get the mats, and \"link mats\" gets them")
+do
+	advance(400)
+	local function j(...) local o = {} for i = 1, select("#", ...) do o[i] = tostring((select(i, ...))) end return table.concat(o, ",") end
+	local HINT = ' - whisper "link mats" for a list of mats'
+	local HINT_FR = ' - chuchote "liste compos" pour la liste des compos'
+	local LIST = "mats to bring: 4x Large Brilliant Shard"
+	local function toWhom(who, from)
+		local out = {}
+		for i = from + 1, #sentChat do
+			if sentChat[i].kind == "WHISPER" and tostring(sentChat[i].target):find(who, 1, true) then out[#out + 1] = sentChat[i].text end
+		end
+		return out
+	end
+	local function has(text, tail) return text ~= nil and text:sub(-#tail) == tail end
+	-- an enchant on their materials: the one whisper says how to get the list, "link mats" gets it
+	local from = #sentChat
+	whisper("crusader pls", "Ada")
+	advance(2)
+	local said = toWhom("Ada", from)
+	check("one whisper, with the line at its end", j(#said, has(said[1], HINT)), j(1, true))
+	whisper('"link mats"', "Ada")
+	advance(2)
+	said = toWhom("Ada", from)
+	check("link mats: the list", j(#said, said[2]), j(2, LIST))
+	check("still one order", #ticket("Ada").lines, 1)
+	whisper("mats?", "Ada")
+	advance(2)
+	check("asked again at once: not sent twice", #toWhom("Ada", from), 2)
+	advance(20)
+	whisper("mats?", "Ada")
+	advance(2)
+	check("asked again later: sent", toWhom("Ada", from)[3], LIST)
+	BFF.Desk.Dismiss(ticket("Ada"))
+	-- they ask for the list at once: the invitation and the list, without telling them how to ask
+	from = #sentChat
+	whisper("what mats for crusader?", "Bea")
+	advance(3)
+	said = toWhom("Bea", from)
+	check("what mats for crusader: invited and the list", j(#said, has(said[1], HINT), said[2]), j(2, false, LIST))
+	BFF.Desk.Dismiss(ticket("Bea"))
+	-- they have the materials, or it takes none: the line is left out
+	from = #sentChat
+	whisper("crusader pls, i have the mats", "Cyd")
+	whisper("port to sw pls", "Dee")
+	advance(4)
+	check("they have the mats: no line", j(#toWhom("Cyd", from), has(toWhom("Cyd", from)[1], HINT)), j(1, false))
+	check("a portal: no line", j(#toWhom("Dee", from), has(toWhom("Dee", from)[1], HINT)), j(1, false))
+	from = #sentChat
+	whisper("link mats", "Dee")
+	whisper("link mats", "Stranger")
+	advance(3)
+	check("nothing to list: nothing sent", #sentChat - from, 0)
+	BFF.Desk.Dismiss(ticket("Cyd"))
+	BFF.Desk.Dismiss(ticket("Dee"))
+	-- French customer
+	from = #sentChat
+	whisper("cherche enchantement croisé arme svp", "Eve")
+	advance(2)
+	local e = ticket("Eve")
+	if e and e.lines[1] and e.lines[1].item then
+		check("in French", has(toWhom("Eve", from)[1], HINT_FR), true)
+		whisper("liste compos", "Eve")
+		advance(2)
+		check("liste compos: the list", toWhom("Eve", from)[2], "compos à apporter : 4x Large Brilliant Shard")
+	else error("the French order was not read") end
+	BFF.Desk.Dismiss(e)
+	-- already in the group: the line is said there, and "link mats" typed there is answered there
+	join("Ike")
+	from = #sentChat
+	whisper("crusader pls", "Ike")
+	advance(2)
+	fire("CHAT_MSG_PARTY", "link mats", "Ike-Market") advance(2)
+	check("in the group: nothing whispered", #toWhom("Ike", from), 0)
+	check("the list, in party chat", sentChat[#sentChat].kind .. " " .. sentChat[#sentChat].text, "PARTY " .. LIST)
+	check("the line before it", j(#sentChat - from, has(sentChat[from + 1].text, HINT)), j(2, true))
+	leave("Ike")
+	BFF.Desk.Dismiss(ticket("Ike"))
+	-- unticked in the Texts window: no line, no answer
+	db.msgOff.matsHint = true
+	from = #sentChat
+	whisper("crusader pls", "Flo")
+	whisper("link mats", "Flo")
+	advance(3)
+	check("unticked: neither", j(#toWhom("Flo", from), has(toWhom("Flo", from)[1], HINT)), j(1, false))
+	db.msgOff.matsHint = nil
+	BFF.Desk.Dismiss(ticket("Flo"))
+	-- closed shop: nothing is answered by itself
+	whisper("crusader pls", "Gil")
+	advance(2)
+	db.open = false
+	from = #sentChat
+	whisper("link mats", "Gil")
+	advance(2)
+	check("shop closed: not answered", #sentChat - from, 0)
+	db.open = true
+	BFF.Desk.Dismiss(ticket("Gil"))
+	-- our own invitation, read by a customer who runs the addon too, is no question
+	check("our invitation is not read as asking", BFF.Parser.asksMats("hey Bob, inviting you for weapon Crusader - your mats, tips welcome" .. HINT), false)
+	for _, no in ipairs({ "i have the mats", "got mats", "my mats", "mats ready", "j'ai les compos" }) do
+		check("not asking: " .. no, BFF.Parser.asksMats(no), false)
+	end
+end
+
+step("The conversation window: what is picked or guessed, what a second trade is for, the materials")
+do
+	advance(400)
+	local D, fr = BFF.Desk, locale == "frFR"
+	local SHARD, RADIANT, FIRE, DUST, EYE = 14344, 11178, 7078, 16204, 13926
+	local names = { [SHARD] = "Large Brilliant Shard", [RADIANT] = "Large Radiant Shard", [FIRE] = "Essence of Fire", [DUST] = "Illusion Dust",
+		[EYE] = "Golden Pearl", [4306] = "Silk Cloth" }
+	local recipes = {}
+	for id, r in pairs(BFFEnchantCharDB.recipes) do recipes[id] = r end
+	recipes[13898] = { name = "Enchant Weapon - Fiery Weapon", desc = "Permanently enchant a melee weapon to often strike for 40 additional fire damage.",
+		reagents = { { id = RADIANT, count = 4, name = names[RADIANT] }, { id = FIRE, count = 1, name = names[FIRE] } } }
+	-- two that take exactly the same
+	recipes[20014] = { name = "Enchant Cloak - Greater Resistance", desc = "Permanently enchant a cloak to give 5 to all resistances.",
+		reagents = { { id = DUST, count = 2, name = names[DUST] }, { id = EYE, count = 1, name = names[EYE] } } }
+	recipes[20015] = { name = "Enchant Cloak - Superior Defense", desc = "Permanently enchant a cloak to give 70 additional armor.",
+		reagents = { { id = DUST, count = 2, name = names[DUST] }, { id = EYE, count = 1, name = names[EYE] } } }
+	BFFEnchantCharDB.recipes = recipes
+	check("the book has them", #BFF.Enchanting.Search("fiery", 5), 1)
+	local theirs = {}
+	function GetTradeTargetItemLink(i) local it = theirs[i] return it and ("|cffffffff|Hitem:" .. it[1] .. "::|h[" .. names[it[1]] .. "]|h|r") or nil end
+	function GetTradeTargetItemInfo(i) local it = theirs[i] if it then return names[it[1]], nil, it[2] end end
+	local oldInfo = GetItemInfo
+	GetItemInfo = function(id) if names[id] then return names[id], nil, 2 end if oldInfo then return oldInfo(id) end end
+	GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 7 end
+	-- a whole trade: they put these in, we put nothing (or given), it goes through
+	local function hand(who, items, given, pays)
+		tradePartner, TradeFrame.shown, tradeItems, theirs, targetMoney = who, true, given or {}, {}, 0
+		fire("TRADE_SHOW") advance(0.5)
+		theirs = items
+		fire("TRADE_TARGET_ITEM_CHANGED", 1) advance(0.2)
+		if given then tradeItems = given fire("TRADE_PLAYER_ITEM_CHANGED") end
+		if pays then targetMoney = pays fire("TRADE_MONEY_CHANGED") end
+		fire("TRADE_ACCEPT_UPDATE", 1, 1)
+		fire("UI_INFO_MESSAGE", 1, "Trade complete.")
+		money = money + (pays or 0)
+		theirs, TradeFrame.shown, tradePartner = {}, false, nil
+		fire("TRADE_CLOSED") advance(3)
+		tradeItems, targetMoney = {}, 0
+	end
+	local function said(from) local out = {} for i = from + 1, #sentChat do out[#out + 1] = sentChat[i].kind .. ": " .. sentChat[i].text end return table.concat(out, " / ") end
+	local function pick(words) BFF.Picker.Pick(BFF.Enchanting.Search(words, 1)[1]) end
+	db.ui.style, db.ui.chatWindows = "chat", "separate"
+	BFF.ChatWindows.Reset()
+
+	-- + Enchant, for someone in the group who has no order yet
+	join("Kit") advance(1)
+	BFF.ChatWindows.Open("Kit-Market")
+	local w = BFF.ChatWindows.Windows()[1]
+	check("no order: no rows", w.rows[1].shown or false, false)
+	BFF.Picker.Open("Kit-Market", w)
+	local from = #sentChat
+	pick("fiery")
+	local kit = ticket("Kit")
+	check("picked: on their order", kit and kit.lines[1].item, "weapon:fiery:")
+	check("and the next thing to do", kit.stage .. " " .. tostring(w.action and w.action.kind) .. " " .. tostring(w.action and w.action.ticket == kit), "ready trade true")
+	check("the one-key button has it too", D.NextAction().ticket, kit)
+	check("a row of its own, no tick (nothing was guessed), a cross", tostring(w.rows[1].shown) .. tostring(w.rows[1].yes.shown) .. tostring(w.rows[1].no.shown), "truefalsetrue")
+	check("nothing said in chat", said(from), "")
+	pick("crus")
+	check("a second one: a second row", w.rows[2].shown, true)
+	w.rows[2].no.scripts.OnClick()
+	check("the cross takes it off again", #kit.lines .. tostring(w.rows[2].shown), "1false")
+
+	-- a guess is accepted or dismissed on its row
+	kit.lines[1].guess = true
+	BFF.Signal("DESK_CHANGED")
+	check("a guess: marked, with a tick", tostring(w.rows[1].yes.shown) .. tostring((w.rows[1].label.text or ""):find("?", 1, true) ~= nil), "truetrue")
+	w.rows[1].yes.scripts.OnClick()
+	check("accepted: an order like any other", tostring(kit.lines[1].guess) .. tostring(w.rows[1].yes.shown) .. kit.stage, "nilfalseready")
+	kit.lines[1].guess = true
+	w.rows[1].no.scripts.OnClick()
+	check("dismissed: gone", #kit.lines, 0)
+	D.Dismiss(kit)
+	-- someone only asking: the big button invites; dismissing the only guess ends the request
+	trade("LF enchanter fiery weapon", "Lea")
+	local lea = ticket("Lea")
+	if lea.stage ~= "lead" then D.Dismiss(lea) lea = BFF.queue:add({ key = "lea", name = "Lea-Market", short = "Lea", lang = "en", lines = { BFF.Enchanting.Line("weapon:fiery:") }, seen = clock, paid = 0 }, clock) end
+	lea.lines[1].guess = true
+	BFF.ChatWindows.Open("Lea-Market")
+	local wl
+	for _, x in ipairs(BFF.ChatWindows.Windows()) do if x.short == "Lea" then wl = x end end
+	check("the big button invites", wl.action and wl.action.text, fr and "Inviter Lea" or "Invite Lea")
+	wl.rows[1].no.scripts.OnClick()
+	check("nothing left of the request", ticket("Lea"), nil)
+
+	-- a trade with materials for something not on the order: the recipe that takes exactly that
+	from = #sentChat
+	hand("Kit", { { RADIANT, 4 }, { FIRE, 1 } })
+	kit = ticket("Kit")
+	check("found by its materials", kit and kit.lines[1] and kit.lines[1].item, "weapon:fiery:")
+	check("sure of it, ready, the materials are in", tostring(kit.lines[1].guess) .. " " .. kit.stage .. " " .. tostring(kit.matsGot and kit.matsGot[RADIANT]) .. tostring(kit.matsGot and kit.matsGot[FIRE]), "nil ready 41")
+	check("nobody was asked anything", said(from), "")
+	check("the materials tab says so", (w.views[2].text.text or ""):find("2/2", 1, true) ~= nil, true)
+	-- one material only could be a tip: on the order, to accept or dismiss
+	hand("Kit", { { SHARD, 4 } })
+	check("a single material: a guess", kit.lines[2] and (kit.lines[2].item .. tostring(kit.lines[2].guess)), "weapon:crusader:true")
+	w.rows[2].no.scripts.OnClick()
+	check("dismissed: the materials are kept, for nothing yet", #kit.lines .. tostring(kit.matsLoose and kit.matsLoose[SHARD]), "14")
+	check("the other order keeps its own", kit.matsGot and kit.matsGot[RADIANT], 4)
+	kit.matsLoose = nil
+	-- it fits no recipe: they are asked, and their answer takes the materials
+	from = #sentChat
+	hand("Kit", { { SHARD, 3 } })
+	check("asked in party chat", said(from), fr and "PARTY: j'ai bien 3x Large Brilliant Shard - c'est pour quoi ?" or "PARTY: got 3x Large Brilliant Shard - what do you need with it?")
+	check("kept for them meanwhile", kit.matsLoose and kit.matsLoose[SHARD], 3)
+	check("not on the order", #kit.lines, 1)
+	fire("CHAT_MSG_PARTY", "crusader pls", "Kit-Market") advance(2)
+	check("they say it: on the order with what they gave", kit.lines[2] and kit.lines[2].item .. tostring(kit.matsGot[SHARD]) .. tostring(kit.matsLoose), "weapon:crusader:3nil")
+	check("one is still missing", BFF.Mats.Order(kit).short[1].count, 1)
+	hand("Kit", { { SHARD, 1 } })
+	check("the last one completes it", #BFF.Mats.Order(kit).short .. " " .. #kit.lines, "0 2")
+	-- two recipes take exactly that: asked which
+	from = #sentChat
+	hand("Kit", { { DUST, 2 }, { EYE, 1 } })
+	check("asked which of the two", said(from):find(fr and "c'est pour " or "is it for ", 1, true) ~= nil and said(from):find(fr and " ou " or " or ", 1, true) ~= nil, true)
+	check("still nothing added", #kit.lines, 2)
+	kit.matsLoose = nil
+	-- two different enchants at once
+	kit.lines = {}
+	kit.matsGot = nil
+	hand("Kit", { { DUST, 2 }, { EYE, 1 }, { RADIANT, 4 }, { FIRE, 1 } })
+	check("two ways to read it: asked, not guessed", #kit.lines .. tostring(kit.matsLoose ~= nil), "0true")
+	kit.matsLoose = nil
+	BFFEnchantCharDB.off["cloak:armor:superior"] = true
+	for _, e in ipairs(BFF.Enchanting.All()) do if e.name:find("Superior Defense", 1, true) then BFFEnchantCharDB.off[e.key] = true end end
+	hand("Kit", { { DUST, 2 }, { EYE, 1 }, { RADIANT, 4 }, { FIRE, 1 } })
+	check("one way to read it: both on the order, as guesses", #kit.lines .. tostring(kit.lines[1] and kit.lines[1].guess) .. tostring(kit.lines[2] and kit.lines[2].guess), "2truetrue")
+	-- served in the same trade: what they add is a tip, nobody is asked
+	D.Dismiss(kit)
+	from = #sentChat
+	hand("Kit", { { SHARD, 3 } }, { { id = 5350, count = 20 } })
+	check("a tip is a tip", said(from), "")
+	-- unticked in the Texts window
+	db.msgOff.matsWhat = true
+	from = #sentChat
+	hand("Kit", { { SHARD, 3 } })
+	check("unticked: not asked", said(from), "")
+	db.msgOff.matsWhat = nil
+	if ticket("Kit") then D.Dismiss(ticket("Kit")) end
+	-- a stranger's stack of cloth is nobody's order
+	hand("Moe", { { 4306, 20 } })
+	check("a stranger: nothing", ticket("Moe"), nil)
+
+	-- the materials view, and the way to the auction house
+	BFF.ChatWindows.Open("Kit-Market")
+	for _, x in ipairs(BFF.ChatWindows.Windows()) do if x.short == "Kit" then w = x end end
+	w.views[2].scripts.OnClick()
+	check("there for a customer without an order too", tostring(w.mats.shown) .. tostring(w.lines.shown) .. tostring(w.mats.empty.shown), "truefalsetrue")
+	BFF.Picker.Open("Kit-Market", w)
+	pick("fiery")
+	local rows = w.mats.rows
+	check("what it takes is listed", tostring(rows[1].label.text ~= nil) .. " " .. tostring(rows[2].count.text) .. " " .. tostring(rows[3].count.text), "true |cffff99190 / 4|r |cffff99190 / 1|r")
+	w.mats.auction.scripts.OnClick()
+	check("no Auctionator, no auction house: says so", w.mats.msg.text ~= nil and w.mats.msg.text ~= "", true)
+	local lists, searches = {}, {}
+	Auctionator = { API = { v1 = {
+		ConvertToSearchString = function(_, t) return t.searchString .. "/" .. t.quantity end,
+		CreateShoppingList = function(_, name, strings) lists[#lists + 1] = name .. "=" .. table.concat(strings, ",") end,
+		MultiSearchAdvanced = function(_, terms) searches[#searches + 1] = #terms .. terms[1].searchString .. terms[1].quantity end,
+		GetAuctionPriceByItemID = function(_, id) return id == RADIANT and 5000 or 20000 end,
+	} } }
+	w.mats.auction.scripts.OnClick()
+	check("away from the auction house: saved in Auctionator", lists[1], "BFF: Kit=Large Radiant Shard/4,Essence of Fire/1")
+	check("and not searched yet", #searches, 0)
+	AuctionFrame = { shown = true, IsShown = function(self) return self.shown end }
+	fire("AUCTION_HOUSE_SHOW") advance(1)
+	check("the auction house opens: searched by itself, once", #searches .. tostring(searches[1]), "12Large Radiant Shard4")
+	fire("AUCTION_HOUSE_SHOW") advance(1)
+	check("the next time nothing", #searches, 1)
+	w.mats.auction.scripts.OnClick()
+	check("at the auction house: searched at once", #searches .. " " .. #lists, "2 1")
+	rows[3].scripts.OnClick(rows[3])
+	check("a click on one searches for it alone", searches[3], "1Essence of Fire1")
+	AuctionFrame, Auctionator = nil, nil
+	from = #sentChat
+	w.mats.send.scripts.OnClick()
+	advance(1)
+	check("the list to the customer", said(from):find("4x Large Radiant Shard", 1, true) ~= nil, true)
+	-- a message while the materials are on view: counted on the Chat tab, read when you go back
+	fire("CHAT_MSG_PARTY", "ty", "Kit-Market") advance(1)
+	check("unread shows on the tab", (w.views[1].text.text or ""):find("1", 1, true) ~= nil, true)
+	w.views[1].scripts.OnClick()
+	check("and is read there", BFF.Chats.Unread(w.key), 0)
+
+	-- the size of the windows
+	check("usual size", w.w .. "x" .. w.h, "360x440")
+	check("six quick replies where there is room", w.quick[6].shown, true)
+	db.ui.chatSize = { w = 1, h = 9999 }
+	BFF.ChatWindows.Reset()
+	BFF.ChatWindows.Open("Kit-Market")
+	db.ui.chatSize = nil
+	for i = 1, 8 do D.Pick("Kit-Market", BFF.Enchanting.Line("boots:speed:+4")) end
+	w = BFF.ChatWindows.Windows()[1]
+	check("a long order scrolls", tostring(w.rows[6].shown) .. tostring(w.more.shown), "truetrue")
+	D.Dismiss(ticket("Kit"))
+	leave("Kit")
+	GetItemInfo, GetItemInfoInstant = oldInfo, nil
+	db.ui.style, db.ui.chatWindows = "desk", "tabs"
+	BFF.ChatWindows.Reset()
+end
+
+do
+	step("Where they are: no invitation to somebody in another city, whatever they want")
+	local D, Wh = BFF.Desk, BFF.Where
+	local oldMap, oldFriends, oldMode = C_Map, C_FriendList, db.otherCity
+	local at, whoZone, asked, hidden = {}, nil, {}, false
+	db.open, db.msgOff.farAway, db.otherCity = true, nil, nil
+	C_Map = { GetBestMapForUnit = function(unit) return at[UnitName(unit) or ""] or 1453 end,
+		GetMapInfo = function(id) return ({ [1453] = { name = "Stormwind City", mapType = 3 }, [1455] = { name = "Ironforge", mapType = 3 } })[id] end }
+	C_FriendList = { SetWhoToUi = function() end,
+		SendWho = function(q) asked[#asked + 1] = q end,
+		GetNumWhoResults = function() return (whoZone and 1 or 0) end,
+		GetWhoInfo = function() return { fullName = "Wanda-Market", area = whoZone } end }
+	TEST_ZONE = "Stormwind City"
+	advance(400)
+	local function fresh(who) local t = ticket(who) if t then D.Dismiss(t) end end
+	local function heard(msg, who, how)
+		local n, c = #invites, #sentChat
+		local say = how or trade
+		say(msg, who) advance(3)
+		local t = ticket(who)
+		return (#invites - n) .. " " .. (#sentChat - c) .. " " .. tostring(t and t.away and t.away.how), t
+	end
+	local function is(name, got, want) check(name, got, want) end
+	is("a portal to another city, nothing said about where: invited", (heard("WTB portal to ironforge", "Abel")):sub(1, 1), "1")
+	fresh("Abel")
+	is("from Darnassus, and we are in Stormwind: listed only", heard("LF portal from darnassus to IF", "Bram"), "0 0 said")
+	is("the reason is on the card", D.WhyNot(ticket("Bram")):find("Darnassus", 1, true) ~= nil, true)
+	fresh("Bram")
+	is("a portal to the city we stand in: they are not here", heard("LF portal to SW", "Cleo"), "0 0 dest")
+	fresh("Cleo")
+	local r, t = heard("LF enchanter in IF, crusader", "Dora")
+	is("an enchant, from Ironforge", r, "0 0 said")
+	fresh("Dora")
+	r, t = heard("can i get crusader? im in IF", "Ezra", whisper)
+	is("whispered from Ironforge: told where we are, no invitation", r, "0 1 said")
+	is("the line names our city", sentChat[#sentChat].text:find("Stormwind", 1, true) ~= nil, true)
+	local n = #invites
+	whisper("im here", "Ezra") advance(3)
+	is("'im here': invited", #invites - n, 1)
+	fresh("Ezra")
+
+	-- the game's own answer, without a click: people we were in a group with lately
+	C_RecentAllies = { GetRecentAllyByFullName = function(name) return name:find("Fern") and { stateData = { isOnline = true, currentLocation = "Ironforge" } } or nil end }
+	is("a customer who comes back, seen in Ironforge", heard("WTB portal to ironforge", "Fern"), "0 0 game")
+	C_RecentAllies = { GetRecentAllyByFullName = function() return { stateData = { isOnline = true, currentLocation = "Stormwind City" } } end }
+	r, t = heard("WTB portal to ironforge", "Gale")
+	is("and one who is here", tostring(t and t.here), "true")
+	C_RecentAllies = nil
+	fresh("Fern") fresh("Gale")
+
+	-- /who, on a click of ours
+	db.otherCity = "click"
+	is("only after a click: nobody invited by itself", heard("WTB portal to ironforge", "Wanda"), "0 0 nil")
+	is("nothing was looked up by itself", #asked, 0)
+	advance(10)
+	whoZone, n, t = "Ironforge", #invites, ticket("Wanda")
+	D.InviteClick(t)
+	is("the click asks the game", #asked .. (asked[1]:lower():find("wanda", 1, true) and " wanda" or ""), "1 wanda")
+	fire("WHO_LIST_UPDATE") advance(1)
+	is("in Ironforge: not invited", (#invites - n) .. tostring(t.away and t.away.how), "0who")
+	D.InviteClick(t) advance(1)
+	is("a second click invites anyway", #invites - n, 1)
+	fresh("Wanda") advance(400)
+	heard("WTB portal to ironforge", "Wanda")
+	whoZone, n, t = "Stormwind City", #invites, ticket("Wanda")
+	D.InviteClick(t)
+	fire("WHO_LIST_UPDATE") advance(1)
+	is("here: invited", #invites - n, 1)
+	fresh("Wanda") advance(400)
+	heard("WTB portal to ironforge", "Wanda")
+	n, t = #invites, ticket("Wanda")
+	D.InviteClick(t)
+	advance(3)
+	is("no answer from the game: invited as always", #invites - n, 1)
+	fresh("Wanda")
+	db.otherCity = nil
+
+	-- joined from another city
+	advance(400)
+	heard("WTB portal to ironforge", "Hugo")
+	t = ticket("Hugo")
+	if t.stage == "lead" then D.Accept(t, true) end
+	at.Hugo = 1455
+	join("Hugo") advance(1)
+	local c = #sentChat
+	Wh.CheckGroup()
+	is("one look is not enough", tostring(t.far), "nil")
+	Wh.CheckGroup() advance(2)
+	is("in the group but in Ironforge: waits", t.stage .. " " .. tostring(t.waitingFor), "waiting place")
+	is("told once, in the group", (#sentChat - c >= 1) and sentChat[#sentChat].kind ~= "WHISPER", true)
+	c = #sentChat
+	Wh.CheckGroup() Wh.CheckGroup() advance(2)
+	is("and not again", #sentChat - c, 0)
+	at.Hugo = 1453
+	Wh.CheckGroup()
+	is("arrived: the order goes on", tostring(t.far) .. tostring(t.waitingFor ~= "place"), "niltrue")
+	fresh("Hugo") leave("Hugo")
+
+	db.otherCity = "any"
+	local any = heard("LF portal from darnassus to IF", "Iris")
+	is("checks switched off: as before", any:sub(1, 1) ~= "0" or D.Auto() < 2, true)
+	fresh("Iris")
+	C_Map, C_FriendList, db.otherCity, TEST_ZONE = oldMap, oldFriends, oldMode, "Dustwallow Marsh"
+end
+
+do
+	step("They were in the group and left: left alone, unless they ask for something else or whisper us")
+	local D = BFF.Desk
+	db.open, db.auto, db.otherCity = true, 2, nil
+	advance(400)
+	local function heard(msg, who, how)
+		local n, c, say = #invites, #sentChat, how or trade
+		say(msg, who) advance(3)
+		return (#invites - n) .. " " .. (#sentChat - c)
+	end
+	local function gone(who) local t = ticket(who) if t then D.Dismiss(t) end end
+	-- in the group, not served, leaves
+	check("first: invited and whispered", heard("WTB portal to stormwind", "Ines"), "1 1")
+	join("Ines") advance(2)
+	leave("Ines") advance(5)
+	check("the same again in trade: nothing", heard("WTB portal to stormwind", "Ines"), "0 0")
+	check("listed, with the reason", ticket("Ines").stage .. " " .. tostring(D.WhyNot(ticket("Ines")) == BFF.L["They were in your group and left: left alone, unless they ask for something else or whisper you."]), "lead true")
+	BFFAlert.shown = false
+	gone("Ines") advance(200)
+	check("three minutes later: still nothing", heard("LF portal sw", "Ines"), "0 0")
+	check("and no pop-up", tostring(BFFAlert.shown), "false")
+	check("something else: invited", heard("WTB portal to ironforge", "Ines"):sub(1, 1), "1")
+	gone("Ines") advance(400)
+	check("the same, whispered to us: invited", heard("portal to stormwind pls", "Ines", whisper):sub(1, 1), "1")
+	gone("Ines")
+	-- the seller did not have it: taken off the order, or the whole order dismissed, while they were in the group
+	heard("LF enchanter crusader", "Jana")
+	join("Jana") advance(2)
+	gone("Jana")
+	leave("Jana") advance(130)
+	check("dismissed in the group, then left: nothing for the same", heard("LF enchanter crusader", "Jana"), "0 0")
+	check("nor for 'an enchanter', not said which", heard("LF enchanter", "Jana"), "0 0")
+	gone("Jana")
+	-- a click of the seller still invites
+	heard("LF enchanter crusader", "Jana")
+	local n = #invites
+	D.Accept(ticket("Jana"), true) advance(2)
+	check("your own click invites all the same", #invites - n, 1)
+	gone("Jana")
+	-- kept on the card, so a /reload does not forget it
+	check("on their card", type(db.customers.jana and db.customers.jana.left), "table")
+	-- served, and back later for another one; then the time of the setting
+	heard("WTB portal to stormwind", "Kurt")
+	join("Kurt") advance(2)
+	for _, l in ipairs(ticket("Kurt").lines) do l.done = true end
+	leave("Kurt") advance(130)
+	check("served, the old line still in trade: nothing", heard("WTB portal to stormwind", "Kurt"), "0 0")
+	gone("Kurt")
+	advance(180)
+	check("after five minutes it is a new order", heard("WTB portal to stormwind", "Kurt"):sub(1, 1), "1")
+	join("Kurt") advance(2) leave("Kurt") gone("Kurt")
+	db.leftQuiet = 1800
+	advance(600)
+	check("set to half an hour: ten minutes is too soon", heard("WTB portal to stormwind", "Kurt"), "0 0")
+	gone("Kurt") advance(1300)
+	check("and half an hour is enough", heard("WTB portal to stormwind", "Kurt"):sub(1, 1), "1")
+	join("Kurt") advance(2) leave("Kurt") gone("Kurt")
+	db.leftQuiet = 0
+	advance(5)
+	check("no pause: invited at once", heard("WTB portal to stormwind", "Kurt"):sub(1, 1), "1")
+	db.leftQuiet = nil
+	gone("Kurt")
+end
+
+do
+	step("What the game refuses is written down and not called again")
+	check("the list of recent allies is never asked for", ALLIES_ASKED, 0)
+	local calls, old = 0, BFF.db.refused
+	local function j(...) local o = {} for i = 1, select("#", ...) do o[i] = tostring((select(i, ...))) end return table.concat(o, " ") end
+	local function who() calls = calls + 1 fire("ADDON_ACTION_FORBIDDEN", "BFF", "C_FriendList.SendWho()") end
+	check("taken by the game", BFF.Ask("Fine", function() end), true)
+	check("refused: the caller is told", BFF.Ask("SendWho", who), false)
+	check("and it is not tried again", j(BFF.Ask("SendWho", who), calls, BFF.Refused("SendWho")), j(false, 1, true))
+	fire("ADDON_ACTION_BLOCKED", "BFF_Mage", "C_PartyInfo.ConvertToRaid()")
+	check("known by the name the game gives", BFF.Refused("ConvertToRaid"), true)
+	fire("ADDON_ACTION_FORBIDDEN", "OtherAddon", "C_PartyInfo.Other()")
+	check("another addon's is not ours", BFF.Refused("Other"), false)
+	BFF.db.refused = old
+end
+
+do
+	step("First the invitation: names of items, words we cannot read, and nothing before it")
+	local D = BFF.Desk
+	db.open, db.auto, db.otherCity, db.approach = true, 2, nil, nil
+	advance(400)
+	local function heard(msg, who, how)
+		local n, c, say = #invites, #sentChat, how or trade
+		say(msg, who) advance(3)
+		return (#invites - n) .. " " .. (#sentChat - c)
+	end
+	local function gone(who) local t = ticket(who) if t then D.Dismiss(t) end end
+	-- an axe, a helm and an elixir are not enchants
+	for i, msg in ipairs({ "WTB fiery war axe", "WTB |cff0070dd|Hitem:870::::|h[Fiery War Axe]|h|r 30g", "LF crusader's chain helm", "wtb elixir of demonslaying", "wtb globe of water" }) do
+		check(msg, heard(msg, "Axel" .. string.char(96 + i)), "0 0")
+		check("not even listed", ticket("Axel" .. string.char(96 + i)), nil)
+	end
+	check("the enchant itself", heard("LF fiery on my war axe", "Bea"):sub(1, 1), "1") gone("Bea")
+	-- which one not said: invited at once; said in a word we do not know: asked
+	check("LF enchanter", heard("LF enchanter, will tip nicely", "Cora"):sub(1, 1), "1") gone("Cora")
+	check("LF enchanter mongoose: asked, not invited", heard("LF enchanter mongoose", "Dirk"), "0 1") gone("Dirk")
+	check("the same in a whisper", heard("can you enchant mongoose on my sword?", "Egon", whisper), "0 1")
+	check("and once they name one we have", heard("crusader then", "Egon", whisper):sub(1, 1), "1") gone("Egon")
+	check("with a portal we have: invited", heard("LF port to stormwind and enchanter for mongoose", "Fay"):sub(1, 1), "1") gone("Fay")
+	check("with a portal we cannot open: not invited", heard("LF port to darnassus and enchanter for mongoose", "Finn"):sub(1, 1), "0") gone("Finn")
+	check("a portal we cannot open: nothing", heard("LF port to darnassus", "Flo"), "0 0") gone("Flo")
+	-- nothing comes before the invitation
+	local order, oldSound = {}, PlaySound
+	PlaySound = function() order[#order + 1] = "sound" end
+	local told
+	BFF.Listen("NEW_REQUEST", function() if told then order[#order + 1] = "request" end end)
+	BFF.Listen("DESK_CHANGED", function() if told then order[#order + 1] = "windows" end end)
+	local real = InviteUnit
+	InviteUnit = function(...) order[#order + 1] = "invite" return real(...) end
+	told = true
+	trade("WTB portal to stormwind", "Gus") advance(3)
+	told = nil
+	InviteUnit, PlaySound = real, oldSound
+	check("the invitation is the first thing that happens", order[1], "invite")
+	local n = 0 for _, what in ipairs(order) do if what == "invite" then n = n + 1 end end
+	check("once", n, 1)
+	gone("Gus")
+	-- "invite anyway": nobody's place is looked at or looked up
+	local looks, oldAllies, oldFriends = 0, C_RecentAllies, C_FriendList
+	local function look() looks = looks + 1 end
+	C_RecentAllies = { GetRecentAllyByFullName = look }
+	C_FriendList = { GetFriendInfo = look, SendWho = look, GetNumWhoResults = look, GetWhoInfo = look }
+	db.otherCity = "any"
+	check("invite anyway", heard("WTB portal to stormwind from IF", "Hal"):sub(1, 1), "1") gone("Hal")
+	db.auto = 1
+	heard("WTB portal to stormwind", "Ida")
+	n = #invites
+	D.InviteClick(ticket("Ida"))
+	check("a click invites at once", #invites - n, 1) gone("Ida")
+	check("nothing looked up", looks, 0)
+	C_RecentAllies, C_FriendList, db.otherCity, db.auto = oldAllies, oldFriends, nil, 2
+end
+
+do
+	step("A whisper with a greeting and a place is an order; windows close when the customer or the request is gone")
+	local D, W = BFF.Desk, BFF.ChatWindows
+	local keep = {}
+	for _, v in ipairs({ "style", "chatWindows", "chatOpen", "chatOrder", "chatLarge", "chatKeep" }) do keep[v] = db.ui[v] db.ui[v] = nil end
+	db.open, db.auto, db.otherCity, db.approach, db.ui.style = true, 2, "any", { enchant = "whisper" }, "chat"
+	W.Reset() advance(700)
+	local n = #invites
+	whisper("yo fiery, im at if", "Wim") advance(3)
+	check("invited", invites[#invites] .. " " .. (#invites - n), "Wim-Market 1")
+	check("for the enchant only", #ticket("Wim").lines .. " " .. tostring(ticket("Wim").lines[1].item), "1 weapon:fiery:")
+	local function shown(who) for _, w in ipairs(W.Windows()) do if w.key == who:lower() then return true end end for _, w in ipairs(W.Cards()) do if w.key == who:lower() then return true end end return false end
+	check("their window is there", shown("Wim"), true)
+	D.Dismiss(ticket("Wim")) advance(1)
+	check("dismissed by hand: it closes", shown("Wim"), false)
+	whisper("hows it going", "Wes") join("Wes") advance(3)
+	W.Open("Wes-Market") advance(1)
+	check("opened by hand when they are in the group", shown("Wes"), true)
+	leave("Wes") advance(2)
+	check("closes when they leave", shown("Wes"), false)
+	whisper("hows it going", "Wyn") W.Open("Wyn-Market") advance(60) D.Sweep() advance(700) D.Sweep() advance(20)
+	check("a talk you opened yourself stays", shown("Wyn"), true)
+	W.Reset()
+	whisper("fiery weapon pls", "Wat") advance(3)
+	check("waiting for them", shown("Wat"), true)
+	advance(330) D.Sweep() advance(330) D.Sweep() advance(20)
+	check("they never came and the request ran out", tostring(ticket("Wat")) .. " " .. tostring(shown("Wat")), "nil false")
+	W.Reset()
+	for v in pairs(keep) do db.ui[v] = keep[v] end
+	db.ui.style, db.otherCity, db.approach = keep.style, nil, nil
+end
+
+do
+	step("The addon names itself: once a day per customer, behind a few lines, whatever their own texts say")
+	local D = BFF.Desk
+	local function last() return (sentChat[#sentChat] or {}).text end
+	db.open, db.auto, db.otherCity, db.sign, db.signed = true, 2, "any", nil, nil
+	advance(700)
+	local tail, ty = " (via Mage's BFF addon)", "thank you!"
+	-- the invitation carries it, sent after the invitation itself; the advert never does
+	local invited = #invites
+	trade("LF portal to SW", "Sol") advance(3)
+	check("in the invitation", last():sub(-#tail) == tail and last():find("inviting you", 1, true) ~= nil and #invites == invited + 1, true)
+	check("nothing but the listed lines", BFF.Sign("ad", "WTS", "Sam-Market", "en") .. BFF.Sign("cannot", " sorry", "Sam-Market", "en"), "WTS sorry")
+	join("Sol") advance(3)
+	D.Tell(ticket("Sol"), "thanks") advance(4)
+	check("they read it in the invitation: not in the thanks", last(), ty)
+	-- their own wording, and the question that stands in for the invitation
+	db.msg.en.invite = "yo {name}, come get your {service}"
+	trade("LF portal to SW", "Sun") advance(3)
+	check("their own invitation, and the name behind it", last():match("^yo Sun, come get your .*%(via Mage's BFF addon%)$") ~= nil, true)
+	db.msg.en.invite = nil
+	db.approach = { enchant = "whisper" }
+	trade("LF enchanter", "Sue") advance(3)
+	check("which enchant: carries it too", last():match("^hey Sue, which enchant do you need%?.*%(via Mage's BFF addon%)$") ~= nil, true)
+	db.approach = nil
+	D.Dismiss(ticket("Sun")) D.Dismiss(ticket("Sue"))
+	-- no room in the invitation: it stays one message, and the thanks carries it
+	db.msg.en.invite = ("long "):rep(47) .. "{name}"
+	local before = #sentChat
+	trade("LF portal to SW", "Sid") advance(3)
+	check("a long invitation stays one message", #sentChat - before .. " " .. tostring(last():find("Mage's BFF", 1, true)), "1 nil")
+	db.msg.en.invite = nil
+	check("the thanks is still due", BFF.Sign("thanksParty", ty, "Sid-Market", "en"), ty .. tail)
+	D.Dismiss(ticket("Sid"))
+	db.signed, db.sign = nil, nil
+	leave("Sol") advance(700)
+	db.msgOff.invite = true
+	trade("LF portal to SW", "Sol") advance(3) join("Sol") advance(30)
+	db.msgOff.invite = nil
+	-- invited without a word: the thanks carries it, with their own wording too
+	db.msg.en.thanksParty = "ty {name}, see you!"
+	local n = #sentChat
+	D.Tell(ticket("Sol"), "thanks") advance(4)
+	check("their own text, and the name behind it", last(), "ty Sol, see you!" .. tail)
+	check("one line", #sentChat - n, 1)
+	D.Tell(ticket("Sol"), "thanks", nil, nil, true) advance(30) D.Tell(ticket("Sol"), "thanks", nil, nil, true) advance(4)
+	check("once a day", last(), "ty Sol, see you!")
+	db.msg.en.thanksParty = nil
+	-- everybody in the group has read it
+	trade("LF portal to SW", "Sky") advance(3) join("Sky") advance(3)
+	db.signed = nil
+	advance(30) D.Tell(ticket("Sol"), "thanks", nil, nil, true) advance(4)
+	check("said to one", last():sub(-#tail), tail)
+	advance(30) D.Tell(ticket("Sky"), "thanks") advance(4)
+	check("the other one has read it too", last(), "Sky: " .. ty)
+	leave("Sol") leave("Sky") advance(5)
+	-- the next day, in French, named by themselves, too long, switched off
+	local function sign(text, lang) return BFF.Sign("busy", text, "Sol-Market", lang) end
+	check("the same day: no", sign("two minutes", "en"), "two minutes")
+	db.signed.day = "20000101"
+	check("the next day again, in French", sign("deux minutes", "fr"), "deux minutes (via l'addon Mage's BFF)")
+	db.signed = nil
+	check("their text names it already", sign("two minutes, Mage's BFF is on it", "en"), "two minutes, Mage's BFF is on it")
+	db.signed = nil
+	local long = ("word "):rep(48) .. "end"
+	check("never a second message for it", sign(long, "en"), long)
+	check("and it is still due", sign("two minutes", "en"), "two minutes" .. tail)
+	db.signed, db.sign = nil, false
+	check("switched off", sign("two minutes", "en"), "two minutes")
+	-- another seller's copy of the addon reads such a line as no order
+	for _, text in ipairs({ "thank you! (via Mage's BFF addon)", "merci ! (via l'addon Mage's BFF)", "hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)", "hey Anna, which enchant do you need? - your mats, tips welcome (via Mage's BFF addon)", "salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu (via l'addon Mage's BFF)", "Anna, your order is ready (via Mage's BFF addon)", "mats for Crusader: 4x Large Brilliant Shard 2x Righteous Orb (via Mage's BFF addon)",
+		"hey Anna, inviting you for a portal to Stormwind - tips welcome", "hey Anna, which enchant do you need? - your mats, tips welcome", "salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu",
+		"sorry Anna, can't do weapon Crusader: I don't have it", "sorry Anna, I don't have +8 strength - the closest I have is Enchant Bracer - Greater Strength (+7 str), want that one?" }) do
+		for _, direct in ipairs({ true, false }) do
+			local r = BFF.Radar.Read(text, direct)
+			check("no order: " .. text, r and #r.lines or 0, 0)
+		end
+	end
+	for _, text in ipairs({ "inviting you, need a port to sw", "hey, sorry to bother, can you do crusader?", "hey, can you do crusader? i don't have it yet", "sorry, can i get a portal to sw?" }) do
+		local r = BFF.Radar.Read(text, true)
+		check("still an order: " .. text, r and #r.lines or 0, 1)
+	end
+	db.otherCity = nil
+end
+
+do
+	step("Every whispered enchant gets an answer: by its name, misspelt, and after we asked")
+	local D = BFF.Desk
+	db.open, db.auto, db.otherCity, db.approach = true, 2, "any", { enchant = "whisper" }
+	advance(700)
+	local function say(msg, who, how) -- what we answer: the whispers, and whether they were invited
+		local c, n = #sentChat, #invites;
+		(how or whisper)(msg, who) advance(4)
+		local out = {}
+		for j = c + 1, #sentChat do if sentChat[j].kind == "WHISPER" then out[#out + 1] = sentChat[j].text end end
+		return table.concat(out, " / ") .. (#invites > n and " (invited)" or "")
+	end
+	check("a real whisper of 12 Dec", say("hey, can you do supewrior impact? your mats", "Zob"), "sorry Zob, can't do superior impact: I don't have it")
+	check("said once", say("superior impact?", "Zob"), "")
+	-- "which enchant do you need?": every answer to it gets one from us
+	check("asked which", say("LF enchanter", "Zoa", trade), "hey Zoa, which enchant do you need? - your mats, tips welcome")
+	check("one we lack: told so", say("demonslaying", "Zoa"), "sorry Zoa, can't do weapon Demonslaying: I don't have it")
+	check("the next one we lack too", say("ok lifestealing?", "Zoa"), "sorry Zoa, can't do weapon Lifestealing: I don't have it")
+	check("and one we have: invited", say("crusader then", "Zoa"):find("(invited)", 1, true) ~= nil, true)
+	-- which piece
+	check("asked which", say("LF enchanter", "Zoe", trade), "hey Zoe, which enchant do you need? - your mats, tips welcome")
+	check("a stat several pieces carry: which piece, not invited yet", say("greater strength", "Zoe"), "hey Zoe, greater strength for which piece? I have it for bracer - your mats, tips welcome")
+	local got = say("bracers pls, im at if", "Zoe")
+	check("the piece alone is the answer", tostring(ticket("Zoe").lines[1].item) .. " " .. #ticket("Zoe").lines .. " " .. tostring(got:find("(invited)", 1, true) ~= nil), "bracer:strength:greater 1 true")
+	check("asked again", say("can you do greater strength?", "Zom"), "hey Zom, greater strength for which piece? I have it for bracer - your mats, tips welcome")
+	check("a piece we lack it for: told so, with the closest", say("gloves", "Zom"):match("^sorry Zom") ~= nil, true)
+	-- never more than three refusals in one visit
+	for _, m in ipairs({ "demonslaying", "lifestealing", "icy chill" }) do say(m, "Zon") end
+	check("three refusals are enough", say("unholy weapon?", "Zon"), "")
+	for _, w in ipairs({ "Zob", "Zoa", "Zoe", "Zom", "Zon" }) do if ticket(w) then D.Dismiss(ticket(w)) end end
+	db.otherCity, db.approach = nil, nil
+end
+
+do
+	step("The conversation windows: one block, small, in order, green for the group")
+	local D, W, Ch = BFF.Desk, BFF.ChatWindows, BFF.Chats
+	for _, t in ipairs({ unpack(BFF.queue.tickets) }) do D.Dismiss(t) end
+	while party[1] do leave(party[1]) end
+	advance(400)
+	W.Reset()
+	for _, k in ipairs({ "chatOpen", "chatOrder", "chatLarge", "chatSize", "chatAt", "chatVia", "chatKeep", "chatCombat" }) do db.ui[k] = nil end
+	db.ui.style, db.ui.chatWindows, db.open = "chat", "separate", true
+	local over, fight = nil, false
+	local oldFight = InCombatLockdown
+	function InCombatLockdown() return fight end
+	-- windows and cards that remember where they were put
+	local function at(f) return f.at.x .. "," .. f.at.y end
+	local function names(list) local o = {} for i, f in ipairs(list) do o[i] = f.key:match("^%a+") end return table.concat(o, " ") end
+	local function win(who) for _, w in ipairs(W.Windows()) do if w.key:find("^" .. who) then return w end end end
+	local function card(who) for _, w in ipairs(W.Cards()) do if w.key:find("^" .. who) then return w end end end
+
+	-- asked in this order; two of them join
+	whisper("crusader pls", "Aria") whisper("portal to sw pls", "Bert") whisper("crusader pls", "Cora") whisper("portal to if pls", "Drew")
+	for _, n in ipairs({ "Aria", "Bert", "Cora", "Drew" }) do W.Add(n .. "-Market") end
+	advance(2)
+	check("four customers, four windows", #W.Windows(), 4)
+	check("small ones", tostring(W.Windows()[1].small) .. tostring(W.Windows()[1].box.shown) .. tostring(W.Windows()[1].quick[1].shown), "truefalsefalse")
+	check("the same service together, whoever asked first on top of it", names(W.Windows()), "bert drew aria cora")
+	join("Cora") join("Drew") advance(2)
+	check("who is in the group comes first", names(W.Windows()), "drew cora bert aria")
+	check("and knows it", tostring(win("drew").inGroup) .. tostring(win("bert").inGroup), "truefalse")
+	local x = win("drew").at.x
+	check("one column", tostring(win("cora").at.x == x and win("bert").at.x == x and win("aria").at.x == x), "true")
+	check("each under the one before it", tostring(win("drew").at.y > win("cora").at.y and win("cora").at.y > win("bert").at.y and win("bert").at.y > win("aria").at.y), "true")
+	check("on the right side", x > 800, true)
+
+	-- moving: wherever one is dropped, the block goes
+	local function drop(f, dx, dy)
+		f.GetLeft, f.GetTop = function() return f.at.x + dx end, function() return 900 + f.at.y + dy end
+		f.moving = true
+		f.scripts.OnDragStop(f)
+		f.GetLeft, f.GetTop = nil, nil
+	end
+	local was = { x = win("drew").at.x, y = win("drew").at.y }
+	drop(win("cora"), -300, -100)
+	check("dragged by the second: all of them go along", at(win("drew")), (was.x - 300) .. "," .. (was.y - 100))
+	W.Arrange()
+	check("and stay there", at(win("drew")), (was.x - 300) .. "," .. (was.y - 100))
+	for _, n in ipairs({ "Aria", "Bert", "Cora" }) do D.Dismiss(ticket(n)) W.Close(BFF.Chats.Key(n .. "-Market")) end
+	leave("Cora") advance(2)
+	check("one window left", names(W.Windows()), "drew")
+	local d = win("drew")
+	local left, top = d.at.x, d.at.y
+	drop(d, -700, -500)
+	check("a single window goes where it is dropped, both ways", at(d), (left - 700) .. "," .. (top - 500))
+	D.Restage(ticket("Drew")) BFF.Signal("DESK_CHANGED") advance(2)
+	check("and is still there after the next thing happens", at(d), (left - 700) .. "," .. (top - 500))
+	-- near the bottom: the block moves up as far as it must, and back
+	whisper("portal to sw pls", "Esme") W.Add("Esme-Market") whisper("portal to sw pls", "Fred") W.Add("Fred-Market") advance(2)
+	local lowest = 0
+	for _, w in ipairs(W.Windows()) do lowest = math.min(lowest, w.at.y - w.h) end
+	check("nothing under the edge of the screen", lowest >= -900, true)
+	db.ui.chatAt = nil
+	W.Arrange()
+
+	-- large and small
+	local e = win("esme")
+	e.sizer.scripts.OnClick()
+	check("large: the chat and the quick replies", tostring(win("esme").small) .. tostring(win("esme").box.shown) .. tostring(win("esme").quick[1].shown), "falsetruetrue")
+	check("the others stay small", tostring(win("drew").small), "true")
+	win("esme").sizer.scripts.OnClick()
+	check("small again", tostring(win("esme").small) .. tostring(win("esme").via.shown), "truefalse")
+	db.ui.chatLarge = true W.ApplyLook()
+	check("the setting: they start large", tostring(win("drew").small), "false")
+	db.ui.chatLarge = nil W.ApplyLook()
+
+	-- what they said, on the small window
+	whisper("where are you", "Esme") advance(1)
+	check("the last line shows", win("esme").last.text.text:find("where are you", 1, true) ~= nil, true)
+	check("and counts as unread", BFF.Chats.Unread(win("esme").key) > 0, true)
+	win("esme").last.scripts.OnClick()
+	check("a click opens the conversation, read", tostring(win("esme").small) .. BFF.Chats.Unread(win("esme").key), "false0")
+	win("esme").sizer.scripts.OnClick()
+
+	-- "Dismiss" on the small window: the order and the window, nothing said; the next one is not hit by a double click
+	local said = #sentChat
+	whisper("portal to sw pls", "Hans") W.Add("Hans-Market") whisper("portal to sw pls", "Ines") W.Add("Ines-Market") join("Ines") advance(2)
+	said = #sentChat
+	check("on the small ones only", tostring(win("hans").dismiss.shown), "true")
+	win("hans").sizer.scripts.OnClick()
+	check("large has its own row of buttons", tostring(win("hans").dismiss.shown), "false")
+	win("hans").sizer.scripts.OnClick()
+	win("hans").dismiss.scripts.OnClick(win("hans").dismiss)
+	check("dismissed: no order, no window", ticket("Hans") == nil and win("hans") == nil, true)
+	win("ines").dismiss.scripts.OnClick(win("ines").dismiss)
+	check("the second half of a double click does nothing", ticket("Ines") ~= nil and win("ines") ~= nil, true)
+	advance(1)
+	win("ines").dismiss.scripts.OnClick(win("ines").dismiss)
+	check("someone in the group too", ticket("Ines") == nil and win("ines") == nil, true)
+	check("nothing said to them", #sentChat, said)
+	advance(1)
+	leave("Ines") advance(2)
+	whisper("portal to sw pls", "Jana") W.Add("Jana-Market") advance(2)
+	local shift = IsShiftKeyDown
+	function IsShiftKeyDown() return true end
+	win("jana").dismiss.scripts.OnClick(win("jana").dismiss)
+	IsShiftKeyDown = shift
+	whisper("portal to if pls", "Jana") advance(1)
+	check("shift-click: never shown again", ticket("Jana") == nil and win("jana") == nil, true)
+	check("the others are untouched", names(W.Windows()), "drew esme fred")
+
+	-- one customer at a time
+	db.ui.chatOpen = "one" W.ApplyLook()
+	check("one window", #W.Windows() .. " " .. #W.Cards(), "1 2")
+	check("the one in the group", names(W.Windows()), "drew")
+	local y0 = W.Windows()[1].at.y
+	card("fred").scripts.OnClick(card("fred"))
+	check("a click on a line opens that one instead, in the same place", names(W.Windows()) .. " " .. tostring(W.Windows()[1].at.y == y0), "fred true")
+	D.Dismiss(ticket("Fred")) W.Close(BFF.Chats.Key("Fred-Market")) advance(2)
+	check("closed: the next one takes the place", names(W.Windows()), "drew")
+	db.ui.chatOpen = nil W.ApplyLook()
+
+	-- the mouse is on them: nothing moves; somebody new goes to the end
+	local before = at(win("drew")) .. " " .. at(win("esme"))
+	win("drew").IsMouseOver = function() return true end
+	over = win("drew")
+	whisper("portal to if pls", "Gus") join("Gus") W.Add("Gus-Market") advance(1)
+	check("nothing moved under the mouse", at(win("drew")) .. " " .. at(win("esme")), before)
+	check("the new one is a line at the end", names(W.Cards()), "gus")
+	over.IsMouseOver = nil
+	advance(2)
+	check("then it has its place", names(W.Windows()) .. " " .. #W.Cards(), "drew gus esme 0")
+
+	-- a fight: the windows are left alone
+	fight = true
+	local shown = #W.Windows()
+	leave("Gus") advance(2)
+	check("who leaves during a fight is closed after it", #W.Windows(), shown)
+	W.Size(win("drew"))
+	check("no change of size in a fight", tostring(win("drew").small), "true")
+	fight = false
+	fire("PLAYER_REGEN_ENABLED") advance(2)
+	check("after it: closed, and large", names(W.Windows()) .. tostring(win("drew").small), "drew esmefalse")
+
+	-- whisper or party chat
+	d = win("drew")
+	local function last() return sentChat[#sentChat].kind .. " " .. sentChat[#sentChat].text end
+	local function typed(f, text) f.box:SetText(text) f.box.scripts.OnEnterPressed(f.box) advance(1) end
+	typed(d, "one sec")
+	check("in the group: party chat", last(), "PARTY one sec")
+	local real, menu = BFF.UI.OpenMenu, nil
+	BFF.UI.OpenMenu = function(_, options) menu = options end
+	d.via.scripts.OnClick(d.via)
+	menu[1].pick()
+	typed(d, "just for you")
+	check("whisper chosen: whispered", last(), "WHISPER just for you")
+	d.quick[1].scripts.OnClick(d.quick[1]) advance(1)
+	check("the quick replies too", sentChat[#sentChat].kind, "WHISPER")
+	d.via.scripts.OnClick(d.via)
+	menu[2].pick()
+	typed(d, "back here")
+	check("and back to the group", last(), "PARTY back here")
+	e = win("esme")
+	e.sizer.scripts.OnClick()
+	e = win("esme")
+	e.via.scripts.OnClick(e.via)
+	menu[2].pick()
+	typed(e, "hello")
+	check("not in the group: whispered, whatever is chosen", last(), "WHISPER hello")
+	db.ui.chatVia = "w"
+	check("the setting: always whispered", Ch.Route("Gus-Market") .. Ch.Route("Drew-Market"), "wp")
+	db.ui.chatVia, BFF.UI.OpenMenu = nil, real
+
+	-- no two share a window, whatever comes and goes
+	for i = 1, 14 do
+		local n = "Pal" .. string.char(96 + i)
+		whisper("portal to sw pls", n) W.Add(n .. "-Market")
+	end
+	advance(3)
+	local seen, twice, off = {}, false, false
+	for _, list in ipairs({ W.Windows(), W.Cards() }) do
+		for _, f in ipairs(list) do
+			twice = twice or seen[at(f)] or false
+			seen[at(f)] = true
+			if f.at.x < 0 or f.at.x + 360 > 1600 or f.at.y > 0 then off = true end
+		end
+	end
+	check("sixteen conversations: all somewhere, none on top of another", (#W.Windows() + #W.Cards()) .. tostring(twice) .. tostring(off), "16falsefalse")
+	W.Reset()
+	for _, t in ipairs({ unpack(BFF.queue.tickets) }) do D.Dismiss(t) end
+	while party[1] do leave(party[1]) end
+	InCombatLockdown = oldFight
+	db.ui.style, db.ui.chatWindows = "desk", "tabs"
 end
 
 print("\nsmoke ok (" .. locale .. ")")

@@ -1,6 +1,7 @@
 -- From a list to the auction house:
 --   Auctionator: the list is made in its Shopping tab through Auctionator's own API (Auctionator.API.v1), each item
---     searched by its exact name with the amount still to buy; at the auction house Auctionator searches at once.
+--     searched by its exact name with the amount still to buy. With the auction house open the search is started too:
+--     a new list alone shows only when that tab is already in front (MultiSearchAdvanced brings it there).
 --   TSM: TSM takes no list from another addon, so the search is shown ready to copy: "Name/exact/x4;Name/exact/x2"
 --     ("/exact" and "/x<amount>" are TSM's own Shopping qualifiers).
 --   any auction house window: a click on an item hands its link to the game as a shift-click would, and the open
@@ -37,13 +38,15 @@ function S.ToAuctionator(list)
 	local buy, why = toBuy(list)
 	if not buy then return false, why end
 	if #buy == 0 then return false, "none" end
-	local api, strings = Auctionator.API.v1, {}
+	local api, strings, terms = Auctionator.API.v1, {}, {}
 	for i, b in ipairs(buy) do
-		local ok, s = pcall(api.ConvertToSearchString, CALLER, { searchString = b.name, isExact = true, quantity = b.left })
+		terms[i] = { searchString = b.name, isExact = true, quantity = b.left }
+		local ok, s = pcall(api.ConvertToSearchString, CALLER, terms[i])
 		if not ok or type(s) ~= "string" then return false, "error" end
 		strings[i] = s
 	end
 	if not pcall(api.CreateShoppingList, CALLER, S.AuctionatorName(list), strings) then return false, "error" end
+	if S.AtAH() and type(api.MultiSearchAdvanced) == "function" then pcall(api.MultiSearchAdvanced, CALLER, terms) end
 	return true, #strings
 end
 

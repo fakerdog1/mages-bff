@@ -50,11 +50,11 @@ function R.StateColored(state, unlock)
 end
 
 -- What the modules want the parser to know (the city we stand in, what we can open, ...).
-local function parseOpts(direct, known, hasLead)
+local function parseOpts(direct, known, hasLead, t)
 	local opts = { direct = direct, known = known, hasLead = hasLead }
 	for _, m in ipairs(ns.ActiveModules()) do
 		if m.parseOpts then
-			local ok, extra = pcall(m.parseOpts)
+			local ok, extra = pcall(m.parseOpts, t) -- t: the order they have with us
 			if ok and type(extra) == "table" then
 				for k, v in pairs(extra) do opts[k] = v end
 			end
@@ -65,8 +65,8 @@ end
 
 -- Parses a line and judges every request line. Lines of modules this character cannot use are dropped.
 -- hasLead: the sender has a request with us that we have not taken yet (only then can "nvm" cancel it).
-function R.Read(text, direct, known, hasLead)
-	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead))
+function R.Read(text, direct, known, hasLead, t)
+	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead, t))
 	if not req then return nil end
 	if req.cancel then return req end
 	local active = {}
@@ -135,7 +135,7 @@ function R.SetWords(kind, text)
 	R.LoadWords()
 end
 
-local function addLead(text, sender, source, direct)
+local function hear(text, sender, source, direct)
 	if ns.IsMe(sender) then return end
 	local key = ns.KeyOf(sender)
 	local q = ns.Desk.Queue and ns.queue
@@ -145,19 +145,27 @@ local function addLead(text, sender, source, direct)
 		had.quiet = nil
 		ns.Signal("CUSTOMER_REPLIED", had)
 	end
-	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead")
+	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead", had)
 	-- "ok" to what we offered in place of what they asked (the closest enchant we have): that is their order now
 	if direct and had and had.suggest and (not req or #req.lines == 0) and ns.Parser.agrees(text) and ns.Desk.TakeSuggestion then
 		if ns.Desk.TakeSuggestion(had) then return end
 	end
+	-- "link mats", "what mats for crusader?": the list of what their order takes is sent to them
+	local askMats = direct and ns.Parser.asksMats(text) and ns.Mats ~= nil
+	if askMats and had and (not req or #req.lines == 0) and ns.Mats.Asked(had) then return end
+	if askMats and req and #req.lines > 0 then req.askMats = true end
 	-- a customer with an order who names an amount ("can i do 30s", with or without a question mark) is bargaining
 	if not req and direct and had and ns.Parser.namesAmount(text) then
 		req = { lines = {}, priceQuestion = true, lang = had.lang }
 	end
+	-- "im here" from someone who was in another city: their request goes on
+	if direct and had and (not req or #req.lines == 0) and ns.Desk.Arrived(had, text) then return end
 	if not req then return end
+	-- heard through the zone's own channel, or said beside us: they are where we are
+	req.near = source == L["Say"] or source == L["Yell"] or R.ChannelKind(source) == "general" or nil
 	if req.cancel then
 		-- served elsewhere: the lead goes, nothing is said. (An order we already took is left alone.)
-		if had and had.stage == "lead" then ns.Desk.Dismiss(had) end
+		if had and had.stage == "lead" then ns.Desk.Dismiss(had, true) end
 		return
 	end
 	-- "what do you sell", "where are you": one opt-in answer, nothing else to do with the line
@@ -171,8 +179,14 @@ local function addLead(text, sender, source, direct)
 		-- the "?" marker: a request we are not sure about, until the user takes it
 		if not had then t.weak = (req.confidence == "weak") or nil
 		elseif req.confidence == "sure" then t.weak = nil end
+		if askMats then ns.Mats.Asked(t) end
 		if direct and ns.Replies then ns.Replies.After(t, req) end
 	end
+end
+local function addLead(...)
+	ns.heard = debugprofilestop and debugprofilestop() or nil -- how long until the invitation: in the log (/bff log)
+	hear(...)
+	ns.heard = nil
 end
 R.AddLead = addLead
 
@@ -184,7 +198,9 @@ function R.InInstance()
 	return inside and kind ~= "none" and kind ~= nil and true or false
 end
 
-local function channelKind(name)
+local channelKind
+function R.ChannelKind(name) return channelKind(name) end
+function channelKind(name)
 	name = tostring(name or ""):lower()
 	if name:find("trade", 1, true) or name:find("commerce", 1, true) then return "trade" end
 	if name:find("general", 1, true) then return "general" end

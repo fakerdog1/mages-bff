@@ -170,6 +170,47 @@ entry("desk-group", "Les invitations et le groupe",
       ("default", "Chuchotement à l'invitation : activé. Retirer les clients servis : activé, après 45 s."),
       ("limits", "Les invitations automatiques demandent que vous meniez le groupe. Quand vous n'êtes pas chef, cliquer sur " + ui("Inviter") + " demande au chef de l'inviter (le jeu le transmet comme une suggestion) et l'addon affiche « Demande envoyée au chef de groupe pour inviter Anna. » Retirer un joueur demande toujours votre appui de touche. Transformer un groupe plein en raid n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
 
+entry("desk-where", "Où se trouve le client",
+      "N'invite pas quelqu'un qui est dans une autre ville, quelle que soit sa demande : un portail, un enchantement, une fabrication.",
+      ("when", "Une demande arrive, vous cliquez sur " + ui("Inviter") + ", ou un client rejoint votre groupe."),
+      ("does", "<p>Quatre façons de le savoir, dans cet ordre :</p><ul>"
+               "<li><b>Ses mots.</b> « cherche enchanteur à IF », « portail de IF à Darn », ou un portail vers la ville même où vous êtes : listé sur le Comptoir, pas invité.</li>"
+               "<li><b>Le jeu, de lui-même.</b> Il dit où sont vos amis. Il le sait aussi pour les personnes avec qui vous avez été en groupe récemment, une fois sa propre liste des alliés récents ouverte.</li>"
+               "<li><b>Le /who du jeu.</b> Votre clic sur " + ui("Inviter") + " le cherche, la même question qu'un Maj-clic sur un nom dans le chat. S'il est ailleurs, vous en êtes averti, et un deuxième clic l'invite quand même.</li>"
+               "<li><b>Dans le groupe.</b> Celui qui rejoint depuis une autre ville est prié une fois, dans le chat de groupe, de venir. Sa commande attend et reprend d'elle-même à son arrivée.</li></ul>"
+               "<p>Celui qui vous chuchote depuis une autre ville reçoit une ligne qui dit où vous êtes, et il est invité quand il écrit qu'il est là.</p>"),
+      ("ex", chat("[Commerce] Anna : <code>cherche portail de IF à Darn</code>") + "<p>Vous êtes à Hurlevent : la demande est listée avec « à Forgefer », personne n'est invité.</p>"),
+      ("where", "Réglages &gt; Automatisation &gt; " + ui("Un client qui est dans une autre ville") + " : " + ui("Ne pas inviter") + ", " + ui("Seulement après mon clic") + " (personne n'est invité tout seul sans savoir qu'il est ici) ou " + ui("Inviter quand même") + ". Les deux lignes sont dans la fenêtre Textes."),
+      ("default", "Ne pas inviter."),
+      ("limits", "Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés."))
+
+entry("desk-first", "L'invitation d'abord",
+      "Envoie l'invitation avant tout le reste, et seulement pour ce que vous avez.",
+      ("when", "Une demande apparaît dans un canal public."),
+      ("does", "<p>Dans cet ordre :</p><ol><li>Lire la ligne. Un objet qui porte le nom d'un enchantement, d'une ville ou de l'eau n'est pas une demande : Fiery War Axe, Crusader's Chain Helm, Globe of Water.</li><li>L'avez-vous ?</li><li>Est-ce dans votre ville, si ce réglage est actif.</li><li>Peut-on contacter la personne : pas bloquée, n'a pas refusé ni quitté le groupe à l'instant.</li><li><b>L'invitation.</b></li><li>Tout le reste : le chuchotement, les fenêtres, le son, le journal.</li></ol>"),
+      ("ex", "<p>" + chat("[Commerce] Anna : <code>cherche enchanteur</code>") + " est invité aussitôt. " + chat("[Commerce] Bob : <code>cherche enchanteur mangouste</code>") + " nomme quelque chose que l'addon ne sait pas lire : il demande d'abord quel enchantement il faut.</p>"),
+      ("where", "Réglages &gt; Ce que je vends &gt; " + ui("Quand ils ne disent pas lequel") + " : " + ui("inviter et chuchoter") + " est le plus rapide. Avec " + ui("chuchoter seulement") + ", l'invitation part après leur réponse."),
+      ("default", "Inviter et chuchoter."),
+      ("limits", "Le journal (<code>/bff log</code>) dit combien de millisecondes ont passé entre le message et l'invitation."))
+
+entry("desk-leader", "Quand un autre dirige le groupe",
+      "Demande au chef de groupe d'inviter vos clients.",
+      ("when", "Vous êtes dans un groupe que vous ne dirigez pas, et quelqu'un demande quelque chose que vous avez."),
+      ("does", "<p>Le jeu demande au chef s'il faut inviter la personne. Le client ne reçoit aucun chuchotement avant de rejoindre, car le chef peut refuser ; le prix est dit dans le chat de groupe une fois qu'il est là. Chaque client est proposé une seule fois.</p>"),
+      ("ex", "<p>Vous êtes dans le groupe d'Anna et Bob demande un portail : Anna voit une question pour inviter Bob.</p>"),
+      ("where", "Réglages &gt; Automatisation &gt; " + ui("Pas chef de groupe : demander au chef d'inviter mes clients") + "."),
+      ("default", "Actif, quand votre boutique est ouverte. Désactivé : seulement quand vous cliquez sur Inviter."),
+      ("limits", "Pas quand le groupe est plein, ni dans un donjon ou un raid."))
+
+entry("desk-left", "Un client qui est parti",
+      "Laisse tranquille quelqu'un qui était dans votre groupe et l'a quitté.",
+      ("when", "Quelqu'un qui vous avait rejoint quitte le groupe, et sa demande revient dans le chat."),
+      ("does", "<p>Ni invitation ni chuchotement pour ce qui était déjà demandé. Peu importe que vous n'ayez pas pu le faire, que vous l'ayez écarté ou que la personne ait changé d'avis. La demande est seulement listée sur le Comptoir, avec la raison, sans son ni fenêtre.</p><p>La personne redevient cliente dès qu'elle demande autre chose ou vous chuchote. " + ui("Inviter") + " sur le Comptoir fonctionne comme toujours.</p>"),
+      ("ex", "<p>Anna rejoint pour Croisé, que vous n'avez pas, et part. Son prochain " + chat("[Commerce] Anna : <code>cherche enchanteur croisé</code>") + " est laissé tranquille. " + chat("[Commerce] Anna : <code>cherche enchanteur arme flamboyante</code>") + " est invité.</p>"),
+      ("default", "Cinq minutes."),
+      ("where", "Réglages &gt; Automatisation &gt; " + ui("Après leur départ du groupe, les laisser tranquilles pendant") + ", de aucune pause à une heure."),
+      ("limits", "Seulement pour les personnes qui étaient dans votre groupe pendant que l'addon tournait."))
+
 entry("desk-missed", "Un portail que le client a raté",
       "Remet un sort sur votre liste quand un client était couvert par lui mais ne l'a pas pris.",
       ("when", "Un portail se ferme (il reste ouvert une minute) et un client auquel il était destiné se tient encore à côté de vous."),
@@ -188,27 +229,34 @@ section("chats", "Discussions", "BFF", "t-core",
 entry("chats-windows", "Les fenêtres de discussion",
       "Une petite fenêtre par client avec sa conversation, sa commande et les boutons pour agir dessus.",
       ("when", "Vous cliquez sur " + ui("Discussion") + " sur une ligne du Comptoir, une fenêtre de nouvelle demande ou une fiche client. Quand " + ui("Depuis les conversations") + " est choisi, une fenêtre s'ouvre aussi d'elle-même quand un client est invité ou vous chuchote."),
-      ("does", "<p>Chaque client a une fenêtre séparée. Les fenêtres se rangent sur une ligne, le premier client à gauche, et passent sur une deuxième ligne au bord de l'écran. Faire glisser une fenêtre déplace toute la rangée, elles ne se retrouvent donc jamais éparpillées. Six fenêtres au plus sont ouvertes à la fois ; un client sans fenêtre affiche un compteur de messages non lus sur le Comptoir.</p>"
-               "<p>Une fenêtre montre :</p><ul>"
-               "<li>le titre avec la place du client dans la file, par exemple « 2. Anna », et « à servir » pour le premier ;</li>"
-               "<li>ce qu'il veut et où en est sa commande ;</li>"
+      ("does", "<p>Chaque client a une fenêtre séparée. Toutes forment un seul bloc, l'une sous l'autre, du côté droit de l'écran. Faites glisser n'importe laquelle : tout le bloc va où vous le déposez, et y reste.</p>"
+               "<p>Les fenêtres <b>vertes</b> sont les clients de votre groupe, les <b>violettes</b> n'y sont pas (encore). Les vertes viennent toujours en premier, et dans chaque couleur le même service reste ensemble. Rien ne bouge tant que la souris est sur les fenêtres, que vous écrivez ou que vous êtes en combat.</p>"
+               "<p>Une fenêtre s'ouvre <b>petite</b> : le nom et où en est la commande, l'étape suivante en un grand bouton, " + ui("Échanger") + ", ce que veut le client et la dernière chose qu'il a dite. " + ui("Écarter") + " dans son coin retire la commande de votre liste et ferme la fenêtre, aussi pour quelqu'un de votre groupe ; rien n'est dit au client, et Maj-clic n'affiche plus jamais ce joueur. Le X ferme seulement la fenêtre. Environ cinq tiennent l'une sous l'autre. Le bouton dans le coin la rend <b>grande</b>. Les clients pour qui il n'y a plus de place ont une ligne chacun sous les fenêtres ; un clic sur une ligne l'ouvre.</p>"
+               "<p>Une grande fenêtre montre :</p><ul>"
+               "<li>le nom, et « à servir » pour le prochain servi ;</li>"
+               "<li>où en est sa commande, et ce qu'il doit ou a payé ;</li>"
                "<li>la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;</li>"
                "<li>les mêmes boutons que sa ligne du Comptoir : " + ui("Inviter") + ", " + ui("Écarter") + ", " + ui("Servir ensuite") + ", " + ui("Attente") + ", et " + ui("+ Enchant.") + " quand le module Enchantement est actif ;</li>"
-               "<li>un bouton d'action suivante qui fait la prochaine chose pour ce client : lancer le sort, ouvrir l'échange ou y placer sa commande ;</li>"
-               "<li>quand le client veut plus d'une chose, une ligne par chose, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette (sur la ligne de commande quand il ne veut qu'une chose) ;</li>"
-               "<li>ce qu'il doit ou a payé, et ses visites et son total d'après sa fiche ;</li>"
-               "<li>vos réponses rapides, et un champ pour écrire. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord ; clic droit pour un autre), et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;</li>"
-               "<li>deux petits boutons pour " + ui("Fenêtres de discussion plus petites") + " et " + ui("Fenêtres de discussion plus grandes") + ".</li></ul>"
-               "<p>Une fenêtre se ferme quand son client, après avoir été dans votre groupe, le quitte. Elle ne se ferme pas pendant que vous lui écrivez. La conversation peut être rouverte depuis sa fiche.</p>"
+               "<li>un grand bouton qui fait la prochaine chose pour ce client (inviter, lancer le sort, ouvrir l'échange ou y placer sa commande), avec " + ui("Échanger") + " à côté ;</li>"
+               "<li>une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;</li>"
+               "<li>deux onglets, " + ui("Discussion") + " et " + ui("Composants") + ". Composants liste ce qu'il apporte et ce qui vient de vos sacs, avec ce qui est arrivé, ce qui manque et le prix à l'hôtel des ventes quand Auctionator est installé. " + ui("Auctionator") + " cherche le tout à l'hôtel des ventes ou, loin de celui-ci, l'enregistre comme liste de courses et lance la recherche à la prochaine ouverture de l'hôtel des ventes. " + ui("Envoyer au client") + " lui envoie la liste. L'onglet est là pour chaque client ;</li>"
+               "<li>ses visites et son total d'après sa fiche ;</li>"
+               "<li>vos réponses rapides, et un champ pour écrire. La petite liste devant le champ dit où cela part, " + ui("Chuchoter") + " ou " + ui("Groupe") + ", et le change pour ce client. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord ; clic droit pour un autre), et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;</li>"
+               "<li>deux petits boutons pour " + ui("Fenêtres de discussion plus petites") + " et " + ui("Fenêtres de discussion plus grandes") + ", et un coin à faire glisser pour une fenêtre plus large ou plus haute (clic droit pour la taille habituelle).</li></ul>"
+               "<p>Une fenêtre se ferme quand son client, après avoir été dans votre groupe, le quitte, quand vous écartez sa demande, et quand il n'est jamais venu et que la demande a expiré. Elle ne se ferme pas pendant que vous lui écrivez, et une conversation que vous avez ouverte vous-même avec quelqu'un qui ne demandait rien reste. La conversation peut être rouverte depuis sa fiche.</p>"
                "<p>Les conversations sont gardées d'une session à l'autre : demain, vous voyez encore ce qu'un client a commandé aujourd'hui.</p>"),
       ("ex", "Anna a demandé de l'eau et un portail. Sa fenêtre liste deux lignes. Vous cliquez sur la ligne du portail pour ouvrir le portail avant de remettre l'eau."),
       ("where", "<p>Réglages &gt; Apparence :</p><ul>"
                 "<li>" + ui("Conversations avec les clients") + " : " + ui("Fenêtres séparées") + " ou " + ui("Une fenêtre à onglets") + " (une seule fenêtre plus grande avec une bande de noms, quatre au plus) ;</li>"
+                "<li>" + ui("Une fenêtre de discussion s'ouvre") + " : " + ui("Petit") + " ou " + ui("Grand") + " ;</li>"
+                "<li>" + ui("Discussions ouvertes à la fois") + " : " + ui("Un client à la fois") + " (le prochain servi a la fenêtre, les autres une ligne), " + ui("Autant que possible") + " ou " + ui("Toutes, côte à côte") + " ;</li>"
+                "<li>" + ui("Ordre des discussions") + " : " + ui("Même service ensemble") + " ou " + ui("Le prochain servi d'abord") + " (avec le numéro dans la file) ;</li>"
+                "<li>" + ui("Ce que j'écris à un client de mon groupe") + " : " + ui("Va dans le groupe") + " ou " + ui("Est chuchoté") + " ;</li>"
                 "<li>" + ui("Taille des fenêtres de discussion") + " (80 % à 200 %) et " + ui("Taille du texte des discussions") + " (Petit, Moyen, Grand) ;</li>"
                 "<li>" + ui("Ouvrir les discussions clients en combat") + " ;</li>"
                 "<li>" + ui("Garder l'onglet d'un client après son départ du groupe") + ".</li></ul>"
                 "<p>Réglages &gt; Données &gt; " + ui("Garder les conversations entre les sessions") + ".</p>"),
-      ("default", "Fenêtres séparées, 100 %, texte Moyen. Pas d'ouverture en combat : une fenêtre qui voulait s'ouvrir pendant un combat s'ouvre à la fin du combat. Fermée quand le client quitte le groupe. Conversations gardées entre les sessions."),
+      ("default", "Fenêtres séparées, petites, autant que possible, le même service ensemble, chat de groupe pour les clients de votre groupe, 100 %, texte Moyen. Pas d'ouverture en combat : une fenêtre qui voulait s'ouvrir pendant un combat s'ouvre à la fin du combat. Fermée quand le client quitte le groupe. Conversations gardées entre les sessions."),
       ("limits", "Au plus 40 conversations de 60 lignes chacune sont gardées. Supprimer les données clients dans Réglages &gt; Données supprime aussi les conversations."))
 
 entry("chats-mode", "Depuis le Comptoir ou depuis les conversations",
@@ -222,11 +270,21 @@ entry("chats-one-whisper", "Un seul chuchotement par visite",
       "Limite à un seul message ce que l'addon chuchote à un client.",
       ("when", "L'addon accepte un client."),
       ("does", "<p>Envoie un seul chuchotement : l'invitation, ou l'unique réponse qui la remplace. Tout le reste est dit dans le chat de groupe, et seulement une fois le client dans votre groupe. S'il n'est pas dans le groupe, ce n'est pas dit du tout. Un client déjà dans votre groupe reçoit sa réponse dans le chat de groupe et jamais de chuchotement.</p>"
+               "<p>L'exception est une question de sa part : quand l'addon a demandé quel enchantement et qu'il en nomme un que vous n'avez pas, la réponse le lui dit, avec le plus proche que vous ayez. Chaque chose est refusée une seule fois, trois au plus par visite.</p>"
                "<p>Si le chuchotement d'invitation est désactivé, le client est invité sans un mot et reçoit le prix une fois dans le chat de groupe quand il rejoint.</p>"),
       ("ex", chat("<span class=\"c-me\">À Anna : <code>salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu</code></span>",
                   "<span class=\"c-note\">Modèle : <code>salut {name}, je t'invite pour {service} - {price}</code>. Anna ne reçoit pas de second chuchotement pendant cette visite.</span>")),
       ("where", "Réglages &gt; Automatisation &gt; " + ui("Chuchoter au client en l'invitant") + ". Les textes sont dans la fenêtre Textes."),
-      ("limits", "Au <a href=\"#set-automation\">niveau d'automatisation 1</a>, rien n'est chuchoté tant que vous ne cliquez pas sur un bouton. Les chuchotements que vous tapez vous-même ne sont pas limités."))
+      ("limits", "Au <a href=\"#set-automation\">niveau d'automatisation 1</a>, rien n'est chuchoté tant que vous ne cliquez pas sur un bouton. Les chuchotements que vous tapez vous-même ne sont pas limités, et la liste des composants qu'un client demande avec « liste compos » ne compte pas."))
+
+entry("chats-name", "Le nom de l'addon dans vos messages",
+      "Met « (via l'addon Mage's BFF) » derrière une ligne, une fois par jour et par client.",
+      ("when", "Le premier chuchotement à un client part : l'invitation, ou la question qui la remplace (« quel enchantement veux-tu ? »). Quand il n'y en a pas eu, ou qu'il n'y avait pas la place, la prochaine de ces lignes le porte : votre merci après le paiement, une liste de compos, l'avis que sa commande est prête, ou le mot disant que vous finissez une autre commande."),
+      ("does", "<p>L'addon ajoute son nom derrière la ligne terminée : cela marche donc aussi avec vos propres textes. Un client le lit une fois par jour ; dit dans le chat de groupe, il compte comme lu pour tout le groupe. Un texte qui nomme déjà Mage's BFF ne reçoit rien de plus.</p>"),
+      ("ex", chat("<span class=\"c-me\">À Anna : <code>salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu (via l'addon Mage's BFF)</code></span>")),
+      ("where", "Réglages &gt; Automatisation &gt; " + ui("Nommer l'addon une fois par jour et par client") + "."),
+      ("default", "Actif."),
+      ("limits", "Jamais dans votre annonce ou un canal public, et jamais quand cela ferait deux messages au lieu d'un."))
 
 entry("chats-texts", "La fenêtre Textes",
       "Liste chaque ligne que l'addon peut dire pour vous, pour que vous puissiez reformuler ou couper chacune.",
@@ -241,12 +299,12 @@ entry("chats-texts", "La fenêtre Textes",
 entry("chats-quick", "Les réponses rapides et « Vous tapez souvent »",
       "Met sur des boutons, dans la fenêtre de conversation, les courtes lignes que vous tapez toute la journée.",
       ("when", "Vous cliquez sur un bouton de réponse rapide dans la fenêtre de discussion d'un client."),
-      ("does", "<p>Envoie cette ligne au client : dans le chat de groupe quand il est dans votre groupe, en chuchotement sinon. Les boutons sont dans la langue du client.</p>"
+      ("does", "<p>Envoie cette ligne au client : dans le chat de groupe quand il est dans votre groupe, en chuchotement sinon, ou selon le choix devant la ligne de saisie. Les boutons sont dans la langue du client.</p>"
                "<p>L'addon compte aussi les courtes lignes que vous tapez vous-même aux clients. Une ligne que vous avez tapée trois fois ou plus, et qui n'est pas encore une réponse rapide, est proposée dans la fenêtre Textes après " + ui("Vous tapez souvent :") + ". Trois suggestions au plus sont affichées. Un clic en place une dans la première case de réponse rapide vide, ou dans la dernière case si aucune n'est vide.</p>"),
       ("ex", "Vous tapez sans cesse <code>rdv à la banque</code>. La ligne apparaît comme suggestion ; un clic en fait un bouton de réponse rapide."),
       ("where", "La fenêtre Textes, section " + ui("Réponses rapides") + ". Une case vide retire son bouton."),
       ("default", "Français : <code>j'arrive</code>, <code>une seconde</code>, <code>quelle ville ?</code>, <code>merci !</code>, <code>échange-moi</code>, <code>viens vers moi stp</code>."),
-      ("limits", "Six réponses rapides par langue. Une fenêtre de discussion séparée montre les trois premières."))
+      ("limits", "Six réponses rapides par langue. Une fenêtre trop petite pour deux rangées montre les trois premières."))
 
 entry("chats-pacing", "Le rythme des chuchotements et les longues lignes",
       "Garde l'addon dans les limites de chat du jeu.",
@@ -363,16 +421,12 @@ entry("cust-payment", "Les paiements comparés au prix",
                "<p>Un seul échange peut régler toute une commande mixte, et un pourboire qui arrive après le portail est quand même ajouté à cette visite.</p>"),
       ("ex", "Anna doit 20pa pour un portail et échange 50pa. L'addon affiche « Anna a payé 50pa. », inscrit 20pa pour le portail et 30pa comme pourboire."))
 
-entry("cust-guards", "Les alertes d'échange",
-      "Vous avertit, vous et vous seul, quand quelque chose semble anormal dans une fenêtre d'échange.",
-      ("when", "Une fenêtre d'échange est ouverte."),
-      ("does", "<p>Affiche une ligne rouge au-dessus de la fenêtre d'échange et un texte du style avertissement de raid quand :</p><ul>"
-               "<li>" + ui("L'or proposé baisse") + " : l'or proposé diminue après avoir été plus élevé ;</li>"
-               "<li>" + ui("Objets changés après acceptation") + " : le joueur change ses objets après que l'un de vous a accepté, ou remplace un objet qui était déjà posé ;</li>"
-               "<li>" + ui("Composants faux ou manquants") + " : les composants ne sont pas le bon objet, ou sont trop peu nombreux pour la commande. Les mauvais objets sont signalés dès qu'ils sont posés ; les quantités insuffisantes seulement une fois qu'il accepte ;</li>"
-               "<li>" + ui("Partenaire d'échange sans commande") + " : le joueur n'a aucune commande chez vous.</li></ul>"),
+entry("cust-guards", "L'alerte d'argent baissé",
+      "Vous avertit, vous et vous seul, quand un client baisse l'argent qu'il propose dans une fenêtre d'échange.",
+      ("when", "Une fenêtre d'échange est ouverte et l'argent de son côté diminue."),
+      ("does", "<p>Affiche une ligne rouge au-dessus de la fenêtre d'échange et un texte du style avertissement de raid quand la somme plus basse reste un instant (en tapant un prix, on passe par de plus petits), et aussitôt quand il accepte avec elle. Les changements de composants ne donnent aucune alerte : ce qu'il pose est compté, et ce qui manque est dans l'onglet " + ui("Composants") + " de sa fenêtre.</p>"),
       ("ex", chat("<code>Otto a baissé l'or : 5pa, c'était 20pa.</code>")),
-      ("where", "La fenêtre " + ui("Règles clients") + " de l'onglet Clients, sous " + ui("M'avertir pendant un échange quand") + ", une case à cocher chacune."),
+      ("where", "La fenêtre " + ui("Règles clients") + " de l'onglet Clients, une case à cocher."),
       ("limits", "Rien n'est jamais dit au client, et l'addon n'accepte ni n'annule jamais un échange pour vous."))
 
 entry("cust-earnings", "L'onglet Recettes",
@@ -468,7 +522,7 @@ entry("ads-market", "Le panneau du marché",
 
 entry("ads-network", "Les vendeurs s'entraident",
       "Les copies de l'addon se passent les demandes qu'elles ne peuvent pas servir, et partagent ce qui est demandé.",
-      ("when", "On vous chuchote une demande que vous ne pouvez pas faire, par exemple un portail que vous n'avez pas appris, et un autre vendeur avec l'addon est dans votre zone, boutique ouverte, et capable de le faire."),
+      ("when", "On vous chuchote une demande que vous ne pouvez pas faire, par exemple un portail que vous n'avez pas appris, et un autre vendeur avec l'addon est dans votre zone, boutique ouverte, et capable de le faire. Quand la personne ne le nomme qu'après que votre addon a demandé lequel (« LF enchanter », puis « demonslaying »), elle n'est pas passée automatiquement, car elle peut prendre le plus proche que vous proposez : elle est listée dans l'activité, avec un bouton pour la passer."),
       ("does", "<p>L'acheteur reçoit votre court « désolé » habituel. En arrière-plan, votre addon demande aux autres qui peut, et passe la demande à l'un de ceux qui répondent : un membre de votre <a href=\"#ads-community\">communauté</a> d'abord, puis un favori, puis le premier à répondre, jamais un vendeur que vous avez bloqué. Elle apparaît sur le Comptoir de ce vendeur, et son addon invite ou chuchote selon ses propres réglages, avec une ligne comme « salut Nora, Mara m'a dit que tu cherches un portail pour Darnassus ».</p><p>Toutes les cinq minutes, chaque addon partage aussi le nombre de demandes entendues autour de lui. Le panneau du marché montre ce qui a été demandé dans les autres zones pendant la dernière heure.</p>"),
       ("where", ui("Réglages") + " &gt; " + ui("Automatisation") + " &gt; " + ui("Travailler avec les autres vendeurs BFF") + ", activé par défaut. L'onglet " + ui("Entraide") + " liste les vendeurs et qui a passé qui."),
       ("limits", "Les addons se parlent par un canal de discussion caché ; rien n'apparaît dans le chat de qui que ce soit. Envoyé : le service demandé, votre zone, votre classe, ce que vous vendez et si votre boutique est ouverte, si vous vous téléportez vers les clients des autres villes, des nombres (demandes, clients passés cette semaine, remerciements reçus), une empreinte de chacune de vos communautés, les noms de celles que vous listez (<a href=\"#ads-community\">la liste des communautés</a>), et le nom du seul acheteur au seul vendeur qui le prend. Jamais envoyé : prix, recettes, conversations, votre liste de clients. Une recommandation est un service : rien n'est dû et rien n'est compté comme une dette. Seules les demandes qu'on vous chuchote sont passées, et seulement dans une même zone."))
@@ -616,7 +670,9 @@ entry("ench-matching", "Faire correspondre une demande à un enchantement",
       ("does", "<p>Un nom de recette comme « Enchantement de bracelets (Force supérieure) » et une demande comme « +7 force brassards » sont lus de la même façon : ils peuvent donc être comparés quelle que soit la formulation. La reconnaissance gère les formes courtes des paliers (« gr str », « sup striking »), les enchantements connus par leur propre nom (« WTB crusader »), les enchantements donnés en lien, et un nombre qui est de l'argent plutôt qu'une caractéristique. En anglais et en français.</p>"
                "<p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez. Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p>"
                "<p>La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris. Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils ne précisent pas la puissance et que l'enchantement en a plusieurs, l'invitation contient le lien de celui que vous avez.</p>"
-               "<p>Un chuchotement n'a pas besoin d'un mot comme « enchant » : un court qui nomme une pièce, une caractéristique et sa puissance (« superior stam chest », « +8 endu torse ») est une commande, et un plus long qui en demande plusieurs aussi (« can i get superior stam for chest, advanced mining for gloves? ive got the mats »).</p>"),
+               "<p>Un chuchotement n'a pas besoin d'un mot comme « enchant » : un court qui nomme une pièce, une caractéristique et sa puissance (« superior stam chest », « +8 endu torse ») est une commande, et un plus long qui en demande plusieurs aussi (« can i get superior stam for chest, advanced mining for gloves? ive got the mats »). La salutation, l'endroit où la personne se trouve, ses composants et le pourboire ne comptent pas dans la longueur : « yo fiery, im at if » est une commande. Le bavardage n'en est pas une : « nice fiery on that axe ».</p>"
+               "<p>D'autres mots pour la même chose sont connus : dex pour l'agilité, back pour la cape, wrist pour les brassards, hands pour les gants, feet pour les bottes. « Back » ne compte qu'à côté d'une caractéristique ou d'un enchantement : « im back » et « port back to sw » restent ce qu'ils sont.</p>"
+               "<p>Le nom que le jeu donne à un enchantement suffit dans un chuchotement, sans la pièce et même avec une faute de frappe : « hey, can you do supewrior impact? » est Impact excellent, qui n'existe que pour les armes à deux mains. Quand plusieurs pièces peuvent l'avoir (« greater strength ») et que vous l'avez pour certaines, la pièce est demandée au client, et « bracers pls » suffit alors comme réponse.</p>"),
       ("ex", chat("[Commerce] Otto : <code>cherche enchanteur +7 force brassards</code>") + "<p>Associé à Enchantement de bracelets (Force supérieure), s'il est dans votre livre.</p>"),
       ("limits", "Les lignes qui vendent ou recrutent, et les lignes qui parlent d'acheter une formule, des composants ou un bâtonnet, ou de désenchantement, ne sont pas lues comme des demandes d'enchantement."))
 
@@ -631,10 +687,11 @@ entry("ench-orders", "Les commandes d'enchantement",
 entry("ench-mats", "Le calcul des composants et « Demander les compos »",
       "Calcule ce qu'il faut pour une commande, ce que le client a remis, et ce qui manque encore.",
       ("when", "Un client apporte ses propres composants pour un enchantement."),
-      ("does", "Compte ce qu'il faut pour la commande, ce qui a été reçu dans les échanges terminés et ce qui se trouve dans la fenêtre d'échange en ce moment. Survolez une ligne de commande pour voir le nécessaire, le reçu, le manquant et le coût. Le bouton de demande de composants envoie une ligne qui ne nomme que les composants encore manquants : dans le chat de groupe quand le client est dans votre groupe, sinon en chuchotement."),
+      ("does", "Compte ce qu'il faut pour la commande, ce qui a été reçu dans les échanges terminés et ce qui se trouve dans la fenêtre d'échange en ce moment. Survolez une ligne de commande pour voir le nécessaire, le reçu, le manquant et le coût. Le bouton de demande de composants envoie une ligne qui ne nomme que les composants encore manquants : dans le chat de groupe quand le client est dans votre groupe, sinon en chuchotement. L'invitation lui dit aussi comment la demander : <code>chuchote \"liste compos\" pour la liste des compos</code>. Quand il le fait (ou demande « quels compos ? » à sa façon), l'addon lui envoie la liste en liens d'objets."),
+      ("where", "La fenêtre Textes : " + ui("Ajouté à l'invitation quand il apporte les compos ; l'addon y répond avec la liste (décochez pour n'avoir ni l'un ni l'autre)") + "."),
       ("ex", chat("<span class=\"c-me\">[Groupe] Vous : <code>&hellip; 2x[Grand éclat brillant] 1x[Orbe de piété]</code></span>",
                   "<span class=\"c-note\">Seul ce qui manque encore est nommé.</span>")),
-      ("limits", "Seul ce qu'utilisent les enchantements ouverts du client est compté comme composants ; tout ce qu'il remet d'autre est traité comme un paiement en nature. Un deuxième jeu complet pour un enchantement commandé (tous ses composants, encore une fois) remet cet enchantement sur la commande, jusqu'à trois de plus, et une ligne dans votre chat le dit : retirez-le dans sa fenêtre si c'était un pourboire. Pour un enchantement d'un seul composant, seul un multiple exact compte. Les commandes des Métiers font les mêmes calculs : voir <a href=\"#prof-mats\">leurs composants</a>."))
+      ("limits", "Seul ce qu'utilisent les enchantements ouverts du client est compté comme composants ; les autres composants sont <a href=\"#prof-trade\">cherchés dans vos recettes</a>, et tout ce qu'il remet d'autre est traité comme un paiement en nature. La ligne sur « liste compos » est omise quand il a dit avoir les composants, quand il ne manque rien, ou quand l'invitation ne tiendrait plus en un seul message. Un deuxième jeu complet pour un enchantement commandé (tous ses composants, encore une fois) remet cet enchantement sur la commande, jusqu'à trois de plus, et une ligne dans votre chat le dit : retirez-le dans sa fenêtre si c'était un pourboire. Pour un enchantement d'un seul composant, seul un multiple exact compte. Les commandes des Métiers font les mêmes calculs : voir <a href=\"#prof-mats\">leurs composants</a>."))
 
 entry("ench-partial", "Les réponses partielles",
       "Dit quelle partie d'une demande vous pouvez faire quand vous ne pouvez pas tout faire.",
@@ -676,14 +733,6 @@ entry("ench-shopping", "La liste de courses",
       ("where", "L'onglet Enchantement, vue liste de courses."),
       ("limits", "L'hôtel des ventes doit être ouvert pour chercher."))
 
-entry("ench-town", "Le filtre de ville",
-      "Empêche une invitation automatique quand le client veut un enchanteur ailleurs.",
-      ("when", "Une demande nomme une ville où vous n'êtes pas."),
-      ("does", "Liste la demande sur le Comptoir mais n'invite personne. Vous pouvez toujours l'accepter à la main."),
-      ("ex", chat("[Commerce] Anna : <code>cherche enchanteur à IF</code>") + "<p>Vous êtes à Hurlevent : la demande est listée, personne n'est invité.</p>"),
-      ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Pas d'invitation s'ils citent une ville où je ne suis pas") + "."),
-      ("default", "Activé."))
-
 # ------------------------------------------------------------------------------------------------ Professions
 section("professions", "Métiers", "BFF_Professions", "t-prof",
         "Un seul moteur pour tous les métiers d'artisanat sauf l'Enchantement, qui a son propre module.")
@@ -713,7 +762,7 @@ entry("prof-mats", "Ses composants : la liste, « Demander les compos » et sa l
       "Dit au client exactement quoi apporter, en liens d'objets, comme pour les enchantements.",
       ("when", "Un client commande une fabrication sur ses propres composants."),
       ("does", "<p>Compte ce qu'il faut encore à la commande (ce qui reste à fabriquer, fois les composants de la recette), ce qu'il a remis dans les échanges terminés et ce qui se trouve dans la fenêtre d'échange en ce moment. Une fabrication pour lui consomme ce qu'elle demande. Dans la liste " + ui("Commandes et file de fabrication") + ", une commande sur ses composants à laquelle il manque encore quelque chose affiche " + ui("Demander les compos") + " à la place de " + ui("Fabriquer") + " : une ligne qui ne nomme que ce qui manque, dans le chat de groupe quand il est dans votre groupe, sinon en chuchotement. S'il utilise Shopper's BFF, la même liste y arrive comme liste de courses.</p>"
-               "<p>Dans les chuchotements et les lignes de groupe, ce qu'il a commandé est le lien de la recette, pour qu'il clique dessus et voie ce qu'elle demande.</p>"),
+               "<p>Dans les chuchotements et les lignes de groupe, ce qu'il a commandé est le lien de la recette, pour qu'il clique dessus et voie ce qu'elle demande. L'invitation dit comment obtenir la liste, et « liste compos » y répond, comme pour les <a href=\"#ench-mats\">enchantements</a>.</p>"),
       ("ex", chat("<span class=\"c-me\">[Groupe] Vous : <code>compos à apporter : 60x[Gromsang] 20x[Huile d'écailles de pierre] 2x[Lotus noir] 2x[Fiole de cristal]</code></span>",
                   "<span class=\"c-note\">Quand une partie est arrivée : <code>il manque encore : &hellip;</code></span>")),
       ("limits", "Seul ce qu'utilisent ses commandes ouvertes sur ses composants est compté ; tout ce qu'il remet d'autre est traité comme un paiement en nature, sauf les jeux complets en plus : les composants pour plus de fabrications que commandé (cinq potions commandées, les composants pour dix) augmentent la quantité de la commande, jusqu'à vingt fabrications de plus, et une ligne dans votre chat le dit. Pour une recette d'un seul composant, seul un multiple exact compte. Les recettes doivent avoir été lues une fois depuis votre fenêtre de métier, avec leurs composants."))
@@ -726,10 +775,15 @@ entry("prof-closest", "Pas dans votre livre : le plus proche que vous ayez",
                   "<span class=\"c-note\">Modèle : " + ui("Quand on me chuchote un enchantement ou une fabrication que je n'ai pas, et que j'en ai un proche (un oui de leur part en fait leur commande)") + " dans la fenêtre des textes.</span>")),
       ("limits", "Seule une recette avec les mêmes mots dans son nom est proposée : un autre flacon n'est pas « proche » de celui qu'il a demandé."))
 
-entry("prof-trade", "Le contrôle des composants à l'échange",
-      "Compare ce que le client a posé dans la fenêtre d'échange avec ce que demande sa commande.",
-      ("when", "Un échange est ouvert avec un client dont la commande est sur ses composants."),
-      ("does", "Lit les deux côtés de la fenêtre et signale ce qui manque et ce qui n'est pas le bon objet. Les <a href=\"#cust-guards\">alertes d'échange</a> du cœur utilisent la même liste."))
+entry("prof-trade", "Des composants pour ce qui n'est pas commandé",
+      "Trouve ce qu'un client veut d'après les composants qu'il remet, pour les enchantements et les fabrications.",
+      ("when", "Un échange avec un membre de votre groupe se termine et il a donné des composants que rien dans sa commande n'utilise."),
+      ("does", "<p>L'addon cherche les recettes que vous connaissez et qui demandent exactement ces composants :</p><ul>"
+               "<li>une seule recette : elle est ajoutée à sa commande, composants comptés. Une recette d'un seul composant est ajoutée comme supposition, car ce pourrait être un pourboire : cliquez sur la coche pour l'accepter ou sur la croix pour l'écarter ;</li>"
+               "<li>plusieurs recettes : on lui demande laquelle, par exemple <code>j'ai bien 2x[Poussière d'illusion] - c'est pour ... ou ... ?</code> ;</li>"
+               "<li>aucune : on lui demande <code>j'ai bien 3x[Grand éclat brillant] - c'est pour quoi ?</code>. Les composants lui sont gardés, et sa réponse les utilise.</li></ul>"),
+      ("where", "La fenêtre Textes contient les deux questions ; décochez-en une et elle n'est pas posée."),
+      ("limits", "Les composants donnés dans l'échange même où vous l'avez servi sont un pourboire, et personne n'est interrogé. Seules les recettes que l'addon a lues dans vos propres livres sont regardées."))
 
 entry("prof-cooldowns", "Le suivi des temps de recharge",
       "Se souvient des fabrications à temps de recharge de chaque personnage du compte.",
@@ -931,7 +985,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.5.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.6.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -944,7 +998,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.5.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.6.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

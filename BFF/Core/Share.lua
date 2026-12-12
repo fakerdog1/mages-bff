@@ -133,7 +133,7 @@ local function safe(v, depth, budget)
 end
 Sh.Safe = safe
 
-local OPTS = { autoKick = "boolean", autoRaid = "boolean", sound = "boolean", collectFirst = "boolean", kickDelay = "number", noShow = "number" }
+local OPTS = { autoKick = "boolean", autoRaid = "boolean", suggest = "boolean", sound = "boolean", collectFirst = "boolean", kickDelay = "number", noShow = "number" }
 local LISTEN = { trade = true, general = true, other = true, say = true, whisper = true, group = true }
 local CHANNELS = { trade = true, general = true, say = true, yell = true }
 
@@ -146,7 +146,7 @@ function Sh.Snapshot()
 	for k in pairs(OPTS) do data.opts[k] = db[k] end
 	-- the whole setup: what is done on a public request per service, the two pauses, and every preset
 	data.approach = copy(db.approach or {})
-	data.declineQuiet, data.whisperQuiet = tonumber(db.declineQuiet), tonumber(db.whisperQuiet)
+	data.declineQuiet, data.whisperQuiet, data.leftQuiet = tonumber(db.declineQuiet), tonumber(db.whisperQuiet), tonumber(db.leftQuiet)
 	-- Everything else that is a setting, as it is saved: adverts, own price wordings, prices by place, the look,
 	-- the tag rules, own words, and this character's module settings (the mage's own prices and bar, enchanting
 	-- fees and stars, profession prices). Never customers, payments, conversations or window positions.
@@ -242,7 +242,7 @@ function Sh.Read(text)
 	for id, how in pairs(type(data.approach) == "table" and data.approach or {}) do
 		if isId(id) and HOW[how] and n < 200 then clean.approach[id] = how n = n + 1 end
 	end
-	for _, k in ipairs({ "declineQuiet", "whisperQuiet" }) do
+	for _, k in ipairs({ "declineQuiet", "whisperQuiet", "leftQuiet" }) do
 		local v = tonumber(data[k])
 		if v then clean[k] = math.max(0, math.min(3600, math.floor(v))) end
 	end
@@ -300,6 +300,7 @@ function Sh.Import(text)
 	for id, how in pairs(data.approach) do db.approach[id] = how end
 	if data.declineQuiet then db.declineQuiet = data.declineQuiet end
 	if data.whisperQuiet then db.whisperQuiet = data.whisperQuiet end
+	if data.leftQuiet then db.leftQuiet = data.leftQuiet end
 	-- their presets: one of the same name is replaced, the others are added while there is room
 	if ns.Stations then
 		local mine = ns.Stations.List()

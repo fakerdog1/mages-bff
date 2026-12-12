@@ -225,6 +225,7 @@ loadToc("BFF_Professions", "BFF_Professions", X)
 BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
 fire("PLAYER_LOGIN")
+BFF.db.sign = false -- (its own step in tests/smoke.lua)
 fire("PLAYER_ENTERING_WORLD")
 local L = BFF.L
 local module = BFF.modules.professions
@@ -403,6 +404,22 @@ ok("the same materials looked at again add nothing", bea.lines[1].qty, qty)
 take(8846) take(13423) take(13468) take(8925)
 BFF.Desk.Dismiss(bea)
 leave("Bea")
+
+step("Materials for something they never ordered: found by what it takes")
+join("Cora") advance(1)
+openTrade("Cora")
+theirItems = { { id = 8846, name = "Gromsblood", count = 30 }, { id = 13423, name = "Stonescale Oil", count = 10 },
+	{ id = 13468, name = "Black Lotus", count = 1 }, { id = 8925, name = "Crystal Vial", count = 1 } }
+fire("TRADE_TARGET_ITEM_CHANGED", 4)
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+completeTrade("Cora", 0)
+theirItems = {}
+advance(1)
+local cora = ticket("Cora")
+ok("the flask is on their order", cora and cora.lines[1] and X.describe(cora.lines[1], "en"), "Flask of the Titans")
+ok("ready to make", cora and cora.stage, "ready")
+if cora then BFF.Desk.Dismiss(cora) end
+leave("Cora")
 
 step("Stock shelf: a sale from the bags, split to the count")
 BFFProfCharDB.way["171:17574"] = "stock"

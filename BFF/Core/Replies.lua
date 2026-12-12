@@ -98,7 +98,7 @@ function Rp.Busy(t)
 	if not free(t.key) then return false end
 	mark(t.key)
 	t.whispered, t.told.busy = true, true
-	ns.Whisper(t.name, ns.Fill(ns.Msg("busy", t.lang), { name = t.short }))
+	ns.Whisper(t.name, ns.Sign("busy", ns.Fill(ns.Msg("busy", t.lang), { name = t.short }), t.name, t.lang))
 	return true
 end
 

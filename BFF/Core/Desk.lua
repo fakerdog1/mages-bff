@@ -1,6 +1,8 @@
 -- The desk: every customer is a ticket that moves through stages, from a line in chat to served and paid. This
 -- file decides what happens next; the modules say how their services are carried out.
 local ADDON, ns = ...
+-- Where.lua came with an update, and the game may read a new file only when it starts: until then nobody is checked.
+ns.Where = ns.Where or setmetatable({ MayInvite = function() return true end }, { __index = function() return function() end end })
 local L = ns.L
 local Pr, G = ns.Pricing, ns.Group
 local D = {}
@@ -170,7 +172,20 @@ local function customersInGroup(t)
 	end
 	return n
 end
-local IN_PARTY = { thanks = true, payFirst = true, whereTo = true, invite = true, whatEnchant = true, invitePartial = true, whatCraft = true }
+D.CustomersInGroup = customersInGroup
+-- The invitation, with how to get the list of materials at its end when they are to bring them (Mats.lua, M.Hint).
+-- Left out when the line would no longer fit in one message: two whispers for it is one too many.
+local function withHint(t, key, text)
+	if key ~= "invite" and key ~= "invitePartial" then return text end
+	local ok, hint = pcall(function() return ns.Mats and ns.Mats.Hint and ns.Mats.Hint(t, t.lang) end)
+	if not ok or not hint or text == "" then return text end
+	local long = text .. " - " .. hint
+	return #long <= 255 and long or text
+end
+local IN_PARTY = { wrongCity = true, thanks = true, payFirst = true, whereTo = true, invite = true, whatEnchant = true, whatPiece = true, invitePartial = true, whatCraft = true }
+-- Said in answer to what they just whispered us ("which enchant do you need?" - "demonslaying"): that is no second
+-- approach, so the one whisper per visit does not hold it back. One answer to one message of theirs.
+local REPLY = { whatPiece = true, cannot = true, cannotClosest = true, cannotClosestMany = true }
 local SILENT = { trade = true, pay = true } -- the trade window opening says it already
 local lastParty = {}
 function D.Tell(t, key, extra, forced, again)
@@ -209,6 +224,8 @@ function D.Tell(t, key, extra, forced, again)
 		local text = ns.Fill(ns.Msg(say .. "Party", t.lang), tokens(t, t.lang, extra))
 		local short = t.short or ns.FirstName(t.name) or ""
 		if named and short ~= "" and not text:lower():find(short:lower(), 1, true) then text = short .. ": " .. text end
+		text = withHint(t, key, text)
+		if key == "thanks" then text = ns.Sign("thanksParty", text, t.name, t.lang) end
 		if key == "thanks" and C_Timer and C_Timer.After then
 			-- a person takes a moment to type it: an instant "thank you!" reads like a machine
 			C_Timer.After(1.3 + math.random() * 0.6, function() ns.GroupSay(text, t.name) end)
@@ -217,17 +234,17 @@ function D.Tell(t, key, extra, forced, again)
 		end
 		return
 	end
-	if key == "thanks" or key == "payFirst" then return end
+	if key == "thanks" or key == "payFirst" or key == "wrongCity" then return end
 	if inGroup or ns.db.msgOff[key] then return end
-	if t.whispered and not forced then return end
-	t.whispered = true
+	if t.whispered and not forced and not (REPLY[key] and t.wrote) then return end
+	t.whispered, t.wrote = true, nil
 	t.told[key] = true
-	if not forced then
+	if not forced and key ~= "farAway" then
 		-- remembered past this order: someone we whispered who never came is not whispered again at once
 		D.contacted = D.contacted or {}
 		D.contacted[t.key], t.contactAt = now(), now()
 	end
-	ns.Whisper(t.name, ns.Fill(ns.Msg(say, t.lang), tokens(t, t.lang, extra)))
+	ns.Whisper(t.name, ns.Sign(say, withHint(t, key, ns.Fill(ns.Msg(say, t.lang), tokens(t, t.lang, extra))), t.name, t.lang))
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -362,6 +379,8 @@ end
 function D.Restage(t)
 	t.tags = ns.Customers.Tags(t.key)
 	if t.stage == "lead" or t.stage == "done" then return end
+	-- materials they gave us before we knew what for: whatever is on the order now may take them (Mats.lua)
+	if t.matsLoose and ns.Mats then pcall(ns.Mats.Claim, t) end
 	rejudge(t)
 	t.unit = G.UnitFor(t.key)
 	cover(t)
@@ -385,6 +404,12 @@ function D.Restage(t)
 	end
 	if not t.unit then
 		q:setStage(t, "coming", now())
+		return
+	end
+	-- in the group, but in another city (Where.lua): nothing can be done for them before they are here
+	if t.far then
+		q:setStage(t, "waiting", now())
+		t.waitingFor = "place"
 		return
 	end
 	-- invited without a whisper: now that they are here, the price is said once in party chat
@@ -421,11 +446,19 @@ local function take(old, new)
 	if new.item then
 		old.guess, old.slot, old.amount, old.vague, old.linked, old.wish = new.guess, new.slot, new.amount, new.vague,
 			new.linked, new.wish
+		old.half, old.unread, old.called = nil, nil, new.called
+	elseif old.item == nil and new.half then
+		old.half, old.unread = new.half, nil -- "LF enchanter", then "superior stamina": only the piece is missing now
 	end
 	old.mats = new.mats or old.mats
 end
 
 local serviceDef -- defined with the approach rules below
+-- "superior stamina" (which piece?), then "and crusader": a second order, not the answer.
+local function another(old, new)
+	local m = old.half and new.item and moduleOf(old)
+	return m and m.answersHalf ~= nil and not m.answersHalf(old.half, new) or false
+end
 local function merge(t, req)
 	-- "sw" and then "actually IF": one new wish for a service replaces the one still open, it is not a second order.
 	-- Not so for a service people order several of (many = true: enchants, crafted items): "crusader" and then
@@ -450,6 +483,7 @@ local function merge(t, req)
 				and not (ok and refines) and not (found.guess and found.slot ~= nil and found.slot == new.slot) then
 				found = nil
 			end
+			if found and another(found, new) then found = nil end
 		end
 		if found then
 			take(found, new)
@@ -458,7 +492,7 @@ local function merge(t, req)
 		if not found then
 		for _, old in ipairs(t.lines) do
 			if old.service == new.service and not old.done then
-				if old.item == nil or old.item == new.item or new.item == nil then found = old break end
+				if (old.item == nil or old.item == new.item or new.item == nil) and not another(old, new) then found = old break end
 			end
 		end
 		if found and found ~= true then
@@ -476,10 +510,12 @@ end
 local function invite(t, forced)
 	if t.unit then return true end
 	if t.invitedAt and now() - t.invitedAt < INVITE_COOLDOWN and not forced then return true end
-	-- clicked: in a group someone else leads, the invite goes to the leader as a suggestion
-	local ok, why = G.Invite(t.name, forced)
+	-- in a group someone else leads, the invite goes to the leader as a suggestion: by a click, and on our own unless
+	-- that is switched off (db.suggest)
+	local ok, why = G.Invite(t.name, forced or "auto")
 	if ok then
 		t.invitedAt, t.wantInvite = now(), nil
+		t.suggested = why == "suggested" or nil
 		if why == "suggested" then ns.Print(L["Asked the group leader to invite %s."]:format(t.short or t.name)) end
 		return true
 	end
@@ -498,7 +534,19 @@ local SUGGEST_FOR = 900 -- seconds a "yes" still answers the offer
 local function sayCannot(t, lines, forced)
 	if type(lines) == "table" and lines.service then lines = { lines } end
 	if type(lines) ~= "table" or #lines == 0 then return end
-	if not forced then t.quiet = true end
+	if not forced then
+		-- each thing is refused once; three refusals are enough for one visit
+		t.refused = t.refused or { n = 0 }
+		local new = {}
+		for _, b in ipairs(lines) do
+			local what = tostring(b.service) .. ":" .. tostring(b.item)
+			if not t.refused[what] then t.refused[what] = true new[#new + 1] = b end
+		end
+		if #new == 0 or t.refused.n >= 3 then return end
+		t.refused.n = t.refused.n + 1
+		lines = new
+		t.quiet = true
+	end
 	local service = describeLines(lines, t.lang)
 	local offers, texts = {}, {}
 	for _, b in ipairs(lines) do
@@ -514,26 +562,27 @@ local function sayCannot(t, lines, forced)
 	local key = #offers > 1 and "cannotClosestMany" or "cannotClosest"
 	if #offers > 0 and not ns.db.msgOff[key] then
 		t.suggest = { list = offers, at = now() }
-		D.Tell(t, key, { service = service, other = table.concat(texts, ", ") }, forced)
+		D.Tell(t, key, { service = service, other = table.concat(texts, ", ") }, forced, true)
 		return
 	end
-	D.Tell(t, "cannot", { service = service, reason = ns.Reason(lines[1].state, lines[1].unlock, t.lang) }, forced)
+	D.Tell(t, "cannot", { service = service, reason = ns.Reason(lines[1].state, lines[1].unlock, t.lang) }, forced, true)
 end
 
 -- Take the customer on: invite them and say what they get and what it costs. forced = the user clicked.
 function D.Accept(t, forced)
 	local how = D.Approach(t) -- read before they count as accepted
 	t.accepted = true
+	t.unit = G.UnitFor(t.key)
+	local open = D.Open(t)
+	-- the invitation before everything else: whoever invites first has the customer
+	if not t.unit and (#t.lines == 0 or #open > 0 or forced) then invite(t, forced) end
 	ns.Signal("CUSTOMER_ACCEPTED", t)
 	if Pr.freeze then pcall(Pr.freeze, t) end
 	ns.Customers.Contact(t.key, t.short)
 	t.acceptedAt = t.acceptedAt or now()
 	if t.stage == "lead" then q:setStage(t, "coming", now()) end
-	t.unit = G.UnitFor(t.key)
 	if t.unit then t.joined = t.joined or now() end -- already with us: they invited us, or never left
 	if t.unit and D.contacted then D.contacted[t.key] = nil end
-	local open = D.Open(t)
-	if not t.unit and (#t.lines == 0 or #open > 0 or forced) then invite(t, forced) end
 	if #t.lines == 0 then
 		D.Tell(t, "what", { offer = D.Offer(t.lang) }, forced)
 	elseif #open == 0 then
@@ -541,7 +590,8 @@ function D.Accept(t, forced)
 	elseif needsAnswer(t) then
 		-- "invite only": no whisper; once they are in the group the question is asked there
 		if forced or how ~= "invite" then D.Tell(t, select(2, needsAnswer(t)), nil, forced) end
-	elseif how == "invite" and not forced then
+	elseif (how == "invite" or t.suggested) and not forced then
+		-- (the same when the leader was asked: "inviting you" is not ours to promise)
 		-- invited without a whisper: the price is said in party chat once they join (Restage)
 	else
 		-- several things asked, only some possible: the one whisper says which ("I can do the bracer, not the cloak")
@@ -612,14 +662,77 @@ function D.RemoveLine(t, line)
 	for i, l in ipairs(t.lines) do
 		if l == line then table.remove(t.lines, i) break end
 	end
+	if ns.Mats then pcall(ns.Mats.Release, t) end
 	rejudge(t)
 	if t.stage ~= "lead" then D.Restage(t) end
 	changed()
 end
 
-function D.Dismiss(t)
+
+-- Someone standing in our group is taken on without a word: no invitation to send, and they know us already.
+local function takeHere(t)
+	if G.UnitFor(t.key) == nil then return end
+	if t.stage == "lead" then
+		t.accepted, t.whispered, t.weak = true, true, nil
+		t.told = t.told or {}
+		t.told.invite = true
+		if Pr.freeze then pcall(Pr.freeze, t) end
+		t.acceptedAt = t.acceptedAt or now()
+		q:setStage(t, "coming", now())
+		ns.Signal("CUSTOMER_ACCEPTED", t)
+	end
+	t.unit = G.UnitFor(t.key)
+	t.joined = t.joined or now()
+end
+-- What the seller puts on an order by hand ("+ Enchant" in the conversation window), or what the materials a customer
+-- handed over are for (Mats.lua): on the order and, when the customer is in the group, among the things to do next.
+-- later = true: the caller moves the ticket on itself (a trade that is still being booked).
+function D.Pick(name, line, later)
+	local t = D.AddLine(name, line)
+	takeHere(t)
+	if not later and t.stage ~= "lead" then D.Restage(t) end
+	changed()
+	return t
+end
+-- An order with nothing on it yet, for a customer in the group who is here for something we still have to ask.
+function D.Reopen(name)
+	local key = ns.KeyOf(name)
+	local t = key and q:find(key)
+	if not t and key then
+		t = q:add({ key = key, name = name, short = ns.FirstName(name), lines = {}, lang = ns.Lang(), source = "manual",
+			text = "", at = date and date("%H:%M") or "", seen = now(), paid = 0 }, now())
+	end
+	if t then
+		takeHere(t)
+		if t.stage ~= "lead" then D.Restage(t) end
+		changed()
+	end
+	return t
+end
+-- The addon's guess at what they mean ("Fiery weapon ?"): yes, that is it / no, it is not.
+function D.ApproveLine(t, line)
+	if not (t and line) then return end
+	line.guess = nil
+	local sure = true
+	for _, l in ipairs(t.lines) do if l.guess and not l.done then sure = false end end
+	if sure then t.weak = nil end
+	takeHere(t) -- asking from inside the group: approved is taken on
+	rejudge(t)
+	if t.stage ~= "lead" then D.Restage(t) end
+	changed()
+end
+function D.RejectLine(t, line)
+	if not (t and line) then return end
+	D.RemoveLine(t, line)
+	-- they were only asking, and this was all we had understood: nothing is left of the request
+	if t.stage == "lead" and #t.lines == 0 then D.Dismiss(t) end
+end
+
+-- said: they took it back themselves ("nvm, got one"): their window stays a moment, so you can read that
+function D.Dismiss(t, said)
 	if ns.Log and t and t.short then ns.Log("invite", L["Dismissed %s"]:format(t.short)) end
 	q:remove(t)
+	if t and not said then ns.Signal("CUSTOMER_DISMISSED", t) end
 	changed()
 end
 
@@ -686,9 +799,18 @@ function serviceDef(l)
 end
 local RANK = { nothing = 3, whisper = 2, invite = 1 }
 local function approach(t)
-	if t.direct or t.accepted then return nil end
-	local worst
-	for _, l in ipairs(D.Open(t)) do
+	if t.accepted then return nil end
+	local open, worst = D.Open(t), nil
+	-- they named a thing we could not read ("LF enchanter mongoose") and nothing else we have: it may be one we do not
+	-- have, so they are asked, not invited. Also when they whisper us.
+	local unread = #open > 0
+	for _, l in ipairs(open) do 
+		-- (the same for "superior stamina" when we have it for some pieces only)
+		unread = unread and l.item == nil and (l.unread ~= nil or (l.half ~= nil and not l.half.all))
+	end
+	if unread and D.ApproachOf(open[1].service) ~= "nothing" then return "whisper" end
+	if t.direct then return nil end
+	for _, l in ipairs(open) do
 		local how = D.ApproachOf(l.service)
 		if how ~= "both" then
 			local s, m = serviceDef(l)
@@ -726,16 +848,96 @@ function D.Declined(name)
 		changed()
 	end
 end
+
+-- Somebody who was in our group and left is left alone: no invitation and no whisper for what they had already asked
+-- for, whether we could not do it or they changed their mind. Asking for something else, or whispering us, is a new
+-- request. What they wanted is kept on their card (left = { [want] = { at = } }), so a /reload does not forget it.
+--   ns.db.leftQuiet: for how many seconds after they left (0 = not at all)
+function D.LeftQuiet() return tonumber(ns.db.leftQuiet) or 300 end
+local heard, inside = {}, {} -- what each player asked for lately; who is in the group with us
+local function clock() return time and time() or now() end
+local function wantOf(l) return tostring(l.service) .. "|" .. tostring(l.item or "") end
+local function hear(key, lines, known)
+	if #(lines or {}) == 0 then return end
+	-- nobody we were dealing with: what they asked for another time is not part of this visit
+	local h = (known or inside[key]) and heard[key] or { wants = {} }
+	heard[key], h.at = h, now()
+	for _, l in ipairs(lines) do h.wants[wantOf(l)] = tostring(l.service) end
+end
+local function noteLeft(key)
+	local wants, named, name = {}, {}, nil
+	for _, t in ipairs(q.tickets) do
+		if t.key == key then
+			name = t.short
+			for _, l in ipairs(t.lines) do
+				local w = wantOf(l)
+				named[tostring(l.service)] = true
+				wants[w] = true
+			end
+		end
+	end
+	-- also what was taken off their order, or the whole request dismissed, while they were with us
+	for w, service in pairs(heard[key] and heard[key].wants or {}) do
+		if not (w == service .. "|" and named[service]) then wants[w] = true end
+	end
+	heard[key] = nil
+	if next(wants) == nil then return end
+	local c = ns.Customers.Card(key, name or ns.FirstName(key), true)
+	c.left = c.left or {}
+	for w in pairs(wants) do c.left[w] = { at = clock() } end
+end
+-- Did they leave our group with this already asked for, all of it?
+function D.LeftUs(t)
+	local c = t and ns.db.customers[t.key]
+	if not (c and type(c.left) == "table") or G.UnitFor(t.key) then return false end
+	local at, any = clock(), false
+	for w, r in pairs(c.left) do
+		if at - (type(r) == "table" and tonumber(r.at) or 0) >= D.LeftQuiet() then c.left[w] = nil else any = true end
+	end
+	if not any then c.left = nil return false end
+	local open = D.Open(t)
+	for _, l in ipairs(#open > 0 and open or t.lines) do
+		local service, known = tostring(l.service) .. "|", false
+		if l.item == nil then -- "an enchant", not said which: nothing new in it when they had asked for one
+			for w in pairs(c.left) do known = known or w:sub(1, #service) == service end
+		else
+			known = c.left[wantOf(l)] ~= nil or c.left[service] ~= nil
+		end
+		if not known then return false end
+	end
+	return true
+end
+-- Who of the people we know of came into the group, and who left it.
+local function watchGroup()
+	local keys = {}
+	for key in pairs(heard) do keys[key] = true end
+	for key in pairs(inside) do keys[key] = true end
+	for _, t in ipairs(q.tickets) do keys[t.key] = true end
+	for key in pairs(keys) do
+		if G.UnitFor(key) then inside[key] = true
+		elseif inside[key] then
+			inside[key] = nil
+			noteLeft(key)
+		end
+	end
+end
+
+-- Somebody else leads our group and is not to be asked: "inviting you" would not be true.
+local function noWayIn(t)
+	return #D.Open(t) > 0 and not G.CanInvite() and not G.MayAsk() and G.UnitFor(t.key) == nil
+end
 local function mayAct(t)
-	if t.weak then return false end
+	if t.weak or noWayIn(t) then return false end
 	if not t.direct then
+		if D.LeftUs(t) then return false end
 		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return false end
 		local c = D.contacted[t.key]
 		if c and c ~= t.contactAt and now() - c < D.WhisperQuiet() then return false end
 	end
 	if approach(t) == "nothing" then return false end
+	if not ns.Where.MayInvite(t) then return false end
 	for _, l in ipairs(D.Open(t)) do
-		if l.elsewhere or l.noAuto then return false end
+		if l.noAuto then return false end
 		-- our guess at what they meant (the nearest we have, one of several pieces): never invited for on our own,
 		-- even once a later message of theirs reads sure ("+65 sp" then "on 2h": not the necklace +6 we guessed)
 		if l.guess then return false end
@@ -753,11 +955,15 @@ function D.WhyNot(t)
 	if (tonumber(ns.db.auto) or 2) < 2 then return L["Automation is off: you decide."] end
 	if mayAct(t) then return nil end
 	if t.weak then return L["Not sure this is a request: you decide."] end
+	if noWayIn(t) then return L["Someone else leads your group and cannot be asked to invite them: you decide."] end
 	for _, l in ipairs(D.Open(t)) do
 		if l.guess then return L["Not sure which one they mean: you decide."] end
 	end
 	if approach(t) == "nothing" then return L["Your setting for this service is to do nothing."] end
+	local where = ns.Where.Why(t)
+	if where then return where end
 	if not t.direct then
+		if D.LeftUs(t) then return L["They were in your group and left: left alone, unless they ask for something else or whisper you."] end
 		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return L["They declined a moment ago: left alone for now."] end
 		local c = D.contacted[t.key]
 		if c and c ~= t.contactAt and now() - c < D.WhisperQuiet() then return L["Whispered a moment ago: left alone for now."] end
@@ -776,7 +982,83 @@ local function act(t)
 	end
 end
 
+-- Someone who whispered us from another city: one line says where we are, and they are invited when they say they are
+-- here. Nothing for a portal to the city we stand in: they asked because they are not in it.
+local function tellFar(t)
+	if not (t.direct and t.away and t.away.how ~= "dest") or #D.Open(t) == 0 or not ns.Where.On() then return end
+	local here, zone = ns.Where.Here()
+	D.Tell(t, "farAway", { here = ns.Where.Name(here, t.lang, zone) })
+end
+-- "im here": the request of someone who was in another city goes on. True when that was it.
+function D.Arrived(t, text)
+	if not (t and t.stage == "lead" and t.away) then return false end
+	ns.Where.Read(t, text, nil)
+	if t.away then return false end
+	t.seen, t.whispered, t.accepted = now(), nil, nil -- they asked again: this may be answered
+	if D.Auto() >= 2 and #D.Open(t) > 0 and mayAct(t) then act(t) end
+	changed()
+	return true
+end
+-- "Invite", clicked: the click lets the game look up where they are (/who), and someone in another city is not
+-- invited before a second click. Known already, or no answer in time: invited as always.
+function D.InviteClick(t)
+	if not t then return end
+	local Wh = ns.Where
+	if t.stage ~= "lead" or not Wh.On() or t.away or t.here or G.UnitFor(t.key) then return D.Accept(t, true) end
+	if t.looking then return end
+	t.looking = true
+	changed()
+	Wh.LookUp(t.name, function(place, zone)
+		t.looking = nil
+		if t.stage ~= "lead" or q:find(t.key) ~= t then return end
+		local here = Wh.Here()
+		if place and here and place ~= here then
+			t.away = { place = place, name = zone, how = "who" }
+			ns.Print(L["%s is in %s, not here. Not invited: click Invite again to invite them anyway."]:format(t.short or t.name, Wh.Name(place, nil, zone)))
+			changed()
+			return
+		end
+		if place then t.here = true end
+		D.Accept(t, true)
+	end)
+end
+
+-- A new request we are sure about and may act on: the invitation goes out here, before a sound, a window, the log or
+-- the other sellers hear of it. What follows (D.Accept) finds it sent. Nothing is whispered from here.
+local function inviteFirst(t)
+	if D.Auto() < 2 or #D.Open(t) == 0 or G.UnitFor(t.key) or G.Room() <= 0 then return end
+	if not mayAct(t) or approach(t) == "whisper" then return end
+	D.rush = true -- the log writes it under the request it belongs to
+	invite(t)
+	D.rush = nil
+end
+
 -- Takes one parsed request from chat.
+-- They whispered us for something we cannot do. Another seller with the addon, in this zone, who can? Their addon is
+-- handed the request and deals with the customer by its own settings. We say nothing more to the customer. Once per
+-- customer and thing. Nobody takes them: noted for the Community tab, where it can still be passed on by hand.
+-- listOnly: only noted. So it is when they answered our "which enchant do you need?": they are talking to us and may
+-- take the closest one we offered, so they are not given away by themselves (the user's decision).
+local function passOn(t, listOnly)
+	if not (ns.Net and ns.Net.Enabled()) then return end
+	local b
+	for _, l in ipairs(blockedLines(t)) do if l.item then b = l break end end
+	if not b then return end
+	t.passed = t.passed or {}
+	local what = b.service .. ":" .. tostring(b.item)
+	if t.passed[what] then return end
+	t.passed[what] = true
+	local missed = ns.Net.NoteMissed(t.name or t.short, b.service, b.item)
+	if listOnly then return end
+	ns.Net.Ask(b.service, b.item, function(seller)
+		-- (meanwhile they named something we do have, or joined us: they are our customer)
+		if not seller or t.accepted or #D.Open(t) > 0 then return end
+		if missed then missed.to = seller end
+		ns.Net.Refer(seller, t.name or t.short, b.service, b.item)
+		ns.Print(L["%s whispered for %s, which you cannot do. Passed on to %s."]:format(t.name or t.short, describeLines({ b }, ns.Lang()), ns.ShortName(seller) or seller))
+	end)
+end
+
 function D.Handle(sender, req, source, direct, text)
 	local key = ns.KeyOf(sender)
 	if not key or ns.IsMe(sender) or ns.db.ignore[key] then return end
@@ -821,27 +1103,39 @@ function D.Handle(sender, req, source, direct, text)
 		return
 	end
 
+	hear(key, req.lines, t ~= nil)
 	if t then
 		merge(t, req)
+		ns.Where.Read(t, text, req.lines, req.near)
+		ns.Where.Glance(t)
 		t.text, t.seen = text, now()
 		if req.confidence ~= "weak" then t.weak = nil end
-		if direct then t.direct = true end
+		if direct then t.direct, t.wrote = true, true end
+		if req.askMats then t.matsAsked = true end
 		if t.stage == "lead" then
 			if D.Auto() >= 2 and mayAct(t) then
 				if #D.Open(t) > 0 then act(t)
 				-- they said better what they want, and it is something we cannot do: the same one answer as at first
-				elseif direct and #blockedLines(t) > 0 then sayCannot(t, blockedLines(t)) end
-			end
+				-- ("which enchant do you need?" - "demonslaying")
+				elseif direct and #blockedLines(t) > 0 then
+					sayCannot(t, blockedLines(t))
+					passOn(t, true)
+				end
+			elseif D.Auto() >= 2 then tellFar(t) end
 		else
 			D.Restage(t)
 		end
 	else
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
-			weak = req.confidence == "weak" or nil, referredBy = req.referredBy }, now())
+			weak = req.confidence == "weak" or nil, referredBy = req.referredBy, matsAsked = req.askMats }, now())
+		ns.Where.Read(t, text, req.lines, req.near)
+		ns.Where.Glance(t)
+		inviteFirst(t)
 		-- asked in public for something we cannot do: listed, but no sound (a city is full of those)
 		-- a closed shop is silent unless the seller asked to be told (Settings > Listening)
-		if ns.db.sound and PlaySound and (direct or #D.Open(t) > 0) and (ns.db.open or ns.db.ui.closedAlerts == true) then pcall(PlaySound, 8959) end
+		-- (nor for someone who left our group and repeats what they had asked for)
+		if ns.db.sound and PlaySound and (direct or (#D.Open(t) > 0 and not D.LeftUs(t))) and (ns.db.open or ns.db.ui.closedAlerts == true) then pcall(PlaySound, 8959) end
 		ns.Signal("NEW_REQUEST", t)
 		if D.Auto() >= 2 and mayAct(t) then
 			-- mid-order and they whispered: the optional "finishing an order, two minutes" is their one whisper
@@ -851,21 +1145,11 @@ function D.Handle(sender, req, source, direct, text)
 			elseif direct then
 				ns.Customers.Contact(t.key, t.short)
 				-- they asked us in a whisper for something we cannot do: one short answer, no invite
-				local b = t.lines[1]
 				sayCannot(t, blockedLines(t))
-				-- another seller with the addon, in this zone, who can? Their addon is handed the request and
-				-- deals with the customer by its own settings. We say nothing more to the customer.
-				if b and b.item and ns.Net and ns.Net.Enabled() then
-					-- noted for the Network tab, where it can still be passed on by hand
-					local missed = ns.Net.NoteMissed(t.name or t.short, b.service, b.item)
-					ns.Net.Ask(b.service, b.item, function(seller)
-						if not seller then return end
-						if missed then missed.to = seller end
-						ns.Net.Refer(seller, t.name or t.short, b.service, b.item)
-						ns.Print(L["%s whispered for %s, which you cannot do. Passed on to %s."]:format(t.name or t.short, describeLines({ b }, ns.Lang()), ns.ShortName(seller) or seller))
-					end)
-				end
+				passOn(t)
 			end
+		elseif D.Auto() >= 2 then
+			tellFar(t)
 		end
 	end
 	changed()
@@ -904,6 +1188,7 @@ end
 -- The group changed: who arrived, who left.
 function D.OnRoster()
 	local n = now()
+	watchGroup()
 	for _, t in ipairs(q.tickets) do
 		if t.stage ~= "lead" then
 			local unit = G.UnitFor(t.key)
@@ -1029,7 +1314,9 @@ function D.KickDue()
 	local out, n = {}, now()
 	if not ns.db.autoKick or not G.CanInvite() then return out end
 	for _, t in ipairs(q.tickets) do
-		if t.stage == "done" and t.kickAt and t.kickAt + (tonumber(ns.db.kickDelay) or KICK_DELAY) <= n and G.UnitFor(t.key) then out[#out + 1] = t end
+		-- (someone served who ordered again since is not done with)
+		if t.stage == "done" and t.kickAt and t.kickAt + (tonumber(ns.db.kickDelay) or KICK_DELAY) <= n and G.UnitFor(t.key)
+			and not q:find(t.key) then out[#out + 1] = t end
 	end
 	return out
 end
@@ -1320,6 +1607,9 @@ local function sweep()
 	if D.CheckStanding() then any = true end
 	for key, at in pairs(D.answered or {}) do
 		if n - at > 600 then D.answered[key] = nil end
+	end
+	for key, h in pairs(heard) do
+		if n - h.at > 3600 and not inside[key] then heard[key] = nil end
 	end
 	local noShow = tonumber(ns.db.noShow) or 300
 	for i = #q.tickets, 1, -1 do

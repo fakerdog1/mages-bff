@@ -1,10 +1,8 @@
--- Scam guards. While a trade window is open we watch the other side and warn YOU (a red line above the trade
--- window and a raid-warning style text; nothing is ever said to the customer) when:
---   money     the gold they offer goes down after it was higher
---   items     they change their items after one of you had already accepted, or swap an item that had been lying there
---   mats      the materials they placed are the wrong item, or too few for the order
---   stranger  the trade partner has no order with you
--- Each can be switched off: db.guards[id] = false. Also here: the range hint for the next customer to trade.
+-- The one trade warning: the customer puts LESS money in the trade window than they had offered. It is told to YOU
+-- only (a red line above the trade window, the raid-warning text and sound); nothing is ever said to the customer.
+-- Items being moved around, swapped or missing is no reason for an alarm: people make mistakes while they fill a
+-- trade window, and what is still missing shows in their conversation window (Materials).
+-- Off in the Customer rules: db.guards.money = false. Also here: the range hint for the next customer to trade.
 local ADDON, ns = ...
 local L = ns.L
 local G = {}
@@ -12,20 +10,14 @@ ns.Guards = G
 
 ns.AddStrings("frFR", {
 	["%s lowered the gold: %s, it was %s."] = "%s a baissé l'or : %s, c'était %s.",
-	["%s changed their items after the trade was accepted. Look again before you accept."] = "%s a changé ses objets après l'acceptation. Regardez de nouveau avant d'accepter.",
-	["%s swapped an item in the trade window: %s."] = "%s a échangé un objet dans la fenêtre : %s.",
-	["%s has no order with you."] = "%s n'a aucune commande chez vous.",
-	["Wrong material from %s: %s is not needed for the order."] = "Mauvais composant de %s : %s ne sert pas pour la commande.",
-	["Too few materials from %s: %s %d of %d."] = "Pas assez de composants de %s : %s %d sur %d.",
-	["Gold offered goes down"] = "L'or proposé baisse",
-	["Items changed after accepting"] = "Objets changés après acceptation",
-	["Wrong or missing materials"] = "Composants faux ou manquants",
-	["Trade partner without an order"] = "Partenaire d'échange sans commande",
+	["The customer lowers the money they offer"] = "Le client baisse l'argent qu'il propose",
 })
 
-G.LIST = { { "money", "Gold offered goes down" }, { "items", "Items changed after accepting" },
-	{ "mats", "Wrong or missing materials" }, { "stranger", "Trade partner without an order" } }
+G.LIST = { { "money", "The customer lowers the money they offer" } }
 G.log = {} -- the warnings of the current (or last) trade, oldest first: { id = , text = }
+-- Typing a new amount goes through smaller ones ("5" is cleared before "10" is typed): the lower amount has to
+-- stand this long before it is told. When they press Trade on it, it is told at once.
+G.SETTLE = 1.5
 
 function G.Enabled(id)
 	local g = ns.db and ns.db.guards
@@ -58,12 +50,8 @@ local function show(text)
 end
 local function hide() if line then line:Hide() end end
 
--- Warn the player. once = only the first time per trade for this id.
-function G.Warn(tr, id, text, once)
+function G.Warn(id, text)
 	if not G.Enabled(id) then return false end
-	tr.warned = tr.warned or {}
-	if once and tr.warned[id] then return false end
-	tr.warned[id] = (tr.warned[id] or 0) + 1
 	G.log[#G.log + 1] = { id = id, text = text }
 	while #G.log > 20 do table.remove(G.log, 1) end
 	show(text)
@@ -76,141 +64,42 @@ function G.Warn(tr, id, text, once)
 end
 
 local function who(tr) return ns.FirstName(tr.name or "") ~= "" and ns.FirstName(tr.name) or "?" end
-
--- Their side of the window: { [slot] = { id = , count = , name = } } and totals per item ID.
-local function theirItems()
-	local slots, totals = {}, {}
-	if not GetTradeTargetItemLink then return slots, totals end
-	for i = 1, (MAX_TRADABLE_ITEMS or 6) do
-		local ok, link = pcall(GetTradeTargetItemLink, i)
-		local id = ok and type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
-		if id then
-			local name, count = link:match("%[(.-)%]"), 1
-			if GetTradeTargetItemInfo then
-				local ok2, n, _, c = pcall(GetTradeTargetItemInfo, i)
-				if ok2 then name, count = (type(n) == "string" and n ~= "" and n) or name, tonumber(c) or 1 end
-			end
-			slots[i] = { id = id, count = count, name = name or ("item " .. id) }
-			totals[id] = (totals[id] or 0) + count
-		end
-	end
-	return slots, totals
+local function offered(tr)
+	local ok, money = pcall(GetTargetTradeMoney)
+	return ok and tonumber(money) or tr.money or 0
 end
 
--- What the open lines of the ticket still need from the customer: { [itemID] = { count = , name = } }, or nil when
--- no module can tell. The core's materials (Mats.lua) know every module that describes its lines (matsFor), less
--- what the customer handed over in an earlier trade: an enchant cast in the trade window uses the materials in YOUR
--- bags, so the trade the enchant is done in usually has no materials in it at all. A module without matsFor can
--- still say reagentsFor(line) -> { { id = , count = , name = } } per item and reagentsHeld(t) -> { [itemID] = n }.
--- A material fully covered stays in the list with count 0, so more of it is not called a wrong item.
-function G.Needed(t)
-	-- the core's materials know every line of a module that describes them (matsFor)
-	local need, any = {}, false
-	for id, e in pairs(ns.Mats and ns.Mats.Needed(t) or {}) do need[id] = { count = e.count, name = e.name } any = true end
-	for _, l in ipairs(t and t.lines or {}) do
-		local m = ns.modules[l.module or ""]
-		if not l.done and m and m.reagentsFor and not m.matsFor then
-			local ok, list = pcall(m.reagentsFor, l)
-			if ok and type(list) == "table" then
-				for _, r in ipairs(list) do
-					if type(r) == "table" and r.id then
-						local e = need[r.id] or { count = 0, name = r.name }
-						e.count = e.count + (tonumber(r.count) or 1) * (l.qty or 1)
-						need[r.id] = e
-						any = true
-					end
-				end
-			end
-		end
-	end
-	if not any then return nil end
-	for _, m in pairs(ns.modules or {}) do
-		if type(m) == "table" and m.reagentsHeld then
-			local ok, held = pcall(m.reagentsHeld, t)
-			for id, n in pairs(ok and type(held) == "table" and held or {}) do
-				local e = need[id]
-				if e then e.count = math.max(0, e.count - (tonumber(n) or 0)) end
-			end
-		end
-	end
-	return need
-end
-
--- Wrong items are told as soon as they are placed; "too few" only once they accept (until then they may still
--- be putting things in).
-local function checkMats(tr, final)
-	if not tr.ticket or not G.Enabled("mats") then return end
-	local need = G.Needed(tr.ticket)
-	if not need then return end
-	local _, totals = theirItems()
-	local slots = tr.theirs or {}
-	for _, it in pairs(slots) do
-		if not need[it.id] then
-			tr.wrong = tr.wrong or {}
-			if not tr.wrong[it.id] then
-				tr.wrong[it.id] = true
-				G.Warn(tr, "mats", L["Wrong material from %s: %s is not needed for the order."]:format(who(tr), it.name))
-			end
-		end
-	end
-	if final and not tr.fewSaid then
-		for id, e in pairs(need) do
-			if (totals[id] or 0) < e.count then
-				tr.fewSaid = true
-				G.Warn(tr, "mats", L["Too few materials from %s: %s %d of %d."]:format(who(tr), e.name or ("item " .. id), totals[id] or 0, e.count))
-				break
-			end
-		end
+local open -- the trade being watched
+-- Less than the most they had offered, and it stands: told once, and that amount is the one to compare with next.
+local function settle(tr)
+	if not tr or open ~= tr then return end
+	local money, top = offered(tr), tr.top or 0
+	if money < top then
+		G.Warn("money", L["%s lowered the gold: %s, it was %s."]:format(who(tr), ns.Coins(money), ns.Coins(top)))
+		tr.top = money
 	end
 end
-
 function G.OnShow(tr)
-	G.log = {}
+	G.log, open = {}, tr
 	hide()
-	if not tr then return end
-	tr.top, tr.theirs, tr.accepted = 0, {}, false
-	if not tr.ticket and tr.name and ns.db.open and not ns.IsMe(tr.name) then
-		G.Warn(tr, "stranger", L["%s has no order with you."]:format(who(tr)), true)
-	end
+	if tr then tr.top = 0 end
 end
 function G.OnMoney(tr)
-	local ok, money = pcall(GetTargetTradeMoney)
-	money = ok and tonumber(money) or tr.money or 0
-	local top = tr.top or 0
-	if money < top then
-		G.Warn(tr, "money", L["%s lowered the gold: %s, it was %s."]:format(who(tr), ns.Coins(money), ns.Coins(top)))
+	local money = offered(tr)
+	if money >= (tr.top or 0) then
+		tr.top = money
+		return
 	end
-	tr.top = money -- a later rise is fine; a further drop is told again
+	tr.lowered = (tr.lowered or 0) + 1
+	local mark = tr.lowered
+	if C_Timer and C_Timer.After then
+		C_Timer.After(G.SETTLE, function() if tr.lowered == mark then settle(tr) end end)
+	else settle(tr) end
 end
 function G.OnAccept(tr, mine, theirs)
-	if mine == 1 or theirs == 1 then tr.accepted = true end
-	if theirs == 1 then checkMats(tr, true) end
+	if mine == 1 or theirs == 1 then settle(tr) end
 end
-function G.OnTargetItems(tr)
-	local slots = theirItems()
-	local before = tr.theirs or {}
-	local now = GetTime and GetTime() or 0
-	if tr.accepted then
-		G.Warn(tr, "items", L["%s changed their items after the trade was accepted. Look again before you accept."]:format(who(tr)))
-		tr.accepted = false
-	else
-		for i, old in pairs(before) do
-			local new = slots[i]
-			-- an item that had been lying there for a moment is replaced by another one, or by fewer of it
-			if now - (old.at or now) >= 2 and (not new or new.id ~= old.id or new.count < old.count) then
-				G.Warn(tr, "items", L["%s swapped an item in the trade window: %s."]:format(who(tr), old.name))
-				break
-			end
-		end
-	end
-	for i, it in pairs(slots) do
-		local old = before[i]
-		it.at = (old and old.id == it.id and old.count == it.count) and old.at or now
-	end
-	tr.theirs = slots
-	checkMats(tr, false)
-end
-function G.OnClose() hide() end
+function G.OnClose() open = nil hide() end
 
 -- Is this unit close enough to trade with? true / false, nil when it cannot be known (no such unit, or the client
 -- refuses the question, as it does in combat).

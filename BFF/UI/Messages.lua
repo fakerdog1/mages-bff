@@ -33,12 +33,12 @@ local SAMPLE = {
 	en = { name = "Anna", service = "a portal to Stormwind", price = "20s + tip if you like", dests = "Stormwind, Ironforge",
 		dest = "Stormwind", gold = "20s", reason = "out of reagents", pos = "2", zone = "Ironforge, The Commons",
 		offer = "portals to Stormwind / Ironforge (20s + tip if you like)", enchant = "Crusader", enchants = "42",
-		featured = "[Enchant Weapon - Crusader]", other = "[Enchant Chest - Superior Intellect] (+8 int)" },
+		wish = "superior stamina", pieces = "chest / bracer", featured = "[Enchant Weapon - Crusader]", other = "[Enchant Chest - Superior Intellect] (+8 int)" },
 	fr = { name = "Anna", service = "un portail pour Hurlevent", price = "20pa + pourboire si vous voulez",
 		dests = "Hurlevent, Forgefer", dest = "Hurlevent", gold = "20pa", reason = "je n'ai plus de composants", pos = "2",
 		zone = "Forgefer, les Communes", offer = "portails pour Hurlevent / Forgefer (20pa + pourboire si vous voulez)",
 		enchant = "Croisé", enchants = "42", featured = "[Enchantement d'arme - Croisé]",
-		other = "[Enchantement de plastron - Intelligence excellente] (+8 intel)" },
+		wish = "endurance excellente", pieces = "plastron / brassards", other = "[Enchantement de plastron - Intelligence excellente] (+8 intel)" },
 }
 -- The template filled with sample values (your real offer and module words when there are any).
 function ns.MsgSample(template, lang)
@@ -60,6 +60,11 @@ end
 local LIST = {
 	{ "invite", "Whisper", "When I invite a customer (untick to invite without whispering)" },
 	{ "inviteParty", "Party", "When the customer is already in my group" },
+	{ "matsHint", "Whisper", "Added to the invitation when they bring the materials; the addon answers it with the list (untick for neither)" },
+	{ "matsWhat", "Party", "When they hand over materials and no recipe takes exactly that (untick to ask nothing)" },
+	{ "matsWhich", "Party", "When the materials they handed over fit several recipes (untick to ask nothing)" },
+	{ "farAway", "Whisper", "When they whisper me from another city (untick to say nothing)" },
+	{ "wrongCityParty", "Party", "When someone joins my group from another city" },
 	{ "whereTo", "Whisper", "When they did not say which city" },
 	{ "full", "Whisper", "When my group is full" },
 	{ "priceAnswer", "Whisper", "When someone asks my prices" },
@@ -69,6 +74,8 @@ local LIST = {
 	{ "whereToParty", "Party", "In the group, when I still need the city" },
 	{ "whatEnchant", "Whisper", "When they did not say which enchant" },
 	{ "whatEnchantParty", "Party", "In the group, when I still need the enchant" },
+	{ "whatPiece", "Whisper", "When they named an enchant that several pieces can have" },
+	{ "whatPieceParty", "Party", "In the group, when I still need the piece" },
 	{ "payFirstParty", "Party", "In the group, when they pay first" },
 	{ "thanksParty", "Party", "After they pay" },
 	{ "collectParty", "Party", "Before a portal several people share" },
@@ -161,6 +168,10 @@ local function build(parent)
 		function row.show(text)
 			local ok, sample = pcall(ns.MsgSample, text or "", page.lang)
 			sample = ok and sample or ""
+			-- what the addon puts behind it, the first time a day
+			if sample ~= "" and ns.SIGNS[key] and ns.db.sign ~= false and not sample:lower():find("mage's bff", 1, true) then
+				sample = sample .. (ns.SIGNATURE[page.lang] or ns.SIGNATURE.en)
+			end
 			local over = #sample > 255
 			row.example:SetText(L["They read"] .. ": |cffcccccc" .. sample:gsub("|", "||") .. "|r  "
 				.. (over and "|cffff5555" or "|cff808080") .. L["%d of 255"]:format(#sample) .. "|r")

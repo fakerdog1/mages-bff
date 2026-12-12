@@ -79,7 +79,7 @@ function M.findDests(t, direct)
 	-- names, one slip (two in a name of nine letters and more), the first letter right, and one city only.
 	local found, word, clash
 	for tok in t:gmatch("%a+") do
-		if #tok >= 6 then
+		if #tok >= 6 and tok ~= "ironfoe" then -- a mace, not a city
 			for _, code in ipairs(M.DEST_ORDER) do
 				for _, w in ipairs(M.DEST[code].aliases) do
 					if #w >= 7 and not w:find(" ", 1, true) and tok:byte(1) == w:byte(1) then
@@ -135,6 +135,30 @@ function M.pickDest(t, direct, here, canOpen)
 	return hits[1] and hits[1].code or nil
 end
 
+-- What a portal request says about where they are (the core, Where.lua): the city's map number for "from IF",
+-- "in IF", "IF to SW"; "dest" for a portal to the city we stand in (they ask because they are not in it); else nil.
+-- The second value is true: a city in a request for a portal is read here, not as "the town they are in".
+function M.whereFrom(text, line)
+	if line and line.service ~= "portal" then return nil, false end
+	local t = T.normalize(text)
+	local hits = M.findDests(t, true)
+	table.sort(hits, function(a, b) return (a.at or 0) < (b.at or 0) end)
+	local function map(h) return M.DEST[h.code].map end
+	for _, h in ipairs(hits) do
+		if h.origin then return map(h), true end
+	end
+	local a, b = hits[1], hits[2]
+	if a and b and (a.at or 0) > 0 and not T.hasAny(t, EITHER_WORDS) then
+		local between = t:sub(a.at, b.at)
+		-- "SW to Darn", "SW > Darn"; not "port to SW to ..." and not "SW - Darn", which can be a choice
+		if (between:match(" to $") or between:match(" vers $") or tostring(text):find(">", 1, true))
+			and not t:sub(1, a.at):match(" to $") then return map(a), true end
+	end
+	local here = M.here()
+	if here and line.item == here and T.hasAny(t, PORT_WORDS) then return "dest", true end
+	return nil, true
+end
+
 -- "2 stacks", "2x stack", "3 piles" -> 2 / 2 / 3; "40 water" -> 2; "20 stacks" -> 20. Nil when no amount is given.
 -- The whole order is kept (up to 60 stacks): the trade window has six slots, so a larger order is handed over in
 -- several trades (Supply.lua counts them).
@@ -158,8 +182,19 @@ function M.stacks(t)
 end
 
 -- The matcher the core parser calls. ctx.opts.here = the city we stand in; ctx.opts.canOpen(code) = can we open it.
+-- Cities, water and bread in names of items (Parser, P.plain): "Ironforge Breastplate", "Globe of Water", "Bread Knife".
+-- "port to ironforge" names the city whatever follows.
+local CITY = { names = { "ironforge", "stormwind", "darnassus", "darnassian", "orgrimmar", "thunder bluff", "undercity", "theramore", "dalaran", "stonard" },
+	after = "sharp bleu", led = "to port portal tp ports portals teleport for pour vers portail" }
+local STUFF = { names = { "water", "bread", "portal" }, before = "holy elemental blessed unholy deep", after = "breathing walking treads knife stone" }
+local OWN = {}
+for _, list in ipairs({ PORT_WORDS, MAGE_WORDS, WATER_WORDS, FOOD_WORDS, SUPPLY_ASK, ORIGIN_WORDS, EITHER_WORDS, TO_WORDS, STACK_WORDS }) do
+	for _, w in ipairs(list) do for part in w:gmatch("%S+") do OWN[part] = true end end
+end
 function M.match(ctx, lines)
-	local t, direct = ctx.t, ctx.direct
+	local direct = ctx.direct
+	local t, raw = P.plain(ctx, CITY)
+	t = P.plain({ t = t, raw = raw }, STUFF)
 	if not direct and (ctx.rejected or T.hasAny(t, NOT_MAGE)) then return end
 	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
@@ -168,11 +203,14 @@ function M.match(ctx, lines)
 	local qty = M.stacks(t)
 
 	local portal
+	if ctx.talk then return end
 	if direct then
 		-- A whisper is read loosely, but it still has to look like a request: a short line ("sw", "portal pls"),
 		-- an asking word or a question, or a portal word next to a city. "bro is undercutting the portal market"
 		-- is talk, not an order.
 		local wanted = ctx.known or T.wordCount(t) <= 3 or (ctx.asks and not ctx.rejected)
+		-- "yo dude food and water im at the bank": the greeting and the place do not count
+		if not wanted and not ctx.rejected and not ctx.talk and ctx.n <= 3 and (portalWord or water or food) then wanted = true end
 		-- a city named in a short whisper is a request however it is worded: "hi up for SW", "yo can u do if"
 		if dest ~= nil and T.wordCount(t) <= 6 and not ctx.rejected then wanted = true end
 		portal = (dest ~= nil and (portalWord or wanted)) or (portalWord and wanted and not water and not food)
@@ -184,7 +222,10 @@ function M.match(ctx, lines)
 		portal = (portalWord and (dest ~= nil or mage)) or (mage and (dest ~= nil or origin))
 		if not (mage or T.hasAny(t, SUPPLY_ASK)) then water, food = false, false end
 	end
-	if portal then lines[#lines + 1] = { service = "portal", item = dest, module = "mage" } end
+	if portal then
+		lines[#lines + 1] = { service = "portal", item = dest, module = "mage",
+			unread = dest == nil and not origin and P.unread(t, function(w) return OWN[w] end) or nil }
+	end
 	if water then lines[#lines + 1] = { service = "water", qty = qty, module = "mage" } end
 	if food then lines[#lines + 1] = { service = "food", qty = qty, module = "mage" } end
 end

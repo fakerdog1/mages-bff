@@ -105,6 +105,34 @@ eq("name french", nameKey("Enchantement de brassards (Force supérieure)"), "bra
 eq("name french 2h", nameKey("Enchantement d'arme 2M (Impact excellent)"), "2h:damage:superior")
 eq("name french named", nameKey("Enchantement d'arme (Croisé)"), "weapon:crusader:")
 
+-- ---- names of items with the word of an enchant, a city or water in them (a real wrong invite: "WTB fiery war axe")
+for _, n in ipairs({ "Fiery War Axe", "Fiery Plate Gauntlets", "Fiery Cord", "Fiery Gloves", "Fiery Cloak", "Fiery Core", "Robes of Fiery Devastation", "Staff of Fiery Wrath",
+	"Tome of Fiery Arcana", "Crusader's Chain Helm", "Crusader's Silvered Chain Leggings", "Crusader's Gloves", "Crusader's Knapsack", "Gauntlets of the Scarlet Crusader",
+	"Hammer of the Grand Crusader", "Girdle of Insight", "Fist of Revelation", "Drape of Recovery", "Elixir of Demonslaying", "Big Bag of Enchantment",
+	"Wall of Water", "Globe of Water", "Stratholme Holy Water", "Elixir of Water Breathing", "Bread Knife", "Ironfoe", "Ironforge Breastplate", "Stormwind Tabard" }) do
+	for _, f in ipairs({ "WTB %s", "LF %s pls", "anyone selling %s?", "WTB |cff0070dd|Hitem:870::::|h[%s]|h|r 30g" }) do
+		eq("an item: " .. n, read((f:gsub("%%s", function() return n end))), "-")
+	end
+	eq("an item, whispered: " .. n, (whisper("do you have " .. n .. "?")):gsub(" %(%a+%)$", ""), "-")
+end
+eq("the enchant, on that axe", read("LF fiery on my fiery war axe"), "Weapon - Fiery Weapon (en)")
+eq("the enchant, on a linked axe", read("LF enchanter crusader on |cff0070dd|Hitem:870::::|h[Fiery War Axe]|h|r"), "Weapon - Crusader (en)")
+eq("the axe to be enchanted, not said with what", read("LF enchanter for my fiery war axe"), "? (en)")
+eq("fiery sword: the enchant or a sword", read("WTB fiery sword"), "~Weapon - Fiery Weapon (en)")
+eq("with materials it is the enchant", read("WTB fiery sword my mats"), "Weapon - Fiery Weapon [my] (en)")
+eq("with an enchanter too", read("LF enchanter fiery dagger"), "Weapon - Fiery Weapon (en)")
+eq("a tailor's gloves", read("LF tailor fiery gloves my mats"), "-")
+eq("two-handed", read("LF crusader 2h sword"), "Weapon - Crusader (en)")
+eq("the mage's own water by its link", read("WTB |cffffffff|Hitem:8079::::|h[Conjured Crystal Water]|h|r"), "water (en)")
+eq("the city stays a city", read("LF port to ironforge"), "portal (en)")
+-- which one: said in a word we do not know
+local function unread(msg) local r = P.parse(msg, { enchants = known }) return r and r.lines[1] and r.lines[1].unread or "-" end
+for _, m in ipairs({ "LF enchanter", "LF enchanter in IF bank, will tip", "any enchanter around pls my mats", "LF enchanter sw ah lvl 60 paying well", "cherche enchanteur à Forgefer svp", "LF mage for port" }) do
+	eq("nothing named: " .. m, unread(m), "-")
+end
+eq("named, not known", unread("LF enchanter mongoose"), "mongoose")
+eq("named, not known: a piece with it", unread("LF enchanter assault gloves"), "assault")
+
 -- ---- public requests, English
 eq("lf enchanter str bracer", read("LF enchanter +5 str bracer"), "Bracer - Strength (en)")
 eq("wtb crusader", read("WTB crusader"), "Weapon - Crusader (en)")
@@ -142,7 +170,19 @@ eq("enchanter only", read("LF enchanter"), "? (en)")
 eq("with a mage order", read("LF mage port to SW and an enchanter for crusader"), "portal + Weapon - Crusader (en)")
 
 -- ---- guesses
-eq("no slot: several fit", read("LF enchanter +7 stam"), "~Bracer - Greater Stamina (en)")
+-- a stat that several pieces carry, and no piece: they are asked which ("half": what is known so far)
+local function halfOf(msg, direct, half, names)
+	local r = P.parse(msg, { enchants = names and E.recipes(names) or known, direct = direct, known = half ~= nil, half = half })
+	local out = {}
+	for _, l in ipairs(r and r.lines or {}) do
+		local h = l.half
+		out[#out + 1] = h and ("which piece: " .. (h.tier and h.tier .. " " or "") .. h.effect .. (h.amount and " " .. h.amount or "") .. " [" .. table.concat(h.pieces, " ") .. "]" .. (h.all and " all" or ""))
+			or tostring(l.item) .. (l.guess and "?" or "")
+	end
+	return #out > 0 and table.concat(out, " + ") or "-"
+end
+eq("no slot: several fit", read("LF enchanter +7 stam"), "? (en)")
+eq("no slot: what is asked", halfOf("LF enchanter +7 stam"):match("^which piece: stamina 7") ~= nil, true)
 eq("no number: the best we have", read("LF enchanter str to bracer"), "~Bracer - Greater Strength (en)")
 eq("no number, one recipe", read("LF enchanter int bracer"), "Bracer - Greater Intellect (en)")
 eq("dmg on 'weapon' may be a 2h", read("LF enchanter +9 dmg weapon"), "~2H Weapon - Superior Impact (en)")
@@ -198,7 +238,34 @@ eq("w answer from a customer", whisper("+7 str bracer", true), "Bracer - Greater
 eq("w same from a stranger", whisper("+7 str bracer"), "Bracer - Greater Strength (en)")
 eq("w a stranger, tier and piece", whisper("superior stam chest"), "Chest - Superior Stamina (en)")
 eq("w a stranger, talk about a piece", whisper("my chest has superior stam already"), "-")
-eq("w a stranger, a piece and a stat but no strength", whisper("mining gloves"), "-")
+-- dressed up: the greeting, where they stand, their materials and the tip do not make it too long ("yo fiery, im at if", missed in game on 12 Dec)
+for _, o in ipairs({ { "fiery", "Weapon - Fiery Weapon" }, { "crusader", "Weapon - Crusader" }, { "+7 str bracer", "Bracer - Greater Strength" } }) do
+	for _, a in ipairs({ "", "yo ", "hey ", "hi man ", "hello friend, ", "yo dude " }) do
+		for _, b in ipairs({ "", ", im at if", " im in sw bank", ", im at ironforge ah", " im here", " near the bank", ", 5g tip", " ill tip", " ty" }) do
+			eq("w " .. a .. o[1] .. b, whisper(a .. o[1] .. b), o[2] .. " (en)")
+		end
+		eq("w with mats: " .. a .. o[1], whisper(a .. o[1] .. ", i have mats im in if"), o[2] .. " [my] (en)")
+	end
+end
+for _, m in ipairs({ "nice fiery on that axe", "i already have fiery on my weapon", "got fiery from another guy", "is fiery better than crusader for warrior", "my fiery procs so much lol",
+	"dude that crusader enchant is sick", "bought crusader already", "im at the bank now", "yo man im in sw", "im back", "brb back in 5", "ill be back" }) do
+	eq("w talk: " .. m, (whisper(m)):gsub(" %(%a+%)$", ""), "-")
+end
+eq("w two pieces at once", whisper("+7 str bracer and 4 stats chest"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
+eq("w time is no strength", whisper("fiery pls, be back in 2 min"), "Weapon - Fiery Weapon (en)")
+-- other words for the same: dex is agility, back is the cloak, wrist the bracers
+local function keyOf(msg, direct) local r = P.parse(msg, { enchants = known, direct = direct }) return r and r.lines[1] and tostring(r.lines[1].item):gsub(":[^:]*$", "") or "-" end
+for _, p in ipairs({ { "7 dex gloves", "7 agi gloves" }, { "dexterity on boots", "agility on boots" }, { "3 dex back", "3 agi cloak" }, { "3 agi to back", "3 agi to cloak" }, { "5 res on my back", "5 res on my cloak" },
+	{ "armor for back", "armor for cloak" }, { "7 str wrist", "7 str bracer" }, { "7 str on my wrists", "7 str on my bracers" }, { "7 str wristguards", "7 str bracers" }, { "7 agi hands", "7 agi gloves" } }) do
+	local want = keyOf("LF enchanter " .. p[2])
+	eq("there is an answer: " .. p[2], want ~= "-" and want ~= "nil", true)
+	eq("LF enchanter " .. p[1], keyOf("LF enchanter " .. p[1]), want)
+	eq("w " .. p[1], keyOf(p[1] .. ", im at if", true), want)
+end
+eq("back home", read("LF port back to ironforge"), "portal (en)")
+eq("im back is no cloak", keyOf("im back, 7 agi gloves pls", true), "gloves:agility")
+eq("back in town is no cloak", read("LF enchanter, back in org"), "? (en)")
+eq("w a stranger, a piece and a stat but no strength", whisper("mining gloves"), "!gloves:mining: (en)")
 -- long, two enchants, no "enchant" anywhere: what was missed in game on 11 Dec
 eq("w two enchants in a long whisper", read("poly, can i get superior stam for chest, advanced mining for gloves? ive got the mats",
 	{ direct = true, enchants = E.recipes({ "Enchant Chest - Superior Stamina", "Enchant Gloves - Advanced Mining" }) }),
@@ -216,12 +283,41 @@ eq("w a stat on a piece, none of ours", whisper("can you do spell power on 2h?",
 -- a weapon enchant of ours fits a two-hander too: our guess, left to the user
 eq("w a stat on a piece, a weapon one of ours", whisper("can you do spell power on 2h?"), "~Weapon - Spell Power (en)")
 -- +7 strength is on bracers and on gloves: ours is only a guess, and a guess is never invited for on its own
-eq("w do you have, a number two pieces have", whisper("do you have +7 str"), "~Bracer - Greater Strength (en)")
+eq("w do you have, a number two pieces have", whisper("do you have +7 str"), "? (en)")
 -- a stat on one piece only, no piece named: that piece
 eq("w do you have, a number one piece has", whisper("do you have +9 str"), "!bracer:strength:superior (en)")
 -- no piece, no number: spell power is on six pieces, our one necklace is a guess (a real whisper, 2026-12-10)
 eq("w any spell power, one of ours", whisper("any spell power enchants?", false, { { "Enchant Necklace - Spell Power",
-	"Permanently enchant a necklace to increase spell damage and healing by up to 6." } }), "~Necklace - Spell Power (en)")
+	"Permanently enchant a necklace to increase spell damage and healing by up to 6." } }), "? (en)")
+-- "hey, can you do supewrior impact? your mats" (a real whisper, 2026-12-12, no answer): called by the name the game
+-- gives it, without the piece, and misspelt
+do
+	local I = { "Enchant 2H Weapon - Lesser Impact", "Enchant 2H Weapon - Greater Impact", "Enchant 2H Weapon - Impact", "Enchant Chest - Superior Stamina", "Enchant Bracer - Superior Stamina" }
+	for _, m in ipairs({ "hey, can you do supewrior impact? your mats", "superior impact", "yo superior impact, im at if", "do you have superior impact", "sup impact on my weapon?", "superiour impact pls" }) do
+		eq("w " .. m, halfOf(m, true, nil, I), "2h:damage:superior")
+	end
+	eq("public, no word of enchanting", halfOf("WTB superior impact", false, nil, I), "2h:damage:superior")
+	eq("greater impact, misspelt", halfOf("can you do grater impact", true, nil, I), "2h:damage:greater")
+	eq("superior striking is for one-handers", halfOf("superior striking", true, nil, I), "weapon:damage:superior")
+	eq("several pieces have it: which one", halfOf("superior stamina", true, nil, I), "which piece: superior stamina [chest bracer]")
+	local h = { effect = "stamina", tier = "superior" }
+	eq("the piece alone is the answer", halfOf("chest", true, h, I), "chest:stamina:superior")
+	eq("with words around it", halfOf("for my wrists pls, im in if", true, h, I), "bracer:stamina:superior")
+	eq("both", halfOf("chest and bracers", true, h, I), "chest:stamina:superior + bracer:stamina:superior")
+	eq("something else instead", halfOf("superior impact then", true, h, I), "2h:damage:superior")
+	eq("a strength we have for no piece: a plain no", halfOf("greater agility", true, nil, I), ":agility:greater")
+	for _, m in ipairs({ "greater healing potion", "do you have superior mana pots", "major healing potion pls", "greater agility elixir", "scroll of stamina", "can i get int pls", "any speed?", "can you heal me", "sup man", "sup bro u there", "great stats on that chest", "im a minor league player" }) do
+		eq("w not for an enchanter: " .. m, halfOf(m, true, nil, I), "-")
+	end
+	-- every name in the game's list gets an answer when it is whispered, unless it is an everyday word
+	local quiet = {}
+	for _, e in ipairs(E.CATALOG_NAMES) do
+		local what = e[1]:match(" %- (.+)$")
+		if what and halfOf("can you do " .. what:lower() .. "?", true, nil, I) == "-" then quiet[what] = true end
+	end
+	local list = {} for w in pairs(quiet) do list[#list + 1] = w end table.sort(list)
+	eq("no answer to these only", table.concat(list, ", "), "Defense, Dodge, Fishing, Herbalism, Intellect, Mining, Resistance, Skinning, Speed, Spirit, Wisdom")
+end
 eq("w u got, by name", whisper("u got crusader"), "Weapon - Crusader (en)")
 eq("w the same in French", whisper("tu as +65 puissance des sorts"), "!2h:spellblasting: (fr)")
 eq("w do you have, nothing of ours", whisper("do you have time"), "-")
@@ -555,7 +651,13 @@ eq("linked formula wanted itself", read("WTB " .. FORMULA), "-")
 eq("linked formula for sale", read("WTS " .. FORMULA), "-")
 eq("linked formula and words", read("LF enchanter " .. FORMULA .. " + 7 str bracer"), "Weapon - Crusader + Bracer - Greater Strength (en)")
 
-local function away(msg, zone) return E.elsewhere(T.normalize(msg), zone) end
+core.AddStrings = core.AddStrings or function() end
+core.On, core.Listen = core.On or function() end, core.Listen or function() end
+load("BFF/Core/Where.lua", "BFF", core) -- where a customer is: the core's, for every service
+local function away(msg, zone)
+	local named, here = core.Where.TownsIn(T.normalize(msg)), core.Where.PlaceOfName(zone)
+	return named ~= nil and here ~= nil and not named[here]
+end
 eq("town: IF from Stormwind", away("LF enchanter in IF", "Stormwind City"), true)
 eq("town: IF from Ironforge", away("LF enchanter in IF", "Ironforge"), false)
 eq("town: last word", away("LF enchanter crusader SW", "Ironforge"), true)
@@ -564,17 +666,13 @@ eq("town: French", away("cherche enchanteur à Forgefer", "Hurlevent"), true)
 eq("town: French, there", away("cherche enchanteur à Hurlevent", "Hurlevent"), false)
 eq("town: a portal's destination is not where they are", away("LF enchanter and port to IF", "Stormwind City"), false)
 eq("town: none named", away("LF enchanter crusader", "Stormwind City"), false)
-eq("town: from the wild", away("LF enchanter in orgrimmar", "Durotar"), true)
+eq("town: from the wild", away("LF enchanter in orgrimmar", "Tanaris"), true)
 eq("town: zone unknown", away("LF enchanter in IF", nil), false)
 local function parsed(msg, opts)
 	opts.enchants = opts.enchants or known
 	local r = P.parse(msg, opts)
 	return r and r.lines[1] or {}
 end
-eq("town: line marked", { parsed("LF enchanter in IF crusader", { zone = "Stormwind City" }).elsewhere,
-	parsed("LF enchanter in IF crusader", { zone = "Stormwind City" }).noAuto }, { true, true })
-eq("town: our customer is not held", parsed("LF enchanter in IF crusader", { zone = "Stormwind City", known = true }).noAuto, nil)
-eq("town: here, nothing marked", parsed("LF enchanter in IF crusader", { zone = "Ironforge" }).elsewhere, nil)
 
 -- ---- the module's sums
 load("BFF/Core/Mats.lua", "BFF", core) -- the materials engine the module hands its sums to
@@ -707,12 +805,11 @@ eq("mats: our bags are shared out over the lines", { #m.lines[t6.lines[1]].short
 prices.enchant = { mode = "mats_tip" }
 bags = {}
 
--- for the core's scam guard, and the cost of our own materials for Earnings
+-- for the core's materials, and the cost of our own materials for Earnings
 local theirs = mod.matsFor(mod.Line(CRUS, "customer"))
 eq("matsFor: their materials", { theirs.reagents, theirs.theirs, theirs.spell, theirs.say("en") },
 	{ { { id = 14344, count = 4, name = "Large Brilliant Shard" }, { id = 12811, count = 2, name = "Righteous Orb" } }, true, 20034, "weapon Crusader" })
 eq("matsFor: our materials, or no enchant named", { mod.matsFor(mod.Line(CRUS, "seller")).theirs, mod.matsFor({ service = "enchant" }) }, { false, nil })
-eq("scam guard: what they still owe", core.Mats.Needed({ lines = { mod.Line(CRUS, "customer") }, matsGot = { [14344] = 1 } })[14344].count, 3)
 local spent = {}
 core.Customers = { Cost = function(copper, what) spent[#spent + 1] = what .. ":" .. copper end }
 local t8 = { key = "ivy", short = "Ivy", lines = { mod.Line(BOOTS, "seller"), mod.Line(BOOTS, "customer") } }
@@ -846,17 +943,6 @@ core.Signal("CUSTOMER_ACCEPTED", { lines = { held } })
 eq("star only: accepted by hand, it is an order", { held.state, held.noAuto }, { "ready", nil })
 BFFEnchantCharDB.opt.starOnly = nil
 BFFEnchantCharDB.star[BOOTS] = nil
-
--- 9. the town filter through the module
-GetRealZoneText = function() return "Stormwind City" end
-eq("town: the module gives the zone", mod.parseOpts().zone, "Stormwind City")
-local far = public("LF enchanter in IF crusader")
-eq("town: listed, not invited", { far.state, far.elsewhere, far.noAuto }, { "ready", true, true })
-eq("town: same town", public("LF enchanter in SW crusader").noAuto, nil)
-BFFEnchantCharDB.opt.townFilter = false
-eq("town: filter off", { mod.parseOpts().zone, public("LF enchanter in IF crusader").noAuto }, { nil, nil })
-BFFEnchantCharDB.opt.townFilter = nil
-GetRealZoneText = nil
 
 -- 3. the fast-enchant bar: what it lists, in which order
 local EQUIPLOC = { ["item:1"] = "INVTYPE_WRIST", ["item:2"] = "INVTYPE_2HWEAPON", ["item:3"] = "INVTYPE_TRINKET" }

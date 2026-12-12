@@ -24,8 +24,6 @@ BFF.AddStrings("frFR", {
 	["Auctionator is not loaded: type what each material costs you."] = "Auctionator n'est pas chargé : tapez ce que chaque composant vous coûte.",
 	["Only invite on their own for starred enchants"] = "N'inviter automatiquement que pour les enchantements étoilés",
 	["A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it."] = "Une demande en canal public pour un enchantement sans étoile reste listée sur le Comptoir ; personne n'est invité tant que vous ne l'acceptez pas.",
-	["No invite when they name a town I am not in"] = "Pas d'invitation s'ils citent une ville où je ne suis pas",
-	["\"LF enchanter in IF\" while you are in Stormwind: the request is listed, nobody is invited."] = "« Cherche enchanteur à IF » alors que vous êtes à Hurlevent : la demande est listée, personne n'est invité.",
 	["Advertise only what I can cast now"] = "N'annoncer que ce que je peux lancer maintenant",
 	["Link my Enchanting book in my advert"] = "Lier mon livre d'Enchantement dans mon annonce",
 	["The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text."] = "L'annonce affiche [Enchantement] en lien cliquable pour parcourir votre livre, à la place du mot « enchantements ». Ouvrez votre livre une fois pour enregistrer le lien. {book} place ce même lien n'importe où dans un texte.",
@@ -223,8 +221,6 @@ end
 local OPTIONS = {
 	{ "starOnly", "Only invite on their own for starred enchants",
 		"A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it." },
-	{ "townFilter", "No invite when they name a town I am not in",
-		"\"LF enchanter in IF\" while you are in Stormwind: the request is listed, nobody is invited." },
 	{ "linkBook", "Link my Enchanting book in my advert",
 		"The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text." },
 	{ "castNow", "Advertise only what I can cast now", "Your advert and {featured} name enchants only while your bags hold their materials." },

@@ -78,14 +78,17 @@ function G.Room()
 end
 
 -- Returns true, or false and a reason: "leader" (we may not invite) or "full".
--- suggest = asked for by a click: in a group someone else leads, the invite then goes to the leader as a
--- suggestion (the game asks them "X would like to invite Y"), and the answer is true, "suggested". Never from
--- automatic invites: the leader would get a question for every whisper.
+-- suggest = in a group someone else leads, the invite goes to the leader as a suggestion (the game asks them "X would
+-- like to invite Y"), and the answer is true, "suggested". By a click always; by the addon itself once per customer
+-- (suggest = "auto", Desk), and never when their group is full already or inside a dungeon.
+function G.MayAsk() -- may the addon ask the leader by itself now?
+	return ns.db.suggest ~= false and G.Room() > 0 and not (ns.Radar and ns.Radar.InInstance and ns.Radar.InInstance())
+end
 function G.Invite(name, suggest)
 	local mine = G.CanInvite()
-	if not mine and not suggest then return false, "leader" end
+	if not mine and (not suggest or (suggest == "auto" and not G.MayAsk())) then return false, "leader" end
 	if G.Room() <= 0 then
-		if mine and ns.db.autoRaid and G.InGroup() and not G.InRaid() and ConvertToRaid then pcall(ConvertToRaid) end
+		if mine and ns.db.autoRaid and G.InGroup() and not G.InRaid() and ConvertToRaid then ns.Ask("ConvertToRaid", ConvertToRaid) end
 		return false, "full"
 	end
 	local fn = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit

@@ -172,8 +172,6 @@ BFF.RegisterModule({
 			if l.service == "water" and (given[WATER] or 0) > 0 then l.done = true end
 		end
 	end,
-	reagentsFor = function(l) return l.service == "ench" and { { id = SHARD, count = 2, name = "Large Shard" } } or nil end,
-	reagentsHeld = function(t) return t.held end,
 })
 BFFCharDB = { on = true } -- the addon is switched on for this character
 fire("ADDON_LOADED", "BFF")
@@ -366,7 +364,7 @@ dan.lines[1].done = true
 D.Advance(dan)
 leave("Dan")
 
-step("Scam guards")
+step("The one trade warning: the money they offer goes down")
 local eve = order("Eve-Market", line("ench", "crusader"))
 join("Eve")
 openTrade("Eve")
@@ -375,64 +373,58 @@ for _ = 1, 30 do advance(1) end -- lets the invites queued earlier go out first
 local chatBefore = #sent
 offer(5000)
 check("gold up is fine", #G.log, 0)
+offer(0) offer(100) advance(0.5) offer(10000) -- 50s typed over with 1g: smaller amounts on the way
+advance(3)
+check("retyping a larger amount says nothing", #G.log, 0)
 offer(1000)
+check("not at once: they may still be typing", #G.log, 0)
+advance(2)
 check("gold down warns", G.log[#G.log] and G.log[#G.log].id, "money")
 check("warning line shown", BFFGuardLine ~= nil and BFFGuardLine.shown, true)
-advance(3)
 check("nothing said to the customer", #sent, chatBefore)
-offer(2000)
 local n = #G.log
+advance(5)
+check("told once", #G.log, n)
 offer(2000)
+offer(2000)
+advance(2)
 check("a rise or the same amount does not warn", #G.log, n)
+offer(500)
+fire("TRADE_ACCEPT_UPDATE", 0, 1)
+check("they press Trade on the lower amount: told at once", #G.log, n + 1)
+advance(3)
+check("and not a second time", #G.log, n + 1)
+-- mistakes with the items are theirs to make
+n = #G.log
 theirItems[1] = { id = 777, name = "Linen Cloth", count = 1 }
 fire("TRADE_TARGET_ITEM_CHANGED", 1)
-check("wrong material warns", G.log[#G.log].id == "mats" and G.log[#G.log].text:find("Linen Cloth", 1, true) ~= nil, true)
 theirItems[1] = { id = SHARD, name = "Large Shard", count = 1 }
 fire("TRADE_TARGET_ITEM_CHANGED", 1)
-n = #G.log
 fire("TRADE_ACCEPT_UPDATE", 0, 1)
-check("too few materials warns when they accept", #G.log == n + 1 and G.log[#G.log].id, "mats")
 theirItems[1] = { id = SHARD, name = "Large Shard", count = 2 }
 fire("TRADE_TARGET_ITEM_CHANGED", 1)
-check("changing items after accepting warns", G.log[#G.log].id, "items")
 advance(5)
-theirItems[1] = { id = SHARD, name = "Large Shard", count = 1 }
-n = #G.log
+theirItems[1] = nil
 fire("TRADE_TARGET_ITEM_CHANGED", 1)
-check("fewer of an item that was lying there warns", #G.log == n + 1 and G.log[#G.log].id, "items")
+advance(3)
+check("wrong, missing or changed items say nothing", #G.log, n)
 closeTrade(0, false)
 check("line hidden when the trade closes", BFFGuardLine.shown, false)
+openTrade("Eve")
+offer(5000) offer(10)
+closeTrade(0, false)
+check("closed before it settled: nothing", #G.log, 0)
 G.Set("money", false)
 openTrade("Eve")
 offer(5000) offer(10)
+advance(3)
 check("switched off: silent", #G.log, 0)
 closeTrade(0, false)
 G.Set("money", true)
 check("back on", G.Enabled("money"), true)
--- the materials came in an earlier trade: the trade the enchant is cast in has none, and that is fine
-eve.held = { [SHARD] = 2 }
-openTrade("Eve")
-n = #G.log
-fire("TRADE_ACCEPT_UPDATE", 0, 1)
-check("materials given before: no too-few warning", #G.log, n)
-closeTrade(0, false)
-eve.held = { [SHARD] = 1 }
-openTrade("Eve")
-n = #G.log
-fire("TRADE_ACCEPT_UPDATE", 0, 1)
-check("part given before, rest missing: still warns", #G.log == n + 1 and G.log[#G.log].text:find(locale == "frFR" and "0 sur 1" or "0 of 1", 1, true) ~= nil, true)
-closeTrade(0, false)
-eve.held = { [SHARD] = 1 }
-openTrade("Eve")
-theirItems[1] = { id = SHARD, name = "Large Shard", count = 1 }
-fire("TRADE_TARGET_ITEM_CHANGED", 1)
-n = #G.log
-fire("TRADE_ACCEPT_UPDATE", 0, 1)
-check("part before, rest now: no warning", #G.log, n)
-closeTrade(0, false)
-eve.held = nil
+check("one switch in the rules", #G.LIST, 1)
 openTrade("Zed")
-check("no order with us warns", G.log[1] and G.log[1].id, "stranger")
+check("someone without an order says nothing", #G.log, 0)
 closeTrade(0, false)
 D.Dismiss(eve)
 leave("Eve")

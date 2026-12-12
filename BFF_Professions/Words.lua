@@ -229,7 +229,13 @@ local function quantity(t)
 	return n or 1, t
 end
 
+-- "dex" is what some players call agility
+local function dex(t)
+	if not t:find(" dex", 1, true) then return t end
+	return (t:gsub(" dex ", " agi "):gsub(" dexterity ", " agility "):gsub(" dexterite ", " agilite "))
+end
 local function segment(t)
+	t = dex(t)
 	local seg = { t = t, tiers = {} }
 	seg.list, seg.has = words(t)
 	seg.stemmed = " " .. table.concat(seg.list, " ") .. " "
@@ -287,7 +293,14 @@ local function readPiece(t, found, book, level, crafter)
 	local seg = segment(t)
 	local e, guess, strong = best(seg, book, nameScore)
 	if e and strong then return { e = e, qty = qty, guess = guess } end
-	nick = level >= 2 and nickIn(seg) or nil
+	nick, alias = nil, nil
+	if level >= 2 then nick, alias = nickIn(seg) end
+	-- "Mongoose Boots", "Hammer of the Titans": a piece of gear, not the elixir or the flask of that nickname
+	if nick then
+		for _, w in ipairs(seg.list) do
+			if P.IsGear(w) and not X.CATS[w] and not (" " .. nick.n .. " "):find(" " .. w, 1, true) and not (" " .. alias .. " "):find(" " .. w, 1, true) then nick = nil break end
+		end
+	end
 	local hit = nick and byNick(nick, book)
 	if hit then return { e = hit, qty = qty } end
 	local loose = level >= 3
@@ -361,6 +374,12 @@ end
 
 -- The parser matcher. ctx.opts.profBook = the recipes (ours and our other characters'), ctx.opts.profServices =
 -- { [service] = true } for the professions this character has.
+local function ownWord(w)
+	local one = " " .. w .. " "
+	if T.hasAny(one, CRAFT_VERBS) or T.hasAny(one, ASKER) then return true end
+	local _, crafter = crafters(one)
+	return crafter
+end
 function X.match(ctx, lines)
 	local t = ctx.t
 	local book, have = ctx.opts and ctx.opts.profBook, ctx.opts and ctx.opts.profServices
@@ -389,7 +408,7 @@ function X.match(ctx, lines)
 		-- a whisper is read loosely, but it still has to look like an order
 		local sure = nLinks > 0
 		for _, w in ipairs(wishes) do sure = sure or w.exact or not w.guess end
-		if not (ctx.known or ctx.asks or anyCrafter or T.hasAny(t, CRAFT_VERBS) or (sure and T.wordCount(t) <= 6)) then return end
+		if not (ctx.known or ctx.asks or anyCrafter or T.hasAny(t, CRAFT_VERBS) or (sure and not ctx.talk and ctx.n <= 6)) then return end
 	end
 	local mats, at = X.mats(t), {}
 	for _, w in ipairs(wishes) do
@@ -411,7 +430,10 @@ function X.match(ctx, lines)
 	-- "LF alchemist", "any tailor?": a crafter of ours is wanted, the thing is not said
 	if anyCrafter and (ctx.asks or ctx.direct) then
 		for service in pairs(crafter) do
-			if have[service] then lines[#lines + 1] = { service = service, module = X.MODULE, mats = mats } end
+			if have[service] then
+				lines[#lines + 1] = { service = service, module = X.MODULE, mats = mats,
+					unread = P.unread(t, ownWord) }
+			end
 		end
 	end
 end
@@ -419,7 +441,7 @@ P.AddMatcher(X.MODULE, X.match, { long = true })
 
 -- The recipes of `list` that fit a typed search (name, description, nickname), best first.
 function X.search(text, list, max)
-	local t = T.normalize(text or "")
+	local t = dex(T.normalize(text or ""))
 	local out = {}
 	if not t:find("%w") then
 		for i = 1, math.min(#list, max or #list) do out[i] = list[i] end

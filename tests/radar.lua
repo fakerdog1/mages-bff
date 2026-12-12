@@ -133,6 +133,7 @@ fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD")
 
 local db, P, T, R = BFF.db, BFF.Parser, BFF.Text, BFF.Radar
+db.sign = false -- the addon's name behind a few lines has its own step ("The addon names itself")
 db.prices.portal = { mode = "fixed_tip", amount = 2000 }
 db.setupDone = true
 local function trade(msg, who) fire("CHAT_MSG_CHANNEL", msg, who .. "-Market", "", "2. Trade - City", "", "", 0, 2, "Trade") advance(2) end
@@ -185,9 +186,9 @@ eq("explain uses them", R.Explain("нужен portal sw", false) ~= BFF.L["Nothi
 eq("ask + service + item", read("LF port to SW"), "portal:SW sure")
 eq("short whisper", read("sw", W), "portal:SW sure")
 eq("whisper question", read("portal?", W), "portal sure")
-eq("loose whisper reading", read("portal stormwind for me and my friend", W), "portal:SW weak")
+eq("loose whisper reading", read("portal stormwind for those two hunters standing over by the mailbox", W), "portal:SW weak")
 eq("long chatty whisper", read("hey so i was wondering if maybe at some point you could possibly port me to stormwind thanks", W), "portal:SW weak")
-eq("known customer", read("portal stormwind for me and my friend", { direct = true, known = true }), "portal:SW sure")
+eq("known customer", read("portal stormwind for those two hunters standing over by the mailbox", { direct = true, known = true }), "portal:SW sure")
 local guessed = { lines = { { service = "enchant", guess = true } } }
 eq("guess mark", P.confidence({ t = " crusader pls ", asks = true, direct = true }, guessed), "weak")
 
@@ -325,7 +326,7 @@ db.auto = 2
 
 -- ---- 2 live: the weak marker
 db.auto = 1
-whisper("portal stormwind for me and my friend", "Fay")
+whisper("portal stormwind for those two hunters standing over by the mailbox", "Fay")
 eq("weak marker", ticket("Fay") and ticket("Fay").weak, true)
 BFF.Desk.Dismiss(ticket("Fay"))
 db.auto = 2

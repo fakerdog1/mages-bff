@@ -27,6 +27,10 @@ ns.AddStrings("frFR", {
 	["Asked %s for: %s"] = "Demandé à %s : %s",
 	["Ask for mats"] = "Demander les compos",
 	["%s handed over the materials for more: %s on their order now. A tip? Remove it in their window."] = "%s a donné les compos pour davantage : %s sur sa commande maintenant. Un pourboire ? Retirez-le dans sa fenêtre.",
+	["%s handed over the materials for %s: it is on their order."] = "%s a donné les compos pour %s : c'est sur sa commande.",
+	["%s handed over the materials for %s, probably: it is on their order with a ?. Accept or dismiss it in their window."] = "%s a donné les compos pour %s, sans doute : c'est sur sa commande avec un ?. Acceptez ou refusez dans sa fenêtre.",
+	["%s handed over %s: no recipe of yours takes exactly that. Asked them what it is for."] = "%s a donné %s : aucune de vos recettes ne demande exactement ça. On lui a demandé pour quoi c'est.",
+	["%s handed over %s: no recipe of yours takes exactly that. Nothing was asked: that one is yours."] = "%s a donné %s : aucune de vos recettes ne demande exactement ça. Rien n'a été demandé : à vous de voir.",
 	["Sends one line naming only the materials still missing: in party chat when they are in your group, else in a whisper."] = "Envoie une ligne qui ne nomme que les compos encore manquants : dans le chat de groupe s'il est dans votre groupe, sinon en chuchotement.",
 })
 
@@ -96,7 +100,7 @@ local function readWindow()
 	end
 	return items
 end
-function M.OnTradeOpened() window.items, window.kept = {}, nil end
+function M.OnTradeOpened() window.items, window.kept, window.loose = {}, nil, nil end
 function M.OnTradeItems(accepting)
 	local items = readWindow()
 	window.items = items
@@ -114,9 +118,10 @@ end
 -- The trade went through: what they handed over is kept on the ticket, only what their open lines on their own
 -- materials use (anything else is payment in kind). Reads the window once: a second call does nothing.
 function M.Received(t)
-	local items = window.kept or window.items
-	window.items, window.kept = {}, nil
+	local items, loose = window.kept or window.items, window.loose or {}
+	window.items, window.kept, window.loose = {}, nil, nil
 	if not (t and next(items)) then return end
+	for _, l in ipairs(t.lines or {}) do l.fresh = nil end
 	local used = {}
 	for _, l in ipairs(t.lines or {}) do
 		local info = M.Info(l)
@@ -125,7 +130,8 @@ function M.Received(t)
 		end
 	end
 	for id, n in pairs(items) do
-		if used[id] then
+		n = n - (loose[id] or 0) -- that part is kept apart until we know what it is for (M.Discover)
+		if used[id] and n > 0 then
 			t.matsGot = t.matsGot or {}
 			t.matsGot[id] = (t.matsGot[id] or 0) + n
 		end
@@ -216,12 +222,280 @@ function M.Extra(t, items)
 end
 
 -- ---------------------------------------------------------------------------------------------
+-- What are these materials for? A customer hands over materials that nothing on their order takes (a second trade,
+-- after the first enchant; or before they said what they want). The recipes we know are searched:
+--   one that takes exactly that: it goes on their order, with the materials counted as received;
+--   the same for a whole number of makes, or for two or three recipes together, when only one answer is possible;
+--     those, and a recipe of a single material (a stack of dust may be a tip), are marked with a "?" to accept or
+--     dismiss in their window;
+--   several recipes it could be: they are asked which; none: they are asked what they need it for.
+-- A module takes part with makes() -> { { key = , reagents = { { id, count } }, off = not sold, most = how many makes
+-- at most, lines = function(n) -> the order lines for n makes } }, and says with workedInTrade() that it did
+-- something for them in this trade (what they hand over besides is then more likely a tip: nobody is asked).
+-- t.matsLoose = { [itemID] = n }: materials in our bags that we do not know the purpose of yet.
+local function everyRecipe()
+	local out, material = {}, {}
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.makes then
+			local ok, list = pcall(m.makes)
+			for _, r in ipairs(ok and type(list) == "table" and list or {}) do
+				local whole = #(r.reagents or {}) > 0
+				for _, g in ipairs(r.reagents or {}) do
+					if g.id then material[g.id] = true else whole = false end
+				end
+				if whole and not r.off then
+					r.module = m
+					out[#out + 1] = r
+				end
+			end
+		end
+	end
+	return out, material
+end
+local TRADE_GOODS = 7 -- Enum.ItemClass.Tradegoods
+local function isMaterial(id, material)
+	if material[id] then return true end
+	local class = select(6, call((C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant, id))
+	return class == TRADE_GOODS
+end
+-- pool = { [id] = n }. Returns the ways to use up exactly that, best kind first and only of the best kind:
+-- { { { r = recipe, n = makes }, ... }, ... } and which kind ("one", "more", "several").
+function M.Solve(pool, recipes)
+	local kinds, fits = 0, {}
+	for _ in pairs(pool) do kinds = kinds + 1 end
+	if kinds == 0 then return {} end
+	local one, more = {}, {}
+	for _, r in ipairs(recipes) do
+		local n, inside = nil, true
+		local need, k = {}, 0
+		for _, g in ipairs(r.reagents) do
+			if not need[g.id] then k = k + 1 end
+			need[g.id] = (need[g.id] or 0) + (tonumber(g.count) or 1)
+		end
+		for id, c in pairs(need) do
+			local have = pool[id] or 0
+			if have < c then inside = false break end
+			if n == nil then n = have / c elseif n ~= have / c then n = 0 end
+		end
+		if inside then
+			fits[#fits + 1] = { r = r, need = need }
+			if k == kinds and n and n >= 1 and n == math.floor(n) and n <= (r.most or 1) then
+				local list = n == 1 and one or more
+				list[#list + 1] = { { r = r, n = n } }
+			end
+		end
+	end
+	if #one > 0 then return one, "one" end
+	if #more > 0 then return more, "more" end
+	-- two or three recipes that use all of it together
+	local several, steps = {}, 0
+	local left = {}
+	for id, n in pairs(pool) do left[id] = n end
+	local function try(from, chosen)
+		if #several > 3 or steps > 20000 then return end
+		for i = from, #fits do
+			steps = steps + 1
+			local ok = true
+			for id, c in pairs(fits[i].need) do if left[id] < c then ok = false break end end
+			if ok then
+				local rest = 0
+				for id, c in pairs(fits[i].need) do left[id] = left[id] - c end
+				for _, n in pairs(left) do rest = rest + n end
+				chosen[#chosen + 1] = { r = fits[i].r, n = 1 }
+				if rest == 0 then
+					local copy = {}
+					for k, v in ipairs(chosen) do copy[k] = v end
+					several[#several + 1] = copy
+				elseif #chosen < 3 then try(i, chosen) end
+				chosen[#chosen] = nil
+				for id, c in pairs(fits[i].need) do left[id] = left[id] + c end
+			end
+		end
+	end
+	try(1, {})
+	return several, "several"
+end
+
+-- Materials we kept without knowing what for go to the lines that take them now ("crusader", they answered).
+function M.Claim(t)
+	local loose = t and t.matsLoose
+	if not loose then return end
+	for _, l in ipairs(t.lines or {}) do
+		local info = M.Info(l)
+		if info and not info.theirs and l.mats == nil then
+			-- they gave us all it takes: it is made of their materials, whatever our usual way is
+			local all = true
+			for _, r in ipairs(info.reagents) do all = all and r.id ~= nil and (loose[r.id] or 0) >= (tonumber(r.count) or 1) end
+			if all then
+				l.mats = "customer"
+				info = M.Info(l)
+			end
+		end
+		if info and info.theirs then
+			for _, r in ipairs(info.reagents) do
+				if r.id and loose[r.id] then
+					t.matsGot = t.matsGot or {}
+					t.matsGot[r.id] = (t.matsGot[r.id] or 0) + loose[r.id]
+					loose[r.id] = nil
+				end
+			end
+		end
+	end
+	if not next(loose) then t.matsLoose = nil end
+end
+
+-- The other way round: something was taken off the order. Materials of theirs that nothing on it takes any more are
+-- kept apart again (a tip, or for what they name next).
+function M.Release(t)
+	if not (t and t.matsGot) then return end
+	local used = {}
+	for _, l in ipairs(t.lines or {}) do
+		local info = M.Info(l)
+		if info and info.theirs then
+			for _, r in ipairs(info.reagents) do if r.id then used[r.id] = true end end
+		end
+	end
+	for id, n in pairs(t.matsGot) do
+		if not used[id] then
+			t.matsLoose = t.matsLoose or {}
+			t.matsLoose[id] = (t.matsLoose[id] or 0) + n
+			t.matsGot[id] = nil
+		end
+	end
+	if not next(t.matsGot) then t.matsGot = nil end
+end
+
+local function listOf(pool)
+	local out = {}
+	for id, n in pairs(pool) do out[#out + 1] = { id = id, name = M.ItemName(id) or ("#" .. id), count = n } end
+	table.sort(out, function(a, b) return a.name < b.name end)
+	return out
+end
+M.ListOf = listOf
+-- Called when a trade went through, before it is booked. gave = we handed something over in it as well.
+-- Returns "added", "asked" or nil.
+function M.Discover(name, gave)
+	local D = ns.Desk
+	local items = window.kept or window.items
+	local t = D.FindByUnitName(name)
+	if not next(items) or (t and ns.db.ignore[t.key]) then return nil end
+	-- what is left of it once the open order has what it takes
+	local open = t and t.stage ~= "done" and t or nil
+	local pool = {}
+	for id, n in pairs(open and open.matsGot or {}) do pool[id] = n end
+	for id, n in pairs(items) do pool[id] = (pool[id] or 0) + n end
+	for _, l in ipairs(open and open.lines or {}) do
+		local info = M.Info(l)
+		if info and info.theirs then
+			for _, r in ipairs(info.reagents) do
+				if r.id and pool[r.id] then pool[r.id] = pool[r.id] - (tonumber(r.count) or 1) end
+			end
+		end
+	end
+	local recipes, material = everyRecipe()
+	local now = {} -- of this trade
+	for id, n in pairs(items) do
+		local left = math.min(n, math.max(0, pool[id] or 0))
+		if left > 0 and isMaterial(id, material) then now[id] = left end
+	end
+	if not next(now) then return nil end
+	local all = {} -- and what we were still keeping from before
+	for id, n in pairs(open and open.matsLoose or {}) do all[id] = n end
+	for id, n in pairs(now) do all[id] = (all[id] or 0) + n end
+	-- exactly what they just gave, or that and what we were keeping; after that whatever else either can be
+	local ways, kind = M.Solve(all, recipes)
+	if kind ~= "one" then
+		local w, k = M.Solve(now, recipes)
+		if k == "one" or #ways == 0 then ways, kind = w, k end
+	end
+	local done = gave and true or false
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.workedInTrade then
+			local ok, yes = pcall(m.workedInTrade)
+			done = done or (ok and yes and true or false)
+		end
+	end
+	local here = ns.KeyOf(name) ~= nil and (ns.Group.UnitFor((t and t.key) or ns.KeyOf(name)) ~= nil)
+	-- several it could be: the one they had from us before, if it is among them
+	local pick = #ways == 1 and ways[1] or nil
+	if not pick and #ways > 1 and kind ~= "several" then
+		for _, w in ipairs(ways) do
+			for _, l in ipairs(t and t.lines or {}) do
+				if l.done and l.item == w[1].r.key then pick = w end
+			end
+		end
+	end
+	local sure = #ways == 1 and kind == "one" and #ways[1][1].r.reagents > 1 -- (a single material may be a tip)
+	if done and not sure then return nil end -- they were served in this trade: the rest is a tip
+	if not (t or here) and not (sure and ns.db.open) then return nil end -- a stranger who trades us a stack of cloth
+	local who, lang = (t and t.name) or name, (t and t.lang) or ns.Lang()
+	if pick then
+		-- a guess of ours that none of this is for: they just showed what they meant
+		for i = #(open and open.lines or {}), 1, -1 do
+			local l = open.lines[i]
+			local info = l.guess and M.Info(l)
+			if info and info.theirs then
+				local fed = false
+				for _, r in ipairs(info.reagents) do fed = fed or (r.id ~= nil and (items[r.id] or (open.matsGot or {})[r.id]) ~= nil) end
+				if not fed then table.remove(open.lines, i) end
+			end
+		end
+		local says = {}
+		for _, w in ipairs(pick) do
+			for _, line in ipairs(w.r.lines(w.n)) do
+				line.mats, line.fresh, line.fromMats = "customer", true, true
+				line.guess = (not sure or done) and true or nil
+				t = D.Pick(who, line, true)
+				local ok, text = pcall(w.r.module.describe, line, ns.Lang())
+				says[#says + 1] = ok and type(text) == "string" and text or tostring(line.service)
+			end
+		end
+		M.Claim(t) -- what we had kept from before belongs to it
+		local text = (not sure or done) and L["%s handed over the materials for %s, probably: it is on their order with a ?. Accept or dismiss it in their window."]
+			or L["%s handed over the materials for %s: it is on their order."]
+		ns.Print(text:format(t.short or t.name or "?", table.concat(says, " + ")))
+		ns.Signal("DESK_CHANGED")
+		return "added"
+	end
+	-- nothing takes exactly that, or several do: kept on their order, and they are asked
+	t = open or (here and D.Reopen(who)) or nil
+	local list = listOf(now)
+	if t then
+		t.matsLoose = all
+		window.loose = now
+		if #t.lines == 0 and t.stage == "waiting" then t.waitingFor = "answer" end
+	end
+	local key, vars = "matsWhat", { mats = M.Text(list, true), name = (t and t.short) or ns.FirstName(who) }
+	if #ways > 1 and #ways <= 3 and kind ~= "several" then
+		local names = {}
+		for _, w in ipairs(ways) do
+			local line, mod = w[1].r.lines(w[1].n)[1], w[1].r.module
+			local ok, text = pcall(mod.describeChat or mod.describe, line, lang)
+			names[#names + 1] = ok and type(text) == "string" and text or nil
+		end
+		key, vars.options = "matsWhich", table.concat(names, lang == "fr" and " ou " or " or ")
+	end
+	ns.Signal("DESK_CHANGED")
+	if not t or D.Auto() < 2 or ns.db.msgOff[key] then
+		ns.Print(L["%s handed over %s: no recipe of yours takes exactly that. Nothing was asked: that one is yours."]:format(vars.name, M.Text(list)))
+		return nil
+	end
+	local text = ns.Fill(ns.Msg(key, lang), vars)
+	if D.CustomersInGroup(t) > 0 and not text:lower():find(tostring(t.short):lower(), 1, true) then text = t.short .. ": " .. text end
+	M.Tell(t, text)
+	t.seen = GetTime and GetTime() or t.seen
+	ns.Print(L["%s handed over %s: no recipe of yours takes exactly that. Asked them what it is for."]:format(vars.name, M.Text(list)))
+	return "asked"
+end
+
+-- ---------------------------------------------------------------------------------------------
 -- The sum for a ticket. What they handed over (and what lies in the trade window with it now) is shared out over
 -- their open lines on their materials, in order; our own bags the same way over the lines on our materials.
 --   { lines = { [line] = { theirs, need = { { id, name, count, got } }, short = { { id, name, count } }, cost } },
 --     short = everything still missing from the customer, need = everything they must bring,
 --     received = something already came in, cost = our material cost (nil when a price is missing) }
 function M.Order(t)
+	if t and t.matsLoose then M.Claim(t) end
 	local pool, bags, received = {}, {}, false
 	for id, n in pairs(t and t.matsGot or {}) do pool[id] = n received = true end
 	for id, n in pairs(M.Window(t)) do pool[id] = (pool[id] or 0) + n end
@@ -263,30 +537,46 @@ function M.Order(t)
 	end
 	return out
 end
--- For the scam guard (Guards.lua): what their open lines on their materials still need from them, less what they
--- handed over before. { [itemID] = { count = , name = } }, a material fully covered kept with count 0 (more of it
--- is not a wrong item); nil when no line of theirs takes materials.
-function M.Needed(t)
-	local need, any = {}, false
-	for _, l in ipairs(t and t.lines or {}) do
-		local info = M.Info(l)
-		if info and info.theirs then
-			for _, r in ipairs(info.reagents) do
-				if r.id then
-					local e = need[r.id] or { count = 0, name = r.name }
-					e.count = e.count + (tonumber(r.count) or 1)
-					need[r.id] = e
-					any = true
+-- The order's materials as a list to look at (the Materials view of a conversation window) and to shop from:
+--   theirs, ours = { { id, name, need, have } }: what they bring (have = received, or in the trade window now) and
+--     what comes from our bags;  loose = materials we hold for them without knowing what for: { { id, name, count } };
+--   buy = { { id, name, count } }: everything still missing, whoever brings it;  kinds / ready = how many different
+--     materials there are, and how many of them are complete.
+function M.Sheet(t)
+	local out = { theirs = {}, ours = {}, loose = {}, buy = {}, kinds = 0, ready = 0 }
+	if not t then return out end
+	local order, at = M.Order(t), {}
+	for _, l in ipairs(t.lines or {}) do
+		local row = order.lines[l]
+		for _, n in ipairs(row and row.need or {}) do
+			local list = row.theirs and out.theirs or out.ours
+			local key = (row.theirs and "t" or "o") .. tostring(n.id or n.name)
+			local e = at[key]
+			if not e then
+				e = { id = n.id, name = n.name, need = 0, have = 0 }
+				at[key] = e
+				list[#list + 1] = e
+			end
+			e.need, e.have = e.need + n.count, e.have + n.got
+		end
+	end
+	local buyAt = {}
+	for _, list in ipairs({ out.theirs, out.ours }) do
+		for _, e in ipairs(list) do
+			out.kinds = out.kinds + 1
+			if e.have >= e.need then out.ready = out.ready + 1
+			else
+				local k = e.id or e.name
+				if not buyAt[k] then
+					buyAt[k] = { id = e.id, name = e.name, count = 0 }
+					out.buy[#out.buy + 1] = buyAt[k]
 				end
+				buyAt[k].count = buyAt[k].count + e.need - e.have
 			end
 		end
 	end
-	if not any then return nil end
-	for id, n in pairs(t.matsGot or {}) do
-		local e = need[id]
-		if e then e.count = math.max(0, e.count - n) end
-	end
-	return need
+	out.loose = t.matsLoose and M.ListOf(t.matsLoose) or {}
+	return out
 end
 -- The recipes of the open lines on their materials (a shopping list is named after them).
 function M.Spells(t)
@@ -310,6 +600,7 @@ end
 -- same list goes to their Shopper's BFF when they run it.
 function M.Tell(t, text)
 	local name = t.name or t.short or t.key
+	if ns.Sign then text = ns.Sign("mats", text, name, t.lang) end
 	if ns.Group and ns.Group.UnitFor and t.key and ns.Group.UnitFor(t.key) then
 		ns.GroupSay(text, name)
 		return "party"
@@ -372,6 +663,37 @@ function M.Chat(t)
 	local how = M.Tell(t, text)
 	M.SendList(t, list, spells)
 	return text, how
+end
+-- 'whisper "link mats" for a list of mats': what the invitation says at its end (Desk.lua, D.Tell) to someone who is
+-- to bring materials. Nil when there is nothing to bring, when they said themselves that they have the materials,
+-- when they asked for the list already, and when we would not answer (Texts: unticked; shop closed or away).
+local function answers()
+	return not ns.db.msgOff.matsHint and ns.Desk.Auto() >= 2
+end
+function M.Hint(t, lang)
+	if not t or t.matsAsked or not answers() or (ns.db.listen and ns.db.listen.whisper == false) then return nil end
+	local bring = false
+	for _, l in ipairs(ns.Desk.Open(t)) do
+		local info = M.Info(l)
+		if info and info.theirs and l.mats ~= "customer" then bring = true end
+	end
+	if not bring or not M.AskLine(t, lang) then return nil end -- (reading the list also makes the game load the item links)
+	local text = ns.Msg("matsHint", lang)
+	return text ~= "" and text or nil
+end
+-- They asked for it ("link mats"): the list goes to them, as from the send button. It is an answer, so it does not
+-- count as our one whisper. Not for a guess at what they ordered, and not twice in a few seconds. True when dealt with.
+M.ASK_GAP = 15
+function M.Asked(t)
+	if not t or not answers() or ns.db.ignore[t.key] then return false end
+	for _, l in ipairs(t.lines or {}) do
+		if l.guess and M.Info(l) then return false end
+	end
+	local clock = GetTime and GetTime() or 0
+	if t.matsAskedAt and clock - t.matsAskedAt < M.ASK_GAP then return true end
+	if not M.Chat(t) then return false end
+	t.matsAsked, t.matsAskedAt, t.seen = true, clock, clock
+	return true
 end
 -- The same for one line of the order: what is still missing for it once part arrived, else all it takes.
 function M.ChatLineOf(t, line)

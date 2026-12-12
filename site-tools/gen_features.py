@@ -168,6 +168,47 @@ entry("desk-group", "Invites and the group",
       ("default", "Whisper on invite: on. Remove served customers: on, after 45 sec."),
       ("limits", "Automatic invites need you to lead the group. When you are not the leader, clicking " + ui("Invite") + " asks the leader to invite them (the game passes it on as a suggestion) and the addon prints \"Asked the group leader to invite Anna.\" Removing a player always needs your key press. Turning a full party into a raid is <a href=\"#wip\">not yet tried in the game</a>."))
 
+entry("desk-where", "Where the customer is",
+      "Does not invite somebody who is in another city, whatever they asked for: a portal, an enchant, a craft.",
+      ("when", "A request arrives, you click " + ui("Invite") + ", or a customer joins your group."),
+      ("does", "<p>Four ways to know, in this order:</p><ul>"
+               "<li><b>Their words.</b> \"LF enchanter in IF\", \"port from IF to Darn\", or a portal to the very city you stand in: listed on the Desk, not invited.</li>"
+               "<li><b>The game, by itself.</b> It says where your friends are. It also knows this for people you were in a group with lately, once its own Recent Allies list has been opened.</li>"
+               "<li><b>The game's /who.</b> Your click on " + ui("Invite") + " looks them up, the same question as a shift-click on a name in chat. If they are elsewhere you are told, and a second click invites them anyway.</li>"
+               "<li><b>In the group.</b> Somebody who joins from another city is asked once, in party chat, to come to you. Their order waits and goes on by itself when they arrive.</li></ul>"
+               "<p>Somebody who whispers you from another city gets one line that says where you are, and is invited when they write that they are here.</p>"),
+      ("ex", chat("[Trade] Anna: <code>LF portal from IF to Darn</code>") + "<p>You are in Stormwind: the request is listed with \"in Ironforge\", nobody is invited.</p>"),
+      ("where", "Settings &gt; Automation &gt; " + ui("A customer who is in another city") + ": " + ui("Do not invite") + ", " + ui("Only after my click") + " (nobody is invited by itself unless they are known to be here) or " + ui("Invite anyway") + ". The two lines are in the Texts window."),
+      ("default", "Do not invite."),
+      ("limits", "The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped."))
+
+entry("desk-first", "The invitation comes first",
+      "Sends the invitation before anything else, and only for something you have.",
+      ("when", "A request appears in public chat."),
+      ("does", "<p>In this order:</p><ol><li>Read the line. An item that shares its name with an enchant, a city or water is not a request: Fiery War Axe, Crusader's Chain Helm, Globe of Water.</li><li>Do you have it?</li><li>Are they in your city, when that setting is on.</li><li>May they be contacted: not blocked, did not just decline or leave.</li><li><b>The invitation.</b></li><li>Everything else: the whisper, the windows, the sound, the log.</li></ol>"),
+      ("ex", "<p>" + chat("[Trade] Anna: <code>LF enchanter</code>") + " is invited at once. " + chat("[Trade] Bob: <code>LF enchanter mongoose</code>") + " names something the addon cannot read, so Bob is asked which enchant they need.</p>"),
+      ("where", "Settings &gt; What I sell &gt; " + ui("When they do not say which one") + ": " + ui("invite and whisper") + " is the fastest. With " + ui("whisper only") + " they are invited after they answer."),
+      ("default", "Invite and whisper."),
+      ("limits", "The log (<code>/bff log</code>) says how many milliseconds passed between their message and the invitation."))
+
+entry("desk-leader", "When someone else leads the group",
+      "Asks the group leader to invite your customers.",
+      ("when", "You are in a group you do not lead, and somebody asks for something you have."),
+      ("does", "<p>The game asks the leader whether to invite them. The customer is not whispered before they join, since the leader may say no; the price is said in party chat once they are in. Each customer is suggested once.</p>"),
+      ("ex", "<p>You are in Anna's group and Bob asks for a portal: Anna sees a question to invite Bob.</p>"),
+      ("where", "Settings &gt; Automation &gt; " + ui("Not the group leader: ask the leader to invite my customers") + "."),
+      ("default", "On, while your shop is open. Off: only when you click Invite."),
+      ("limits", "Not when the group is full, and not inside a dungeon or raid."))
+
+entry("desk-left", "A customer who left",
+      "Leaves somebody alone who was in your group and left.",
+      ("when", "Somebody who joined you leaves the group, and their request shows up in chat again."),
+      ("does", "<p>No invitation and no whisper for what they had already asked for. It does not matter whether you could not do it, you dismissed it, or they changed their mind. The request is only listed on the Desk, with the reason, without a sound or a pop-up.</p><p>They are a customer again as soon as they ask for something else or whisper you. " + ui("Invite") + " on the Desk works as always.</p>"),
+      ("ex", "<p>Anna joins for Crusader, which you do not have, and leaves. Her next " + chat("[Trade] Anna: <code>LF enchanter crusader</code>") + " is left alone. " + chat("[Trade] Anna: <code>LF enchanter fiery</code>") + " is invited.</p>"),
+      ("default", "Five minutes."),
+      ("where", "Settings &gt; Automation &gt; " + ui("After they leave my group, leave them alone for") + ", from no pause to an hour."),
+      ("limits", "Only for people who were in your group while the addon was running."))
+
 entry("desk-missed", "A portal the customer missed",
       "Puts a cast back on your list when a customer was covered by it but did not take it.",
       ("when", "A portal closes (it stays open one minute) and a customer it was meant for is still standing next to you."),
@@ -186,27 +227,34 @@ section("chats", "Chats", "BFF", "t-core",
 entry("chats-windows", "Chat windows",
       "A small window per customer with their conversation, their order and the buttons to act on it.",
       ("when", "You click " + ui("Chat") + " on a Desk row, a pop-up or a customer card. With " + ui("From chats") + " chosen, a window also opens on its own when a customer is invited or whispers you."),
-      ("does", "<p>Each customer gets a separate window. The windows stand in one row, first customer on the left, wrapping to a second row at the edge of the screen. Dragging any window moves the whole row, so they never end up scattered. Up to six windows are open at once; a customer without a window shows an unread count on the Desk.</p>"
-               "<p>A window shows:</p><ul>"
-               "<li>the title with the customer's place in the queue, for example \"2. Anna\", and \"is next\" for the first;</li>"
-               "<li>what they want and where their order stands;</li>"
+      ("does", "<p>Each customer gets a separate window. All of them stand in one block, one under the other, on the right side of the screen. Drag any of them and the whole block goes where you drop it, and stays there.</p>"
+               "<p><b>Green</b> windows are customers in your group, <b>purple</b> ones are not in it (yet). The green ones always come first, and within each colour the same service stands together. Nothing moves while your mouse is on the windows, while you type, or during a fight.</p>"
+               "<p>A window starts <b>small</b>: their name and where their order stands, the next step as one big button, " + ui("Open trade") + ", what they want, and the last thing they said. " + ui("Dismiss") + " in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window. About five of them fit under each other. The button in the corner makes it <b>large</b>. Customers there is no room for are one line each under the windows; a click on a line opens it.</p>"
+               "<p>A large window shows:</p><ul>"
+               "<li>their name, and \"is next\" for the one served next;</li>"
+               "<li>where their order stands, and what they owe or have paid;</li>"
                "<li>the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;</li>"
                "<li>the same buttons as their Desk row: " + ui("Invite") + ", " + ui("Dismiss") + ", " + ui("Serve next") + ", " + ui("Hold") + ", and " + ui("+ Enchant") + " when the Enchanting module is active;</li>"
-               "<li>a next-action button that does the next thing for this customer: cast, open the trade, or put their order in it;</li>"
-               "<li>when the customer wants more than one thing, one row per thing, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer (on the order line when they want one thing only);</li>"
-               "<li>what they owe or have paid, and their visits and total from their card;</li>"
-               "<li>your quick replies, and a box to type in. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first; right-click for another), and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);</li>"
-               "<li>two small buttons for " + ui("Smaller chat windows") + " and " + ui("Larger chat windows") + ".</li></ul>"
-               "<p>A window closes when its customer, having been in your group, leaves it. It does not close while you are typing to them. The conversation can be opened again from their card.</p>"
+               "<li>a large button that does the next thing for this customer (invite, cast, open the trade, or put their order in it), with " + ui("Open trade") + " beside it;</li>"
+               "<li>one row per thing they want, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a \"?\" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;</li>"
+               "<li>two tabs, " + ui("Chat") + " and " + ui("Materials") + ". Materials lists what they bring and what comes from your bags, with what has arrived, what is missing and the auction price when Auctionator is installed. " + ui("Auctionator") + " searches the auction house for all of it, or, away from the auction house, saves it as a shopping list and searches when you next open the auction house. " + ui("Send to customer") + " sends them the list. The tab is there for every customer;</li>"
+               "<li>their visits and total from their card;</li>"
+               "<li>your quick replies, and a box to type in. The small list before the box says where it goes, " + ui("Whisper") + " or " + ui("Party") + ", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first; right-click for another), and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);</li>"
+               "<li>two small buttons for " + ui("Smaller chat windows") + " and " + ui("Larger chat windows") + ", and a corner to drag for a wider or taller window (right-click it for the usual size).</li></ul>"
+               "<p>A window closes when its customer, having been in your group, leaves it, when you dismiss their request, and when they never came and the request ran out. It does not close while you are typing to them, and a conversation you opened yourself with someone who asked for nothing stays. The conversation can be opened again from their card.</p>"
                "<p>Conversations are kept between sessions, so tomorrow you still see what a customer ordered today.</p>"),
       ("ex", "Anna asked for water and a portal. Her window lists two rows. You click the portal row to open the portal before handing over the water."),
       ("where", "<p>Settings &gt; Look:</p><ul>"
                 "<li>" + ui("Customer conversations") + ": " + ui("Separate windows") + " or " + ui("One window with tabs") + " (a single larger window with a strip of names, four at most);</li>"
+                "<li>" + ui("A conversation window starts") + ": " + ui("Small") + " or " + ui("Large") + ";</li>"
+                "<li>" + ui("Conversations open at once") + ": " + ui("One customer at a time") + " (whoever is next has the window, everyone else is a line), " + ui("As many as fit") + ", or " + ui("All, side by side") + ";</li>"
+                "<li>" + ui("Order of the conversations") + ": " + ui("Same service together") + " or " + ui("Served next first") + " (with their number in the queue);</li>"
+                "<li>" + ui("What I type to a customer in my group") + ": " + ui("Goes to party chat") + " or " + ui("Is whispered") + ";</li>"
                 "<li>" + ui("Chat window size") + " (80% to 200%) and " + ui("Chat text size") + " (Small, Medium, Large);</li>"
                 "<li>" + ui("Open customer chats during combat") + ";</li>"
                 "<li>" + ui("Keep a customer's chat tab after they leave the group") + ".</li></ul>"
                 "<p>Settings &gt; Data &gt; " + ui("Keep conversations between sessions") + ".</p>"),
-      ("default", "Separate windows, 100%, Medium text. Not opened during combat: a window that wanted to open during a fight opens when the fight ends. Closed when the customer leaves the group. Conversations kept between sessions."),
+      ("default", "Separate windows, small, as many as fit, the same service together, party chat for customers in your group, 100%, Medium text. Not opened during combat: a window that wanted to open during a fight opens when the fight ends. Closed when the customer leaves the group. Conversations kept between sessions."),
       ("limits", "At most 40 conversations of 60 lines each are kept. Deleting customer data in Settings &gt; Data deletes the conversations too."))
 
 entry("chats-mode", "From the Desk or from chats",
@@ -220,11 +268,21 @@ entry("chats-one-whisper", "One whisper per visit",
       "Limits what the addon whispers to a customer to a single message.",
       ("when", "The addon accepts a customer."),
       ("does", "<p>Sends one whisper: the invite, or the one answer that replaces it. Everything after that is said in party chat, and only once the customer is in your group. If they are not in the group, it is not said at all. A customer who is already in your group is answered in party chat and never whispered.</p>"
+               "<p>The exception is a question of theirs: when the addon asked which enchant and they name one you do not have, they are told so, with the closest one you have. Each thing is refused once, three at most in a visit.</p>"
                "<p>If the invite whisper is switched off, the customer is invited without a word and gets the price once in party chat when they join.</p>"),
       ("ex", chat("<span class=\"c-me\">To Anna: <code>hey Anna, inviting you for a portal to Stormwind - tips welcome</code></span>",
                   "<span class=\"c-note\">Template: <code>hey {name}, inviting you for {service} - {price}</code>. Anna gets no second whisper this visit.</span>")),
       ("where", "Settings &gt; Automation &gt; " + ui("Whisper the customer when inviting them") + ". The texts are in the Texts window."),
-      ("limits", "At <a href=\"#set-automation\">automation level 1</a> nothing is whispered unless you click a button. Whispers you type yourself are not limited."))
+      ("limits", "At <a href=\"#set-automation\">automation level 1</a> nothing is whispered unless you click a button. Whispers you type yourself are not limited, and the list of materials a customer asks for with \"link mats\" does not count."))
+
+entry("chats-name", "The addon's name in your messages",
+      "Puts \"(via Mage's BFF addon)\" behind a line, once a day per customer.",
+      ("when", "The first whisper to a customer goes out: the invitation, or the question that stands in for it (\"which enchant do you need?\"). When there was none, or it had no room, the next of these carries it: your thank-you after they pay, a list of materials, the notice that their order is ready, or the note that you are finishing another order."),
+      ("does", "<p>The addon adds its name behind the finished line, so it works the same with your own texts. A customer reads it once a day; said in party chat, it counts as read for everybody in the group. A text that already names Mage's BFF gets nothing added.</p>"),
+      ("ex", chat("<span class=\"c-me\">To Anna: <code>hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)</code></span>")),
+      ("where", "Settings &gt; Automation &gt; " + ui("Name the addon once a day per customer") + "."),
+      ("default", "On."),
+      ("limits", "Never in your advert or a public channel, and never when it would turn one message into two."))
 
 entry("chats-texts", "The Texts window",
       "Lists every line the addon may say for you, so you can reword or silence each one.",
@@ -239,12 +297,12 @@ entry("chats-texts", "The Texts window",
 entry("chats-quick", "Quick replies and \"You often type\"",
       "Puts the short lines you type all day on buttons in the conversation window.",
       ("when", "You click a quick-reply button in a customer's chat window."),
-      ("does", "<p>Sends that line to the customer: in party chat when they are in your group, whispered otherwise. The buttons are in the customer's language.</p>"
+      ("does", "<p>Sends that line to the customer: in party chat when they are in your group, whispered otherwise, or as chosen beside the typing line. The buttons are in the customer's language.</p>"
                "<p>The addon also counts the short lines you type to customers yourself. A line you have typed three times or more, and that is not a quick reply yet, is offered in the Texts window after " + ui("You often type:") + ". Up to three suggestions are shown. A click puts one in the first empty quick-reply box, or the last box if none is empty.</p>"),
       ("ex", "You keep typing <code>meet me at the bank</code>. It appears as a suggestion; one click makes it a quick-reply button."),
       ("where", "The Texts window, section " + ui("Quick replies") + ". An empty box removes its button."),
       ("default", "English: <code>omw</code>, <code>one sec</code>, <code>which city?</code>, <code>thanks!</code>, <code>trade me</code>, <code>come to me pls</code>."),
-      ("limits", "Six quick replies per language. A separate chat window shows the first three."))
+      ("limits", "Six quick replies per language. A window too small for two rows shows the first three."))
 
 entry("chats-pacing", "Whisper pacing and long lines",
       "Keeps the addon inside the game's chat limits.",
@@ -361,16 +419,12 @@ entry("cust-payment", "Payments checked against the price",
                "<p>One trade can settle a whole mixed order, and a tip that arrives after the portal is still added to that visit.</p>"),
       ("ex", "Anna owes 20s for a portal and trades 50s. The addon prints \"Anna paid 50s.\", books 20s to the portal and 30s as a tip."))
 
-entry("cust-guards", "Trade warnings",
-      "Warns you, and only you, when something in a trade window looks wrong.",
-      ("when", "A trade window is open."),
-      ("does", "<p>Shows a red line above the trade window and a raid-warning style text when:</p><ul>"
-               "<li>" + ui("Gold offered goes down") + ": the gold they offer drops after it was higher;</li>"
-               "<li>" + ui("Items changed after accepting") + ": they change their items after one of you accepted, or swap an item that had been lying there;</li>"
-               "<li>" + ui("Wrong or missing materials") + ": the materials are the wrong item, or too few for the order. Wrong items are told as soon as they are placed; too few only once they accept;</li>"
-               "<li>" + ui("Trade partner without an order") + ": the player has no order with you.</li></ul>"),
+entry("cust-guards", "The lowered-money warning",
+      "Warns you, and only you, when a customer lowers the money they offer in a trade window.",
+      ("when", "A trade window is open and the money on their side goes down."),
+      ("does", "<p>Shows a red line above the trade window and a raid-warning style text when the lower amount stays for a moment (typing a price passes through smaller ones), and at once when they accept with it. Changes to the materials give no warning: what they put in is counted, and what is missing is on the " + ui("Materials") + " tab of their window.</p>"),
       ("ex", chat("<code>Otto lowered the gold: 5s, it was 20s.</code>")),
-      ("where", "The " + ui("Customer rules") + " dialog on the Customers tab, under " + ui("Warn me in a trade when") + ", one tick box each."),
+      ("where", "The " + ui("Customer rules") + " dialog on the Customers tab, one tick box."),
       ("limits", "Nothing is ever said to the customer, and the addon never accepts or cancels a trade for you."))
 
 entry("cust-earnings", "The Earnings tab",
@@ -466,7 +520,7 @@ entry("ads-market", "The market panel",
 
 entry("ads-network", "Sellers helping sellers",
       "Copies of the addon pass on requests they cannot serve, and share what is being asked for.",
-      ("when", "Someone whispers you for a thing you cannot do, for example a portal you have not learned, and another seller with the addon is in your zone with the shop open and able to do it."),
+      ("when", "Someone whispers you for a thing you cannot do, for example a portal you have not learned, and another seller with the addon is in your zone with the shop open and able to do it. When they name it only after your addon asked which one (\"LF enchanter\", then \"demonslaying\"), they are not passed on by themselves, because they may take the closest one you offer: they are listed under Activity, with a button to pass them on."),
       ("does", "<p>The buyer gets your usual short \"sorry\". In the background your addon asks the others who can, and hands the request to one who answers: a member of your <a href=\"#ads-community\">community</a> first, then a favourite, then the first to answer, never a seller you blocked. It appears on that seller's Desk, and their addon invites or whispers by their own settings, with one line such as \"hey Nora, Mara told me you need a portal to Darnassus\".</p><p>Every five minutes each addon also shares counts of what was asked for around it. The market panel shows what was asked in other zones in the last hour.</p>"),
       ("where", ui("Settings") + " &gt; " + ui("Automation") + " &gt; " + ui("Work with other BFF sellers") + ", on by default. The " + ui("Community") + " tab lists the sellers and who passed whom."),
       ("limits", "The addons talk through a hidden chat channel; nothing shows in anyone's chat. Sent: the service asked for, your zone, your class, what you sell and whether your shop is open, whether you teleport to customers in other cities, counts (requests, customers you passed on this week, thanks received), a fingerprint of each of your communities, the names of those you list (<a href=\"#ads-community\">the list of communities</a>), and the one buyer's name to the one seller who takes them. Never sent: prices, earnings, conversations, your customer list. A referral is a favour: nothing is owed and nothing is tracked as a debt. Only requests whispered to you are passed on, and only within one zone."))
@@ -614,7 +668,9 @@ entry("ench-matching", "Matching a request to an enchant",
       ("does", "<p>A recipe name such as \"Enchant Bracer - Greater Strength\" and a request such as \"+7 str bracer\" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms (\"gr str\", \"sup striking\"), enchants known by their own name (\"WTB crusader\"), linked enchants, and a number that is money rather than a stat. English and French.</p>"
                "<p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a \"?\" until you take it. A request for an enchant that names no specific one is listed as \"has not said which\" and the customer is asked.</p>"
                "<p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word (\"agily\", \"strenth\") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name no strength and the enchant comes in several, the invite links the one you have.</p>"
-               "<p>A whisper to you needs no word like \"enchant\": a short one that names a piece, a stat and how strong (\"superior stam chest\", \"+8 stam chest\") is an order, and so is a longer one asking for several (\"can i get superior stam for chest, advanced mining for gloves? ive got the mats\").</p>"),
+               "<p>A whisper to you needs no word like \"enchant\": a short one that names a piece, a stat and how strong (\"superior stam chest\", \"+8 stam chest\") is an order, and so is a longer one asking for several (\"can i get superior stam for chest, advanced mining for gloves? ive got the mats\"). A greeting, where they stand, their materials and the tip do not count towards its length: \"yo fiery, im at if\" is an order. Talk is not: \"nice fiery on that axe\", \"i already have crusader\".</p>"
+               "<p>Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. \"Back\" counts only beside a stat or an enchant, so \"im back\" and \"port back to sw\" stay what they are.</p>"
+               "<p>The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: \"hey, can you do supewrior impact?\" is Superior Impact, which exists for two-handers only. When several pieces can have it (\"greater strength\") and you have it for some, the customer is asked which piece, and \"bracers pls\" is then the whole answer.</p>"),
       ("ex", chat("[Trade] Otto: <code>LF enchanter +7 str bracer</code>") + "<p>Matched to Enchant Bracer - Greater Strength, if it is in your book.</p>"),
       ("limits", "Lines that sell or recruit, and lines about buying a formula, materials or a rod, or about disenchanting, are not read as enchant requests."))
 
@@ -629,10 +685,11 @@ entry("ench-orders", "Enchant orders",
 entry("ench-mats", "Material maths and \"Ask for mats\"",
       "Works out what an order needs, what the customer has handed over, and what is still missing.",
       ("when", "A customer brings their own materials for an enchant."),
-      ("does", "Counts what the order needs, what was received in finished trades and what lies in the trade window now. Hover an order row to see needed, received, missing and cost. The ask-for-materials button sends one line naming only the materials still missing: in party chat when the customer is in your group, otherwise in a whisper."),
+      ("does", "Counts what the order needs, what was received in finished trades and what lies in the trade window now. Hover an order row to see needed, received, missing and cost. The ask-for-materials button sends one line naming only the materials still missing: in party chat when the customer is in your group, otherwise in a whisper. The invitation also tells them how to ask: <code>whisper \"link mats\" for a list of mats</code>. When they do (or ask \"what mats?\" in their own words), the addon sends them the list as item links."),
+      ("where", "The Texts window: " + ui("Added to the invitation when they bring the materials; the addon answers it with the list (untick for neither)") + "."),
       ("ex", chat("<span class=\"c-me\">[Party] You: <code>&hellip; 2x[Large Brilliant Shard] 1x[Righteous Orb]</code></span>",
                   "<span class=\"c-note\">Only what is still short is named.</span>")),
-      ("limits", "Only what the customer's open enchants use is counted as materials; anything else they hand over is treated as payment in kind. A whole second set for an enchant they ordered (all its materials, again) puts that enchant on the order once more, up to three more, and a line in your chat says so: remove it in their window if it was a tip. For an enchant made of one material, only an exact multiple counts. Professions orders use the same sums: see <a href=\"#prof-mats\">their materials</a>."))
+      ("limits", "Only what the customer's open enchants use is counted as materials; other materials are <a href=\"#prof-trade\">looked up in your recipes</a>, and anything else they hand over is treated as payment in kind. The line about \"link mats\" is left out when they said they have the materials, when nothing is missing, or when the invitation would no longer fit in one message. A whole second set for an enchant they ordered (all its materials, again) puts that enchant on the order once more, up to three more, and a line in your chat says so: remove it in their window if it was a tip. For an enchant made of one material, only an exact multiple counts. Professions orders use the same sums: see <a href=\"#prof-mats\">their materials</a>."))
 
 entry("ench-partial", "Partial answers",
       "Says which part of a request you can do when you cannot do all of it.",
@@ -674,14 +731,6 @@ entry("ench-shopping", "Shopping list",
       ("where", "The Enchanting tab, shopping list view."),
       ("limits", "The auction house must be open to search."))
 
-entry("ench-town", "Town filter",
-      "Stops an automatic invite when the customer wants an enchanter somewhere else.",
-      ("when", "A request names a town you are not in."),
-      ("does", "Lists the request on the Desk but invites nobody. You can still accept it by hand."),
-      ("ex", chat("[Trade] Anna: <code>LF enchanter in IF</code>") + "<p>You are in Stormwind: the request is listed, nobody is invited.</p>"),
-      ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("No invite when they name a town I am not in") + "."),
-      ("default", "On."))
-
 # ------------------------------------------------------------------------------------------------ Professions
 section("professions", "Professions", "BFF_Professions", "t-prof",
         "One engine for every crafting profession except Enchanting, which has its own module.")
@@ -711,7 +760,7 @@ entry("prof-mats", "Their materials: the list, \"Ask for mats\" and their shoppi
       "Tells the customer exactly what to bring, as item links, the same way as for enchants.",
       ("when", "A customer orders a craft on their own materials."),
       ("does", "<p>Counts what the order still needs (what is left to make, times the recipe's reagents), what they handed over in finished trades and what lies in the trade window now. A make for them uses up what it takes. On the " + ui("Orders and craft queue") + " list, an order on their materials that is still short shows " + ui("Ask for mats") + " in place of " + ui("Craft") + ": one line naming only what is missing, in party chat when they are in your group, otherwise in a whisper. When they run Shopper's BFF, the same list arrives there as a shopping list.</p>"
-               "<p>In whispers and party lines the thing they ordered is the recipe's link, so they can click it and see what it takes.</p>"),
+               "<p>In whispers and party lines the thing they ordered is the recipe's link, so they can click it and see what it takes. The invitation says how to get the list, and \"link mats\" is answered with it, as for <a href=\"#ench-mats\">enchants</a>.</p>"),
       ("ex", chat("<span class=\"c-me\">[Party] You: <code>mats to bring: 60x[Gromsblood] 20x[Stonescale Oil] 2x[Black Lotus] 2x[Crystal Vial]</code></span>",
                   "<span class=\"c-note\">Once part has arrived: <code>still missing: &hellip;</code></span>")),
       ("limits", "Only what their open orders on their materials use is counted; anything else they hand over is treated as payment in kind, except whole extra sets: the materials for more makes than they ordered (five potions ordered, the materials for ten) raise the amount on the order, up to twenty makes more, and a line in your chat says so. For a recipe of one material, only an exact multiple counts. Recipes need their reagents read once from your profession window."))
@@ -724,10 +773,15 @@ entry("prof-closest", "Not in your book: the nearest you have",
                   "<span class=\"c-note\">Template: " + ui("When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order)") + " in the Texts window.</span>")),
       ("limits", "Only a recipe with the same name words is offered: another flask is not \"close\" to the one they asked for."))
 
-entry("prof-trade", "Trade check for materials",
-      "Compares what the customer put in the trade window with what their order needs.",
-      ("when", "A trade is open with a customer whose order is on their materials."),
-      ("does", "Reads both sides of the window and reports what is missing and what is the wrong item. The core's <a href=\"#cust-guards\">trade warnings</a> use the same list."))
+entry("prof-trade", "Materials for something they did not order",
+      "Works out what a customer wants from the materials they hand over, for enchants and for crafts.",
+      ("when", "A trade with someone in your group ends and they gave materials that nothing on their order takes."),
+      ("does", "<p>The addon looks for the recipes you know that take exactly those materials:</p><ul>"
+               "<li>one recipe: it goes on their order with the materials counted in. A recipe of a single material goes on as a guess, because it could be a tip: click the tick to accept it or the cross to dismiss it;</li>"
+               "<li>several recipes: they are asked which, for example <code>got 2x[Illusion Dust] - is it for ... or ...?</code>;</li>"
+               "<li>none: they are asked <code>got 3x[Large Brilliant Shard] - what do you need with it?</code>. The materials are kept for them, and what they answer takes them.</li></ul>"),
+      ("where", "The Texts window has both questions; untick one and it is not asked."),
+      ("limits", "Materials given in the same trade in which you served them are a tip, and nobody is asked about them. Only recipes the addon has read from your own books are looked at."))
 
 entry("prof-cooldowns", "Cooldown tracker",
       "Remembers the cooldown crafts of every character on the account.",
@@ -892,7 +946,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.5.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.6.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

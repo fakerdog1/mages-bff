@@ -24,12 +24,20 @@ local function stageText(t)
 	if t.otherGroup and t.stage ~= "done" and not ns.Group.UnitFor(t.key) then return L["In another group"], 1, 0.6, 0.1 end
 	if t.stage == "waiting" and t.waitingFor == "answer" then text = L["Waiting: their answer"]
 	elseif t.stage == "waiting" and t.waitingFor == "payment" then text = L["Waiting: payment"]
+	elseif t.stage == "waiting" and t.waitingFor == "place" and t.far then
+		return L["In the group, but in %s"]:format(ns.Where.Name(t.far.place, nil, t.far.name)), 1, 0.6, 0.1
 	elseif t.stage == "payment" then text = L["To pay"] .. " " .. ns.Coins(D.Owes(t)) end
 	if (t.paid or 0) > 0 and t.stage ~= "payment" then text = text .. "  " .. L["paid %s"]:format(ns.Coins(t.paid)) end
 	return text, s[2], s[3], s[4]
 end
 
 UI.StageText = stageText
+-- Where somebody who is only asking is, when it is not here: "in Ironforge". Nil otherwise.
+function UI.AwayText(t)
+	if not (t and t.stage == "lead" and t.away and ns.Where.On()) then return nil end
+	if t.away.how == "dest" then return L["not in this city"] end
+	return L["in %s"]:format(ns.Where.Name(t.away.place, nil, t.away.name))
+end
 
 local function smallButton(parent, text, width, tip)
 	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -165,10 +173,11 @@ local function paintRow(row, t, isLead)
 	end
 
 	if isLead then
-		row.stage:SetText("")
-		row.b1:SetText(L["Invite"])
+		row.stage:SetText(UI.AwayText(t) or "")
+		row.stage:SetTextColor(1, 0.6, 0.1)
+		row.b1:SetText(t.looking and "..." or L["Invite"])
 		row.b1.tip = L["Take this customer: invite them and tell them the price."]
-		row.b1:SetScript("OnClick", function() D.Accept(t, true) end)
+		row.b1:SetScript("OnClick", function() D.InviteClick(t) end)
 		row.b1:SetEnabled(#D.Open(t) > 0 or #t.lines == 0)
 		row.b2:Hide()
 	else

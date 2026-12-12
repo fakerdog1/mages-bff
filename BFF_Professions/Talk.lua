@@ -1,5 +1,5 @@
 -- What the core asks every crafting module, the way Enchanting answers it: the materials of an order (the core's
--- Mats.lua turns them into "mats to bring: 2x[link]", the scam guard and the customer's Shopper's BFF list), the
+-- Mats.lua turns them into "mats to bring: 2x[link]", the Materials tab and the customer's Shopper's BFF list), the
 -- recipe's chat link (the bubble on an order row, the link in a whisper), the profession book to send from a
 -- conversation window, and the nearest recipe we do have when they ask for one we do not.
 local ADDON, X = ...
@@ -58,6 +58,20 @@ function MODULE.moreOf(t, line, n, lang)
 	line.qty = (line.qty or 1) + n * (e.makes or 1)
 	line.more = true
 	return X.describe(line, lang or BFF.Lang())
+end
+
+-- Every recipe of ours, for the core to find what handed-over materials are for (BFF/Core/Mats.lua, M.Discover).
+function MODULE.makes()
+	local out = {}
+	for _, pid in ipairs(X.myProfs()) do
+		for _, e in ipairs(X.own(pid)) do
+			out[#out + 1] = { key = e.key, reagents = e.reagents, off = X.db().off[e.key] and true or nil, most = MODULE.moreMax,
+				lines = function(n)
+					return { { service = e.service, item = e.key, qty = n * (e.makes or 1), module = X.MODULE, mats = "customer" } }
+				end }
+		end
+	end
+	return out
 end
 
 -- The real chat link of the recipe (the game's tooltip shows what it makes and what it takes), or nil.

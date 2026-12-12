@@ -45,7 +45,7 @@ BFF.AddStrings("frFR", {
 	["all received"] = "tout reçu", ["missing"] = "il manque",
 	["Weapon"] = "Arme", ["Two-handed weapon"] = "Arme à deux mains", ["Chest"] = "Plastron", ["Bracer"] = "Brassards",
 	["Gloves"] = "Gants", ["Boots"] = "Bottes", ["Cloak"] = "Cape", ["Shield"] = "Bouclier",
-	["Off-hand"] = "Main gauche", ["Necklace"] = "Collier",
+	["which piece?"] = "quelle pièce ?", ["Off-hand"] = "Main gauche", ["Necklace"] = "Collier",
 })
 
 local ICON = "Interface\\Icons\\Trade_Engraving"
@@ -81,8 +81,13 @@ local function db()
 end
 
 E.db = db
--- The module's own switches. Only the town filter is on from the start.
-local OPT_DEFAULT = { townFilter = true, linkBook = true }
+-- The old "no invite when they name a town I am not in" is a setting of the core now, for every service.
+BFF.Listen("READY", function()
+	if db().opt.townFilter == false and BFF.db.otherCity == nil then BFF.db.otherCity = "any" end
+	db().opt.townFilter = nil
+end)
+-- The module's own switches. Only the link to the book is on from the start.
+local OPT_DEFAULT = { linkBook = true }
 function E.opt(k)
 	local v = db().opt[k]
 	if v == nil then return OPT_DEFAULT[k] end
@@ -456,7 +461,7 @@ local function verdict(line)
 	if not recipe then return "unknown" end
 	if db().off[line.item] then return "unknown" end -- in the book, but you chose not to sell it
 	-- manual: an enchant the user does not invite for on their own (only starred ones are). The matcher sets
-	-- line.noAuto for a public request of that kind, and line.elsewhere for a town we are not in: the core reads both.
+	-- line.noAuto for a public request of that kind: the core reads it.
 	line.manual = (E.opt("starOnly") and not db().star[line.item]) or nil
 	if customerBrings(line) then return "ready" end
 	return #E.missing(recipe) > 0 and "materials" or "ready"
@@ -504,9 +509,11 @@ local function closest(line, lang)
 	return { key = best.key, text = stat and (name .. " (" .. stat .. ")") or name }
 end
 E.Closest = closest
+function E.isOff(key) return db().off[key] and true or false end
 -- What the customer reads in the invite. When they named no strength and the enchant comes in several, or we
 -- took the nearest we have, the recipe itself is linked so they see exactly which one they will get.
 local function describe(line, lang)
+	if line.called and not recipeOf(line.item) then return line.called end
 	local text = say(line.item, lang)
 	if line.vague then
 		local recipe = recipeOf(line.item)
@@ -531,12 +538,16 @@ end
 -- The user took the request on: what was only listed is an order like any other now.
 BFF.Listen("CUSTOMER_ACCEPTED", function(t)
 	for _, l in ipairs(type(t) == "table" and t.lines or {}) do
-		if l.module == E.MODULE then l.noAuto, l.elsewhere = nil, nil end
+		if l.module == E.MODULE then l.noAuto = nil end
 	end
 end)
 
 -- The short form for the desk: an icon and "Bracer +7 strength". A trailing "?" marks a guess.
 local function short(line, lang)
+	if not line.item and line.half then
+		local what = say(E.key("", line.half.effect, line.half.tier or ""), lang)
+		return ICON, what:sub(1, 1):upper() .. what:sub(2) .. ": " .. L["which piece?"]
+	end
 	if not line.item then return ICON, L["Enchant?"] end
 	local recipe = recipeOf(line.item)
 	local label = say(line.item, lang)
@@ -632,7 +643,8 @@ local function onTradeGiven(t)
 	end
 	for _, key in ipairs(left) do
 		for _, l in ipairs(t.lines) do
-			if l.service == E.SERVICE and not l.done then
+			-- (not a line their materials in this very trade put on the order: that one is for the next trade)
+			if l.service == E.SERVICE and not l.done and not l.fresh then
 				l.item = key
 				if E.consume then pcall(E.consume, t, l) end
 				l.done, l.guess, l.state = true, nil, "ready"
@@ -1208,8 +1220,14 @@ BFF.RegisterModule({
 	services = {
 		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true, many = true },
 	},
-	-- zone: where we stand, for the town filter ("LF enchanter in IF" while we are in Stormwind)
-	parseOpts = function() return { enchants = E.known(), zone = E.opt("townFilter") and E.Zone and E.Zone() or nil } end,
+	-- half: what they asked for without the piece ("superior stamina"), waiting for that piece
+	parseOpts = function(t)
+		local half
+		for _, l in ipairs(t and t.lines or {}) do
+			if l.module == E.MODULE and not l.done and l.item == nil and l.half then half = l.half end
+		end
+		return { enchants = E.known(), half = half }
+	end,
 	-- Is the new wish the old one said better? The same stat asked for, the old one with no piece (or only our
 	-- guess at it), the new one naming the piece: "do you have +65 sp", then "+65 sp on 2h".
 	refines = function(old, new)
@@ -1218,9 +1236,10 @@ BFF.RegisterModule({
 		local function stat(l) return l.wish or select(2, E.split(l.item)) end
 		return stat(old) ~= nil and stat(old) == stat(new)
 	end,
+	answersHalf = function(half, new) return new.wish == half.effect or select(2, E.split(new.item)) == half.effect end,
 	verdict = verdict,
 	priceOf = priceOf,
-	needsAnswer = function(line) return line.item == nil and "whatEnchant" or false end,
+	needsAnswer = function(line) return line.item == nil and (line.half and "whatPiece" or "whatEnchant") or false end,
 	-- "Share my setup": the switches, fees and prices per enchant, the stars, what is not offered, typed material
 	-- prices. Not the recipe book, nor the counts of what was cast and asked.
 	exportSettings = function()
@@ -1245,8 +1264,6 @@ BFF.RegisterModule({
 	lineCast = function(t, line) return E.CastAction and E.CastAction(t, line) or nil end,
 	closest = closest,
 	onTradeGiven = onTradeGiven,
-	-- what the customer must put in the trade window for this line (the core's scam guard compares); nil when the
-	-- materials are ours or the recipe's are not read
 	-- they handed over the materials for this enchant n more times (core Mats.lua, M.Extra): the same enchant is on
 	-- the order n more times, right after it, on their materials. Each cast closes one.
 	moreOf = function(t, line, n, lang)
@@ -1265,13 +1282,26 @@ BFF.RegisterModule({
 		end
 		return count .. " x " .. say(line.item, lang or BFF.Lang())
 	end,
+	-- every enchant in the book, for the core to find what handed-over materials are for (Mats.lua, M.Discover)
+	makes = function()
+		local out = {}
+		for _, r in ipairs(E.known()) do
+			out[#out + 1] = { key = r.key, reagents = r.reagents, off = db().off[r.key] and true or nil, most = 3, lines = function(n)
+				local lines = {}
+				for i = 1, n do lines[i] = Line(r.key, "customer") end
+				return lines
+			end }
+		end
+		return out
+	end,
+	workedInTrade = function() return #casts > 0 end, -- an enchant was cast in the trade that just closed
 	-- the recipe's chat link, for the send button on the order in the conversation window
 	lineLink = function(line)
 		local recipe = line and line.item and recipeOf(line.item)
 		return recipe and recipeLink(recipe.id) or nil
 	end,
-	-- what one enchant takes, for the core's materials (BFF/Core/Mats.lua): the line to the customer, the scam
-	-- guard, their shopping list
+	-- what one enchant takes, for the core's materials (BFF/Core/Mats.lua): the line to the
+	-- customer, the Materials tab, their shopping list
 	matsFor = function(line)
 		local recipe = line and line.service == E.SERVICE and line.item and recipeOf(line.item)
 		if not recipe or #(recipe.reagents or {}) == 0 then return nil end
@@ -1298,6 +1328,16 @@ BFF.RegisterModule({
 		end
 		local out = { enchant = l and say(l.item, lang) or nil, enchants = tostring(#E.known()), featured = table.concat(names, " "),
 			book = (E.BookLink and E.BookLink()) or "" } -- {book}: the link of the whole Enchanting book
+		-- {wish}, {pieces}: "superior stamina" and "chest or bracer", when they did not say for which piece
+		for _, x in ipairs(t and enchantLines(t) or {}) do
+			if not x.item and x.half then
+				local names = {}
+				for i, slot in ipairs(x.half.pieces or {}) do names[i] = E.SLOT_NAME[lang == "fr" and "fr" or "en"][slot] or slot end
+				out.wish = E.describe(E.key("", x.half.effect, x.half.tier or ""), lang, x.half.amount)
+				out.pieces = table.concat(names, " / ")
+				break
+			end
+		end
 		-- {partial}, {bothways}, and the price said both ways when that is switched on (Mats.lua)
 		if E.MoreTokens then pcall(E.MoreTokens, out, lang, t) end
 		return out

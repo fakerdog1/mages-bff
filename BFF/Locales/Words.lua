@@ -64,6 +64,19 @@ P.AddWords("cancel", { "nvm", "nevermind", "never mind", "got one", "got it alre
 P.AddWords("cancel", { "plus besoin", "pas besoin", "j ai trouve", "jai trouve", "c est bon", "cest bon", "c bon",
 	"laisse tomber", "annule", "annuler", "non merci", "deja trouve", "trouve merci", "tout bon", "c est regle" })
 
+-- Asking for the materials of their order: "link mats" (our invitation tells them to say it), or their own way of it.
+P.AddWords("askMats", { "link mats", "link mat", "linkmats", "link the mats", "link me mats", "link me the mats", "link materials",
+	"link the materials", "link me the materials", "mats link", "mat link", "mats list", "mat list", "list mats", "list the mats",
+	"list of mats", "list of the mats", "list of materials", "material list", "materials list", "what mats", "wat mats", "which mats",
+	"what materials", "which materials", "what are the mats", "whats the mats", "what s the mats", "what are the materials",
+	"whats the materials", "what s the materials", "show mats", "show me the mats", "tell me the mats" })
+P.AddWords("askMats", { "liste compos", "liste compo", "liste des compos", "liste de compos", "liste des composants", "lien compos",
+	"lien des compos", "link compos", "link les compos", "lie les compos", "lie moi les compos", "quels compos", "quelles compos",
+	"quel compos", "quels composants", "c est quoi les compos", "les compos c est quoi", "liste mats", "liste des mats", "lien mats",
+	"quels mats", "c est quoi les mats" })
+-- the same when it is all they say ("mats?")
+P.AddWords("askMatsAlone", { "mats", "mat", "materials", "compos", "compo", "composants" })
+
 -- Questions a customer whispers to a seller.
 P.AddWords("askSell", { "what do you sell", "what do u sell", "what are you selling", "what are u selling", "what you sell",
 	"what u sell", "what do you have", "what do u have", "what do you offer", "what do u offer", "what can you do",

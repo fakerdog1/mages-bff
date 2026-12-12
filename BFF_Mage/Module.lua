@@ -543,6 +543,7 @@ BFF.RegisterModule({
 	describe = describe,
 	short = short,
 	step = step,
+	whereFrom = function(text, line) return M.whereFrom(text, line) end,
 	idleStep = idleStep,
 	tradeItems = M.tradeItems,
 	onSpell = onSpell,

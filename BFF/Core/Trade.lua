@@ -204,6 +204,13 @@ local function finish(t)
 	if ticket then
 		-- the materials for one more of what they ordered: on the order before the money is shared out (Mats.lua)
 		if t.completed and ns.Mats and ns.Mats.Extra then pcall(ns.Mats.Extra, ticket) end
+	end
+	-- materials for something that is not on their order: found by its recipe, or they are asked (Mats.lua)
+	if t.completed and t.name and ns.Mats and ns.Mats.Discover then
+		pcall(ns.Mats.Discover, t.name, next(t.given or {}) ~= nil)
+		ticket = ns.Desk.FindByUnitName(t.name)
+	end
+	if ticket then
 		local handed = t.completed and Tr.Match(ticket, t.stacks) or 0
 		local parts, tip = Tr.Split(ticket, money)
 		ticket.lastTrade = { money = money, tip = tip, parts = parts, handed = handed }
@@ -244,7 +251,6 @@ ns.Listen("READY", function()
 	-- their side of the window changed (the event is old and stable, but registering is guarded all the same)
 	pcall(ns.On, "TRADE_TARGET_ITEM_CHANGED", function()
 		if ns.Mats and trade then ns.Mats.OnTradeItems() end
-		if ns.Guards and trade then ns.Guards.OnTargetItems(trade) end
 	end)
 	ns.On("TRADE_PLAYER_ITEM_CHANGED", snapshot)
 	ns.On("UI_INFO_MESSAGE", function(a, b)

@@ -12,6 +12,38 @@ function ns.On(event, fn)
 	end
 	table.insert(handlers[event], fn)
 end
+-- Some calls the game keeps for its own windows, or for a click. A refused one puts up the game's "has been blocked"
+-- window, and pcall does not prevent that. So whatever was refused is written to the log by its name, and a call made
+-- through ns.Ask is not tried again in this version of the game. The refusal arrives while the call is running.
+local trying
+local function build() return tostring(GetBuildInfo and select(2, GetBuildInfo()) or "") end
+function ns.Refused(name)
+	local r = ns.db and ns.db.refused
+	return type(r) == "table" and r[name] == build()
+end
+-- true = the game took it.
+function ns.Ask(name, fn, ...)
+	if type(fn) ~= "function" or ns.Refused(name) then return false end
+	trying = name
+	local ok = pcall(fn, ...)
+	trying = nil
+	return ok and not ns.Refused(name)
+end
+local told = {}
+local function refused(addon, what)
+	if ns.Secret(addon) or ns.Secret(what) or type(addon) ~= "string" or not addon:find("^BFF") then return end
+	what = tostring(what or "?")
+	local name = trying or what:match("([%w_]+)%(") or what:match("([%w_]+)$") or what
+	if ns.db and not (InCombatLockdown and InCombatLockdown()) then -- in combat more is refused than usual
+		ns.db.refused = type(ns.db.refused) == "table" and ns.db.refused or {}
+		ns.db.refused[name] = build()
+	end
+	if told[name] then return end -- it can come every second: one line each
+	told[name] = true
+	if ns.Log then ns.Log("error", ns.L["The game refused a call by %s: %s"]:format(addon, what)) end
+end
+ns.On("ADDON_ACTION_FORBIDDEN", refused)
+ns.On("ADDON_ACTION_BLOCKED", refused)
 -- Inside dungeons and raids this client hands chat over as "secret" values: text and names that may be shown but
 -- not read, compared or cut. Nothing can be done with such a line, so it is dropped before anyone looks at it.
 function ns.Secret(v)

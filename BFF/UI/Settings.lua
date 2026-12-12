@@ -527,6 +527,8 @@ local function buildAuto(sec)
 	end
 	tick(sec, L["Whisper the customer when inviting them"], L["Off: they are invited without a word, and get the price in party chat once they join."],
 		function() return not ns.db.msgOff.invite end, function(on) ns.db.msgOff.invite = (not on) or nil end)
+	tick(sec, L["Name the addon once a day per customer"], L["Example: \"hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)\". The first whisper carries it, or the thank-you when there was none, whatever you wrote in your own texts. Never in your advert or a public channel."],
+		function() return ns.db.sign ~= false end, function(on) if on then ns.db.sign = nil else ns.db.sign = false end end)
 	tick(sec, L["Remove served customers from my group"], L["After the time set below, on your next key press. The game does not allow it without a key press."],
 		function() return ns.db.autoKick end, function(on) ns.db.autoKick = on end)
 	local delays = {}
@@ -540,18 +542,25 @@ local function buildAuto(sec)
 	for _, d in ipairs({ 0, 60, 120, 300, 600, 1800, 3600 }) do
 		pauses[#pauses + 1] = { d, d == 0 and L["no pause"] or L["%d min"]:format(d / 60) }
 	end
+	pick(sec, L["A customer who is in another city"], L["For everything you sell. 'Do not invite' lists people who say they are elsewhere (LF enchanter in IF, port from IF); Invite looks up where the others are, and someone who joins from another city is asked to come first. 'Only after my click' invites nobody by itself unless they are known to be here: your click on Invite looks them up, because the game allows that only on a click."],
+		{ { "check", L["Do not invite"] }, { "click", L["Only after my click"] }, { "any", L["Invite anyway"] } },
+		function() return ns.Where.Mode() end, function(v) ns.db.otherCity = v ~= "check" and v or nil ns.Signal("DESK_CHANGED") end, false, 150)
 	pick(sec, L["After a declined invitation, leave them alone for"], L["Example: 2 min. Someone who declines your invitation and asks again in public chat within that time is only listed on the Desk: no invite, no whisper. A whisper to you is always answered, and you can still invite them yourself."],
 		pauses, function() return tonumber(ns.db.declineQuiet) or 120 end, function(v) ns.db.declineQuiet = v end, false, 110)
 	pick(sec, L["Do not whisper the same player again for"], L["Example: 2 min. Someone you whispered who never joined, and asks again within that time, is only listed on the Desk. Customers who joined your group are not held back."],
 		pauses, function() return tonumber(ns.db.whisperQuiet) or 120 end, function(v) ns.db.whisperQuiet = v end, false, 110)
+	pick(sec, L["After they leave my group, leave them alone for"], L["Example: 5 min. Someone who was in your group, left, and asks for the same thing again within that time is only listed on the Desk: no invite, no whisper. Asking for something else or whispering you makes them a customer again."],
+		pauses, function() return ns.Desk.LeftQuiet() end, function(v) ns.db.leftQuiet = v ns.Signal("DESK_CHANGED") end, false, 110)
 	tick(sec, L["Collect the price from everyone before a shared portal"], L["When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid."],
 		function() return ns.db.collectFirst == true end, function(on) ns.db.collectFirst = on end, true)
+	tick(sec, L["Not the group leader: ask the leader to invite my customers"], L["Example: you are in Anna's group and Bob asks for a portal: the game asks Anna whether to invite Bob. Bob is not whispered before he joins. Once per customer, only while your shop is open. Off: only when you click Invite."],
+		function() return ns.db.suggest ~= false end, function(on) if on then ns.db.suggest = nil else ns.db.suggest = false end end, true)
 	tick(sec, L["Turn my party into a raid when it is full"], L["Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited."],
 		function() return ns.db.autoRaid end, function(on) ns.db.autoRaid = on end, true)
 	finish(sec, function()
 		local db = ns.db
 		db.auto, db.autoKick, db.kickDelay, db.collectFirst, db.autoRaid, db.msgOff.invite = 2, true, 45, false, false, nil
-		db.declineQuiet, db.whisperQuiet = nil, nil
+		db.declineQuiet, db.whisperQuiet, db.leftQuiet, db.otherCity, db.suggest, db.sign = nil, nil, nil, nil, nil, nil
 	end)
 end
 
@@ -599,12 +608,29 @@ local function buildLook(sec)
 			ns.db.ui.barWhenClosed = on or nil
 			if ns.Bar then ns.Bar.Apply() end
 		end)
-	pick(sec, L["Customer conversations"], L["Example: 'Separate windows' gives each customer a small window of their own, side by side, with their place in the queue; 'One window' keeps them as tabs in a single larger window."],
+	pick(sec, L["Customer conversations"], L["Example: 'Separate windows' gives each customer a small window of their own, all in one place on the screen; 'One window' keeps them as tabs in a single larger window."],
 		{ { "separate", L["Separate windows"] }, { "tabs", L["One window with tabs"] } }, function() return ns.db.ui.chatWindows == "tabs" and "tabs" or "separate" end,
 		function(v)
 			ns.db.ui.chatWindows = v
 			if ns.ChatWindows and ns.ChatWindows.Reset then ns.ChatWindows.Reset() end
 		end)
+	local function rearrange() if ns.ChatWindows and ns.ChatWindows.ApplyLook then ns.ChatWindows.ApplyLook() end end
+	pick(sec, L["A conversation window starts"], L["With separate windows. Small: their name, the next step, 'Open trade' and the order, so five customers fit under each other. Large: with the conversation, the quick replies and all the buttons. The button in the corner of a window switches that one."],
+		{ { "small", L["Small"] }, { "large", L["Large"] } },
+		function() return ns.db.ui.chatLarge and "large" or "small" end,
+		function(v) ns.db.ui.chatLarge = v == "large" or nil rearrange() end)
+	pick(sec, L["Conversations open at once"], L["With separate windows. 'One customer at a time': whoever is next has the window, everyone else is one line beneath it, and a click on a line opens that one instead. 'As many as fit': windows under each other, the rest as lines. This is about the windows only: it does not change who is invited."],
+		{ { "one", L["One customer at a time"] }, { "fit", L["As many as fit"] }, { "all", L["All, side by side"] } },
+		function() local m = ns.db.ui.chatOpen return (m == "one" or m == "all") and m or "fit" end,
+		function(v) ns.db.ui.chatOpen = v rearrange() end)
+	pick(sec, L["Order of the conversations"], L["People in your group always come first (green), the others after them (purple). Within each: the same service together, or by whose turn it is, with their number."],
+		{ { "service", L["Same service together"] }, { "turn", L["Served next first"] } },
+		function() return ns.db.ui.chatOrder == "turn" and "turn" or "service" end,
+		function(v) ns.db.ui.chatOrder = v == "turn" and v or nil rearrange() end)
+	pick(sec, L["What I type to a customer in my group"], L["Where the typing line and the quick replies of a conversation start. The small list before the typing line changes it for one customer."],
+		{ { "p", L["Goes to party chat"] }, { "w", L["Is whispered"] } },
+		function() return ns.db.ui.chatVia == "w" and "w" or "p" end,
+		function(v) ns.db.ui.chatVia = v == "w" and v or nil rearrange() end)
 	for _, m in ipairs(ns.ActiveModules()) do
 		if type(m.openOptions) == "function" then
 			action(sec, m.optionsText or L["More options of this module"], L["Open"], m.optionsTip or L["Opens this module's own options window."], m.openOptions)
