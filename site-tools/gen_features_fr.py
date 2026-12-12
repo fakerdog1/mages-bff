@@ -965,6 +965,7 @@ HEAD = '''<!DOCTYPE html>
 <link rel="stylesheet" href="../css/site.css?v=20261211">
 <link rel="stylesheet" href="../css/docs.css">
 <script src="../js/gallery.js" defer></script>
+<script src="../js/docs.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>

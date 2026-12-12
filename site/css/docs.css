@@ -1,5 +1,5 @@
 /* Reference-documentation layout for the Features page. Loaded after site.css and uses its variables.
-   No scripts, no external resources. */
+   js/docs.js marks the entry being read in the list at the side (aria-current, and .in on its section). */
 
 .wrap-docs { max-width: 86rem; }
 
@@ -20,6 +20,10 @@
 .docs-nav ol ol a { display: block; color: var(--muted); text-decoration: none; padding: 0.24rem 0.5rem 0.24rem 0.8rem; margin-left: -1px; border-left: 1px solid transparent; border-radius: 0 8px 8px 0; }
 .docs-nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .docs-nav ol ol a:hover { border-left-color: var(--cyan); }
+.docs-nav a { transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
+.docs-nav > ol > li > a.in { color: var(--cyan); }
+.docs-nav a[aria-current] { color: #fff; background: rgba(116, 224, 255, 0.13); }
+.docs-nav ol ol a[aria-current] { border-left-color: var(--cyan); box-shadow: inset 2px 0 0 var(--cyan); }
 .docs-nav a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 
 /* Section heads */
@@ -94,7 +98,7 @@
   .entry h3 { font-size: 1.2rem; }
   .vals th[scope="row"] { width: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .entry h3 a::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .entry h3 a::after, .docs-nav a { transition: none; } }
 @media print { .docs { display: block; } .docs-nav { display: none; } .entry, .terms { border-color: #999; background: #fff; } }
 .terms .tag, .ref .tag { margin: 0 0.15rem; }
 .vals td, .vals th { overflow-wrap: anywhere; }

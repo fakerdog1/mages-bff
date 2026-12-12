@@ -102,7 +102,7 @@ def for_ai(s, lang):
     if '<div class="docs' in head:  # the features page: under its first sentence as well
         head = re.sub(r'(  <p class="lead">.*?</p>\n)', lambda m: m.group(1) + "  " + ASK_AI[lang] + "\n", head, count=1)
     s = head + "<footer" + foot
-    return re.sub(r"css/site\.css(\?v=\d+)?", "css/site.css?v=" + CSS, s)
+    return re.sub(r"css/(site|docs)\.css(\?v=\d+)?", r"css/\1.css?v=" + CSS, s)
 
 privacy("en"); privacy("fr")
 open(os.path.join(SITE, "ads.txt"), "w").write("google.com, %s, DIRECT, f08c47fec0942fa0\n" % PUB)
