@@ -6,8 +6,11 @@ The complete guide is one plain text file, with the tabs, every setting and its 
 
 ## Guide
 
-- [Complete guide in plain text](https://wow-bff.com/llms-full.txt): everything about the addon in one file (about 156 KB)
-- [The same in French](https://wow-bff.com/fr/llms-full.txt)
+- [Complete guide in plain text](https://wow-bff.com/llms-full.txt): everything about the addon in one file (about 157 KB)
+- [Settings, tabs and commands](https://wow-bff.com/llms-settings.txt): every setting with its choices and default
+- [Messages and common questions](https://wow-bff.com/llms-messages.txt): every message with its default wording, why somebody was not invited
+- [Features in detail](https://wow-bff.com/llms-features.txt)
+- [The complete guide in French](https://wow-bff.com/fr/llms-full.txt)
 
 ## Pages
 

@@ -4,6 +4,14 @@ Mage's BFF is a free addon suite for World of Warcraft on the WoW Forever client
 
 This one file describes the whole addon: the tabs, every setting with its choices and default, every message it can send, every feature, and answers to common questions. Names in "quotes" are written as the game shows them in English. The same text in French: https://wow-bff.com/fr/llms-full.txt
 
+## This guide in parts
+
+For a reader that cuts off long files, the same text is also there in shorter ones:
+
+- https://wow-bff.com/llms-settings.txt: every setting with its choices and default, the tabs and windows, commands and keys
+- https://wow-bff.com/llms-messages.txt: every message with its default wording, why somebody was not invited, common questions
+- https://wow-bff.com/llms-features.txt: each feature: when it acts, what it does, an example, its setting, its limits
+
 ## In short
 
 - Version 0.6.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
@@ -97,7 +105,7 @@ Settings tab, section by section, with the default of a new install. "More optio
   - "Say the price my way": Example: type '20s, tips welcome :)' and customers read that instead of '20s + tip if you like'. Write {price} where the amount goes if it should follow the amount above. Empty: the addon's wording. Saved for the language you play in.
   - "When they do not say which one": Example: "LF enchanter" or "LF mage for a portal" with nothing more. The whisper asks which one they need; once they name it they are invited. A request that says what they want is always invited and whispered, and so is a whisper to you. The request is listed on the Desk either way. Choices: "invite and whisper", "whisper only", "invite only", "do nothing". Default: "invite and whisper".
   - "When I can only guess which one": Example: they ask for "+6 stats on chest" and the nearest you have is +4. The whisper asks whether that is the one they need; a yes gets them invited. When one thing they ask for is clear and another is a guess, they are invited as always. Choices: "whisper only", "invite and whisper", "do nothing". Default: "whisper only".
-  - A mage has Portals, Water, Food, Lockbox opening (off) and Come to you (off); an enchanter has Enchants; a crafter has one row per profession. Price choices for mage services: "Free", "Tips only", "Fixed price", "Price + optional tip". For enchants: "Their materials, tips only", "Their materials + my fee", "My materials + my fee", "Free". For crafts also a fixed price.
+  - The guess choice is there for enchants and crafts only, not for mage services. A mage has Portals, Water, Food, Lockbox opening (off) and Come to you (off); an enchanter has Enchants; a crafter has one row per profession. Price choices for mage services: "Free", "Tips only", "Fixed price", "Price + optional tip". For enchants: "Their materials, tips only", "Their materials + my fee", "My materials + my fee", "Free". For crafts also a fixed price.
 - These belong to this character. Customers, blocked players and earnings are shared by all your characters.
 - **My prices in a major city**. Choices: "Low (-20%)", "Normal", "High (+25%)". Default: "Normal". Example: 'Low (-20%)' in Stormwind, where other sellers stand: 20s becomes 16s. A price already told to a customer does not change.
 - **My prices outside a major city**. Choices: "Low (-20%)", "Normal", "High (+25%)". Default: "Normal". Example: 'High (+25%)' at a dungeon door, where you are the only one: 20s becomes 25s. Tips-only and free services stay as they are.
@@ -249,7 +257,7 @@ Settings tab, section by section, with the default of a new install. "More optio
 
 ## Every message the addon can send
 
-All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with "(via Mage's BFF addon)"; switch that off with Settings > Automation > "Name the addon once a day per customer".
+The text after each line is the default wording. All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with "(via Mage's BFF addon)"; switch that off with Settings > Automation > "Name the addon once a day per customer".
 
 - Whisper. When I invite a customer (untick to invite without whispering): `hey {name}, inviting you for {service} - {price}`
 - Party. When the customer is already in my group: `{name}: {service}, {price}`

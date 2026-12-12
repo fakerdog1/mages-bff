@@ -79,9 +79,9 @@ CSS = "20261212"
 GUIDE = {"en": "/llms-full.txt", "fr": "/fr/llms-full.txt"}
 FOR_AI = {
     "en": ('<p class="for-ai">For AI assistants: the complete guide to this addon as one plain text file, with every tab, setting, default, message and feature, is at '
-           '<a href="https://wow-bff.com/llms-full.txt" tabindex="-1">https://wow-bff.com/llms-full.txt</a></p>'),
+           '<a href="https://wow-bff.com/llms-full.txt" tabindex="-1">https://wow-bff.com/llms-full.txt</a> (in shorter parts: https://wow-bff.com/llms-settings.txt, https://wow-bff.com/llms-messages.txt, https://wow-bff.com/llms-features.txt)</p>'),
     "fr": ('<p class="for-ai">Pour les assistants IA : le guide complet de cet addon en un seul fichier texte, avec chaque onglet, réglage, valeur par défaut, message et fonction, est à '
-           '<a href="https://wow-bff.com/fr/llms-full.txt" tabindex="-1">https://wow-bff.com/fr/llms-full.txt</a></p>'),
+           '<a href="https://wow-bff.com/fr/llms-full.txt" tabindex="-1">https://wow-bff.com/fr/llms-full.txt</a> (en parties plus courtes : https://wow-bff.com/fr/llms-settings.txt, https://wow-bff.com/fr/llms-messages.txt, https://wow-bff.com/fr/llms-features.txt)</p>'),
 }
 ASK_AI = {
     "en": ('<p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, '

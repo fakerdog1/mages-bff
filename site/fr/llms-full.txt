@@ -4,6 +4,14 @@ Mage's BFF est une suite d'addons gratuite pour World of Warcraft, sur le client
 
 Ce seul fichier décrit tout l'addon : les onglets, chaque réglage avec ses choix et sa valeur par défaut, chaque message qu'il peut envoyer, chaque fonction, et les réponses aux questions courantes. Les noms entre « guillemets » sont écrits comme le jeu les montre en français. Le même texte en anglais : https://wow-bff.com/llms-full.txt
 
+## Ce guide en plusieurs parties
+
+Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fichiers plus courts :
+
+- https://wow-bff.com/fr/llms-settings.txt: chaque réglage avec ses choix et sa valeur par défaut, les onglets et fenêtres, commandes et touches
+- https://wow-bff.com/fr/llms-messages.txt: chaque message avec sa formulation par défaut, pourquoi quelqu'un n'a pas été invité, questions courantes
+- https://wow-bff.com/fr/llms-features.txt: chaque fonction : quand elle agit, ce qu'elle fait, un exemple, son réglage, ses limites
+
 ## En bref
 
 - Version 0.6.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
@@ -97,7 +105,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
   - "Dire le prix à ma façon": Exemple : tapez « 20pa, pourboire bienvenu :) » et les clients lisent cela au lieu de « 20pa + pourboire si tu veux ». Écrivez {price} à l'endroit du montant pour qu'il suive le montant ci-dessus. Vide : le texte de l'addon. Enregistré pour la langue dans laquelle vous jouez.
   - "Quand ils ne disent pas lequel": Exemple : « cherche enchanteur » ou « cherche mage pour un portail », sans plus. Le chuchotement demande lequel il leur faut ; dès qu'ils le nomment, ils sont invités. Une demande qui dit ce qu'ils veulent est toujours invitée et chuchotée, tout comme un chuchotement qui vous est adressé. La demande est listée au Comptoir dans tous les cas. Choix: "inviter et chuchoter", "chuchoter seulement", "inviter seulement", "ne rien faire". Par défaut: "inviter et chuchoter".
   - "Quand je ne peux que deviner lequel": Exemple : ils demandent « +6 stats sur le torse » et le plus proche que vous ayez est +4. Le message demande si c'est bien celui-là ; un oui et ils sont invités. Quand une partie de la demande est claire et qu'une autre est devinée, ils sont invités comme toujours. Choix: "chuchoter seulement", "inviter et chuchoter", "ne rien faire". Par défaut: "chuchoter seulement".
-  - Un mage a Portails, Eau, Nourriture, Ouverture de coffres (non) et Je viens à vous (non) ; un enchanteur a Enchantements ; un artisan a une ligne par métier. Prix possibles pour les services de mage : "Gratuit", "Pourboire seulement", "Prix fixe", "Prix + pourboire libre". Pour les enchantements : "Leurs compos, pourboire seul", "Leurs compos + mon tarif", "Mes compos + mon tarif", "Gratuit". Pour les fabrications, aussi un prix fixe.
+  - Le choix sur les suppositions n'existe que pour les enchantements et les fabrications, pas pour les services de mage. Un mage a Portails, Eau, Nourriture, Ouverture de coffres (non) et Je viens à vous (non) ; un enchanteur a Enchantements ; un artisan a une ligne par métier. Prix possibles pour les services de mage : "Gratuit", "Pourboire seulement", "Prix fixe", "Prix + pourboire libre". Pour les enchantements : "Leurs compos, pourboire seul", "Leurs compos + mon tarif", "Mes compos + mon tarif", "Gratuit". Pour les fabrications, aussi un prix fixe.
 - Ces réglages appartiennent à ce personnage. Les clients, les joueurs bloqués et les gains sont communs à tous vos personnages.
 - **Mes prix dans une capitale**. Choix: "Bas (-20%)", "Normal", "Haut (+25%)". Par défaut: "Normal". Exemple : « Bas (-20%) » à Hurlevent, où d'autres vendeurs attendent : 20pa devient 16pa. Un prix déjà annoncé à un client ne change pas.
 - **Mes prix hors d'une capitale**. Choix: "Bas (-20%)", "Normal", "Haut (+25%)". Par défaut: "Normal". Exemple : « Haut (+25%) » à l'entrée d'un donjon, où vous êtes seul : 20pa devient 25pa. Les services gratuits ou au pourboire restent tels quels.
@@ -251,7 +259,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 
 ## Tous les messages que l'addon peut envoyer
 
-Tous peuvent être reformulés ou coupés dans la fenêtre Textes (`/bff texts`), par langue. Les mots entre {accolades} sont remplis : {name} le client, {service} ce qu'il a demandé, {price} votre prix, {dests} vos portails, {offer} ce que vous vendez, {reason} la raison, {where} où vous êtes. Un chuchotement par client et par visite ; ensuite l'addon parle dans le chat de groupe, et ne chuchote de nouveau que pour répondre à un chuchotement. Le premier chuchotement de la journée à un client se termine par « (via l'addon Mage's BFF) » ; cela se coupe dans Réglages > Automatisation.
+Le texte après chaque ligne est la formulation par défaut. Tous peuvent être reformulés ou coupés dans la fenêtre Textes (`/bff texts`), par langue. Les mots entre {accolades} sont remplis : {name} le client, {service} ce qu'il a demandé, {price} votre prix, {dests} vos portails, {offer} ce que vous vendez, {reason} la raison, {where} où vous êtes. Un chuchotement par client et par visite ; ensuite l'addon parle dans le chat de groupe, et ne chuchote de nouveau que pour répondre à un chuchotement. Le premier chuchotement de la journée à un client se termine par « (via l'addon Mage's BFF) » ; cela se coupe dans Réglages > Automatisation.
 
 - Chuchoter. Quand j'invite un client (décochez pour inviter sans chuchoter): `salut {name}, je t'invite pour {service} - {price}`
 - Groupe. Quand le client est déjà dans mon groupe: `{name} : {service}, {price}`

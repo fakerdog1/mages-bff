@@ -1,6 +1,7 @@
 # Builds the plain-text guide to the addon for AI assistants (and anyone who likes one text file):
 #   site/llms-full.txt, site/fr/llms-full.txt   everything: tabs, every setting, every message, every feature
 #   site/llms.txt, site/fr/llms.txt             a short card that points at it
+#   site/llms-settings.txt, -messages, -features (and fr/): the same text in parts, for assistants that cut long files
 # The settings, messages and versions come from the addon's own code (dump_guide.lua), the features from the same
 # entries as the features pages (gen_features.py, gen_features_fr.py). Only the frame around them is written here.
 # Run after the two page generators:  python3 site-tools/gen_ai.py      ads.py then puts the links on every page.
@@ -58,6 +59,11 @@ def ascii_(s):  # the English guide is served without a charset: plain character
 T = {
 "en": dict(
   title="Mage's BFF: the complete guide in plain text",
+  partsh="This guide in parts", partsp="For a reader that cuts off long files, the same text is also there in shorter ones:",
+  parts=[("settings", "Settings, tabs and commands", "every setting with its choices and default, the tabs and windows, commands and keys"),
+    ("messages", "Messages and common questions", "every message with its default wording, why somebody was not invited, common questions"),
+    ("features", "Features in detail", "each feature: when it acts, what it does, an example, its setting, its limits")],
+  whole="The complete guide in one file",
   top="""Mage's BFF is a free addon suite for World of Warcraft on the WoW Forever client (interface 16001). It is for players who sell services in chat: mage portals, food and water, enchants, and everything other professions craft. It reads requests in chat, invites the customer, keeps a queue, shows the next thing to do, and keeps the books.
 
 This one file describes the whole addon: the tabs, every setting with its choices and default, every message it can send, every feature, and answers to common questions. Names in "quotes" are written as the game shows them in English. The same text in French: https://wow-bff.com/fr/llms-full.txt""",
@@ -95,9 +101,9 @@ This one file describes the whole addon: the tabs, every setting with its choice
   seth="Every setting", setp="Settings tab, section by section, with the default of a new install. \"More options\" marks what is folded away at the bottom of a section. Changes apply at once. Prices, what is sold and the automation level belong to a character; customers, payments and texts are shared by all of them.",
   more="under More options", default="Default", choices="Choices", on="on", off="off", button="Button",
   sell="I sell: <service>", sellp="Every service has the same row: one tick to sell it or not, and",
-  sellx="A mage has Portals, Water, Food, Lockbox opening (off) and Come to you (off); an enchanter has Enchants; a crafter has one row per profession. Price choices for mage services: {mage}. For enchants: {ench}. For crafts also a fixed price.",
+  sellx="The guess choice is there for enchants and crafts only, not for mage services. A mage has Portals, Water, Food, Lockbox opening (off) and Come to you (off); an enchanter has Enchants; a crafter has one row per profession. Price choices for mage services: {mage}. For enchants: {ench}. For crafts also a fixed price.",
   pagesh="Options and buttons on the other tabs",
-  msgh="Every message the addon can send", msgp="All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with \"(via Mage's BFF addon)\"; switch that off with Settings > Automation > \"Name the addon once a day per customer\".",
+  msgh="Every message the addon can send", msgp="The text after each line is the default wording. All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with \"(via Mage's BFF addon)\"; switch that off with Settings > Automation > \"Name the addon once a day per customer\".",
   feath="Every feature in detail", conh="Words used in this guide",
   faqh="Common questions",
   faq=[("Why was somebody not invited?", "Open the log (`/bff log`) or hover the button of their window: the addon gives its reason. The possible reasons are:"),
@@ -121,7 +127,10 @@ The complete guide is one plain text file, with the tabs, every setting and its 
 ## Guide
 
 - [Complete guide in plain text](https://wow-bff.com/llms-full.txt): everything about the addon in one file (about {kb} KB)
-- [The same in French](https://wow-bff.com/fr/llms-full.txt)
+- [Settings, tabs and commands](https://wow-bff.com/llms-settings.txt): every setting with its choices and default
+- [Messages and common questions](https://wow-bff.com/llms-messages.txt): every message with its default wording, why somebody was not invited
+- [Features in detail](https://wow-bff.com/llms-features.txt)
+- [The complete guide in French](https://wow-bff.com/fr/llms-full.txt)
 
 ## Pages
 
@@ -133,6 +142,11 @@ The complete guide is one plain text file, with the tabs, every setting and its 
 """),
 "fr": dict(
   title="Mage's BFF : le guide complet en texte brut",
+  partsh="Ce guide en plusieurs parties", partsp="Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fichiers plus courts :",
+  parts=[("settings", "Réglages, onglets et commandes", "chaque réglage avec ses choix et sa valeur par défaut, les onglets et fenêtres, commandes et touches"),
+    ("messages", "Messages et questions courantes", "chaque message avec sa formulation par défaut, pourquoi quelqu'un n'a pas été invité, questions courantes"),
+    ("features", "Les fonctions en détail", "chaque fonction : quand elle agit, ce qu'elle fait, un exemple, son réglage, ses limites")],
+  whole="Le guide complet en un seul fichier",
   top="""Mage's BFF est une suite d'addons gratuite pour World of Warcraft, sur le client WoW Forever (interface 16001). Elle s'adresse aux joueurs qui vendent des services dans le chat : portails de mage, nourriture et eau, enchantements, et tout ce que les autres métiers fabriquent. Elle lit les demandes dans le chat, invite le client, tient une file d'attente, montre la prochaine chose à faire et tient les comptes.
 
 Ce seul fichier décrit tout l'addon : les onglets, chaque réglage avec ses choix et sa valeur par défaut, chaque message qu'il peut envoyer, chaque fonction, et les réponses aux questions courantes. Les noms entre « guillemets » sont écrits comme le jeu les montre en français. Le même texte en anglais : https://wow-bff.com/llms-full.txt""",
@@ -170,9 +184,9 @@ Ce seul fichier décrit tout l'addon : les onglets, chaque réglage avec ses cho
   seth="Tous les réglages", setp="Onglet Réglages, section par section, avec la valeur d'une nouvelle installation. « Plus d'options » désigne ce qui est replié en bas d'une section. Les changements s'appliquent tout de suite. Les prix, ce qui est vendu et le niveau d'automatisation sont propres à un personnage ; clients, paiements et textes sont communs à tous.",
   more="sous Plus d'options", default="Par défaut", choices="Choix", on="oui", off="non", button="Bouton",
   sell="Je vends : <service>", sellp="Chaque service a la même ligne : une case pour le vendre ou non, et",
-  sellx="Un mage a Portails, Eau, Nourriture, Ouverture de coffres (non) et Je viens à vous (non) ; un enchanteur a Enchantements ; un artisan a une ligne par métier. Prix possibles pour les services de mage : {mage}. Pour les enchantements : {ench}. Pour les fabrications, aussi un prix fixe.",
+  sellx="Le choix sur les suppositions n'existe que pour les enchantements et les fabrications, pas pour les services de mage. Un mage a Portails, Eau, Nourriture, Ouverture de coffres (non) et Je viens à vous (non) ; un enchanteur a Enchantements ; un artisan a une ligne par métier. Prix possibles pour les services de mage : {mage}. Pour les enchantements : {ench}. Pour les fabrications, aussi un prix fixe.",
   pagesh="Options et boutons des autres onglets",
-  msgh="Tous les messages que l'addon peut envoyer", msgp="Tous peuvent être reformulés ou coupés dans la fenêtre Textes (`/bff texts`), par langue. Les mots entre {accolades} sont remplis : {name} le client, {service} ce qu'il a demandé, {price} votre prix, {dests} vos portails, {offer} ce que vous vendez, {reason} la raison, {where} où vous êtes. Un chuchotement par client et par visite ; ensuite l'addon parle dans le chat de groupe, et ne chuchote de nouveau que pour répondre à un chuchotement. Le premier chuchotement de la journée à un client se termine par « (via l'addon Mage's BFF) » ; cela se coupe dans Réglages > Automatisation.",
+  msgh="Tous les messages que l'addon peut envoyer", msgp="Le texte après chaque ligne est la formulation par défaut. Tous peuvent être reformulés ou coupés dans la fenêtre Textes (`/bff texts`), par langue. Les mots entre {accolades} sont remplis : {name} le client, {service} ce qu'il a demandé, {price} votre prix, {dests} vos portails, {offer} ce que vous vendez, {reason} la raison, {where} où vous êtes. Un chuchotement par client et par visite ; ensuite l'addon parle dans le chat de groupe, et ne chuchote de nouveau que pour répondre à un chuchotement. Le premier chuchotement de la journée à un client se termine par « (via l'addon Mage's BFF) » ; cela se coupe dans Réglages > Automatisation.",
   feath="Toutes les fonctions en détail", conh="Les mots de ce guide",
   faqh="Questions courantes",
   faq=[("Pourquoi quelqu'un n'a-t-il pas été invité ?", "Ouvrez le journal (`/bff log`) ou survolez le bouton de sa fenêtre : l'addon donne sa raison. Les raisons possibles :"),
@@ -196,7 +210,10 @@ Le guide complet est un seul fichier texte : les onglets, chaque réglage et sa 
 ## Guide
 
 - [Guide complet en texte brut](https://wow-bff.com/fr/llms-full.txt) : tout l'addon dans un fichier (environ {kb} Ko)
-- [Le même en anglais](https://wow-bff.com/llms-full.txt)
+- [Réglages, onglets et commandes](https://wow-bff.com/fr/llms-settings.txt) : chaque réglage avec ses choix et sa valeur par défaut
+- [Messages et questions courantes](https://wow-bff.com/fr/llms-messages.txt) : chaque message, pourquoi quelqu'un n'a pas été invité
+- [Les fonctions en détail](https://wow-bff.com/fr/llms-features.txt)
+- [Le guide complet en anglais](https://wow-bff.com/llms-full.txt)
 
 ## Pages
 
@@ -231,6 +248,8 @@ def build(lang):
     sv = re.search(r"## Version: (\S+)", open(os.path.join(ROOT, "BFFShopper", "BFFShopper.toc"), encoding="utf-8").read()).group(1)
     o = ["# " + t["title"], "", t["top"], ""]
     def head(s, n=2): o.extend(["", "#" * n + " " + s, ""])
+    base = "https://wow-bff.com/" + ("fr/" if lang == "fr" else "")
+    head(t["partsh"]); o += [t["partsp"], ""] + ["- %sllms-%s.txt: %s" % (base, k, b) for k, _, b in t["parts"]]
     head(t["factsh"]); o += ["- " + f.replace("{v}", v) for f in t["facts"]]
     head(t["installh"]); o += ["%d. %s" % (i + 1, s) for i, s in enumerate(t["install"])]
     head(t["tabsh"]); o += [t["tabsp"], ""]
@@ -292,15 +311,24 @@ def build(lang):
     for n in d["news"]:
         o.append("**%s**" % n["version"]); o += ["- " + x for x in n["lines"]]; o.append("")
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(o)).strip() + "\n"
+    # cut at the headings of the first rank, so a part never says anything the whole does not
+    cuts = {}
+    for piece in re.split(r"\n(?=## )", text)[1:]: cuts[piece.split("\n", 1)[0][3:]] = piece.strip()
+    wanted = {"settings": ["factsh", "installh", "tabsh", "winh", "cmdh", "seth", "pagesh"], "messages": ["factsh", "msgh", "faqh", "shoph"], "features": ["conh", "feath", "wiph"]}
+    files = {"llms-full.txt": text}
+    for k, title, what in t["parts"]:
+        files["llms-%s.txt" % k] = "# Mage's BFF %s: %s\n\n%s: %sllms-full.txt\n\n%s\n" % (v, title[0].lower() + title[1:], t["whole"], base, "\n\n".join(cuts[t[h]] for h in wanted[k]))
     folder = os.path.join(SITE, "fr") if lang == "fr" else SITE
-    if lang == "en":
-        text = ascii_(text)
-        left = sorted(set(c for c in text if ord(c) > 126))
-        text = "".join(c if ord(c) < 127 else {"é": "e", "è": "e", "ê": "e", "à": "a", "ç": "c", "â": "a", "ô": "o", "î": "i", "û": "u", "œ": "oe", "É": "E", "ï": "i", "ù": "u"}.get(c, "?") for c in text)
+    for name in files if lang == "en" else ():
+        text = ascii_(files[name])
+        left = sorted(set(c for c in text if ord(c) > 126)) if name == "llms-full.txt" else []
+        files[name] = "".join(c if ord(c) < 127 else {"é": "e", "è": "e", "ê": "e", "à": "a", "ç": "c", "â": "a", "ô": "o", "î": "i", "û": "u", "œ": "oe", "É": "E", "ï": "i", "ù": "u"}.get(c, "?") for c in text)
         if left: print("accents written plain in the English guide:", "".join(left))
+    text = files["llms-full.txt"]
     size = len(text.encode("utf-8"))
     mark = "﻿" if lang == "fr" else ""  # no charset is sent with a .txt: the mark tells a browser it is UTF-8
-    open(os.path.join(folder, "llms-full.txt"), "w", encoding="utf-8").write(mark + text)
+    for name, x in files.items(): open(os.path.join(folder, name), "w", encoding="utf-8").write(mark + x)
+    print(lang, "parts:", {n: len(x) for n, x in files.items()})
     open(os.path.join(folder, "llms.txt"), "w", encoding="utf-8").write(mark + t["card"].replace("{v}", v).replace("{kb}", str(round(size / 1000))))
     print(lang, "guide:", size, "bytes,", len(text.split()), "words,", sum(len(s["rows"]) for s in d["settings"]), "settings rows,", sum(len(s[5]) for s in g["S"]), "features")
 

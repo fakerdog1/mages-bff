@@ -1,0 +1,248 @@
+﻿# Mage's BFF 0.6.1: réglages, onglets et commandes
+
+Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
+
+## En bref
+
+- Version 0.6.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
+- Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
+- Code source : https://github.com/fakerdog1/mages-bff
+- La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
+- Il ne lance jamais de sort, n'échange pas et ne retire personne de lui-même là où le jeu exige un clic : l'addon prépare l'action et vous appuyez sur un bouton ou une touche.
+
+## Installation et premier lancement
+
+1. Décompressez le zip. Il contient quatre dossiers : BFF, BFF_Mage, BFF_Enchanting, BFF_Professions.
+2. Copiez les quatre dossiers dans `World of Warcraft/_forever_/Interface/AddOns`. Pour mettre à jour, copiez-les par-dessus les anciens ; réglages et clients sont conservés.
+3. Redémarrez le jeu (un /reload ne suffit que si la mise à jour le dit).
+4. Tapez `/bff`. La première fois, quelques questions : ce que vous vendez, vos prix, et ce que l'addon peut faire seul.
+5. Enchanteurs et artisans : ouvrez une fois la fenêtre de chaque métier pour que l'addon lise vos recettes.
+6. Ouvrez la boutique (l'interrupteur du Comptoir, ou `/bff open`). Boutique fermée, l'addon ne fait que lister les demandes et ne dit rien.
+
+## La fenêtre et ses onglets
+
+`/bff` ouvre la fenêtre. Les onglets visibles dépendent de ce que le personnage peut vendre.
+
+- Comptoir: La file des clients que vous avez pris, dans l'ordre de service, et dessous les demandes entendues dans le chat mais pas encore prises. On y ouvre ou ferme la boutique, on voit ce qu'on vend, on lance une annonce.
+- Mage: Mages seulement. Portails et téléportations disponibles, runes, rangs d'invocation, nourriture et eau à garder prêtes, approvisionnement de raid, cadeaux pour gros pourboires, coffres, déplacement vers les clients d'autres villes.
+- Enchantement: Enchanteurs seulement. Votre livre de recettes avec un tarif, une étoile et un interrupteur par enchantement, combien de fois chacun a été demandé et fait, les commandes et leurs composants, les prix des composants, les options, et ce que les gens voulaient et que vous n'avez pas.
+- Métiers: Artisans seulement. La même chose pour tous les autres métiers : recettes avec tarif, bénéfice et composants, file de fabrication, objets gardés prêts à vendre, fabrications à temps de recharge, demandes manquées.
+- Clients: Une fiche par client : visites, paiements et pourboires, étiquettes, note, dernière conversation, blocage et suppression. Règles d'étiquettes. Export et import.
+- Recettes: Les paiements de cette session et des précédentes, un objectif de session, l'or par heure, et l'analyse sur 7, 30 ou 120 jours : revenus, coûts, bénéfices et pertes.
+- Entraide: Les autres vendeurs qui ont l'addon : vos communautés, qui est en ligne et ce qu'il vend, clients transmis et remerciements reçus, communautés à rejoindre.
+- Annonces: Les annonces du canal Commerce : construites à partir de choix ou écrites par vous, avec l'aperçu exact, plusieurs à tour de rôle, et le compte des demandes que chacune apporte. Le jeu exige un clic par annonce.
+- Réglages: Tout ce qui est listé plus bas sous « Tous les réglages ». Avec un champ de recherche.
+- Guide du mage: Mages seulement. Nourriture, eau et gemmes invoquées par niveau, et les sorts, parchemins et récompenses à collectionner.
+
+## Autres fenêtres et boutons
+
+- Fenêtres de discussion : une petite fenêtre par client avec la prochaine étape, la commande, la conversation et les composants manquants. Bord vert : dans votre groupe ; violet : pas encore. Le bouton du coin en agrandit une.
+- La barre à une touche : un bouton qui fait la prochaine chose pour toute la boutique. Associez-lui une touche.
+- La carte qui annonce une nouvelle demande, avec Inviter et Écarter, et la raison quand l'addon vous laisse décider.
+- Le bouton de boutique (`/bff shop`) : un petit interrupteur Ouvert/Fermé à l'écran.
+- La fenêtre Textes (`/bff texts`) : chaque message que l'addon envoie, par langue, à modifier ou à couper ; vos propres mots déclencheurs et ignorés.
+- Le journal (`/bff log`) : ce que l'addon a fait et quand, utile pour savoir pourquoi quelqu'un n'a pas été invité.
+- Le panneau Marché (`/bffmarket`) : ce qui est demandé ici et dans les autres zones.
+- La barre de portails des mages (`/magebff bar`) et ses options (`/magebff`).
+- Un bouton sur la minicarte : clic gauche pour la fenêtre, clic droit pour les réglages.
+
+## Commandes et touches
+
+- `/bff`: ouvrir ou fermer la fenêtre
+- `/bff open, /bff close`: ouvrir ou fermer la boutique
+- `/bff settings [section]`: ouvrir les réglages, par exemple `/bff settings automation`
+- `/bff texts`: tous les messages de l'addon
+- `/bff setup`: revoir les premières questions
+- `/bff log`: ce que l'addon a fait
+- `/bff test <message>`: comment l'addon lit une ligne ; n'envoie rien
+- `/bff ad`: envoyer l'annonce suivante (marche aussi dans une macro)
+- `/bff shop`: montrer ou cacher le bouton de boutique
+- `/bff bar`: montrer ou cacher la barre à une touche
+- `/bff reset`: remettre la fenêtre au milieu, à sa taille habituelle
+- `/bff news`: les nouveautés de cette version
+- `/bff help`: la liste courte dans le chat
+- `/bffmarket`: le panneau Marché
+- `/magebff ou /mbff`: options du mage ; avec `bar`, `find` (dire où vous êtes) ou `restock` (acheter des runes)
+
+Des touches peuvent être associées dans Options > Raccourcis > BFF : faire la prochaine chose, ouvrir ou fermer la fenêtre ; pour les mages aussi : dire où je suis, montrer ou cacher la barre, et chaque portail et téléportation.
+
+## Tous les réglages
+
+Onglet Réglages, section par section, avec la valeur d'une nouvelle installation. « Plus d'options » désigne ce qui est replié en bas d'une section. Les changements s'appliquent tout de suite. Les prix, ce qui est vendu et le niveau d'automatisation sont propres à un personnage ; clients, paiements et textes sont communs à tous.
+
+### Général
+
+- **Ma façon de travailler**. Choix: "Depuis le Comptoir", "Depuis les conversations". Par défaut: "Depuis le Comptoir". Exemple : « Depuis les discussions » ouvre seule une fenêtre de conversation par client ; « Depuis le Comptoir » n'ouvre rien tant que vous ne cliquez pas sur Discussion.
+- **Son à chaque nouvelle demande**. Par défaut: oui. Exemple : un son bref quand quelqu'un demande un portail dans Commerce.
+- **Fenêtre pour les nouvelles demandes**. Par défaut: oui. Exemple : une petite carte « Anna veut un portail pour Hurlevent » avec Inviter et Écarter, même fenêtre fermée.
+- **Afficher la barre à une touche**. Par défaut: oui. La petite barre avec le bouton qui fait l'action suivante. Associez-lui une touche dans Options > Raccourcis > BFF.
+- **Afficher le bouton de la minicarte**. Par défaut: oui. Exemple : le clic gauche ouvre la fenêtre, le clic droit ouvre ces réglages.
+- **Cacher la fenêtre pendant que je suis en combat**. Par défaut: non. Exemple : un garde vous attaque, la fenêtre disparaît ; elle revient à la fin du combat.
+- **Modifier tous les textes envoyés par l'addon**. Bouton: "Ouvrir les textes". Exemple : remplacez la réponse rapide « omw » par « J'arrive ! », ou reformulez le chuchotement d'invitation. Chaque chuchotement, ligne de groupe, réponse rapide et annonce est modifiable, par langue.
+- **Voir ce que l'addon a fait (invitations, chuchotements, échanges)** (sous Plus d'options). Bouton: "Ouvrir le journal". Exemple : « À Anna : portail pour Hurlevent, 20s » avec l'heure d'envoi. Aussi /bff log.
+- **Répondre à nouveau aux premières questions** (sous Plus d'options). Bouton: "Ouvrir la configuration". Exemple : ce que vous vendez, vos prix, ce que l'addon fait seul. Aussi /bff setup.
+- **Lire ce qui a changé dans cette version** (sous Plus d'options). Bouton: "Nouveautés". Exemple : la courte liste affichée une fois après une mise à jour.
+
+### Ce que je vends
+
+- **Je vends : <service>** Chaque service a la même ligne : une case pour le vendre ou non, et:
+  - "Comment le prix est fixé": Cliquez pour changer. Un pourboire n'est jamais réclamé, et personne n'est marqué impayé faute de pourboire.
+  - "Montant": Or, argent et cuivre. Tab passe au champ suivant, Entrée enregistre.
+  - "payer d'abord": Le client paie avant d'être servi. Décoché : vous servez d'abord et le bouton propose l'échange ensuite. Par défaut: non.
+  - "Dire le prix à ma façon": Exemple : tapez « 20pa, pourboire bienvenu :) » et les clients lisent cela au lieu de « 20pa + pourboire si tu veux ». Écrivez {price} à l'endroit du montant pour qu'il suive le montant ci-dessus. Vide : le texte de l'addon. Enregistré pour la langue dans laquelle vous jouez.
+  - "Quand ils ne disent pas lequel": Exemple : « cherche enchanteur » ou « cherche mage pour un portail », sans plus. Le chuchotement demande lequel il leur faut ; dès qu'ils le nomment, ils sont invités. Une demande qui dit ce qu'ils veulent est toujours invitée et chuchotée, tout comme un chuchotement qui vous est adressé. La demande est listée au Comptoir dans tous les cas. Choix: "inviter et chuchoter", "chuchoter seulement", "inviter seulement", "ne rien faire". Par défaut: "inviter et chuchoter".
+  - "Quand je ne peux que deviner lequel": Exemple : ils demandent « +6 stats sur le torse » et le plus proche que vous ayez est +4. Le message demande si c'est bien celui-là ; un oui et ils sont invités. Quand une partie de la demande est claire et qu'une autre est devinée, ils sont invités comme toujours. Choix: "chuchoter seulement", "inviter et chuchoter", "ne rien faire". Par défaut: "chuchoter seulement".
+  - Le choix sur les suppositions n'existe que pour les enchantements et les fabrications, pas pour les services de mage. Un mage a Portails, Eau, Nourriture, Ouverture de coffres (non) et Je viens à vous (non) ; un enchanteur a Enchantements ; un artisan a une ligne par métier. Prix possibles pour les services de mage : "Gratuit", "Pourboire seulement", "Prix fixe", "Prix + pourboire libre". Pour les enchantements : "Leurs compos, pourboire seul", "Leurs compos + mon tarif", "Mes compos + mon tarif", "Gratuit". Pour les fabrications, aussi un prix fixe.
+- Ces réglages appartiennent à ce personnage. Les clients, les joueurs bloqués et les gains sont communs à tous vos personnages.
+- **Mes prix dans une capitale**. Choix: "Bas (-20%)", "Normal", "Haut (+25%)". Par défaut: "Normal". Exemple : « Bas (-20%) » à Hurlevent, où d'autres vendeurs attendent : 20pa devient 16pa. Un prix déjà annoncé à un client ne change pas.
+- **Mes prix hors d'une capitale**. Choix: "Bas (-20%)", "Normal", "Haut (+25%)". Par défaut: "Normal". Exemple : « Haut (+25%) » à l'entrée d'un donjon, où vous êtes seul : 20pa devient 25pa. Les services gratuits ou au pourboire restent tels quels.
+- **Travailler avec les autres vendeurs BFF**. Par défaut: oui. Votre addon et le leur se parlent par un canal caché, rien n'apparaît dans le chat. On vous chuchote une demande que vous ne pouvez pas faire : un vendeur à côté qui le peut reçoit la demande sur son Comptoir, et son addon invite ou chuchote selon ses propres réglages ; vos communautés et vos favoris d'abord (l'onglet Entraide). Le client n'entend rien de plus de votre part. Le panneau Marché montre aussi ce qui est demandé dans les autres zones. Envoyé : où vous êtes, votre classe, ce que vous vendez, si votre boutique est ouverte, combien de clients vous avez passés cette semaine, les remerciements reçus, si vous vous téléportez vers les clients des autres villes, et les noms des communautés que vous listez. Jamais envoyé : prix, gains, conversations, votre liste de clients.
+- **Me rappeler d'ouvrir la boutique après 5 minutes dans une capitale**. Par défaut: non. Exemple : vous revenez à Forgefer avec la boutique fermée : cinq minutes plus tard, une ligne dans le chat vous le rappelle, sans son. La boutique ne s'ouvre jamais seule.
+- **Fermer la boutique quand je quitte une capitale**. Par défaut: non. Exemple : vous prenez un portail pour aller faire des quêtes et on ne vous propose plus de clients. Si vous la rouvrez ensuite à la main, c'est respecté.
+- **Utiliser BFF sur ce personnage**. Par défaut: oui. Exemple : décochez-le sur un personnage secondaire qui ne vend rien : BFF n'y fait alors plus rien, ni lecture du chat, ni boutons. Décocher recharge l'interface. Pour le réactiver, tapez /bff sur ce personnage.
+- **« Bas » change mes prix de** (sous Plus d'options). Par défaut: -20%. Exemple : -20% fait passer 20pa à 16pa. Au-dessus d'une pièce d'argent, les montants sont arrondis à l'argent entier.
+- **« Haut » change mes prix de** (sous Plus d'options). Par défaut: +25%. Exemple : +25% fait passer 20pa à 25pa.
+- **Copier ce que vend un autre personnage et ses prix** (sous Plus d'options). Bouton: "Copier". Bouton: "choisir un personnage". Exemple : votre second mage démarre avec les prix du premier. Les objectifs de stock et le niveau d'automatisation suivent aussi.
+
+### Écoute
+
+- **Me signaler les demandes quand la boutique est fermée**. Par défaut: non. Décoché : une boutique fermée reste silencieuse, sans son ni fenêtre ; les demandes sont toujours listées dans la fenêtre. Coché : le son et la fenêtre arrivent comme d'habitude, et vous décidez.
+- **J'écoute le canal Commerce**. Par défaut: oui. Exemple : « cherche portail pour Hurlevent » dit dans Commerce est lu.
+- **J'écoute le canal Général**. Par défaut: oui. Exemple : « un mage pour de l'eau ? » dit dans Général est lu.
+- **J'écoute les chuchotements**. Par défaut: oui. Exemple : quelqu'un chuchote « portail Forgefer svp » : il reçoit une réponse et une invitation.
+- **J'écoute mon groupe**. Par défaut: oui. Exemple : un client du groupe dit « et 2 piles d'eau » : c'est ajouté à sa commande.
+- **J'écoute Dire et Crier** (sous Plus d'options). Par défaut: oui. Exemple : quelqu'un près de vous dit « mage ? un portail svp ».
+- **J'écoute les autres canaux** (sous Plus d'options). Par défaut: oui. Exemple : RechercheDeGroupe ou un canal personnalisé que vous avez rejoint.
+
+### Annonce
+
+- **Modifier mes annonces (une par activité)**. Bouton: "Ouvrir les annonces". Exemple : une annonce pour les portails et une pour l'enchantement, chacune avec son canal ; décochez-en une pour ne plus l'envoyer.
+- **Mon annonce part dans**. Choix: "Commerce", "Général", "Dire", "Crier". Par défaut: "Commerce". Exemple : Commerce en ville ; Dire près d'une pierre de rencontre. Elle n'est envoyée que par votre propre clic.
+- Ils lisent: Vends des portails pour Hurlevent / Forgefer (pourboire bienvenu), eau & nourriture (pourboire bienvenu); enchantements (vos compos, pourboire bienvenu) - /w moi
+- Le texte de vos annonces s'écrit dans les onglets Annonces et Messages.
+
+### Automatisation
+
+- **Seulement afficher**. Par défaut: non. Les demandes s'affichent au Comptoir. Rien n'est chuchoté et personne n'est invité tant que vous ne cliquez pas.
+- **Répondre et inviter pour moi**. Par défaut: oui. Les clients sont invités et informés du prix. Vous appuyez sur une touche pour les servir.
+- **Remplir aussi les échanges**. Par défaut: non. Comme ci-dessus, et leur eau, nourriture ou marchandise est placée dans la fenêtre d'échange.
+- **Chuchoter au client en l'invitant**. Par défaut: oui. Décoché : il est invité sans un mot, et reçoit le prix dans le chat de groupe une fois arrivé.
+- **Nommer l'addon une fois par jour et par client**. Par défaut: oui. Exemple : « salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu (via l'addon Mage's BFF) ». Le premier chuchotement le porte, ou le merci quand il n'y en a pas eu, même avec vos propres textes. Jamais dans votre annonce ni dans un canal public.
+- **Retirer les clients servis de mon groupe**. Par défaut: oui. Après le délai réglé ci-dessous, à votre prochaine pression de touche. Le jeu ne le permet pas sans pression de touche.
+- **Les clients servis restent dans mon groupe pendant**. Choix: "10 s", "20 s", "30 s", "45 s", "60 s", "90 s", "2 min", "5 min". Par défaut: "45 s". Le temps de prendre le portail avant que le bouton propose de les retirer (ou de quitter le groupe, si quelqu'un d'autre le dirige). Cliquez pour changer.
+- **Un client qui est dans une autre ville**. Choix: "Ne pas inviter", "Seulement après mon clic", "Inviter quand même". Par défaut: "Ne pas inviter". Pour tout ce que vous vendez. « Ne pas inviter » liste ceux qui disent être ailleurs (cherche enchanteur à IF, portail depuis IF) ; Inviter cherche où sont les autres, et celui qui rejoint depuis une autre ville est d'abord prié de venir. « Seulement après mon clic » n'invite personne tout seul sans savoir qu'il est ici : votre clic sur Inviter le cherche, car le jeu ne le permet que sur un clic.
+- **Après une invitation refusée, les laisser tranquilles pendant**. Choix: "pas de pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Par défaut: "2 min". Exemple : 2 min. Quelqu'un qui refuse votre invitation et redemande en canal public pendant ce temps est seulement listé au Comptoir : ni invitation, ni chuchotement. Un chuchotement qui vous est adressé reçoit toujours une réponse, et vous pouvez toujours l'inviter vous-même.
+- **Ne pas rechuchoter au même joueur pendant**. Choix: "pas de pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Par défaut: "2 min". Exemple : 2 min. Quelqu'un à qui vous avez chuchoté, qui n'a jamais rejoint et redemande pendant ce temps, est seulement listé au Comptoir. Les clients qui ont rejoint votre groupe ne sont pas retenus.
+- **Après leur départ du groupe, les laisser tranquilles pendant**. Choix: "pas de pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Par défaut: "5 min". Exemple : 5 min. Quelqu'un qui était dans votre groupe, l'a quitté et redemande la même chose pendant ce temps est seulement listé sur le Comptoir : ni invitation, ni chuchotement. S'il demande autre chose ou vous chuchote, il redevient client.
+- **Encaisser tout le monde avant un portail partagé** (sous Plus d'options). Par défaut: non. Quand deux clients ou plus attendent le même portail, le bouton échange d'abord avec chacun et propose le portail quand tous ont payé.
+- **Pas chef de groupe : demander au chef d'inviter mes clients** (sous Plus d'options). Par défaut: oui. Exemple : vous êtes dans le groupe d'Anna et Bob demande un portail : le jeu demande à Anna s'il faut inviter Bob. Bob ne reçoit aucun chuchotement avant de rejoindre. Une fois par client, seulement quand votre boutique est ouverte. Désactivé : seulement quand vous cliquez sur Inviter.
+- **Passer en raid quand mon groupe est plein** (sous Plus d'options). Par défaut: non. Exemple : un sixième client demande alors que le groupe est complet : le groupe devient un raid et il est invité.
+
+### File d'attente
+
+- **Les demandes rapides d'abord**. Par défaut: non. Exemple : un portail est servi avant une commande de six enchantements arrivée plus tôt.
+- **Refacturer quand un client rate ce que j'ai lancé pour lui**. Par défaut: non. Exemple : Otto reste planté jusqu'à la fermeture du portail. Désactivé : le second portail est pour vous. Activé : le prix du portail s'ajoute à ce qu'il doit.
+- **Personne n'attend plus de**. Choix: "sans limite", "2 min", "3 min", "5 min", "10 min", "15 min". Par défaut: "sans limite". Exemple : avec 5 min, un client prêt depuis cinq minutes passe en premier, même derrière des demandes plus rapides.
+- Vous pouvez toujours monter ou descendre un client sur le Comptoir ; cet ordre l'emporte.
+- **Les clients marqués « habitué » passent d'abord** (sous Plus d'options). Par défaut: oui. Exemple : Anna porte l'étiquette « habitué » : elle est servie avant des inconnus arrivés plus tôt.
+
+### Apparence
+
+- **Petite barre d'action (une ligne)**. Par défaut: non. Exemple : une fine ligne « Ouvrir l'échange avec Anna » à la place du gros bouton et de ses quatre lignes.
+- **Réduire la barre quand il n'y a rien à faire**. Par défaut: oui. Exemple : sans client à servir, la barre devient une petite pastille « à l'écoute » ou « 2 en attente ».
+- **Garder la barre à l'écran quand la boutique est fermée**. Par défaut: non. Exemple : désactivé, fermer la boutique retire aussi la barre jusqu'à la réouverture.
+- **Conversations avec les clients**. Choix: "Fenêtres séparées", "Une fenêtre à onglets". Par défaut: "Fenêtres séparées". Exemple : « Fenêtres séparées » donne à chaque client sa petite fenêtre, toutes au même endroit de l'écran ; « Une fenêtre » les garde en onglets dans une fenêtre plus grande.
+- **Une fenêtre de discussion s'ouvre**. Choix: "Petit", "Grand". Par défaut: "Petit". Avec des fenêtres séparées. Petite : le nom, l'étape suivante, « Ouvrir l'échange » et la commande, pour que cinq clients tiennent l'un sous l'autre. Grande : avec la discussion, les réponses rapides et tous les boutons. Le bouton dans le coin d'une fenêtre change celle-là.
+- **Discussions ouvertes à la fois**. Choix: "Un client à la fois", "Autant que possible", "Toutes, côte à côte". Par défaut: "Autant que possible". Avec des fenêtres séparées. « Un client à la fois » : le prochain à servir a la fenêtre, les autres sont une ligne en dessous, et un clic sur une ligne ouvre celui-là à la place. « Autant que possible » : des fenêtres l'une sous l'autre, le reste en lignes. Cela ne concerne que les fenêtres : les invitations ne changent pas.
+- **Ordre des discussions**. Choix: "Même service ensemble", "Le prochain servi d'abord". Par défaut: "Même service ensemble". Les membres de votre groupe viennent toujours en premier (vert), les autres ensuite (violet). Dans chaque partie : le même service ensemble, ou selon le tour de chacun, avec son numéro.
+- **Ce que j'écris à un client de mon groupe**. Choix: "Va dans le groupe", "Est chuchoté". Par défaut: "Va dans le groupe". Où partent la ligne de saisie et les réponses rapides d'une discussion. La petite liste devant la ligne de saisie le change pour un client.
+- **Portal bar and mage extras (show, hide, size, restock)**. Bouton: "Ouvrir". Opens the mage options: the portal bar, rune restocking, find-me. Also /magebff.
+- **Afficher le bouton boutique ouverte/fermée**. Par défaut: oui. Exemple : une petite pièce à l'écran, OUVERT en vert ou FERMÉ en rouge ; un clic ouvre ou ferme la boutique. Glissez-la où vous voulez.
+- **Taille des fenêtres de discussion**. Choix: "80%", "90%", "100%", "110%", "125%", "140%", "160%", "180%", "200%". Par défaut: "100%". Exemple : 140 % agrandit la fenêtre de chaque client, ses boutons et son texte.
+- **Taille du texte des discussions**. Choix: "Petit", "Moyen", "Grand". Par défaut: "Moyen". Exemple : Grand rend le message du client plus lisible sans agrandir la fenêtre.
+- **Ouvrir les discussions clients en combat**. Par défaut: non. Exemple : désactivé, un client qui chuchote pendant un combat obtient sa fenêtre à la fin du combat. Activé : elle s'ouvre aussitôt.
+- **Garder l'onglet d'un client après son départ du groupe**. Par défaut: non. Exemple : désactivé, l'onglet d'Anna se ferme quand elle prend son portail et part. Il se rouvre depuis sa fiche.
+- **Couleur d'accent**. Choix: "Or", "Bleu givre", "Vert", "Violet des arcanes", "Rouge", "Blanc". Par défaut: "Or". Exemple : « Bleu givre » dessine les titres de section et les filets en bleu au lieu de l'or.
+- **Taille de la fenêtre**. Choix: "80%", "90%", "100%", "110%", "120%", "130%". Par défaut: "100%". Exemple : 120% agrandit chaque fenêtre BFF d'un cinquième ; 80% convient à un petit écran.
+- **Opacité de la fenêtre**. Choix: "100%", "90%", "80%", "70%", "60%". Par défaut: "100%". Exemple : 70% laisse voir le monde à travers la fenêtre.
+- **Verrouiller la fenêtre à sa place**. Par défaut: non. Exemple : tirer le titre ne déplace plus la fenêtre, et la poignée du coin ne la redimensionne plus.
+- **Remettre la fenêtre au milieu, à sa taille habituelle** (sous Plus d'options). Bouton: "Replacer". Exemple : la fenêtre est sortie de l'écran après un changement de résolution. Aussi /bff reset.
+
+### Données
+
+- **Supprimer : Contacts sans achat**. Bouton: "Supprimer". Ceux qui ont été invités ou vous ont chuchoté sans jamais acheter, payer ni recevoir de note. Ils sont aussi retirés d'eux-mêmes après deux semaines.
+- **Supprimer : Tous les clients**. Bouton: "Supprimer". Toutes les fiches, notes, étiquettes et blocages. Les paiements restent dans Recettes.
+- **Supprimer : Conversations**. Bouton: "Supprimer". Toutes les conversations enregistrées avec les clients. Les fiches et paiements restent.
+- **Garder les conversations entre les sessions**. Par défaut: oui. Exemple : demain, vous ouvrez la discussion d'Anna et voyez encore sa commande d'aujourd'hui. Au plus 40 conversations de 60 lignes sont gardées. Désactivé : elles sont oubliées à la déconnexion.
+- **Supprimer : Historique des paiements**. Bouton: "Supprimer". Tous les paiements et les totaux par jour. Les fiches restent, avec leurs totaux à zéro.
+- **Partager ma configuration avec un autre joueur (export, import)**. Bouton: "Exporter". Bouton: "Importer". Exemple : cliquez Exporter, copiez le texte avec Ctrl+C et envoyez-le à un ami ; il le colle ici et clique Importer. Les prix, messages et interrupteurs passent ; les clients et les gains, jamais.
+- **Supprimer : Tout** (sous Plus d'options). Bouton: "Supprimer". Réglages, prix, messages, clients et paiements : retour à une installation neuve. L'interface se recharge.
+- **Garder les 100 dernières lignes du journal à la déconnexion** (sous Plus d'options). Par défaut: non. Exemple : après un rechargement, vous voyez encore à qui l'addon a chuchoté. Décoché : le journal repart vide à chaque session.
+
+### Préréglages
+
+- Un préréglage est une copie enregistrée de votre configuration, pour passer d'une façon de vendre à l'autre en un clic. Rien ne tourne tout seul. Il garde : les services activés, ce que l'addon fait seul, où va votre annonce et si la barre est affichée.
+- **Partager toute ma configuration avec un ami**. Bouton: "Partager ma configuration". Crée un texte contenant toute votre configuration : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Copiez-le avec Ctrl+C et envoyez-le à un ami ; il le colle dans Réglages > Données et clique sur Importer. Les clients, les recettes et les conversations n'en font jamais partie.
+- **Mes préréglages**. Exemple : « Stand de portails » active les portails et coupe l'eau en un clic ; « Ravitaillement de raid » active tout.
+- **Enregistrer les réglages du moment comme nouveau préréglage**. Bouton: "Enregistrer comme nouveau préréglage". Exemple : activez tout pour une soirée de raid, tapez « Ravitaillement de raid », cliquez sur Enregistrer. Douze préréglages au plus.
+
+### Langue
+
+- **Langue des fenêtres de l'addon**. Choix: "Suivre le jeu", "English", "Français". Par défaut: "Suivre le jeu". Exemple : jouer sur un client français et lire BFF en anglais. S'applique après /reload.
+- **Un changement de langue demande de recharger l'interface**. Bouton: "Recharger maintenant". Exemple : choisissez English, cliquez Recharger maintenant ; les fenêtres reviennent en anglais.
+- **Les clients reçoivent les réponses en**. Choix: "leur langue", "toujours en anglais", "toujours en français". Par défaut: "leur langue". Exemple : « leur langue » répond en français à qui écrit en français et en anglais sinon ; « toujours en français » convient à un royaume français.
+- Vos propres textes de messages pour chaque langue sont dans la fenêtre Textes (/bff texts).
+
+## Options et boutons des autres onglets
+
+### Enchantement
+
+- "Tout chercher à l'hôtel des ventes": Ouvrez l'hôtel des ventes pour chercher ces objets.
+- "N'inviter automatiquement que pour les enchantements étoilés": Une demande en canal public pour un enchantement sans étoile reste listée sur le Comptoir ; personne n'est invité tant que vous ne l'acceptez pas.
+- "Lier mon livre d'Enchantement dans mon annonce": L'annonce affiche [Enchantement] en lien cliquable pour parcourir votre livre, à la place du mot « enchantements ». Ouvrez votre livre une fois pour enregistrer le lien. {book} place ce même lien n'importe où dans un texte.
+- "N'annoncer que ce que je peux lancer maintenant": Votre annonce et {featured} ne citent des enchantements que tant que vos sacs contiennent leurs compos.
+- "Donner les deux prix : leurs compos, ou les miens": Quand le coût des compos est connu et que le client n'a pas dit qui les apporte : « vos compos, pourboire bienvenu. mes compos : 4po 50pa ».
+- "Mon tarif en plus de mes compos": Ajouté au coût des compos quand un client veut les vôtres et que la règle générale n'est pas « Mes compos + mon tarif ».
+- "Demander les compos": Envoie une ligne citant seulement les compos qui manquent encore : en discussion de groupe si le client est dans votre groupe, sinon en chuchotement.
+- "Lier mon livre": Met le lien de tout votre livre d'Enchantement dans la ligne de discussion, pour que le client le parcoure.
+- "Recherche": Cherchez comme un client : 4% vitesse, crois, 15 agi.
+
+### Clients
+
+- "Règles": Règles des étiquettes, prix par étiquette, infobulles et alertes d'échange.
+- "Exporter": Vos clients sous forme de texte, à copier vers un autre compte ou à garder en sauvegarde.
+- "Importer": Collez un texte exporté de BFF : les nouveaux clients sont ajoutés, les connus sont fusionnés.
+- "Bloquer": Les demandes d'un joueur bloqué ne sont jamais affichées et il n'est jamais invité ni contacté.
+- "Supprimer": Supprime la fiche, la note, les étiquettes, le blocage et les paiements de ce client. Cliquez deux fois.
+- "Habitué": Servi avant les autres dans la file.
+- "Gratuit": Ne paie rien : un ami ou un membre de guilde. Les pourboires sont quand même notés.
+- "Paie d'abord": Doit toujours payer avant d'être servi.
+- "Étiquettes": Les étiquettes cochées ici restent. Celles marquées « par règle » suivent les règles (bouton Règles, en bas à gauche).
+
+### Recettes
+
+- "Objectif de la session": Ce que vous voulez gagner cette session. Vide = pas d'objectif.
+
+### Entraide
+
+- "Inviter un vendeur": Son addon lui demande s'il veut entrer ; le nom de la communauté n'est envoyé qu'à lui. Un vendeur sans l'addon ne reçoit rien.
+- "Ajouter un favori": Le nom d'un vendeur, pour quelqu'un que vous connaissez mais pas encore rencontré ici. Les favoris reçoivent vos clients avant tout le monde sauf votre communauté.
+
+### Annonces
+
+- "au repos": Au repos : gardée mais pas envoyée. Cliquez pour l'activer.
+- "Annoncer (la suivante)": Les annonces actives partent à tour de rôle, une par clic sur Annoncer.
+- "Bouton pour mes barres": Crée une macro « BFF Ad » et la met sur votre curseur : déposez-la sur une barre d'action. Chaque clic envoie l'annonce active suivante. Vous pouvez aussi écrire /bff ad dans votre propre macro.
+- "Nom": Un nom pour vous seul ; les clients ne le voient jamais.
+
+### Mage
+
+- "Le stock que je garde prêt": Quand vous avez moins de piles que cela et que personne n'attend, le bouton en invoque. Clic pour plus, clic droit pour moins, 0 pour jamais.
+- "Ravitaillement de raid : gratuit pour ma guilde et mon raid": L'eau et la nourriture sont gratuites pour les membres de votre guilde ou de votre raid présents dans votre groupe. Chaque joueur a droit à la part ci-dessous par session, pour qu'un seul joueur ne vous vide pas.
+- "Cadeau pour un gros pourboire": Un client de votre groupe qui donne ce pourboire ou plus reçoit des piles en plus, dans le même échange si l'addon remplit les échanges, sinon dans le suivant.
+- "M'avertir si je me déconnecte avec du stock invoqué": L'eau et la nourriture invoquées disparaissent après 15 minutes hors ligne.
+- "Le dire en groupe : part atteinte, comment donner un coffre": Désactivé par défaut. Lignes courtes en groupe ou en raid, une par joueur toutes les deux minutes au plus.
+- "Me trouver": Dit au groupe où vous êtes. L'icône de raid au-dessus de votre tête est posée par le bouton Trouver de la barre de portails ou par la touche Me trouver : le jeu ne le permet que depuis ceux-là.

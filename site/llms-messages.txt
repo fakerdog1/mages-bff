@@ -1,0 +1,100 @@
+# Mage's BFF 0.6.1: messages and common questions
+
+The complete guide in one file: https://wow-bff.com/llms-full.txt
+
+## In short
+
+- Version 0.6.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Works in English and French clients, and reads requests in both languages.
+- Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
+- Download: https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
+- Source code: https://github.com/fakerdog1/mages-bff
+- The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
+- It never casts, trades, sends mail or removes anybody by itself where the game wants a click: the addon prepares the action and you press one button or one key.
+
+## Every message the addon can send
+
+The text after each line is the default wording. All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with "(via Mage's BFF addon)"; switch that off with Settings > Automation > "Name the addon once a day per customer".
+
+- Whisper. When I invite a customer (untick to invite without whispering): `hey {name}, inviting you for {service} - {price}`
+- Party. When the customer is already in my group: `{name}: {service}, {price}`
+- Whisper. Added to the invitation when they bring the materials; the addon answers it with the list (untick for neither): `whisper "link mats" for a list of mats`
+- Party. When they hand over materials and no recipe takes exactly that (untick to ask nothing): `got {mats} - what do you need with it?`
+- Party. When the materials they handed over fit several recipes (untick to ask nothing): `got {mats} - is it for {options}?`
+- Whisper. When they whisper me from another city (untick to say nothing): `hey {name}, I'm in {here} - whisper me when you're here and I'll invite you`
+- Party. When someone joins my group from another city: `{name}, you're in {zone} and I'm in {here} - can you come over?`
+- Whisper. When they did not say which city: `hey {name}, where to? ({dests}) - {price}`
+- Whisper. When my group is full: `group is full right now {name}, will invite you in a moment`
+- Whisper. When someone asks my prices: `hey {name}, {offer} - whisper me what you need`
+- Whisper. When someone whispers for something I can't do: `sorry {name}, can't do {service}: {reason}`
+- Whisper. When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order): `sorry {name}, I don't have {service} - the closest I have is {other}, want that one?`
+- Whisper. The same when they asked for several things I don't have: `sorry {name}, I don't have {service} - the closest I have: {other}, want those?`
+- Party. In the group, when I still need the city: `where to, {name}? ({dests})`
+- Whisper. When they did not say which enchant: `hey {name}, which enchant do you need? {book} - {price}`
+- Party. In the group, when I still need the enchant: `which enchant, {name}? {book}`
+- Whisper. When they named an enchant that several pieces can have: `hey {name}, {wish} for which piece? I have it for {pieces} - {price}`
+- Party. In the group, when I still need the piece: `{wish} for which piece, {name}? ({pieces})`
+- Whisper. When I only have a guess at which one they mean (a yes from them gets them invited): `hey {name}, is {service} the one you need? - {price}`
+- Party. In the group, when I only have a guess at which one they mean: `{name}: is {service} the one you need? {price}`
+- Whisper. The same when I invite on a guess (Settings > What I sell): `hey {name}, is {service} the one you need? inviting you - {price}`
+- Party. In the group, when they pay first: `{name}: {price}, trade me first please`
+- Party. After they pay: `thank you!`
+- Party. Before a portal several people share: `{gold} each before the {dest} portal please, I'll trade you one by one`
+- Party. When I start casting a portal (off unless ticked): `opening portal to {dest}`
+- Party. Their place in the queue when they join behind others (off unless ticked): `{name}, you're number {pos}, won't be long`
+- Whisper. When an invited customer never arrived and was parked (off unless ticked): `{name}, I've moved on to the next customer - whisper me when you're here`
+- Whisper. Invite when only part of what they asked can be done: `hey {name}, {partial} - inviting you, {price}`
+- Party. In the group, when only part of what they asked can be done: `{name}: {partial}, {price}`
+- Party. Raid supply: their free share is used up (off unless ticked): `sorry {name}, that's your share for now, saving some for the others`
+- Party. Raid supply: what their free share is (off unless ticked): `{name}: {n} stacks each for now so everyone gets some`
+- Party. Lockbox: how to hand it over (off unless ticked): `{name}, put the box in the bottom trade slot (it stays yours), I'll open it there`
+- Whisper. When another BFF seller passed the customer on to me: `hey {name}, {seller} told me you need {service} - inviting you, {price}`
+- Whisper. Invite for a returning customer who always wants the same thing (off unless ticked): `hey {name}, {usual} again? inviting you - {price}`
+- Whisper. When someone whispers a request while I am finishing an order (off unless ticked): `hey {name}, finishing an order, two minutes`
+- Whisper. When someone asks what I sell (off unless ticked): `hey {name}, I have {offer}`
+- Whisper. When someone asks where I am (off unless ticked): `I'm in {zone}, {name}`
+- Whisper. When someone asks whether I can do something, and I can (off unless ticked): `yes {name}, I can do {service} - {price}`
+- Whisper. When someone asks whether I can do something, and I cannot (off unless ticked): `sorry {name}, can't do {service}: {reason}`
+- Whisper. When a profession says their order is ready (off unless ticked): `{name}, your order is ready`
+- Party. The same notice in the group (follows the tick above): `{name}, your order is ready`
+
+## Common questions
+
+**Why was somebody not invited?** Open the log (`/bff log`) or hover the button of their window: the addon gives its reason. The possible reasons are:
+- Shop closed: you decide.
+- You are away (AFK): you decide.
+- Automation is off: you decide.
+- Not sure this is a request: you decide.
+- Someone else leads your group and cannot be asked to invite them: you decide.
+- Not sure which one they mean: you decide.
+- Your setting for this service is to do nothing.
+- They are in ..., not here: you decide.
+- Not known where they are: Invite looks them up first.
+- They want to come to the city you are in: they are somewhere else. You decide.
+- They were in your group and left: left alone, unless they ask for something else or whisper you.
+- They declined a moment ago: left alone for now.
+- Whispered a moment ago: left alone for now.
+- Not invited automatically for this kind of request.
+
+**How do I stop it whispering or inviting by itself?** Settings > Automation: "Show me only" lists requests and does nothing alone. Or close the shop. Per service: Settings > What I sell, "When they do not say which one" and "When I can only guess which one".
+
+**How do I change what it says?** `/bff texts`. Empty the field or press Default to get the original back; untick a message to never send it.
+
+**It invites for something I do not want to sell.** Untick the service in Settings > What I sell. For one enchant or recipe, switch it off in the Enchanting or Professions tab.
+
+**It does not know an enchant or recipe I have.** Open that profession's window once. Recipes learned later are added by themselves.
+
+**A request was not noticed.** Type `/bff test` followed by the message to see how it is read. Check Settings > Listening for the channel. Words in another language can be added in the Texts window under Words.
+
+**Can it advertise on its own?** No. The game wants a click or key press for a message in a public channel: the Advertise button, the one-key bar, or a macro with `/bff ad`.
+
+**Can it run with the window closed?** Yes. The window is only a view; requests, pop-ups, conversation windows and the one-key bar work without it.
+
+**Where is my data?** In the game's SavedVariables folder on your computer. Nothing leaves the game. Other sellers with the addon see your zone, class, what you sell and whether your shop is open, unless "Work with other BFF sellers" is off; never prices, earnings, conversations or customers.
+
+**Does it work on other WoW versions?** It is made for the WoW Forever client (interface 16001) only.
+
+## For buyers: Shopper's BFF
+
+A separate small addon for customers, not for sellers: https://wow-bff.com/downloads/shoppers-bff-0.1.1.zip (only on the website). When an enchanter or crafter sends a buyer the materials for an order, it turns them into a shopping list: each material and how many are still to buy, counting what is in the bags. One click makes an Auctionator shopping list; TSM users get a line to paste. Sellers with Mage's BFF send the exact list; from others it reads lines such as `2x[Strange Dust]`. It never says anything in chat. `/shopper` shows the list again. Install: copy the one folder, BFFShopper, into Interface/AddOns and restart the game.

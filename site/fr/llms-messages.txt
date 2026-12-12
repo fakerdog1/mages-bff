@@ -1,0 +1,100 @@
+﻿# Mage's BFF 0.6.1: messages et questions courantes
+
+Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
+
+## En bref
+
+- Version 0.6.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
+- Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
+- Code source : https://github.com/fakerdog1/mages-bff
+- La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
+- Il ne lance jamais de sort, n'échange pas et ne retire personne de lui-même là où le jeu exige un clic : l'addon prépare l'action et vous appuyez sur un bouton ou une touche.
+
+## Tous les messages que l'addon peut envoyer
+
+Le texte après chaque ligne est la formulation par défaut. Tous peuvent être reformulés ou coupés dans la fenêtre Textes (`/bff texts`), par langue. Les mots entre {accolades} sont remplis : {name} le client, {service} ce qu'il a demandé, {price} votre prix, {dests} vos portails, {offer} ce que vous vendez, {reason} la raison, {where} où vous êtes. Un chuchotement par client et par visite ; ensuite l'addon parle dans le chat de groupe, et ne chuchote de nouveau que pour répondre à un chuchotement. Le premier chuchotement de la journée à un client se termine par « (via l'addon Mage's BFF) » ; cela se coupe dans Réglages > Automatisation.
+
+- Chuchoter. Quand j'invite un client (décochez pour inviter sans chuchoter): `salut {name}, je t'invite pour {service} - {price}`
+- Groupe. Quand le client est déjà dans mon groupe: `{name} : {service}, {price}`
+- Chuchoter. Ajouté à l'invitation quand il apporte les compos ; l'addon y répond avec la liste (décochez pour n'avoir ni l'un ni l'autre): `chuchote "liste compos" pour la liste des compos`
+- Groupe. Quand il donne des compos et qu'aucune recette ne demande exactement ça (décochez pour ne rien demander): `j'ai bien {mats} - c'est pour quoi ?`
+- Groupe. Quand les compos données vont à plusieurs recettes (décochez pour ne rien demander): `j'ai bien {mats} - c'est pour {options} ?`
+- Chuchoter. Quand on me chuchote depuis une autre ville (décochez pour ne rien dire): `salut {name}, je suis à {here} - chuchote-moi quand tu y es et je t'invite`
+- Groupe. Quand un client rejoint mon groupe depuis une autre ville: `{name}, tu es à {zone} et moi à {here} - tu peux venir ?`
+- Chuchoter. Quand la ville n'est pas précisée: `salut {name}, tu vas où ? ({dests}) - {price}`
+- Chuchoter. Quand mon groupe est plein: `groupe plein pour l'instant {name}, je t'invite dans un instant`
+- Chuchoter. Quand on me demande mes prix: `salut {name}, {offer} - chuchote-moi ce qu'il te faut`
+- Chuchoter. Quand on me chuchote une demande impossible: `désolé {name}, je ne peux pas faire {service} : {reason}`
+- Chuchoter. Quand on me chuchote un enchantement ou une fabrication que je n'ai pas, et que j'en ai un proche (un oui de leur part en fait leur commande): `désolé {name}, je n'ai pas {service} - le plus proche que j'ai : {other}, ça te va ?`
+- Chuchoter. La même chose quand ils ont demandé plusieurs choses que je n'ai pas: `désolé {name}, je n'ai pas {service} - les plus proches que j'ai : {other}, ça te va ?`
+- Groupe. Dans le groupe, quand il me manque la ville: `tu vas où, {name} ? ({dests})`
+- Chuchoter. Quand ils n'ont pas dit quel enchantement: `salut {name}, quel enchantement veux-tu ? {book} - {price}`
+- Groupe. Dans le groupe, quand il me manque l'enchantement: `quel enchantement, {name} ? {book}`
+- Chuchoter. Quand ils ont nommé un enchantement que plusieurs pièces peuvent avoir: `salut {name}, {wish} sur quelle pièce ? je l'ai pour {pieces} - {price}`
+- Groupe. Dans le groupe, quand il me manque la pièce: `{wish} sur quelle pièce, {name} ? ({pieces})`
+- Chuchoter. Quand je ne fais que deviner lequel ils veulent (un oui de leur part et ils sont invités): `salut {name}, c'est bien {service} qu'il te faut ? - {price}`
+- Groupe. Dans le groupe, quand je ne fais que deviner lequel ils veulent: `{name} : c'est bien {service} qu'il te faut ? {price}`
+- Chuchoter. Pareil quand j'invite sur une supposition (Réglages > Ce que je vends): `salut {name}, c'est bien {service} qu'il te faut ? je t'invite - {price}`
+- Groupe. Dans le groupe, quand ils paient d'abord: `{name} : {price}, échange d'abord stp`
+- Groupe. Après le paiement: `merci !`
+- Groupe. Avant un portail partagé par plusieurs: `{gold} chacun avant le portail {dest} svp, je vous échange un par un`
+- Groupe. Quand je commence à lancer un portail (désactivé sauf si coché): `j'ouvre le portail pour {dest}`
+- Groupe. Leur place dans la file quand ils arrivent derrière d'autres (désactivé sauf si coché): `{name}, tu es numéro {pos}, ce ne sera pas long`
+- Chuchoter. Quand un client invité n'est jamais venu et a été mis de côté (désactivé sauf si coché): `{name}, je passe au client suivant - chuchote-moi quand tu es là`
+- Chuchoter. Invitation quand seule une partie de la demande est possible: `salut {name}, {partial} - je t'invite, {price}`
+- Groupe. Dans le groupe, quand seule une partie de la demande est possible: `{name} : {partial}, {price}`
+- Groupe. Ravitaillement de raid : leur part gratuite est épuisée (désactivé sauf si coché): `désolé {name}, c'est ta part pour l'instant, j'en garde pour les autres`
+- Groupe. Ravitaillement de raid : leur part gratuite (désactivé sauf si coché): `{name} : {n} piles chacun pour l'instant, pour que tout le monde en ait`
+- Groupe. Coffre verrouillé : comment le remettre (désactivé sauf si coché): `{name}, mets le coffre dans la case du bas de l'échange (il reste à toi), je l'ouvre là`
+- Chuchoter. Quand un autre vendeur BFF m'a passé le client: `salut {name}, {seller} m'a dit que tu cherches {service} - je t'invite, {price}`
+- Chuchoter. Invitation pour un habitué qui demande toujours la même chose (désactivé sauf si coché): `salut {name}, encore {usual} ? je t'invite - {price}`
+- Chuchoter. Quand on me chuchote une demande pendant que je finis une commande (désactivé sauf si coché): `salut {name}, je finis une commande, deux minutes`
+- Chuchoter. Quand on me demande ce que je vends (désactivé sauf si coché): `salut {name}, j'ai {offer}`
+- Chuchoter. Quand on me demande où je suis (désactivé sauf si coché): `je suis à {zone}, {name}`
+- Chuchoter. Quand on me demande si je peux faire quelque chose, et que je peux (désactivé sauf si coché): `oui {name}, je peux faire {service} - {price}`
+- Chuchoter. Quand on me demande si je peux faire quelque chose, et que je ne peux pas (désactivé sauf si coché): `désolé {name}, je ne peux pas faire {service} : {reason}`
+- Chuchoter. Quand un métier annonce que leur commande est prête (désactivé sauf si coché): `{name}, ta commande est prête`
+- Groupe. Le même avis dans le groupe (suit la case ci-dessus): `{name}, ta commande est prête`
+
+## Questions courantes
+
+**Pourquoi quelqu'un n'a-t-il pas été invité ?** Ouvrez le journal (`/bff log`) ou survolez le bouton de sa fenêtre : l'addon donne sa raison. Les raisons possibles :
+- Boutique fermée : à vous de décider.
+- Vous êtes absent (AFK) : à vous de décider.
+- L'automatisation est coupée : à vous de décider.
+- Pas sûr que ce soit une demande : à vous de décider.
+- Quelqu'un d'autre dirige votre groupe et ne peut pas être sollicité : à vous de décider.
+- Pas sûr de celui qu'ils veulent : à vous de décider.
+- Votre réglage pour ce service : ne rien faire.
+- Ce client est à ..., pas ici : à vous de décider.
+- On ne sait pas où est ce client : Inviter le cherche d'abord.
+- Ce client veut venir dans la ville où vous êtes : il est ailleurs. À vous de décider.
+- Était dans votre groupe et l'a quitté : laissé tranquille, sauf s'il demande autre chose ou vous chuchote.
+- Invitation refusée il y a un instant : laissé tranquille pour l'instant.
+- Chuchoté il y a un instant : laissé tranquille pour l'instant.
+- Pas d'invitation automatique pour ce genre de demande.
+
+**Comment l'empêcher de chuchoter ou d'inviter tout seul ?** Réglages > Automatisation : le premier niveau ne fait que lister les demandes. Ou fermez la boutique. Par service : Réglages > Ce que je vends, « Quand ils ne disent pas lequel » et « Quand je ne peux que deviner lequel ».
+
+**Comment changer ce qu'il dit ?** `/bff texts`. Le bouton Par défaut remet le texte d'origine ; décochez un message pour ne jamais l'envoyer.
+
+**Il invite pour quelque chose que je ne veux pas vendre.** Décochez le service dans Réglages > Ce que je vends. Pour un seul enchantement ou une seule recette, coupez-le dans l'onglet Enchantement ou Métiers.
+
+**Il ne connaît pas un enchantement ou une recette que j'ai.** Ouvrez une fois la fenêtre de ce métier. Les recettes apprises ensuite s'ajoutent toutes seules.
+
+**Une demande n'a pas été remarquée.** Tapez `/bff test` suivi du message pour voir comment il est lu. Vérifiez le canal dans Réglages > Écoute. Des mots d'une autre langue s'ajoutent dans la fenêtre Textes, sous Mots.
+
+**Peut-il faire de la publicité tout seul ?** Non. Le jeu exige un clic ou une touche pour un message dans un canal public : le bouton Annoncer, la barre à une touche, ou une macro avec `/bff ad`.
+
+**Fonctionne-t-il fenêtre fermée ?** Oui. La fenêtre n'est qu'une vue ; demandes, cartes, fenêtres de discussion et barre à une touche marchent sans elle.
+
+**Où sont mes données ?** Dans le dossier SavedVariables du jeu, sur votre ordinateur. Rien ne sort du jeu. Les autres vendeurs qui ont l'addon voient votre zone, votre classe, ce que vous vendez et si votre boutique est ouverte, sauf si « Travailler avec les autres vendeurs BFF » est décoché ; jamais vos prix, gains, conversations ou clients.
+
+**Fonctionne-t-il sur d'autres versions de WoW ?** Il est fait uniquement pour le client WoW Forever (interface 16001).
+
+## Pour les acheteurs : Shopper's BFF
+
+Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bff.com/downloads/shoppers-bff-0.1.1.zip (seulement sur le site). Quand un enchanteur ou un artisan envoie à un acheteur les composants de sa commande, il en fait une liste de courses : chaque composant et combien il en reste à acheter, sacs compris. Un clic crée une liste Auctionator ; les utilisateurs de TSM ont une ligne à coller. Les vendeurs qui ont Mage's BFF envoient la liste exacte ; des autres, il lit des lignes comme `2x[Strange Dust]`. Il ne dit jamais rien dans le chat. `/shopper` remontre la liste. Installation : copiez le seul dossier, BFFShopper, dans Interface/AddOns et redémarrez le jeu.
