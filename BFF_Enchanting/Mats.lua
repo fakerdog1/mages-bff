@@ -189,7 +189,8 @@ function E.partial(t, lang)
 		if l.service == E.SERVICE and not l.done and l.item then
 			local known = recipeOf(l.item) and not db().off[l.item]
 			local list = known and can or cannot
-			list[#list + 1] = E.say(l.item, lang)
+			-- what we only guess they mean is not promised
+			if not (known and l.guess) then list[#list + 1] = E.say(l.item, lang) end
 		end
 	end
 	if #can == 0 or #cannot == 0 then return nil end

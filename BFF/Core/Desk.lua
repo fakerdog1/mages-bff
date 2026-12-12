@@ -145,8 +145,15 @@ function D.Offer(lang, only)
 	return table.concat(parts, "; ")
 end
 
+-- What we promise them: what they surely asked for. Our guesses stay on the order with a "?", and are not named.
+local function surely(t)
+	local open, out = D.Open(t), {}
+	for _, l in ipairs(open) do if l.item ~= nil and not l.guess then out[#out + 1] = l end end
+	return #out > 0 and out or open, #out > 0
+end
 local function tokens(t, lang, extra)
-	local v = { name = t.short, service = describeChat(D.Open(t), lang), price = D.Quote(t, lang) }
+	local lines = surely(t)
+	local v = { name = t.short, service = describeChat(lines, lang), price = D.Quote(t, lang, lines) }
 	for _, m in ipairs(ns.ActiveModules()) do
 		if m.tokens then
 			local ok, more = pcall(m.tokens, lang, t)
@@ -182,10 +189,10 @@ local function withHint(t, key, text)
 	local long = text .. " - " .. hint
 	return #long <= 255 and long or text
 end
-local IN_PARTY = { wrongCity = true, thanks = true, payFirst = true, whereTo = true, invite = true, whatEnchant = true, whatPiece = true, invitePartial = true, whatCraft = true }
+local IN_PARTY = { wrongCity = true, thanks = true, payFirst = true, whereTo = true, invite = true, whatEnchant = true, whatPiece = true, invitePartial = true, whatCraft = true, whatGuess = true }
 -- Said in answer to what they just whispered us ("which enchant do you need?" - "demonslaying"): that is no second
 -- approach, so the one whisper per visit does not hold it back. One answer to one message of theirs.
-local REPLY = { whatPiece = true, cannot = true, cannotClosest = true, cannotClosestMany = true }
+local REPLY = { whatPiece = true, whatGuess = true, cannot = true, cannotClosest = true, cannotClosestMany = true }
 local SILENT = { trade = true, pay = true } -- the trade window opening says it already
 local lastParty = {}
 function D.Tell(t, key, extra, forced, again)
@@ -514,7 +521,7 @@ local function invite(t, forced)
 	-- that is switched off (db.suggest)
 	local ok, why = G.Invite(t.name, forced or "auto")
 	if ok then
-		t.invitedAt, t.wantInvite = now(), nil
+		t.invitedAt, t.wantInvite, t.otherGroup = now(), nil, nil
 		t.suggested = why == "suggested" or nil
 		if why == "suggested" then ns.Print(L["Asked the group leader to invite %s."]:format(t.short or t.name)) end
 		return true
@@ -590,6 +597,8 @@ function D.Accept(t, forced)
 	elseif needsAnswer(t) then
 		-- "invite only": no whisper; once they are in the group the question is asked there
 		if forced or how ~= "invite" then D.Tell(t, select(2, needsAnswer(t)), nil, forced) end
+	elseif not forced and D.GuessHow(t) then
+		D.AskGuess(t, not t.unit)
 	elseif (how == "invite" or t.suggested) and not forced then
 		-- (the same when the leader was asked: "inviting you" is not ours to promise)
 		-- invited without a whisper: the price is said in party chat once they join (Restage)
@@ -628,7 +637,7 @@ end
 function D.InOtherGroup(name)
 	local t = q:find(ns.KeyOf(name))
 	if not t or t.stage == "done" or G.UnitFor(t.key) then return end
-	t.otherGroup = now()
+	t.otherGroup, t.invitedAt = now(), nil -- that invitation never reached them: the next one is no repeat
 	changed()
 end
 
@@ -797,6 +806,49 @@ function serviceDef(l)
 	end
 	return nil, m
 end
+-- Our guess at which one they mean is all there is ("+6 stats chest", the nearest we have is +4): the user's choice
+-- as well, per service. "whisper" (the default) asks "is that the one you need?", and a yes gets them invited
+-- (D.TakeSuggestion); "both" invites and asks; "nothing" only lists it.
+function D.GuessOf(id) return (ns.db.guess and ns.db.guess[id]) or "whisper" end
+function D.SetGuess(id, how)
+	ns.db.guess = ns.db.guess or {}
+	ns.db.guess[id] = how ~= "whisper" and how or nil
+	changed()
+end
+-- The "?" of a request: true for a line we may have misread, "guess" when only which one is in doubt.
+function D.WeakOf(req)
+	if req.confidence ~= "weak" then return nil end
+	return req.guessOnly and "guess" or true
+end
+-- What to do about a request that rests on a guess alone; nil when it does not.
+function D.GuessHow(t)
+	if t.weak and t.weak ~= "guess" then return nil end
+	local _, sure = surely(t)
+	if sure then return nil end
+	for _, l in ipairs(D.Open(t)) do
+		if l.guess and l.item ~= nil then
+			if l.doubt and not t.direct then return "nothing" end
+			return D.GuessOf(l.service)
+		end
+	end
+	return nil
+end
+-- "is that the one you need?" Once per thing, twice a visit at most. A yes turns it into their order.
+function D.AskGuess(t, inviting)
+	t.asked = t.asked or { n = 0 }
+	local list, new = {}, false
+	for _, l in ipairs(D.Open(t)) do
+		if l.guess and l.item ~= nil then
+			list[#list + 1] = { line = l, key = l.item }
+			new = new or not t.asked[l.item]
+		end
+	end
+	if not new or t.asked.n >= 2 then return end
+	for _, o in ipairs(list) do t.asked[o.key] = true end
+	t.asked.n = t.asked.n + 1
+	t.suggest = { list = list, at = now() }
+	D.Tell(t, inviting and "inviteGuess" or "whatGuess", nil, nil, true)
+end
 local RANK = { nothing = 3, whisper = 2, invite = 1 }
 local function approach(t)
 	if t.accepted then return nil end
@@ -809,7 +861,12 @@ local function approach(t)
 		unread = unread and l.item == nil and (l.unread ~= nil or (l.half ~= nil and not l.half.all))
 	end
 	if unread and D.ApproachOf(open[1].service) ~= "nothing" then return "whisper" end
+	local guessed = D.GuessHow(t)
+	if guessed then return guessed ~= "both" and guessed or nil end
 	if t.direct then return nil end
+	-- one thing they named that we have is enough to invite: what they did not say is asked in the group
+	local named = {}
+	for _, l in ipairs(open) do if l.item ~= nil and not l.guess then named[l.service] = true end end
 	for _, l in ipairs(open) do
 		local how = D.ApproachOf(l.service)
 		if how ~= "both" then
@@ -817,7 +874,7 @@ local function approach(t)
 			local applies = true
 			if s and s.unclear then
 				local ok, ask = pcall(function() return m.needsAnswer and m.needsAnswer(l) end)
-				applies = ok and ask and true or false
+				applies = ok and ask and not named[l.service] and true or false
 			elseif how == "whisper" then
 				applies = false
 			end
@@ -840,6 +897,7 @@ function D.Declined(name)
 	if not key then return end
 	D.declined[key] = now()
 	local t = q:find(key)
+	if t then t.invitedAt = nil end -- answered: the next one is no repeat
 	if t and not G.UnitFor(key) and (t.stage == "coming" or t.stage == "lead") then
 		-- back to a request that is only listed; you can still invite them yourself
 		t.accepted, t.wantInvite = nil, nil
@@ -927,7 +985,8 @@ local function noWayIn(t)
 	return #D.Open(t) > 0 and not G.CanInvite() and not G.MayAsk() and G.UnitFor(t.key) == nil
 end
 local function mayAct(t)
-	if t.weak or noWayIn(t) then return false end
+	local guessed = D.GuessHow(t)
+	if (t.weak and not guessed) or noWayIn(t) then return false end
 	if not t.direct then
 		if D.LeftUs(t) then return false end
 		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return false end
@@ -936,11 +995,13 @@ local function mayAct(t)
 	end
 	if approach(t) == "nothing" then return false end
 	if not ns.Where.MayInvite(t) then return false end
+	-- our guess at what they meant (the nearest we have, one of several pieces) is never invited for on our own, even
+	-- once a later message of theirs reads sure ("+65 sp" then "on 2h": not the necklace +6 we guessed). But one thing
+	-- they surely want and we have is enough, with a guess beside it ("8 stam on chest and something on boots").
+	-- A guess alone is asked about, unless the user wants it otherwise (D.GuessOf).
+	if guessed and t.accepted and guessed ~= "both" then return false end
 	for _, l in ipairs(D.Open(t)) do
 		if l.noAuto then return false end
-		-- our guess at what they meant (the nearest we have, one of several pieces): never invited for on our own,
-		-- even once a later message of theirs reads sure ("+65 sp" then "on 2h": not the necklace +6 we guessed)
-		if l.guess then return false end
 		local m = moduleOf(l)
 		if m and m.autoInvite and m.autoInvite(l) == false then return false end
 	end
@@ -954,11 +1015,10 @@ function D.WhyNot(t)
 	if D.Away() then return L["You are away (AFK): you decide."] end
 	if (tonumber(ns.db.auto) or 2) < 2 then return L["Automation is off: you decide."] end
 	if mayAct(t) then return nil end
-	if t.weak then return L["Not sure this is a request: you decide."] end
+	local guessed = D.GuessHow(t)
+	if t.weak and not guessed then return L["Not sure this is a request: you decide."] end
 	if noWayIn(t) then return L["Someone else leads your group and cannot be asked to invite them: you decide."] end
-	for _, l in ipairs(D.Open(t)) do
-		if l.guess then return L["Not sure which one they mean: you decide."] end
-	end
+	if guessed == "nothing" then return L["Not sure which one they mean: you decide."] end
 	if approach(t) == "nothing" then return L["Your setting for this service is to do nothing."] end
 	local where = ns.Where.Why(t)
 	if where then return where end
@@ -976,6 +1036,7 @@ local function act(t)
 	if approach(t) == "whisper" then
 		ns.Customers.Contact(t.key, t.short)
 		local _, ask = needsAnswer(t)
+		if D.GuessHow(t) then return D.AskGuess(t) end
 		D.Tell(t, ask or "invite") -- they stay a listed request; naming what they want gets them invited
 	else
 		D.Accept(t)
@@ -1123,12 +1184,15 @@ function D.Handle(sender, req, source, direct, text)
 				end
 			elseif D.Auto() >= 2 then tellFar(t) end
 		else
+			-- we took them, but they are not here and no invitation is waiting for them (it ran out, they were in another
+			-- group or declined): they whisper what they need, so they are invited again
+			if direct and D.Auto() >= 2 and #D.Open(t) > 0 and D.NotInGroup(t) and mayAct(t) then invite(t) end
 			D.Restage(t)
 		end
 	else
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
-			weak = req.confidence == "weak" or nil, referredBy = req.referredBy, matsAsked = req.askMats }, now())
+			weak = D.WeakOf(req), referredBy = req.referredBy, matsAsked = req.askMats }, now())
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)
 		inviteFirst(t)
@@ -1168,7 +1232,7 @@ function D.TakeSuggestion(t)
 		local here = false
 		for _, l in ipairs(t.lines) do here = here or l == o.line end
 		if here and o.line and not o.line.done and o.key then
-			o.line.item, o.line.guess, o.line.vague, o.line.amount = o.key, nil, nil, nil
+			o.line.item, o.line.guess, o.line.vague, o.line.amount, o.line.doubt = o.key, nil, nil, nil, nil
 			took = true
 		end
 	end
@@ -1754,6 +1818,22 @@ local function nameIn(text, fmt)
 	return text:match("^" .. fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)") .. "$")
 end
 D.NameIn = nameIn
+-- Back at the keyboard: who whispered us in the last three minutes while we were marked away is dealt with now, as if
+-- they had just written. Public requests are not: somebody else has them by then.
+local wasAway = false
+function D.Back()
+	for _, t in ipairs({ unpack(q.tickets) }) do
+		if t.stage == "lead" and t.direct and not t.accepted and now() - (t.seen or -1000) <= 180 and #D.Open(t) > 0
+			and D.Auto() >= 2 and mayAct(t) then act(t) end
+	end
+	changed()
+end
+ns.On("PLAYER_FLAGS_CHANGED", function(unit)
+	if unit ~= "player" then return end
+	local away = D.Away()
+	if wasAway and not away then D.Back() elseif away ~= wasAway then changed() end
+	wasAway = away
+end)
 ns.On("CHAT_MSG_SYSTEM", function(text)
 	if type(text) ~= "string" then return end
 	local name = nameIn(text, ERR_DECLINE_GROUP_S)

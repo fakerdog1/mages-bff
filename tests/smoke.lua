@@ -2200,6 +2200,112 @@ do
 end
 
 do
+	step("A whisper from somebody we took, without an invitation waiting for them: invited again")
+	local D = BFF.Desk
+	db.open, db.auto, db.otherCity, db.approach = true, 3, "any", { enchant = "whisper" }
+	ERR_DECLINE_GROUP_S, ERR_ALREADY_IN_GROUP_S = "%s declines your group invitation.", "%s is already in a group."
+	local Q = "cant you do crusader?" -- (a real whisper of 12 Dec was "cant you do 8 stam on chest and 7 stam on boots")
+	local function says(who, msg, how) local n, c = #invites, #sentChat;(how or whisper)(msg, who) advance(2) return #invites - n, #sentChat - c end
+	advance(900)
+	check("out of the blue", says("Una", Q), 1)
+	check("their invitation is still waiting: not twice", (says("Una", "crusader pls")), 0)
+	fire("CHAT_MSG_SYSTEM", "Una-Market declines your group invitation.") advance(1)
+	local n, said = says("Una", Q)
+	check("declined, then a whisper: invited again, nothing said", n .. " " .. said, "1 0")
+	fire("CHAT_MSG_SYSTEM", "Una-Market is already in a group.") advance(1)
+	check("in another group, then a whisper", (says("Una", Q)), 1)
+	fire("CHAT_MSG_SYSTEM", "Una-Market is already in a group.") advance(1)
+	check("or just 'inv pls'", (says("Una", "inv pls")), 1)
+	fire("CHAT_MSG_SYSTEM", "Una-Market is already in a group.") advance(1)
+	check("repeating it in public: left alone", (says("Una", "LF enchanter crusader", trade)), 0)
+	advance(130)
+	check("the invitation ran out, then a whisper", (says("Una", Q)), 1)
+	D.Dismiss(ticket("Una"))
+	-- away from keyboard
+	local oldAfk = UnitIsAFK
+	local afk = true
+	function UnitIsAFK() return afk end
+	fire("PLAYER_FLAGS_CHANGED", "player")
+	check("away: listed, not invited", (says("Uma", Q)) .. " " .. ticket("Uma").stage, "0 lead")
+	BFF.ChatWindows.Open("Uma-Market")
+	check("their window says why", BFFChat.key .. " " .. BFFChat.stage.text, "uma " .. BFF.L["You are AFK: not invited"])
+	check("a public one as well", (says("Ulf", "LF enchanter crusader", trade)), 0)
+	local before = #invites
+	afk = false
+	fire("PLAYER_FLAGS_CHANGED", "player") advance(1)
+	check("back: who whispered is invited, the public one is not", (#invites - before) .. " " .. ticket("Uma").stage .. " " .. ticket("Ulf").stage, "1 coming lead")
+	D.Dismiss(ticket("Uma")) D.Dismiss(ticket("Ulf"))
+	afk = true fire("PLAYER_FLAGS_CHANGED", "player")
+	says("Uwe", Q) advance(200)
+	before = #invites
+	afk = false fire("PLAYER_FLAGS_CHANGED", "player") advance(1)
+	check("too long ago: yours to decide", #invites - before, 0)
+	D.Dismiss(ticket("Uwe"))
+	UnitIsAFK, db.otherCity, db.approach = oldAfk, nil, nil
+	advance(60)
+end
+
+do
+	step("One thing we surely have is enough to invite; a guess alone is asked about")
+	local D = BFF.Desk
+	db.open, db.auto, db.otherCity, db.approach, db.guess = true, 3, "any", { enchant = "whisper" }, nil
+	local keep, book = BFFEnchantCharDB.recipes, {}
+	for id, r in pairs(keep) do book[id] = r end
+	for i, r in ipairs({ { "Chest - Superior Stamina", "a chest piece to increase Stamina by 8" }, { "Boots - Minor Stamina", "boots to increase Stamina by 1" },
+		{ "Boots - Lesser Stamina", "boots to increase Stamina by 3" }, { "Boots - Stamina", "boots to increase Stamina by 5" },
+		{ "Boots - Greater Stamina", "boots to increase Stamina by 7" }, { "Chest - Greater Stats", "a chest piece to increase all stats by 4" } }) do
+		book[995000 + i] = { name = "Enchant " .. r[1], desc = "Permanently enchant " .. r[2] .. ".", reagents = {} }
+	end
+	BFFEnchantCharDB.recipes = book
+	local function says(who, msg, how) -- invited or not, then what we whispered
+		local n, c = #invites, #sentChat;
+		(how or whisper)(msg, who) advance(2)
+		local out = {}
+		for j = c + 1, #sentChat do if sentChat[j].kind == "WHISPER" then out[#out + 1] = sentChat[j].text end end
+		return (#invites > n and "INVITED " or "") .. table.concat(out, " / ")
+	end
+	local function items(who)
+		local out = {}
+		for _, l in ipairs(ticket(who).lines) do out[#out + 1] = tostring(l.item) .. (l.guess and "?" or "") end
+		return table.concat(out, " ")
+	end
+	advance(900)
+	-- a real whisper of 12 Dec: no number for the boots, and it was left alone
+	local said = says("Yan", "can you do 8 stam on chest and stam on boots? 1g tip i got mats")
+	check("a real whisper: invited", said:sub(1, 8), "INVITED ")
+	check("both on the order, the strongest boots we have", items("Yan"), "chest:stamina:superior boots:stamina:greater")
+	check("both named", said, "INVITED hey Yan, inviting you for chest +8 stamina and boots +7 stamina - your mats, tips welcome")
+	check("one stat for two pieces", says("Yve", "can you do stam to chest and boots"):sub(1, 7) .. " " .. items("Yve"), "INVITED chest:stamina:superior boots:stamina:greater")
+	-- one clear, one we can only guess
+	said = says("Yul", "can you do 8 stam on chest and 6 stats chest?")
+	check("one clear, one a guess: invited", said:sub(1, 7) .. " " .. items("Yul"), "INVITED chest:stamina:superior chest:stats:greater?")
+	check("only the clear one is promised", said, "INVITED hey Yul, inviting you for chest +8 stamina - your mats, tips welcome")
+	check("the same in public", says("Yma", "LF enchanter 8 stam chest and 6 stats chest", trade):sub(1, 7), "INVITED")
+	-- only a guess: the user's choice, "whisper" unless set otherwise
+	local ASK = "hey %s, is chest +4 all stats the one you need? - your mats, tips welcome"
+	check("only a guess: asked", says("Yas", "can you do 6 stats chest?"), ASK:format("Yas"))
+	check("still a guess in the list", items("Yas") .. " " .. ticket("Yas").stage, "chest:stats:greater? lead")
+	check("not asked twice", says("Yas", "can you do 6 stats chest?"), "")
+	check("a yes: invited", says("Yas", "yes pls") .. items("Yas"), "INVITED chest:stats:greater")
+	check("in public too", says("Yon", "LF enchanter 6 stats chest", trade), ASK:format("Yon"))
+	check("perhaps a sword of that name: nothing is asked in public", says("Yip", "WTB fiery sword", trade), "")
+	D.SetGuess("enchant", "nothing")
+	check("set to do nothing", says("Yeo", "LF enchanter 6 stats chest", trade) .. "|" .. says("Yeb", "can you do 6 stats chest?"), "|")
+	check("and the Desk says why", D.WhyNot(ticket("Yeb")), BFF.L["Not sure which one they mean: you decide."])
+	check("one clear, one a guess: invited all the same", says("Yog", "8 stam on chest and 6 stats chest?"):sub(1, 7), "INVITED")
+	D.SetGuess("enchant", "both")
+	check("set to invite and whisper", says("Yam", "can you do 6 stats chest?"),
+		"INVITED hey Yam, is chest +4 all stats the one you need? inviting you - your mats, tips welcome")
+	check("a yes clears the doubt", says("Yam", "yes") .. items("Yam"), "chest:stats:greater")
+	D.SetGuess("enchant", "whisper")
+	check("the default is not saved", next(db.guess), nil)
+	for _, w in ipairs({ "Yan", "Yve", "Yul", "Yma", "Yas", "Yon", "Yip", "Yeo", "Yeb", "Yog", "Yam" }) do if ticket(w) then D.Dismiss(ticket(w)) end end
+	BFFEnchantCharDB.recipes = keep
+	db.otherCity, db.approach, db.guess = nil, nil, nil
+	advance(60)
+end
+
+do
 	step("The conversation windows: one block, small, in order, green for the group")
 	local D, W, Ch = BFF.Desk, BFF.ChatWindows, BFF.Chats
 	for _, t in ipairs({ unpack(BFF.queue.tickets) }) do D.Dismiss(t) end

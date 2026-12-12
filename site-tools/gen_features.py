@@ -45,7 +45,7 @@ entry("desk-reading", "How a chat line is read",
       ("does", "<p>The core knows the words every service shares (asking, selling, \"inv\", prices, thanks, a level such as \"lvl 45\"). Each module adds the words of its own services. A line can come out as:</p>"
                "<ul><li>one or more things the player wants (see <a href=\"#c-line\">line</a>);</li><li>a request for an invite;</li><li>a question about the price;</li>"
                "<li>in a whisper: \"what do you sell\", \"where are you\" or \"can you do X\";</li><li>thanks;</li><li>\"no longer needs it\", from a player who already has a request with you.</li></ul>"
-               "<p>A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a \"?\" and the addon never invites or whispers for it on its own.</p>"),
+               "<p>A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a \"?\" and the addon never invites or whispers for it on its own. The one exception: they clearly want an enchant or a craft and only which one is a guess (see <a href=\"#desk-guess\">when only a guess fits</a>).</p>"),
       ("ex", "<p>Type <code>/bff test LF port to SW</code>. The addon prints how it reads that line, once as a public line and once as a whisper: what is wanted, whether you can do it, \"(not sure)\" for a weak reading, and the language it detected.</p>"),
       ("where", "<code>/bff test &lt;message&gt;</code> shows the reading of any line without sending anything."),
       ("limits", "The addon reads English and French wording. Other languages are covered only by the words you add yourself (see <a href=\"#desk-words\">your own words</a>)."))
@@ -142,7 +142,7 @@ entry("desk-shop", "Shop open or closed",
 entry("desk-away", "Away from keyboard",
       "Keeps the addon quiet while the game marks you as away.",
       ("when", "The game flags your character as AFK."),
-      ("does", "Keeps listing requests but does nothing on its own: no invite, no whisper. It carries on when you are back."))
+      ("does", "Keeps listing requests but does nothing on its own: no invite, no whisper. The customer's window says \"You are AFK: not invited\". When you are back, whoever whispered you in the last three minutes is dealt with at once; requests from public chat are not, because somebody else has them by then."))
 
 entry("desk-services", "A switch and a price per service",
       "Turns each thing you sell on or off without changing anything else.",
@@ -190,6 +190,15 @@ entry("desk-first", "The invitation comes first",
       ("where", "Settings &gt; What I sell &gt; " + ui("When they do not say which one") + ": " + ui("invite and whisper") + " is the fastest. With " + ui("whisper only") + " they are invited after they answer."),
       ("default", "Invite and whisper."),
       ("limits", "The log (<code>/bff log</code>) says how many milliseconds passed between their message and the invitation."))
+
+entry("desk-guess", "When only a guess fits",
+      "Asks whether your nearest enchant or craft is the one they need, or does what you set.",
+      ("when", "Somebody asks for something you do not have to the letter, and the addon can only guess which of yours they mean."),
+      ("does", "<p>One whisper asks, with the link of the recipe. A \"yes\" gets them invited and puts it on their order.</p><p>When one thing they ask for is clear and you have it, they are invited at once, whatever else in the message is a guess. The invitation names only the clear one; the guess waits on the order with a \"?\".</p>"),
+      ("ex", chat("[Trade] Anna: <code>LF enchanter 6 stats chest</code>") + "<p>You have Chest - Greater Stats (+4). Anna is asked: \"is [Enchant Chest - Greater Stats] the one you need?\"</p>" + chat("Bob whispers: <code>8 stam on chest and 6 stats on chest?</code>") + "<p>The stamina is clear: Bob is invited.</p>"),
+      ("where", "Settings &gt; What I sell &gt; " + ui("When I can only guess which one") + ": " + ui("whisper only") + ", " + ui("invite and whisper") + " or " + ui("do nothing") + ". One choice for each service."),
+      ("default", "Whisper only."),
+      ("limits", "Something that may be an item of the same name (\"WTB fiery sword\" in trade chat) is listed and nothing is said."))
 
 entry("desk-leader", "When someone else leads the group",
       "Asks the group leader to invite your customers.",
@@ -666,8 +675,8 @@ entry("ench-book", "Reading your Enchanting book",
 entry("ench-matching", "Matching a request to an enchant",
       "Reads a request into slot, effect, tier and number, and finds the recipe that fits.",
       ("does", "<p>A recipe name such as \"Enchant Bracer - Greater Strength\" and a request such as \"+7 str bracer\" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms (\"gr str\", \"sup striking\"), enchants known by their own name (\"WTB crusader\"), linked enchants, and a number that is money rather than a stat. English and French.</p>"
-               "<p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a \"?\" until you take it. A request for an enchant that names no specific one is listed as \"has not said which\" and the customer is asked.</p>"
-               "<p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word (\"agily\", \"strenth\") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name no strength and the enchant comes in several, the invite links the one you have.</p>"
+               "<p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a \"?\" until you take it or they say yes (see <a href=\"#desk-guess\">when only a guess fits</a>). A request for an enchant that names no specific one is listed as \"has not said which\" and the customer is asked.</p>"
+               "<p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word (\"agily\", \"strenth\") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name the piece and the stat but no strength (\"stam on boots\"), that is an order for the strongest you have, and the invite links it. One stat for two pieces (\"stam to chest and boots\") is two orders.</p>"
                "<p>A whisper to you needs no word like \"enchant\": a short one that names a piece, a stat and how strong (\"superior stam chest\", \"+8 stam chest\") is an order, and so is a longer one asking for several (\"can i get superior stam for chest, advanced mining for gloves? ive got the mats\"). A greeting, where they stand, their materials and the tip do not count towards its length: \"yo fiery, im at if\" is an order. Talk is not: \"nice fiery on that axe\", \"i already have crusader\".</p>"
                "<p>Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. \"Back\" counts only beside a stat or an enchant, so \"im back\" and \"port back to sw\" stay what they are.</p>"
                "<p>The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: \"hey, can you do supewrior impact?\" is Superior Impact, which exists for two-handers only. When several pieces can have it (\"greater strength\") and you have it for some, the customer is asked which piece, and \"bracers pls\" is then the whole answer.</p>"),
@@ -946,7 +955,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.6.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.6.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

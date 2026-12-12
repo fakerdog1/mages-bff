@@ -177,7 +177,7 @@ local function hear(text, sender, source, direct)
 	local t = q and key and q:find(key) or nil
 	if t and #req.lines > 0 then
 		-- the "?" marker: a request we are not sure about, until the user takes it
-		if not had then t.weak = (req.confidence == "weak") or nil
+		if not had then t.weak = ns.Desk.WeakOf(req)
 		elseif req.confidence == "sure" then t.weak = nil end
 		if askMats then ns.Mats.Asked(t) end
 		if direct and ns.Replies then ns.Replies.After(t, req) end

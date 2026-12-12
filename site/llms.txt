@@ -1,0 +1,18 @@
+# Mage's BFF
+
+> A free addon suite for sellers on WoW Forever (World of Warcraft, interface 16001): reads portal, food, water, enchant and craft requests in chat, invites customers, keeps a queue, customer cards and earnings. English and French. Version 0.6.1.
+
+The complete guide is one plain text file, with the tabs, every setting and its default, every message and every feature.
+
+## Guide
+
+- [Complete guide in plain text](https://wow-bff.com/llms-full.txt): everything about the addon in one file (about 156 KB)
+- [The same in French](https://wow-bff.com/fr/llms-full.txt)
+
+## Pages
+
+- [Home](https://wow-bff.com/): what it is, download, install, commands
+- [Features](https://wow-bff.com/features.html): the features with pictures
+- [Feedback](https://wow-bff.com/feedback.html): report a bug or ask for something
+- [Privacy](https://wow-bff.com/privacy.html)
+- [Discord](https://discord.gg/5tMBJrMn4V), [source code](https://github.com/fakerdog1/mages-bff), [CurseForge](https://www.curseforge.com/wow/addons/mage-bff), [Wago](https://addons.wago.io/addons/mages-bff)

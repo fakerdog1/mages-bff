@@ -145,7 +145,7 @@ function Sh.Snapshot()
 		opts = {} }
 	for k in pairs(OPTS) do data.opts[k] = db[k] end
 	-- the whole setup: what is done on a public request per service, the two pauses, and every preset
-	data.approach = copy(db.approach or {})
+	data.approach, data.guess = copy(db.approach or {}), copy(db.guess or {})
 	data.declineQuiet, data.whisperQuiet, data.leftQuiet = tonumber(db.declineQuiet), tonumber(db.whisperQuiet), tonumber(db.leftQuiet)
 	-- Everything else that is a setting, as it is saved: adverts, own price wordings, prices by place, the look,
 	-- the tag rules, own words, and this character's module settings (the mage's own prices and bar, enchanting
@@ -242,6 +242,10 @@ function Sh.Read(text)
 	for id, how in pairs(type(data.approach) == "table" and data.approach or {}) do
 		if isId(id) and HOW[how] and n < 200 then clean.approach[id] = how n = n + 1 end
 	end
+	clean.guess, n = {}, 0
+	for id, how in pairs(type(data.guess) == "table" and data.guess or {}) do
+		if isId(id) and (how == "both" or how == "nothing") and n < 200 then clean.guess[id] = how n = n + 1 end
+	end
 	for _, k in ipairs({ "declineQuiet", "whisperQuiet", "leftQuiet" }) do
 		local v = tonumber(data[k])
 		if v then clean[k] = math.max(0, math.min(3600, math.floor(v))) end
@@ -298,6 +302,8 @@ function Sh.Import(text)
 	end
 	db.approach = {}
 	for id, how in pairs(data.approach) do db.approach[id] = how end
+	db.guess = {}
+	for id, how in pairs(data.guess or {}) do db.guess[id] = how end
 	if data.declineQuiet then db.declineQuiet = data.declineQuiet end
 	if data.whisperQuiet then db.whisperQuiet = data.whisperQuiet end
 	if data.leftQuiet then db.leftQuiet = data.leftQuiet end

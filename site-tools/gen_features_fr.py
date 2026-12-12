@@ -47,7 +47,7 @@ entry("desk-reading", "Comment une ligne du chat est lue",
       ("does", "<p>Le cœur connaît les mots communs à tous les services (demander, vendre, « inv », les prix, les remerciements, un niveau comme « lvl 45 »). Chaque module ajoute les mots de ses propres services. Une ligne peut donner :</p>"
                "<ul><li>une ou plusieurs choses que veut le joueur (voir <a href=\"#c-line\">ligne</a>) ;</li><li>une demande d'invitation ;</li><li>une question sur le prix ;</li>"
                "<li>dans un chuchotement : « tu vends quoi », « tu es où » ou « tu peux faire X » ;</li><li>un remerciement ;</li><li>« plus besoin », de la part d'un joueur qui a déjà une demande chez vous.</li></ul>"
-               "<p>Une lecture est soit sûre, soit faible. Faible veut dire devinée : un objet deviné, une ligne sans mot de demande, un long message bavard, ou une ligne qui parle aussi comme un vendeur. Une demande faible est listée sur le Comptoir avec un « ? » et l'addon n'invite ni ne chuchote jamais pour elle de lui-même.</p>"),
+               "<p>Une lecture est soit sûre, soit faible. Faible veut dire devinée : un objet deviné, une ligne sans mot de demande, un long message bavard, ou une ligne qui parle aussi comme un vendeur. Une demande faible est listée sur le Comptoir avec un « ? » et l'addon n'invite ni ne chuchote jamais pour elle de lui-même. Seule exception : la personne veut clairement un enchantement ou un objet fabriqué, et seul lequel est deviné (voir <a href=\"#desk-guess\">quand il n'y a qu'une supposition</a>).</p>"),
       ("ex", "<p>Tapez <code>/bff test cherche portail Hurlevent</code>. L'addon affiche comment il lit cette ligne, une fois comme ligne publique et une fois comme chuchotement : ce qui est demandé, si vous pouvez le faire, « (pas sûr) » pour une lecture faible, et la langue détectée.</p>"),
       ("where", "<code>/bff test &lt;message&gt;</code> montre la lecture de n'importe quelle ligne sans rien envoyer."),
       ("limits", "L'addon lit les formulations anglaises et françaises. Les autres langues ne sont couvertes que par les mots que vous ajoutez vous-même (voir <a href=\"#desk-words\">vos propres mots</a>)."))
@@ -144,7 +144,7 @@ entry("desk-shop", "Boutique ouverte ou fermée",
 entry("desk-away", "Absent du clavier",
       "Garde l'addon silencieux tant que le jeu vous marque absent.",
       ("when", "Le jeu signale votre personnage comme ABS."),
-      ("does", "Continue de lister les demandes mais ne fait rien de lui-même : pas d'invitation, pas de chuchotement. Il reprend à votre retour."))
+      ("does", "Continue de lister les demandes mais ne fait rien de lui-même : pas d'invitation, pas de chuchotement. La fenêtre du client dit « Vous êtes ABS : pas invité ». À votre retour, ceux qui vous ont chuchoté dans les trois dernières minutes sont traités aussitôt ; pas les demandes du chat public, car quelqu'un d'autre les a déjà prises."))
 
 entry("desk-services", "Un interrupteur et un prix par service",
       "Active ou désactive chaque chose que vous vendez sans rien changer d'autre.",
@@ -192,6 +192,15 @@ entry("desk-first", "L'invitation d'abord",
       ("where", "Réglages &gt; Ce que je vends &gt; " + ui("Quand ils ne disent pas lequel") + " : " + ui("inviter et chuchoter") + " est le plus rapide. Avec " + ui("chuchoter seulement") + ", l'invitation part après leur réponse."),
       ("default", "Inviter et chuchoter."),
       ("limits", "Le journal (<code>/bff log</code>) dit combien de millisecondes ont passé entre le message et l'invitation."))
+
+entry("desk-guess", "Quand il n'y a qu'une supposition",
+      "Demande si votre enchantement ou objet le plus proche est bien celui qu'il leur faut, ou fait ce que vous avez réglé.",
+      ("when", "Quelqu'un demande quelque chose que vous n'avez pas à la lettre, et l'addon ne peut que deviner lequel des vôtres il veut."),
+      ("does", "<p>Un seul chuchotement pose la question, avec le lien de la recette. Un « oui » et la personne est invitée, avec cette commande.</p><p>Quand une partie de la demande est claire et que vous l'avez, la personne est invitée aussitôt, même si le reste du message est deviné. L'invitation ne nomme que la partie claire ; la supposition attend sur la commande avec un « ? ».</p>"),
+      ("ex", chat("[Commerce] Anna : <code>LF enchanter 6 stats chest</code>") + "<p>Vous avez Plastron - Caractéristiques supérieures (+4). L'addon demande à Anna : « c'est bien [l'enchantement] qu'il te faut ? »</p>" + chat("Bob chuchote : <code>8 stam on chest and 6 stats on chest?</code>") + "<p>L'endurance est claire : Bob est invité.</p>"),
+      ("where", "Réglages &gt; Ce que je vends &gt; " + ui("Quand je ne peux que deviner lequel") + " : " + ui("chuchoter seulement") + ", " + ui("inviter et chuchoter") + " ou " + ui("ne rien faire") + ". Un choix par service."),
+      ("default", "Chuchoter seulement."),
+      ("limits", "Ce qui peut être un objet du même nom (« WTB fiery sword » dans le canal Commerce) est listé et rien n'est dit."))
 
 entry("desk-leader", "Quand un autre dirige le groupe",
       "Demande au chef de groupe d'inviter vos clients.",
@@ -668,8 +677,8 @@ entry("ench-book", "La lecture de votre livre d'Enchantement",
 entry("ench-matching", "Faire correspondre une demande à un enchantement",
       "Lit une demande en emplacement, effet, palier et valeur, et trouve la recette qui convient.",
       ("does", "<p>Un nom de recette comme « Enchantement de bracelets (Force supérieure) » et une demande comme « +7 force brassards » sont lus de la même façon : ils peuvent donc être comparés quelle que soit la formulation. La reconnaissance gère les formes courtes des paliers (« gr str », « sup striking »), les enchantements connus par leur propre nom (« WTB crusader »), les enchantements donnés en lien, et un nombre qui est de l'argent plutôt qu'une caractéristique. En anglais et en français.</p>"
-               "<p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez. Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p>"
-               "<p>La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris. Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils ne précisent pas la puissance et que l'enchantement en a plusieurs, l'invitation contient le lien de celui que vous avez.</p>"
+               "<p>Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez ou qu'ils disent oui (voir <a href=\"#desk-guess\">quand il n'y a qu'une supposition</a>). Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.</p>"
+               "<p>La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris. Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils donnent la pièce et la caractéristique sans la puissance (« stam on boots »), c'est une commande pour le plus fort que vous avez, et l'invitation contient son lien. Une caractéristique pour deux pièces (« stam to chest and boots »), ce sont deux commandes.</p>"
                "<p>Un chuchotement n'a pas besoin d'un mot comme « enchant » : un court qui nomme une pièce, une caractéristique et sa puissance (« superior stam chest », « +8 endu torse ») est une commande, et un plus long qui en demande plusieurs aussi (« can i get superior stam for chest, advanced mining for gloves? ive got the mats »). La salutation, l'endroit où la personne se trouve, ses composants et le pourboire ne comptent pas dans la longueur : « yo fiery, im at if » est une commande. Le bavardage n'en est pas une : « nice fiery on that axe ».</p>"
                "<p>D'autres mots pour la même chose sont connus : dex pour l'agilité, back pour la cape, wrist pour les brassards, hands pour les gants, feet pour les bottes. « Back » ne compte qu'à côté d'une caractéristique ou d'un enchantement : « im back » et « port back to sw » restent ce qu'ils sont.</p>"
                "<p>Le nom que le jeu donne à un enchantement suffit dans un chuchotement, sans la pièce et même avec une faute de frappe : « hey, can you do supewrior impact? » est Impact excellent, qui n'existe que pour les armes à deux mains. Quand plusieurs pièces peuvent l'avoir (« greater strength ») et que vous l'avez pour certaines, la pièce est demandée au client, et « bracers pls » suffit alors comme réponse.</p>"),
@@ -985,7 +994,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.6.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.6.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -998,7 +1007,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.6.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.6.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

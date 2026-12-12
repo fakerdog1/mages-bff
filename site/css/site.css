@@ -350,3 +350,10 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
 .also { margin: 0.9rem 0 0; font-size: 0.95rem; color: var(--muted); }
 .also a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .also a:hover { color: var(--amber); }
+
+/* For AI assistants: a pointer to the plain-text guide that people do not see, and the line with the copy button that they do */
+.for-ai { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.ask-ai { color: var(--muted); }
+.ask-ai a { color: var(--cyan); }
+.ask-ai [role="status"] { color: var(--good); margin-left: 0.35rem; }
+.docs-top .ask-ai { max-width: 46rem; }

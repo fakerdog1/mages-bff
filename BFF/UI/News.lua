@@ -7,6 +7,14 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.6.1", {
+		"One thing a customer clearly asks for, and you have, is enough to invite them, whatever else in the message is a guess. 'Can you do 8 stam on chest and stam on boots?' was listed and left alone.",
+		"A piece and a stat without a number ('stam on boots') is an order for the strongest you have, and the invitation links it. 'Stam to chest and boots' is two orders.",
+		"New setting for when only a guess fits (they want +6 stats on chest, you have +4): ask them whether that is the one, invite and ask, or do nothing. Settings > What I sell. A yes gets them invited.",
+		"Fixed: somebody who declined your invitation, was in another group, or let it run out, and then whispered you again, was not invited again.",
+		"While you are away (AFK) their window says so. When you are back, whoever whispered you in the last three minutes is dealt with.",
+		"The website has the whole guide as one text for AI assistants: give yours the address wow-bff.com and ask it anything about the addon.",
+	} },
 	{ "0.6.0", {
 		"Faster: the invitation goes out before anything else the addon does with a request.",
 		"New conversation windows: small ones in one block, green for customers in your group and purple for the others, with the next step, Open trade, their order and Dismiss. The button in the corner makes one large; there a small list picks whisper or party chat. Sizes and order are in Settings > Look.",
@@ -245,6 +253,12 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["One thing a customer clearly asks for, and you have, is enough to invite them, whatever else in the message is a guess. 'Can you do 8 stam on chest and stam on boots?' was listed and left alone."] = "Une seule chose que le client demande clairement, et que vous avez, suffit pour l'inviter, même si le reste du message est deviné. « Can you do 8 stam on chest and stam on boots? » était listé et laissé de côté.",
+	["A piece and a stat without a number ('stam on boots') is an order for the strongest you have, and the invitation links it. 'Stam to chest and boots' is two orders."] = "Une pièce et une caractéristique sans nombre (« stam on boots ») est une commande pour le plus fort que vous avez, et l'invitation contient son lien. « Stam to chest and boots », ce sont deux commandes.",
+	["New setting for when only a guess fits (they want +6 stats on chest, you have +4): ask them whether that is the one, invite and ask, or do nothing. Settings > What I sell. A yes gets them invited."] = "Nouveau réglage quand il n'y a qu'une supposition (ils veulent +6 stats sur le torse, vous avez +4) : demander si c'est bien celui-là, inviter et demander, ou ne rien faire. Réglages > Ce que je vends. Un oui et ils sont invités.",
+	["Fixed: somebody who declined your invitation, was in another group, or let it run out, and then whispered you again, was not invited again."] = "Corrigé : quelqu'un qui avait refusé votre invitation, était dans un autre groupe ou l'avait laissée expirer, puis vous chuchotait de nouveau, n'était pas réinvité.",
+	["While you are away (AFK) their window says so. When you are back, whoever whispered you in the last three minutes is dealt with."] = "Pendant que vous êtes absent (ABS), sa fenêtre le dit. À votre retour, ceux qui vous ont chuchoté dans les trois dernières minutes sont pris en charge.",
+	["The website has the whole guide as one text for AI assistants: give yours the address wow-bff.com and ask it anything about the addon."] = "Le site contient le guide complet en un seul texte pour les assistants IA : donnez au vôtre l'adresse wow-bff.com et posez-lui toutes vos questions sur l'addon.",
 	["Faster: the invitation goes out before anything else the addon does with a request."] = "Plus rapide : l'invitation part avant tout le reste.",
 	["New conversation windows: small ones in one block, green for customers in your group and purple for the others, with the next step, Open trade, their order and Dismiss. The button in the corner makes one large; there a small list picks whisper or party chat. Sizes and order are in Settings > Look."] = "Nouvelles fenêtres de discussion : petites, en un seul bloc, vertes pour les clients de votre groupe et violettes pour les autres, avec l'étape suivante, Échanger, la commande et Écarter. Le bouton dans le coin en agrandit une ; une petite liste y choisit chuchotement ou groupe. Tailles et ordre dans Réglages > Apparence.",
 	["New: a Materials tab in those windows. What the customer brings, what has arrived, what is missing, auction prices, and a search through Auctionator. Customers can whisper 'link mats' to get the list."] = "Nouveau : un onglet Composants dans ces fenêtres. Ce que le client apporte, ce qui est arrivé, ce qui manque, les prix de l'hôtel des ventes et une recherche avec Auctionator. Un client peut chuchoter « liste compos » pour recevoir la liste.",

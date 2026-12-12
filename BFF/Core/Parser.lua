@@ -112,8 +112,16 @@ end
 -- like a seller). The desk lists weak requests and does nothing automatic with them.
 P.CHATTY = 16 -- words
 function P.confidence(ctx, req)
+	-- one thing they surely asked for is enough, whatever else in the line is only our guess (that stays marked)
+	local clear, named = #req.lines == 0, false
 	for _, l in ipairs(req.lines) do
-		if l.guess then return "weak" end
+		clear = clear or not l.guess
+		named = named or (l.guess and l.item ~= nil and not (l.doubt and not ctx.direct))
+	end
+	if not clear then
+		-- second value: they surely want something of the kind, and only which one is our guess ("LF enchanter +6 stats
+		-- chest", we have +4). That may be asked (Desk, guessHow). Not "WTB fiery sword": perhaps a sword.
+		return "weak", (named and P.confidence(ctx, { lines = {}, n = #req.lines }) == "sure") or nil
 	end
 	-- something linked in a whisper (an enchant clicked into the message) is exact, however long the links make it
 	if ctx.direct then
@@ -126,7 +134,7 @@ function P.confidence(ctx, req)
 	if ctx.direct and ctx.rejected then return "weak" end
 	if ctx.known then return "sure" end
 	if ctx.asks then return "sure" end
-	if ctx.direct and (words <= 6 or ctx.n <= 6 * #req.lines) then return "sure" end -- "sw", "2 stacks water and food"
+	if ctx.direct and (words <= 6 or ctx.n <= 6 * (req.n or #req.lines)) then return "sure" end -- "sw", "2 stacks water and food"
 	return "weak"
 end
 
@@ -408,7 +416,7 @@ function P.parse(message, opts)
 		if req.invite or req.priceQuestion or req.thanks or req.question then return req end
 		return nil
 	end
-	req.confidence = P.confidence(ctx, req)
+	req.confidence, req.guessOnly = P.confidence(ctx, req)
 	if not direct then req.invite = false end
 	return req
 end

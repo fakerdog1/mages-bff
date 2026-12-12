@@ -254,7 +254,7 @@ local function serviceRow(sec, s)
 		return db.prices[s.id]
 	end
 	local title = ns.Tr(tostring(s.title or s.id)) -- module texts are fetched at load, before the language choice is known
-	local r = row(sec, 100, L["I sell: %s"]:format(title), L["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."])
+	local r = row(sec, s.guesses and 126 or 100, L["I sell: %s"]:format(title), L["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."])
 	local c = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
 	c:SetSize(24, 24)
 	c:SetPoint("TOPLEFT", 0, 0)
@@ -346,11 +346,27 @@ local function serviceRow(sec, s)
 	tip(auto, autoLabel:GetText(), s.unclear
 		and L["Example: \"LF enchanter\" or \"LF mage for a portal\" with nothing more. The whisper asks which one they need; once they name it they are invited. A request that says what they want is always invited and whispered, and so is a whisper to you. The request is listed on the Desk either way."]
 		or L["What the addon does on its own when someone asks for this in public chat. A whisper to you is always answered. The request is listed on the Desk either way."])
+	-- and when the nearest recipe we have is only a guess at what they mean
+	local guess, guessLabel
+	if s.guesses then
+		guessLabel = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		guessLabel:SetPoint("TOPLEFT", 26, -105)
+		guessLabel:SetText(L["When I can only guess which one:"])
+		guess = UI.Dropdown(r, 170, nil, { { "whisper", L["whisper only"] }, { "both", L["invite and whisper"] }, { "nothing", L["do nothing"] } },
+			function() return D.GuessOf(s.id) end, function(v) D.SetGuess(s.id, v) changed() end)
+		guess:SetPoint("LEFT", guessLabel, "RIGHT", 8, 0)
+		tip(guess, guessLabel:GetText(), L["Example: they ask for \"+6 stats on chest\" and the nearest you have is +4. The whisper asks whether that is the one they need; a yes gets them invited. When one thing they ask for is clear and another is a guess, they are invited as always."])
+	end
 	sec.refreshers[#sec.refreshers + 1] = function()
 		local on = ns.db.sell[s.id] ~= false
 		auto.Update()
 		auto:SetEnabled(on)
 		autoLabel:SetAlpha(on and 1 or 0.4)
+		if guess then
+			guess.Update()
+			guess:SetEnabled(on)
+			guessLabel:SetAlpha(on and 1 or 0.4)
+		end
 	end
 
 	sec.refreshers[#sec.refreshers + 1] = function()

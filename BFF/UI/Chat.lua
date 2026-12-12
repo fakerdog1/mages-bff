@@ -50,6 +50,7 @@ ns.AddStrings("frFR", {
 	["Make this window large"] = "Agrandir cette fenêtre", ["Make this window small"] = "Réduire cette fenêtre",
 	["The conversation, the quick replies, the materials and the other buttons."] = "La discussion, les réponses rapides, les compos et les autres boutons.",
 	["Only the order and the next step. How the windows start is in Settings > Look."] = "Seulement la commande et l'étape suivante. La taille de départ se règle dans Réglages > Apparence.",
+	["You are AFK: not invited"] = "Vous êtes ABS : pas invité", ["Shop closed: not invited"] = "Boutique fermée : pas invité",
 	["Click to write to them"] = "Cliquez pour lui écrire", ["Nothing said yet"] = "Rien de dit pour l'instant",
 	["The window changes when the fight is over."] = "La fenêtre changera après le combat.",
 	["Click to open this conversation"] = "Cliquez pour ouvrir cette discussion",
@@ -233,6 +234,8 @@ local function stageOf(t)
 	if t.looking then return L["Looking up where they are"], 0.7, 0.7, 0.7 end
 	local away = ns.UI.AwayText(t)
 	if away then return L["Asking, not invited yet"] .. ": " .. away, 1, 0.6, 0.1 end
+	if ns.Desk.Away() then return L["You are AFK: not invited"], 1, 0.6, 0.1 end
+	if not ns.db.open then return L["Shop closed: not invited"], 1, 0.6, 0.1 end
 	return L["Asking, not invited yet"], 0.7, 0.7, 0.7
 end
 local paint
@@ -883,6 +886,9 @@ local function build(name, compact)
 	end)
 	tooltip(nb, function()
 		GameTooltip:SetText(f.action and f.action.text or L["Nothing to do for them right now"])
+		local t = f.key and ns.Desk.FindByUnitName(f.key)
+		local why = t and t.stage == "lead" and not t.accepted and ns.Desk.WhyNot(t)
+		if why then GameTooltip:AddLine(why, 1, 0.6, 0.1, true) end -- why the addon did not invite them by itself
 		GameTooltip:AddLine(L["Click to do the next thing for this customer: cast, open the trade, or put their order in it."], 1, 1, 1, true)
 	end)
 	-- the rows of the order, each one a button that does its own thing

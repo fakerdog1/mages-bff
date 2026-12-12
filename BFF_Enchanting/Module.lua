@@ -1218,7 +1218,7 @@ BFF.RegisterModule({
 	-- active for a character that has a read recipe book, or that knows Enchanting and has yet to open it
 	usable = function() return #E.known() > 0 or knowsEnchanting() end,
 	services = {
-		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true, many = true },
+		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true, many = true, guesses = true },
 	},
 	-- half: what they asked for without the piece ("superior stamina"), waiting for that piece
 	parseOpts = function(t)
@@ -1232,7 +1232,8 @@ BFF.RegisterModule({
 	-- guess at it), the new one naming the piece: "do you have +65 sp", then "+65 sp on 2h".
 	refines = function(old, new)
 		if old.service ~= E.SERVICE or new.service ~= E.SERVICE or old.done or not (old.item and new.item) then return false end
-		if not new.slot or not (old.slot == nil or old.guess) then return false end
+		-- ("stam on boots", then "the +5 one, 5 stam boots": the same order, with its strength now)
+		if not new.slot or not (old.slot == nil or old.guess or (old.vague and old.slot == new.slot)) then return false end
 		local function stat(l) return l.wish or select(2, E.split(l.item)) end
 		return stat(old) ~= nil and stat(old) == stat(new)
 	end,

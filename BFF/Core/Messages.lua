@@ -17,6 +17,9 @@ ns.MSG_DEFAULTS = {
 		whatEnchantParty = "which enchant, {name}? {book}",
 		whatPiece = "hey {name}, {wish} for which piece? I have it for {pieces} - {price}",
 		whatPieceParty = "{wish} for which piece, {name}? ({pieces})",
+		whatGuess = "hey {name}, is {service} the one you need? - {price}",
+		whatGuessParty = "{name}: is {service} the one you need? {price}",
+		inviteGuess = "hey {name}, is {service} the one you need? inviting you - {price}",
 		whatCraftParty = "what do you need crafted, {name}?",
 		inviteParty = "{name}: {service}, {price}",
 		matsHint = "whisper \"link mats\" for a list of mats",
@@ -58,6 +61,9 @@ ns.MSG_DEFAULTS = {
 		whatEnchantParty = "quel enchantement, {name} ? {book}",
 		whatPiece = "salut {name}, {wish} sur quelle pièce ? je l'ai pour {pieces} - {price}",
 		whatPieceParty = "{wish} sur quelle pièce, {name} ? ({pieces})",
+		whatGuess = "salut {name}, c'est bien {service} qu'il te faut ? - {price}",
+		whatGuessParty = "{name} : c'est bien {service} qu'il te faut ? {price}",
+		inviteGuess = "salut {name}, c'est bien {service} qu'il te faut ? je t'invite - {price}",
 		whatCraftParty = "qu'est-ce que je te fabrique, {name} ?",
 		inviteParty = "{name} : {service}, {price}",
 		matsHint = "chuchote \"liste compos\" pour la liste des compos",
@@ -192,7 +198,7 @@ end
 --   * Not when it would make a second message of one, nor when the text names the addon already.
 -- Off with one tick (Settings > Automation; db.sign = false).
 ns.SIGNS = { invite = true, inviteReferred = true, inviteUsual = true, invitePartial = true, whereTo = true, whatEnchant = true, whatPiece = true,
-	whatCraft = true, thanksParty = true, mats = true, busy = true, ready = true, readyParty = true }
+	whatGuess = true, inviteGuess = true, whatCraft = true, thanksParty = true, mats = true, busy = true, ready = true, readyParty = true }
 ns.SIGNATURE = { en = " (via Mage's BFF addon)", fr = " (via l'addon Mage's BFF)" }
 function ns.Sign(what, text, who, lang)
 	local db = ns.db

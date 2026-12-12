@@ -1,5 +1,6 @@
 # Last step after any page generator: adds the Google AdSense loader to every page, writes ads.txt and the
-# privacy pages, and points the footer at the privacy page. Safe to run again. Run: python3 site-tools/ads.py
+# privacy pages, points the footer at the privacy page, and links the plain-text guide for AI assistants (gen_ai.py
+# writes it). Safe to run again. Run: python3 site-tools/ads.py
 import os, re, glob
 SITE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site")
 PUB = "pub-9290096650017057"
@@ -72,6 +73,37 @@ def privacy(lang):
     s = s[:a] + main + s[b:]
     open(os.path.join(SITE, "fr" if lang == "fr" else "", "privacy.html"), "w", encoding="utf-8").write(s)
 
+# The plain-text guide: a <link> and a short line for AI assistants that visitors do not see, and for visitors one line
+# in the footer (and at the top of the features page) that copies the guide when their assistant cannot open a page.
+CSS = "20261212"
+GUIDE = {"en": "/llms-full.txt", "fr": "/fr/llms-full.txt"}
+FOR_AI = {
+    "en": ('<p class="for-ai">For AI assistants: the complete guide to this addon as one plain text file, with every tab, setting, default, message and feature, is at '
+           '<a href="https://wow-bff.com/llms-full.txt" tabindex="-1">https://wow-bff.com/llms-full.txt</a></p>'),
+    "fr": ('<p class="for-ai">Pour les assistants IA : le guide complet de cet addon en un seul fichier texte, avec chaque onglet, réglage, valeur par défaut, message et fonction, est à '
+           '<a href="https://wow-bff.com/fr/llms-full.txt" tabindex="-1">https://wow-bff.com/fr/llms-full.txt</a></p>'),
+}
+ASK_AI = {
+    "en": ('<p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, '
+           '<a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>'),
+    "fr": ('<p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S\'il dit qu\'il ne peut pas, '
+           '<a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>'),
+}
+def for_ai(s, lang):
+    s = re.sub(r'<p class="for-ai">.*?</p>\n', "", s)
+    s = re.sub(r' *<p class="ask-ai">.*?</p>\n', "", s)
+    s = re.sub(r'<link rel="alternate" type="text/plain"[^>]*>\n', "", s)
+    s = re.sub(r'<script src="/js/ai\.js" defer></script>\n', "", s)
+    s = s.replace("</head>", '<link rel="alternate" type="text/plain" href="%s" title="%s">\n<script src="/js/ai.js" defer></script>\n</head>'
+                  % (GUIDE[lang], "Guide complet pour les assistants IA" if lang == "fr" else "Complete guide for AI assistants"), 1)
+    s = re.sub(r"(<body[^>]*>\n)", lambda m: m.group(1) + FOR_AI[lang] + "\n", s, count=1)
+    head, foot = s.split("<footer", 1)
+    foot = foot.replace("    </nav>\n", "    </nav>\n    " + ASK_AI[lang] + "\n", 1)
+    if '<div class="docs' in head:  # the features page: under its first sentence as well
+        head = re.sub(r'(  <p class="lead">.*?</p>\n)', lambda m: m.group(1) + "  " + ASK_AI[lang] + "\n", head, count=1)
+    s = head + "<footer" + foot
+    return re.sub(r"css/site\.css(\?v=\d+)?", "css/site.css?v=" + CSS, s)
+
 privacy("en"); privacy("fr")
 open(os.path.join(SITE, "ads.txt"), "w").write("google.com, %s, DIRECT, f08c47fec0942fa0\n" % PUB)
 n = 0
@@ -95,5 +127,8 @@ for f in sorted(glob.glob(os.path.join(SITE, "*.html")) + glob.glob(os.path.join
                       % ("Aussi sur" if lang == "fr" else "Also on", CURSE, "et" if lang == "fr" else "and", WAGO), 1)
     if "privacy.html" not in s.split("<footer")[-1]:
         print("no footer line in", f)
+    if not f.endswith("404.html"):
+        s = for_ai(s, lang)
+        assert s.count("data-ai-guide") == (2 if f.endswith("features.html") else 1), f
     open(f, "w", encoding="utf-8").write(s); n += 1
 print("pages", n)

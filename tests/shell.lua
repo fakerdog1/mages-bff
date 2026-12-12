@@ -325,7 +325,7 @@ check("queue rule", db.rules.maxWait, 300)
 check("queue told", BFF.queue.rules.quickFirst, true)
 check("counted", what.prices > 0 and what.messages == 1, true)
 do -- the whole setup travels: per-service approach, pauses, presets
-	db.approach = { enchant = "whisper" }
+	db.approach, db.guess = { enchant = "whisper" }, { enchant = "both" }
 	db.declineQuiet, db.whisperQuiet, db.leftQuiet = 300, 600, 1800
 	St.Save("Friend's raid")
 	local n0 = #St.List()
@@ -340,12 +340,13 @@ do -- the whole setup travels: per-service approach, pauses, presets
 	ns.modules.sharetest = { id = "sharetest", exportSettings = function() return modSaved end, importSettings = function(t) modGot = t end }
 	ns.moduleOrder[#ns.moduleOrder + 1] = "sharetest"
 	local all = Sh.Export()
-	db.ads, db.place, db.ui.style, db.ui.main.x, db.mage.priceFor = nil, nil, nil, 99, nil
+	db.ads, db.place, db.ui.style, db.ui.main.x, db.mage.priceFor, db.guess = nil, nil, nil, 99, nil, nil
 	db.approach, db.declineQuiet, db.whisperQuiet, db.leftQuiet = nil, nil, nil, nil
 	St.Delete("Friend's raid")
 	local ok2, got = Sh.Import(all)
 	check("whole setup: imported", ok2, true)
-	check("whole setup: approach", db.approach.enchant, "whisper")
+	check("whole setup: approach", db.approach.enchant .. " " .. db.guess.enchant, "whisper both")
+	db.guess = nil
 	check("whole setup: pauses", db.declineQuiet + db.whisperQuiet + (db.leftQuiet or 0), 2700)
 	check("everything: adverts, without colour codes", db.ads[1].name .. "/" .. db.ads[1].text, "Evening/WTS cffff0000portsr")
 	check("everything: prices by place", db.place.city, "high")
@@ -613,13 +614,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.6.0"
+tocVersion = "0.6.1"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.6.0"
+tocVersion = "0.6.1"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")

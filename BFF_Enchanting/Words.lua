@@ -489,6 +489,8 @@ end
 local function power(r, amount) return (amount or r.amount or 0) + (RANK[r.tier] or 3) / 100 end
 
 -- The recipe of `list` that answers the wish, and whether it is only our best guess. Nil when nothing fits.
+-- Third: the piece and the stat are the very ones they named, only not how strong ("stam on boots"), and the list has
+-- several strengths. With ours that is an order, whichever they mean: the best is linked to them.
 function E.resolve(wish, list)
 	if not wish.effect then return nil end
 	local specified = wish.amount ~= nil or wish.tier ~= nil
@@ -524,7 +526,9 @@ function E.resolve(wish, list)
 		for _, c in ipairs(top) do
 			if not best or power(c.r, c.amount) > power(best) then best = c.r end
 		end
-		return best, #top > 1 or bestScore < 6
+		local same = bestScore == 6 and wish.slot ~= nil
+		for _, c in ipairs(top) do same = same and c.r.effect == wish.effect and c.r.slot == top[1].r.slot end
+		return best, #top > 1 or bestScore < 6, same and #top > 1 or nil
 	end
 	-- a number or a tier we have nothing for: the nearest
 	for _, c in ipairs(top) do
@@ -584,7 +588,7 @@ function E.find(wish, known)
 	if not wish.slot then
 		local slots, n = E.pieces(wish, known or {}, E.CATALOG)
 		if n == 1 then
-			for s in pairs(slots) do wish.slot = s end
+			for s in pairs(slots) do wish.slot, wish.implied = s, true end
 		elseif n == 0 and wish.amount then
 			return E.key(nil, wish.effect, "+" .. wish.amount), false, false
 		else
@@ -596,7 +600,9 @@ function E.find(wish, known)
 	return key, guess, have
 end
 function findIn(wish, known)
-	local mine, mineGuess = E.resolve(wish, known or {})
+	local mine, mineGuess, anyStrength = E.resolve(wish, known or {})
+	-- (not when only the enchant implied the piece and nobody said "enchant": "WTB Beastslayer" may be the axe)
+	if anyStrength and (not wish.implied or wish.asked) then mineGuess = false end
 	-- "boots speed" is Enchant Boots - Speed, an enchant of its own, not a weaker word for Minor Speed: where the
 	-- plain name exists and carries no number, a request without a tier names that one. Knowing only its
 	-- neighbour is not knowing it. (Stats are different: "cloak agility" is any strength, see `vague`.)
@@ -734,8 +740,15 @@ function E.readAll(raw)
 	for piece in (t .. "zzcut "):gmatch("(.-)zzcut ") do
 		if piece:find("%S") then
 			for _, part in ipairs(cut(prep(" " .. piece:gsub("^ +", "")))) do
-				local wish = E.read(part, true)
-				if wish.effect then wishes[#wishes + 1] = wish end
+				local wish, left = E.read(part, true)
+				local last = wishes[#wishes]
+				if wish.effect then wishes[#wishes + 1] = wish
+				-- "stam to chest and boots", "8 stam on chest and bracers": the same for a second piece, when that
+				-- piece can have it
+				elseif last and wish.slot and last.slot and wish.slot ~= last.slot and not wish.amount and not wish.tier
+					and T.wordCount(left) <= 2 and E.pieces({ effect = last.effect }, E.CATALOG)[wish.slot] then
+					wishes[#wishes + 1] = { slot = wish.slot, effect = last.effect, tier = last.tier, amount = last.amount }
+				end
 			end
 		end
 	end
@@ -911,7 +924,7 @@ function E.match(ctx, lines)
 		if not ctx.known and manual and not ctx.direct then line.noAuto = true end
 		lines[#lines + 1] = line
 	end
-	local function add(key, guess, w, link)
+	local function add(key, guess, w, link, unsure)
 		if seen[key] then return end
 		seen[key] = true
 		added = added + 1
@@ -921,12 +934,14 @@ function E.match(ctx, lines)
 		-- linked: they clicked the very enchant into the message, nothing to doubt (the parser counts it sure)
 		hold({ service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = mats,
 			slot = w and w.slot, amount = w and w.amount, vague = vague or nil, linked = link or nil,
-			wish = w and w.effect or nil, called = w and w.called or nil })
+			wish = w and w.effect or nil, called = w and w.called or nil, doubt = unsure or nil })
 	end
 	for _, key in ipairs(linked) do add(key, nil, nil, true) end
 	local wishes = E.readAll(#linked > 0 and rest or whole)
 	-- one enchant, or none made out piece by piece: the whole line read as one, as before
-	if #wishes <= 1 then wishes = (#linked > 0) and wishes or { wish } end
+	-- (not when the one made out has its own piece: "chest +8 and bracers +5 dex" is agility on the bracers)
+	local own = #wishes == 1 and wishes[1].slot ~= nil and wish.slot ~= nil and wishes[1].slot ~= wish.slot and (wishes[1].amount or wishes[1].tier)
+	if #wishes <= 1 and not own then wishes = (#linked > 0) and wishes or { wish } end
 	local slot
 	for _, w in ipairs(wishes) do
 		-- "boots: speed and stamina": the slot carries over when the enchant exists there
@@ -953,11 +968,13 @@ function E.match(ctx, lines)
 				return
 			end
 		end
+		w.asked = ench and true or nil
 		local key, guess = E.find(w, known)
 		-- after the lookup: the piece an enchant implies ("crusader": a weapon) carries over as well
 		slot = w.slot or slot
 		-- "LF fiery axe", and not a word about enchanting: the enchant, or the axe of that name
-		if key then add(key, guess or (doubt and not ctx.known) or nil, w) end
+		local unsure = doubt and not ctx.known or nil
+		if key then add(key, guess or unsure, w, nil, unsure) end
 	end
 	if added > 0 then return end
 	local key

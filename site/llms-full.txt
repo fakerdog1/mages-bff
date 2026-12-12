@@ -1,0 +1,1538 @@
+# Mage's BFF: the complete guide in plain text
+
+Mage's BFF is a free addon suite for World of Warcraft on the WoW Forever client (interface 16001). It is for players who sell services in chat: mage portals, food and water, enchants, and everything other professions craft. It reads requests in chat, invites the customer, keeps a queue, shows the next thing to do, and keeps the books.
+
+This one file describes the whole addon: the tabs, every setting with its choices and default, every message it can send, every feature, and answers to common questions. Names in "quotes" are written as the game shows them in English. The same text in French: https://wow-bff.com/fr/llms-full.txt
+
+## In short
+
+- Version 0.6.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Works in English and French clients, and reads requests in both languages.
+- Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
+- Download: https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
+- Source code: https://github.com/fakerdog1/mages-bff
+- The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
+- It never casts, trades, sends mail or removes anybody by itself where the game wants a click: the addon prepares the action and you press one button or one key.
+
+## Install and first start
+
+1. Unpack the zip. It holds four folders: BFF, BFF_Mage, BFF_Enchanting, BFF_Professions.
+2. Copy the four folders into `World of Warcraft/_forever_/Interface/AddOns`. To update, copy them over the old ones; settings and customers are kept.
+3. Restart the game (a /reload is enough only when an update says so).
+4. Type `/bff`. The first time, a short setup asks what you sell, your prices and how much the addon may do alone.
+5. Enchanters and crafters: open each profession window once, so the addon can read your recipes.
+6. Open the shop (the Open/Closed switch on the Desk, or `/bff open`). While the shop is closed the addon only lists requests and says nothing.
+
+## The window and its tabs
+
+`/bff` opens the window. The tabs a character sees depend on what it can sell.
+
+- Desk: The queue of customers you took on, in serving order, and under it "Asking in chat": requests heard but not taken yet. Open or close the shop here, see what you sell, start an advert.
+- Mage: Mages only. Portals and teleports you can cast, runes, conjuring ranks, the food and water to keep ready, raid supply, gifts for big tips, lockboxes, coming to customers in other cities.
+- Enchanting: Enchanters only. Your recipe book with a fee, a star and an on/off switch per enchant, how often each was asked for and done, orders with their materials, material prices, options, and what people wanted that you lack.
+- Professions: Crafters only. The same for all other professions: recipes with fee, profit and materials, the craft queue, items kept ready to sell, cooldown crafts, missed requests.
+- Customers: A card per customer: visits, payments and tips, tags, note, last conversation, block and delete. Rules for tags. Export and import.
+- Earnings: Payments of this session and earlier, a session goal, gold per hour, and the business analysis over 7, 30 or 120 days: income, costs, profit and loss.
+- Community: Other sellers with the addon: your communities, who is online and what they sell, customers passed on and thanks received, communities to join.
+- Adverts: The Trade chat adverts: build one from choices or write your own, see exactly what people will read, let several take turns, and count the requests each brings. The game wants one click per advert.
+- Settings: Everything listed under "Every setting" below. It has a search box.
+- Mage guide: Mages only. Conjured food, water and gems by level, and the spells, scrolls and rewards worth collecting.
+
+## Other windows and buttons
+
+- Conversation windows: one small window per customer with the next step, their order, the chat with them and the materials still missing. Green border: in your group; purple: not yet. The corner button makes one large.
+- The one-key bar: a small bar with one button that does the next thing for the whole shop. Bind a key to it.
+- The pop-up for a new request, with Invite and Dismiss, and the reason when the addon leaves it to you.
+- The shop button (`/bff shop`): a small Open/Closed switch on the screen.
+- The Texts window (`/bff texts`): every message the addon sends, per language, to edit or switch off; your own trigger and ignore words.
+- The log (`/bff log`): what the addon did and when, useful to find out why somebody was not invited.
+- The Market panel (`/bffmarket`): what is asked for here and in other zones.
+- The portal bar for mages (`/magebff bar`) and its options (`/magebff`).
+- A minimap button: left click opens the window, right click opens Settings.
+
+## Commands and keys
+
+- `/bff`: open or close the window
+- `/bff open, /bff close`: open or close the shop
+- `/bff settings [section]`: open Settings, for example `/bff settings automation`
+- `/bff texts`: every message the addon sends
+- `/bff setup`: the first-run questions again
+- `/bff log`: what the addon did
+- `/bff test <message>`: how the addon reads a chat line; sends nothing
+- `/bff ad`: send the next advert (also works in a macro)
+- `/bff shop`: show or hide the shop button
+- `/bff bar`: show or hide the one-key bar
+- `/bff reset`: put the window back in the middle at its usual size
+- `/bff news`: what changed in this version
+- `/bff help`: the short list in chat
+- `/bffmarket`: the Market panel
+- `/magebff or /mbff`: mage options; with `bar`, `find` (say where you are) or `restock` (buy runes)
+
+Keys can be bound under Options > Keybindings > BFF: do the next thing, open or close the window; for mages also: say where I am, show or hide the bar, and each portal and teleport.
+
+## Every setting
+
+Settings tab, section by section, with the default of a new install. "More options" marks what is folded away at the bottom of a section. Changes apply at once. Prices, what is sold and the automation level belong to a character; customers, payments and texts are shared by all of them.
+
+### General
+
+- **How I like to work**. Choices: "From the Desk", "From chats". Default: "From the Desk". Example: 'From chats' opens a conversation window for each customer on its own; 'From the Desk' opens nothing until you click Chat on a row.
+- **Sound on a new request**. Default: on. Example: a short sound when someone in Trade asks for a portal.
+- **Pop up new requests**. Default: on. Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed.
+- **Show the one-key bar**. Default: on. The small bar with the button that does the next thing. Bind a key to it in Options > Keybindings > BFF.
+- **Show the minimap button**. Default: on. Example: left click opens the window, right click opens these settings.
+- **Hide the window while I am in combat**. Default: off. Example: a guard attacks you, the window goes away; it comes back when the fight is over.
+- **Edit every text the addon sends**. Button: "Open the texts". Example: change the quick reply 'omw' to 'On my way!', or reword the invite whisper. Every whisper, party line, quick reply and advert is yours to edit, per language.
+- **See what the addon did (invites, whispers, trades)** (under More options). Button: "Open the log". Example: 'To Anna: portal to Stormwind, 20s' with the time it was sent. Also /bff log.
+- **Answer the first-run questions again** (under More options). Button: "Open the setup". Example: what you sell, your prices, how much the addon does alone. Also /bff setup.
+- **Read what changed in this version** (under More options). Button: "What's new". Example: the short list shown once after an update.
+
+### What I sell
+
+- **I sell: <service>** Every service has the same row: one tick to sell it or not, and:
+  - "How this is priced": Click to change. Tips are never asked for, and nobody is marked unpaid for not tipping.
+  - "Amount": Gold, silver and copper. Tab moves to the next field, Enter saves.
+  - "pay first": The customer pays before being served. Off: you serve first and the one-key button offers the trade after. Default: off.
+  - "Say the price my way": Example: type '20s, tips welcome :)' and customers read that instead of '20s + tip if you like'. Write {price} where the amount goes if it should follow the amount above. Empty: the addon's wording. Saved for the language you play in.
+  - "When they do not say which one": Example: "LF enchanter" or "LF mage for a portal" with nothing more. The whisper asks which one they need; once they name it they are invited. A request that says what they want is always invited and whispered, and so is a whisper to you. The request is listed on the Desk either way. Choices: "invite and whisper", "whisper only", "invite only", "do nothing". Default: "invite and whisper".
+  - "When I can only guess which one": Example: they ask for "+6 stats on chest" and the nearest you have is +4. The whisper asks whether that is the one they need; a yes gets them invited. When one thing they ask for is clear and another is a guess, they are invited as always. Choices: "whisper only", "invite and whisper", "do nothing". Default: "whisper only".
+  - A mage has Portals, Water, Food, Lockbox opening (off) and Come to you (off); an enchanter has Enchants; a crafter has one row per profession. Price choices for mage services: "Free", "Tips only", "Fixed price", "Price + optional tip". For enchants: "Their materials, tips only", "Their materials + my fee", "My materials + my fee", "Free". For crafts also a fixed price.
+- These belong to this character. Customers, blocked players and earnings are shared by all your characters.
+- **My prices in a major city**. Choices: "Low (-20%)", "Normal", "High (+25%)". Default: "Normal". Example: 'Low (-20%)' in Stormwind, where other sellers stand: 20s becomes 16s. A price already told to a customer does not change.
+- **My prices outside a major city**. Choices: "Low (-20%)", "Normal", "High (+25%)". Default: "Normal". Example: 'High (+25%)' at a dungeon door, where you are the only one: 20s becomes 25s. Tips-only and free services stay as they are.
+- **Work with other BFF sellers**. Default: on. Your addon and theirs talk through a hidden channel, nothing shows in chat. Someone whispers you for a thing you cannot do: a seller nearby who can gets the request on their Desk, and their addon invites or whispers by its own settings; your communities and favourites first (the Community tab). The customer hears nothing extra from you. The Market panel also shows what is asked for in other zones. Sent: where you are, your class, what you sell, whether your shop is open, how many customers you passed on this week, thanks received, whether you teleport to customers in other cities, and the names of the communities you list. Never sent: prices, earnings, conversations, your customer list.
+- **Remind me to open the shop after 5 minutes in a major city**. Default: off. Example: you hearth to Ironforge with the shop closed: five minutes later one line in chat reminds you, without a sound. The shop never opens by itself.
+- **Close the shop when I leave a major city**. Default: off. Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected.
+- **Use BFF on this character**. Default: on. Example: untick it on an alt that sells nothing: BFF then does nothing there, no chat reading, no buttons. Unticking reloads the interface. To turn it back on, type /bff on that character.
+- **'Low' changes my prices by** (under More options). Default: -20%. Example: -20% makes 20s into 16s. Amounts above one silver are rounded to whole silver.
+- **'High' changes my prices by** (under More options). Default: +25%. Example: +25% makes 20s into 25s.
+- **Copy what another character sells and its prices** (under More options). Button: "Copy". Button: "choose a character". Example: your second mage starts with the prices of the first. Stock targets and the automation level come too.
+
+### Listening
+
+- **Tell me about requests while the shop is closed**. Default: off. Off: a closed shop is silent, no sound and no pop-up; requests are still listed in the window. On: the sound and the pop-up come as usual, and you decide.
+- **I listen to the Trade channel**. Default: on. Example: 'LF port to SW' said in Trade is read.
+- **I listen to the General channel**. Default: on. Example: 'any mage for water?' said in General is read.
+- **I listen to whispers**. Default: on. Example: someone whispers 'port IF pls': they are answered and invited.
+- **I listen to my group**. Default: on. Example: a customer in your party says 'and 2 stacks of water': it is added to their order.
+- **I listen to Say and Yell** (under More options). Default: on. Example: someone next to you says 'mage? portal please'.
+- **I listen to the other channels** (under More options). Default: on. Example: LookingForGroup or a custom channel you joined.
+
+### Advert
+
+- **Edit my adverts (one per thing I sell)**. Button: "Open the adverts". Example: one advert for portals and one for enchanting, each with its own channel; untick one to stop sending it.
+- **My advert goes to**. Choices: "Trade", "General", "Say", "Yell". Default: "Trade". Example: Trade in a city; Say when you stand at a meeting stone. It is only ever sent by your own click.
+- The words of your adverts are written on the Adverts tab and in the Texts window (/bff texts).
+
+### Automation
+
+- **Show me only**. Default: off. Requests appear on the Desk. Nothing is whispered and nobody is invited until you click.
+- **Reply and invite for me**. Default: on. Customers are invited and told the price. You press one key to serve them.
+- **Also fill trades for me**. Default: off. As above, and their water, food or goods are placed in the trade window.
+- **Whisper the customer when inviting them**. Default: on. Off: they are invited without a word, and get the price in party chat once they join.
+- **Name the addon once a day per customer**. Default: on. Example: "hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)". The first whisper carries it, or the thank-you when there was none, whatever you wrote in your own texts. Never in your advert or a public channel.
+- **Remove served customers from my group**. Default: on. After the time set below, on your next key press. The game does not allow it without a key press.
+- **Served customers stay in my group for**. Choices: "10 sec", "20 sec", "30 sec", "45 sec", "60 sec", "90 sec", "2 min", "5 min". Default: "45 sec". Time for them to take the portal before the one-key button offers to remove them (or to leave, when someone else leads the group). Click to change.
+- **A customer who is in another city**. Choices: "Do not invite", "Only after my click", "Invite anyway". Default: "Do not invite". For everything you sell. 'Do not invite' lists people who say they are elsewhere (LF enchanter in IF, port from IF); Invite looks up where the others are, and someone who joins from another city is asked to come first. 'Only after my click' invites nobody by itself unless they are known to be here: your click on Invite looks them up, because the game allows that only on a click.
+- **After a declined invitation, leave them alone for**. Choices: "no pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Default: "2 min". Example: 2 min. Someone who declines your invitation and asks again in public chat within that time is only listed on the Desk: no invite, no whisper. A whisper to you is always answered, and you can still invite them yourself.
+- **Do not whisper the same player again for**. Choices: "no pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Default: "2 min". Example: 2 min. Someone you whispered who never joined, and asks again within that time, is only listed on the Desk. Customers who joined your group are not held back.
+- **After they leave my group, leave them alone for**. Choices: "no pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Default: "5 min". Example: 5 min. Someone who was in your group, left, and asks for the same thing again within that time is only listed on the Desk: no invite, no whisper. Asking for something else or whispering you makes them a customer again.
+- **Collect the price from everyone before a shared portal** (under More options). Default: off. When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid.
+- **Not the group leader: ask the leader to invite my customers** (under More options). Default: on. Example: you are in Anna's group and Bob asks for a portal: the game asks Anna whether to invite Bob. Bob is not whispered before he joins. Once per customer, only while your shop is open. Off: only when you click Invite.
+- **Turn my party into a raid when it is full** (under More options). Default: off. Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited.
+
+### Queue
+
+- **Quick jobs first**. Default: off. Example: a portal is served before a six-enchant order that arrived earlier.
+- **Charge again when a customer misses what I cast for them**. Default: off. Example: Otto stands there until your portal closes. Off: the second portal is on you. On: the price of the portal is added to what he owes.
+- **Nobody waits longer than**. Choices: "no limit", "2 min", "3 min", "5 min", "10 min", "15 min". Default: "no limit". Example: with 5 min, a customer who has been ready for five minutes goes next, even behind quicker jobs.
+- You can always drag a customer up or down on the Desk; that order wins.
+- **Customers I tagged 'regular' go first** (under More options). Default: on. Example: Anna has the tag 'regular' on her card: she is served before strangers who asked earlier.
+
+### Look
+
+- **Small one-key bar (one line)**. Default: off. Example: a slim line 'Open trade with Anna' in place of the big button with four lines.
+- **Shrink the bar while there is nothing to do**. Default: on. Example: with nobody to serve, the bar becomes a small pill that says 'listening' or '2 waiting'.
+- **Keep the bar on screen when the shop is closed**. Default: off. Example: off, closing the shop also takes the bar away until you open again.
+- **Customer conversations**. Choices: "Separate windows", "One window with tabs". Default: "Separate windows". Example: 'Separate windows' gives each customer a small window of their own, all in one place on the screen; 'One window' keeps them as tabs in a single larger window.
+- **A conversation window starts**. Choices: "Small", "Large". Default: "Small". With separate windows. Small: their name, the next step, 'Open trade' and the order, so five customers fit under each other. Large: with the conversation, the quick replies and all the buttons. The button in the corner of a window switches that one.
+- **Conversations open at once**. Choices: "One customer at a time", "As many as fit", "All, side by side". Default: "As many as fit". With separate windows. 'One customer at a time': whoever is next has the window, everyone else is one line beneath it, and a click on a line opens that one instead. 'As many as fit': windows under each other, the rest as lines. This is about the windows only: it does not change who is invited.
+- **Order of the conversations**. Choices: "Same service together", "Served next first". Default: "Same service together". People in your group always come first (green), the others after them (purple). Within each: the same service together, or by whose turn it is, with their number.
+- **What I type to a customer in my group**. Choices: "Goes to party chat", "Is whispered". Default: "Goes to party chat". Where the typing line and the quick replies of a conversation start. The small list before the typing line changes it for one customer.
+- **Portal bar and mage extras (show, hide, size, restock)**. Button: "Open". Opens the mage options: the portal bar, rune restocking, find-me. Also /magebff.
+- **Show the shop open/closed button**. Default: on. Example: a small coin on screen, green OPEN or red CLOSED; one click opens or closes the shop. Drag it where you like.
+- **Chat window size**. Choices: "80%", "90%", "100%", "110%", "125%", "140%", "160%", "180%", "200%". Default: "100%". Example: 140% makes each customer's window, its buttons and its text larger.
+- **Chat text size**. Choices: "Small", "Medium", "Large". Default: "Medium". Example: Large makes what the customer wrote easier to read without making the window bigger.
+- **Open customer chats during combat**. Default: off. Example: off, a customer who whispers while you fight gets their window when the fight is over. On: it opens at once.
+- **Keep a customer's chat tab after they leave the group**. Default: off. Example: off, Anna's conversation tab closes when she takes her portal and leaves. It can be opened again from her card.
+- **Accent colour**. Choices: "Gold", "Frost blue", "Green", "Arcane purple", "Red", "White". Default: "Gold". Example: 'Frost blue' draws the section titles and rules in blue instead of gold.
+- **Window size**. Choices: "80%", "90%", "100%", "110%", "120%", "130%". Default: "100%". Example: 120% makes every BFF window a fifth larger; 80% suits a small screen.
+- **Window opacity**. Choices: "100%", "90%", "80%", "70%", "60%". Default: "100%". Example: 70% lets you see the world through the window.
+- **Lock the window where it is**. Default: off. Example: dragging the title no longer moves the window, and the corner grip no longer resizes it.
+- **Put the window back in the middle at its usual size** (under More options). Button: "Reset the place". Example: the window went off screen after you changed resolution. Also /bff reset.
+
+### Data
+
+- **Delete: Contacts who never bought**. Button: "Delete". People who were invited or whispered you but never bought, paid or got a note. These are also removed on their own after two weeks.
+- **Delete: All customers**. Button: "Delete". Every customer card, note, tag and block. Payments stay in Earnings.
+- **Delete: Conversations**. Button: "Delete". Every saved conversation with a customer. Cards and payments stay.
+- **Keep conversations between sessions**. Default: on. Example: tomorrow you open Anna's chat and still see what she ordered today. At most 40 conversations of 60 lines are kept. Off: they are forgotten when you log out.
+- **Delete: Payment history**. Button: "Delete". Every recorded payment and the per-day totals. Customer cards stay, with their totals set to zero.
+- **Share my setup with another player (export, import)**. Button: "Export". Button: "Import". Example: click Export, copy the text with Ctrl+C and send it to a friend; they paste it here and click Import. Prices, messages and switches come across; customers and earnings never do.
+- **Delete: Everything** (under More options). Button: "Delete". Settings, prices, messages, customers and payments: back to a fresh install. The interface reloads.
+- **Keep the last 100 log lines when I log out** (under More options). Default: off. Example: after a reload you can still see who was whispered before it. Off: the log starts empty each session.
+
+### Presets
+
+- A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows.
+- **Share my whole setup with a friend**. Button: "Share my setup". Makes one text holding your whole setup: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import. Customers, earnings and conversations are never part of it.
+- **My presets**. Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on.
+- **Save what is set right now as a new preset**. Button: "Save as a new preset". Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most.
+
+### Language
+
+- **Language of the addon's windows**. Choices: "Follow the game", "English", "Francais". Default: "Follow the game". Example: play on a French client and read BFF in English. Applies after /reload.
+- **A change of language needs the interface to reload**. Button: "Reload now". Example: choose Francais, click Reload now; the windows come back in French.
+- **Customers are answered in**. Choices: "their language", "always English", "always French". Default: "their language". Example: 'their language' answers in French when they write French and in English otherwise; 'always French' suits a French realm.
+- Your own message texts for each language are in the Texts window (/bff texts).
+
+## Options and buttons on the other tabs
+
+### Enchanting
+
+- "Search all at the auction house": Open the auction house to search for these.
+- "Only invite on their own for starred enchants": A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it.
+- "Link my Enchanting book in my advert": The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text.
+- "Advertise only what I can cast now": Your advert and {featured} name enchants only while your bags hold their materials.
+- "Quote both ways: their materials, or mine": When the cost of the materials is known and the customer has not said who brings them: "your mats, tips welcome. my mats: 4g 50s".
+- "My fee on top of my materials": Added to the cost of the materials when a customer wants yours and the general rule is not "My materials + my fee".
+- "Ask for mats": Sends one line naming only the materials still missing: in party chat when they are in your group, else in a whisper.
+- "Link my book": Puts the link of your whole Enchanting book in the chat line, so a customer can browse it.
+- "Search": Search like a customer would: 4% speed, crus, 15 agi.
+
+### Customers
+
+- "Rules": Rules for tags, prices by tag, tooltips and trade warnings.
+- "Export": Your customers as text, to copy to another account or keep as a backup.
+- "Import": Paste a text exported from BFF: new customers are added, known ones are merged.
+- "Block": A blocked player's requests are never shown and they are never invited or answered.
+- "Delete": Removes this customer's card, note, tags, block and payments. Click twice.
+- "Regular": Served before others in the queue.
+- "Free of charge": Pays nothing: a friend or a guildmate. Tips are still recorded.
+- "Pays first": Always asked to pay before being served.
+- "Tags": Tags you tick here stay. Tags marked "by rule" come and go with the rules (button Rules, bottom left).
+
+### Earnings
+
+- "Session goal": How much you want to earn this session. Empty = no goal.
+
+### Community
+
+- "Invite a seller": Their addon asks them whether to join; the community's name goes to them alone. A seller without the addon gets nothing.
+- "Add a favourite": A seller's name, for one you know but have not met here yet. Favourites get your customers before anyone but your community.
+
+### Adverts
+
+- "Advertise (next in turn)": Active adverts take turns, one per click on Advertise.
+- "Button for my bars": Makes a macro named 'BFF Ad' and puts it on your cursor: drop it on an action bar. Each click sends the next active advert. You can also write /bff ad in a macro of your own.
+- "Name": A name for you only; customers never see it.
+
+### Mage
+
+- "Stock I keep ready": When you hold fewer stacks than this and nobody is waiting, the one-key button conjures more. Click for more, right-click for fewer, 0 for never.
+- "Raid supply: free for my guild and raid": Water and food cost nothing for members of your guild or raid who are in your group. Each player gets the share below per session, so one player cannot empty you.
+- "Gift for a big tip": A customer in your group who tips this much or more gets extra stacks, in the same trade when the addon fills trades for you, in the next one otherwise.
+- "Warn me when I log out holding conjured stock": Conjured water and food disappear after 15 minutes logged out.
+- "Say it in party chat: share reached, how to hand over a lockbox": Off by default. Short lines in party or raid chat, at most one per player every two minutes.
+- "Find me": Tells the party where you stand. The raid icon over your head is set by the Find button of the portal bar or by the Find me key: the game allows it only from those.
+
+## Every message the addon can send
+
+All of them can be reworded or switched off in the Texts window (`/bff texts`), per language. Words in {braces} are filled in: {name} the customer, {service} what they asked for, {price} your price, {dests} the portals you have, {offer} what you sell, {reason} why not, {where} where you stand. One whisper per customer and visit; after that the addon speaks in party chat, and whispers again only to answer something they whispered. The first whisper of the day to a customer ends with "(via Mage's BFF addon)"; switch that off with Settings > Automation > "Name the addon once a day per customer".
+
+- Whisper. When I invite a customer (untick to invite without whispering): `hey {name}, inviting you for {service} - {price}`
+- Party. When the customer is already in my group: `{name}: {service}, {price}`
+- Whisper. Added to the invitation when they bring the materials; the addon answers it with the list (untick for neither): `whisper "link mats" for a list of mats`
+- Party. When they hand over materials and no recipe takes exactly that (untick to ask nothing): `got {mats} - what do you need with it?`
+- Party. When the materials they handed over fit several recipes (untick to ask nothing): `got {mats} - is it for {options}?`
+- Whisper. When they whisper me from another city (untick to say nothing): `hey {name}, I'm in {here} - whisper me when you're here and I'll invite you`
+- Party. When someone joins my group from another city: `{name}, you're in {zone} and I'm in {here} - can you come over?`
+- Whisper. When they did not say which city: `hey {name}, where to? ({dests}) - {price}`
+- Whisper. When my group is full: `group is full right now {name}, will invite you in a moment`
+- Whisper. When someone asks my prices: `hey {name}, {offer} - whisper me what you need`
+- Whisper. When someone whispers for something I can't do: `sorry {name}, can't do {service}: {reason}`
+- Whisper. When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order): `sorry {name}, I don't have {service} - the closest I have is {other}, want that one?`
+- Whisper. The same when they asked for several things I don't have: `sorry {name}, I don't have {service} - the closest I have: {other}, want those?`
+- Party. In the group, when I still need the city: `where to, {name}? ({dests})`
+- Whisper. When they did not say which enchant: `hey {name}, which enchant do you need? {book} - {price}`
+- Party. In the group, when I still need the enchant: `which enchant, {name}? {book}`
+- Whisper. When they named an enchant that several pieces can have: `hey {name}, {wish} for which piece? I have it for {pieces} - {price}`
+- Party. In the group, when I still need the piece: `{wish} for which piece, {name}? ({pieces})`
+- Whisper. When I only have a guess at which one they mean (a yes from them gets them invited): `hey {name}, is {service} the one you need? - {price}`
+- Party. In the group, when I only have a guess at which one they mean: `{name}: is {service} the one you need? {price}`
+- Whisper. The same when I invite on a guess (Settings > What I sell): `hey {name}, is {service} the one you need? inviting you - {price}`
+- Party. In the group, when they pay first: `{name}: {price}, trade me first please`
+- Party. After they pay: `thank you!`
+- Party. Before a portal several people share: `{gold} each before the {dest} portal please, I'll trade you one by one`
+- Party. When I start casting a portal (off unless ticked): `opening portal to {dest}`
+- Party. Their place in the queue when they join behind others (off unless ticked): `{name}, you're number {pos}, won't be long`
+- Whisper. When an invited customer never arrived and was parked (off unless ticked): `{name}, I've moved on to the next customer - whisper me when you're here`
+- Whisper. Invite when only part of what they asked can be done: `hey {name}, {partial} - inviting you, {price}`
+- Party. In the group, when only part of what they asked can be done: `{name}: {partial}, {price}`
+- Party. Raid supply: their free share is used up (off unless ticked): `sorry {name}, that's your share for now, saving some for the others`
+- Party. Raid supply: what their free share is (off unless ticked): `{name}: {n} stacks each for now so everyone gets some`
+- Party. Lockbox: how to hand it over (off unless ticked): `{name}, put the box in the bottom trade slot (it stays yours), I'll open it there`
+- Whisper. When another BFF seller passed the customer on to me: `hey {name}, {seller} told me you need {service} - inviting you, {price}`
+- Whisper. Invite for a returning customer who always wants the same thing (off unless ticked): `hey {name}, {usual} again? inviting you - {price}`
+- Whisper. When someone whispers a request while I am finishing an order (off unless ticked): `hey {name}, finishing an order, two minutes`
+- Whisper. When someone asks what I sell (off unless ticked): `hey {name}, I have {offer}`
+- Whisper. When someone asks where I am (off unless ticked): `I'm in {zone}, {name}`
+- Whisper. When someone asks whether I can do something, and I can (off unless ticked): `yes {name}, I can do {service} - {price}`
+- Whisper. When someone asks whether I can do something, and I cannot (off unless ticked): `sorry {name}, can't do {service}: {reason}`
+- Whisper. When a profession says their order is ready (off unless ticked): `{name}, your order is ready`
+- Party. The same notice in the group (follows the tick above): `{name}, your order is ready`
+
+## Common questions
+
+**Why was somebody not invited?** Open the log (`/bff log`) or hover the button of their window: the addon gives its reason. The possible reasons are:
+- Shop closed: you decide.
+- You are away (AFK): you decide.
+- Automation is off: you decide.
+- Not sure this is a request: you decide.
+- Someone else leads your group and cannot be asked to invite them: you decide.
+- Not sure which one they mean: you decide.
+- Your setting for this service is to do nothing.
+- They are in ..., not here: you decide.
+- Not known where they are: Invite looks them up first.
+- They want to come to the city you are in: they are somewhere else. You decide.
+- They were in your group and left: left alone, unless they ask for something else or whisper you.
+- They declined a moment ago: left alone for now.
+- Whispered a moment ago: left alone for now.
+- Not invited automatically for this kind of request.
+
+**How do I stop it whispering or inviting by itself?** Settings > Automation: "Show me only" lists requests and does nothing alone. Or close the shop. Per service: Settings > What I sell, "When they do not say which one" and "When I can only guess which one".
+
+**How do I change what it says?** `/bff texts`. Empty the field or press Default to get the original back; untick a message to never send it.
+
+**It invites for something I do not want to sell.** Untick the service in Settings > What I sell. For one enchant or recipe, switch it off in the Enchanting or Professions tab.
+
+**It does not know an enchant or recipe I have.** Open that profession's window once. Recipes learned later are added by themselves.
+
+**A request was not noticed.** Type `/bff test` followed by the message to see how it is read. Check Settings > Listening for the channel. Words in another language can be added in the Texts window under Words.
+
+**Can it advertise on its own?** No. The game wants a click or key press for a message in a public channel: the Advertise button, the one-key bar, or a macro with `/bff ad`.
+
+**Can it run with the window closed?** Yes. The window is only a view; requests, pop-ups, conversation windows and the one-key bar work without it.
+
+**Where is my data?** In the game's SavedVariables folder on your computer. Nothing leaves the game. Other sellers with the addon see your zone, class, what you sell and whether your shop is open, unless "Work with other BFF sellers" is off; never prices, earnings, conversations or customers.
+
+**Does it work on other WoW versions?** It is made for the WoW Forever client (interface 16001) only.
+
+## Words used in this guide
+
+- **Request**: A chat line in which a player asks for something you sell. The addon reads it and lists it on the Desk. Nothing is agreed yet.
+- **Customer, ticket**: A player you deal with. Everything one customer wants during one visit is kept together as one ticket, from the first chat line to served and paid. A customer also has a card that is kept between sessions.
+- **Line**: One thing a customer wants: a portal to Stormwind, two stacks of water, one enchant. A ticket has one or more lines.
+- **Stage**: Where a ticket stands: asking, coming, waiting, ready, working, payment, done. See Stages.
+- **Queue**: The tickets you have taken on, in the order they will be served.
+- **The Desk**: The first tab of the window. It shows the queue and, under it, the requests heard in chat that you have not taken yet.
+- **Shop open, shop closed**: Open: the addon may answer and invite for you. Closed: it only lists requests and stays silent.
+- **Next action**: The single most useful thing to do right now: cast a portal, conjure, open a trade, remove served customers from the group. One key does it.
+- **Module**: The suite is four addons. BFF is the core: desk, queue, chats, customers, earnings, adverts, settings. BFF_Mage, BFF_Enchanting and BFF_Professions each add the services of one trade. A module is only active for a character that can use it.
+
+## Every feature in detail
+
+### Desk and queue (BFF)
+
+How a line in chat becomes a customer, how customers are ordered, and how you serve them with one key.
+
+#### The window and its tabs
+
+One window holds everything, with a tab for each part of the addon.
+- **What the addon does:** Opens one window with these tabs: "Desk", "Customers", "Earnings", "Adverts", "Settings". Each module you can use adds its own tab after the Desk: "Mage", "Enchanting", "Professions", and for mages "Mage guide".
+  The window is dragged by its title and resized by the grip in its bottom right corner. Both are remembered.
+- **Where to change it:** `/bff` opens or closes the window. So does a left click on the minimap button; a right click on it opens Settings, and dragging moves it round the minimap. You can also bind a key: "Open or close the window" under Options > Keybindings > BFF.
+  The minimap button shows a small number when requests are waiting. Hide it with Settings > General > "Show the minimap button".
+  `/bff reset` puts the window back in the middle at its usual size.
+- **Default:** Minimap button shown.
+
+#### Listening to chat
+
+Chooses which chat channels the addon reads for requests.
+- **When it happens:** Every time a line is said in a channel you listen to.
+- **What the addon does:** Reads the line and, if it asks for something you sell, puts it on the Desk as a request. Whispers and your group's chat are read more loosely than public channels: there the line does not need an asking word such as "LF" or "WTB".
+- **Example:** > [Trade] Anna: LF port to SW
+  Anna appears on the Desk under "Asking in chat" with a portal to Stormwind.
+- **Where to change it:** Settings > Listening, one tick box per source:
+  - "I listen to the Trade channel"
+  - "I listen to the General channel"
+  - "I listen to whispers"
+  - "I listen to my group"
+  - "I listen to Say and Yell"
+  - "I listen to the other channels"
+  The last two are under "More options".
+- **Default:** All six on.
+- **Limits:** A public line longer than 140 characters is never read as a request: lines that long are adverts or group posts. A link counts as its visible name, not its hidden code.
+
+#### How a chat line is read
+
+Turns one chat line into what the player wants, and says how sure the reading is.
+- **What the addon does:** The core knows the words every service shares (asking, selling, "inv", prices, thanks, a level such as "lvl 45"). Each module adds the words of its own services. A line can come out as:
+  - one or more things the player wants (see line);
+  - a request for an invite;
+  - a question about the price;
+  - in a whisper: "what do you sell", "where are you" or "can you do X";
+  - thanks;
+  - "no longer needs it", from a player who already has a request with you.
+  A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a "?" and the addon never invites or whispers for it on its own. The one exception: they clearly want an enchant or a craft and only which one is a guess (see when only a guess fits).
+- **Example:** Type `/bff test LF port to SW`. The addon prints how it reads that line, once as a public line and once as a whisper: what is wanted, whether you can do it, "(not sure)" for a weak reading, and the language it detected.
+- **Where to change it:** `/bff test <message>` shows the reading of any line without sending anything.
+- **Limits:** The addon reads English and French wording. Other languages are covered only by the words you add yourself (see your own words).
+
+#### Your own trigger and ignore words
+
+Adds words in any language or alphabet that make a line count as a request, or stop it from ever being one.
+- **What the addon does:** Two lists. A public line containing a trigger word counts as asking. A line containing an ignore word is never a request. Words are matched as whole words, in any alphabet.
+- **Where to change it:** The Texts window (`/bff texts`), section "Words": "A public line with one of these counts as asking:" and "A line with one of these is never a request:". Separate words with commas.
+- **Limits:** 50 words per list.
+
+#### The verdict: can you do it?
+
+Every thing a customer asks for is judged against what your character can do right now.
+- **When it happens:** When a request arrives, and again whenever something changes: a rune was used, a spell was learned, the customer named a city.
+- **What the addon does:** Shows one of these next to each line:
+  -  Yes You can do it now.
+  -  No reagent You know the spell but have no rune.
+  -  Need materials You know the recipe but the materials are missing.
+  -  Visit your trainer You are high enough to learn it but have not yet.
+  -  At level N You get it at that level.
+  -  Other faction It is the other faction's city.
+  -  Nobody can It does not exist in the game.
+  -  ? Not known to the addon.
+  Only lines with the verdict Yes are served. If someone whispers for something you cannot do, they get one short answer with the reason and no invite.
+- **Example:** > Otto whispers: port to darn pls
+    > To Otto: sorry Otto, can't do a portal to Darnassus: I get it at level 50
+    > The text is the template sorry {name}, can't do {service}: {reason}; the level comes from your character.
+- **Where to change it:** The answer text is "When someone whispers for something I can't do" in the Texts window.
+
+#### One ticket per customer
+
+Everything one player asks for is kept together as a single order.
+- **When it happens:** When a player's first request arrives, and each time they write again.
+- **What the addon does:** - A message asking for several things becomes one ticket with several lines.
+  - A follow-up message updates the open order. A new wish for the same service replaces the open one: "sw" and then "actually IF" is one portal, not two.
+  - Something a customer says in your group, such as "and 2 stacks of water", is added to their order.
+  - "thx, got one" or "nvm" from a player who was only asking closes their request without a word.
+  - A request nobody took is removed after ten minutes. A served ticket leaves the list five minutes after it finished, once the customer has left your group.
+- **Example:** > [Trade] Anna: Port to IF, 2 water and bracer str
+  One customer, three lines: a portal to Ironforge, two stacks of water and a strength enchant on bracers. The mage module serves the water first and the portal last, because the customer leaves through it.
+- **Limits:** "nvm" only cancels a request you have not taken yet. An order you already accepted is left alone.
+
+#### Stages
+
+Each ticket is at one stage, and the stage decides whether the customer can be served now.
+- **What the addon does:** -  Asking Seen in chat, nothing agreed yet. Listed under "Asking in chat".
+  -  Coming Invited or told to come, not next to you yet.
+  -  Waiting You need something from them first: materials, a city name, or the payment up front.
+  -  Ready You can serve them now.
+  -  Working Being served.
+  -  Payment Served, payment still open.
+  -  Done Served and settled.
+  Only a ready ticket can be picked as the next one to serve. A customer who is still on the way, or fetching materials, never blocks the people behind them.
+  The Desk tab groups rows as "Serving now", "Waiting their turn" and "Asking in chat".
+
+#### Serving order
+
+Decides who is served next, with rules you can set and an order you can always override by hand.
+- **What the addon does:** Ready tickets are ordered like this:
+  1. the customer you marked "Serve next" (one at a time);
+  2. anyone who has been ready longer than your waiting limit;
+  3. customers with a priority tag;
+  4. quick jobs before long ones, if that rule is on;
+  5. order of arrival, or the order you set by dragging.
+  Tickets you put on "Hold" come last and keep their order.
+- **Example:** With "Quick jobs first" on, a portal is served before a six-enchant order that arrived earlier.
+- **Where to change it:** On a Desk row: "Serve next", "Hold" / "Resume", or drag the row up or down. The order you drag wins over the rules.
+  Settings > Queue: "Quick jobs first", "Nobody waits longer than" (no limit, 2, 3, 5, 10 or 15 min), "Customers I tagged 'regular' go first".
+- **Default:** Quick jobs first: off. Waiting limit: no limit. Regulars first: on.
+
+#### Customers who never arrive
+
+Stops an invited customer who does not show up from holding up the queue.
+- **When it happens:** An invited customer has not reached you after five minutes.
+- **What the addon does:** Puts the ticket on hold: they keep their order and the others go ahead. After another five minutes without them, the ticket is removed. The action log notes "did not show up: set aside".
+- **Example:** > To Anna: Anna, I've moved on to the next customer - whisper me when you're here
+    > Sent only if you ticked this message.
+- **Where to change it:** The whisper is "When an invited customer never arrived and was parked (off unless ticked)" in the Texts window.
+- **Default:** Parking: always. Whisper: off.
+
+#### The one-key bar
+
+A small movable bar that shows the next thing to do and does it when you press one key.
+- **What the addon does:** The first line is what your key will do. The lines under it are what comes after; click any of them to do it out of turn. The order is:
+  1. what can be done right now: a portal whose travellers have all paid, a conjure, handing an order over;
+  2. collecting money for a shared portal, and other payments;
+  3. portals still waiting for someone's payment, with an "Open anyway" button;
+  4. housekeeping: removing served customers from the group, keeping stock.
+  With nothing to do it says "Listening for customers" or "Shop closed". Spells are cast through the game's own secure buttons.
+- **Example:** The bar reads "Open trade with Anna". You press your key: the trade window opens with Anna. The next line moves up.
+- **Where to change it:** Bind the key under Options > Keybindings > BFF: "Do the next thing (portal, conjure, trade)". Without a key, click the button.
+  Drag the bar to move it. Right-click it for "Full size", "Small (one line)", "Shrink while there is nothing to do", "Stay on screen when the shop is closed" and "Hide this bar". `/bff bar` shows or hides it.
+  The same options are in Settings: "Show the one-key bar" (General), "Small one-key bar (one line)", "Shrink the bar while there is nothing to do" and "Keep the bar on screen when the shop is closed" (Look).
+- **Default:** Shown, full size, shrinks when idle, hidden while the shop is closed.
+- **Limits:** The addon never casts, trades or removes anyone by itself. The game only allows these from a key press or a click, so each step needs one.
+
+#### Shop open or closed
+
+One switch that decides whether the addon acts for you or only watches.
+- **What the addon does:** Open: the addon works at your automation level. Closed: requests are still listed on the Desk, but nothing is whispered and nobody is invited.
+  A small button stays on screen and says whether the shop is open: green OPEN or red CLOSED. Click it to open or close, drag it to move it, right-click it for the window.
+- **Where to change it:** The shop button, `/bff open` and `/bff close`, or the "Shop: open" button on the Desk.
+  Hide or show the button with Settings > Look > "Show the shop open/closed button" or `/bff shop`.
+- **Default:** Shop open. Button shown.
+
+#### Away from keyboard
+
+Keeps the addon quiet while the game marks you as away.
+- **When it happens:** The game flags your character as AFK.
+- **What the addon does:** Keeps listing requests but does nothing on its own: no invite, no whisper. The customer's window says "You are AFK: not invited". When you are back, whoever whispered you in the last three minutes is dealt with at once; requests from public chat are not, because somebody else has them by then.
+
+#### A switch and a price per service
+
+Turns each thing you sell on or off without changing anything else.
+- **What the addon does:** Each service has its own switch. Off: requests for it are still listed, but nobody is answered or invited for it, and it leaves your advert.
+- **Example:** Untick Water to stop answering water requests while you keep selling portals.
+- **Where to change it:** The Desk tab has a row of your services with an ON / OFF switch each; click the price to change it.
+  Settings > What I sell has the full row per service: "I sell: ...", "How this is priced", "Amount", "pay first" and "Say the price my way:". See pricing modes.
+- **Default:** Every service of an active module is on, priced "Tips only". Enchants start on the customer's materials.
+
+#### Sound and pop-up for a new request
+
+Tells you about a new request when the window is closed.
+- **When it happens:** A new request arrives.
+- **What the addon does:** Plays a short sound. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
+- **Where to change it:** Settings > General: "Sound on a new request" and "Pop up new requests".
+- **Default:** Both on.
+
+#### Invites and the group
+
+Invites customers, and clears served customers out of your group to make room.
+- **When it happens:** A request you can serve arrives (automation level 2 or 3), or you click "Invite".
+- **What the addon does:** Invites the player and tells them what they get and the price. After a customer is served, they stay in the group for a set time so they can take the portal. Then the one-key bar offers "Remove served customers from the group"; your next key press does it. When someone else leads the group, the bar offers "Leave the group: everyone is served" instead.
+  If the group is full, the customer is whispered that they will be invited in a moment.
+  A customer you took who is not in your group with no invitation waiting (they were in another group, the invitation ran out, or they left) gets "Invite" back in place of "Serve next", on their Desk row and in their chat window. The stage reads "In another group" when the game said so. Inviting again whispers nothing.
+- **Where to change it:** Settings > Automation: "Whisper the customer when inviting them", "Remove served customers from my group", "Served customers stay in my group for" (10 sec to 5 min).
+- **Default:** Whisper on invite: on. Remove served customers: on, after 45 sec.
+- **Limits:** Automatic invites need you to lead the group. When you are not the leader, clicking "Invite" asks the leader to invite them (the game passes it on as a suggestion) and the addon prints "Asked the group leader to invite Anna." Removing a player always needs your key press. Turning a full party into a raid is not yet tried in the game.
+
+#### Where the customer is
+
+Does not invite somebody who is in another city, whatever they asked for: a portal, an enchant, a craft.
+- **When it happens:** A request arrives, you click "Invite", or a customer joins your group.
+- **What the addon does:** Four ways to know, in this order:
+  - **Their words.** "LF enchanter in IF", "port from IF to Darn", or a portal to the very city you stand in: listed on the Desk, not invited.
+  - **The game, by itself.** It says where your friends are. It also knows this for people you were in a group with lately, once its own Recent Allies list has been opened.
+  - **The game's /who.** Your click on "Invite" looks them up, the same question as a shift-click on a name in chat. If they are elsewhere you are told, and a second click invites them anyway.
+  - **In the group.** Somebody who joins from another city is asked once, in party chat, to come to you. Their order waits and goes on by itself when they arrive.
+  Somebody who whispers you from another city gets one line that says where you are, and is invited when they write that they are here.
+- **Example:** > [Trade] Anna: LF portal from IF to Darn
+  You are in Stormwind: the request is listed with "in Ironforge", nobody is invited.
+- **Where to change it:** Settings > Automation > "A customer who is in another city": "Do not invite", "Only after my click" (nobody is invited by itself unless they are known to be here) or "Invite anyway". The two lines are in the Texts window.
+- **Default:** Do not invite.
+- **Limits:** The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped.
+
+#### The invitation comes first
+
+Sends the invitation before anything else, and only for something you have.
+- **When it happens:** A request appears in public chat.
+- **What the addon does:** In this order:
+  1. Read the line. An item that shares its name with an enchant, a city or water is not a request: Fiery War Axe, Crusader's Chain Helm, Globe of Water.
+  2. Do you have it?
+  3. Are they in your city, when that setting is on.
+  4. May they be contacted: not blocked, did not just decline or leave.
+  5. **The invitation.**
+  6. Everything else: the whisper, the windows, the sound, the log.
+- **Example:** > [Trade] Anna: LF enchanter
+   is invited at once.
+    > [Trade] Bob: LF enchanter mongoose
+   names something the addon cannot read, so Bob is asked which enchant they need.
+- **Where to change it:** Settings > What I sell > "When they do not say which one": "invite and whisper" is the fastest. With "whisper only" they are invited after they answer.
+- **Default:** Invite and whisper.
+- **Limits:** The log (`/bff log`) says how many milliseconds passed between their message and the invitation.
+
+#### When only a guess fits
+
+Asks whether your nearest enchant or craft is the one they need, or does what you set.
+- **When it happens:** Somebody asks for something you do not have to the letter, and the addon can only guess which of yours they mean.
+- **What the addon does:** One whisper asks, with the link of the recipe. A "yes" gets them invited and puts it on their order.
+  When one thing they ask for is clear and you have it, they are invited at once, whatever else in the message is a guess. The invitation names only the clear one; the guess waits on the order with a "?".
+- **Example:** > [Trade] Anna: LF enchanter 6 stats chest
+  You have Chest - Greater Stats (+4). Anna is asked: "is [Enchant Chest - Greater Stats] the one you need?"
+    > Bob whispers: 8 stam on chest and 6 stats on chest?
+  The stamina is clear: Bob is invited.
+- **Where to change it:** Settings > What I sell > "When I can only guess which one": "whisper only", "invite and whisper" or "do nothing". One choice for each service.
+- **Default:** Whisper only.
+- **Limits:** Something that may be an item of the same name ("WTB fiery sword" in trade chat) is listed and nothing is said.
+
+#### When someone else leads the group
+
+Asks the group leader to invite your customers.
+- **When it happens:** You are in a group you do not lead, and somebody asks for something you have.
+- **What the addon does:** The game asks the leader whether to invite them. The customer is not whispered before they join, since the leader may say no; the price is said in party chat once they are in. Each customer is suggested once.
+- **Example:** You are in Anna's group and Bob asks for a portal: Anna sees a question to invite Bob.
+- **Where to change it:** Settings > Automation > "Not the group leader: ask the leader to invite my customers".
+- **Default:** On, while your shop is open. Off: only when you click Invite.
+- **Limits:** Not when the group is full, and not inside a dungeon or raid.
+
+#### A customer who left
+
+Leaves somebody alone who was in your group and left.
+- **When it happens:** Somebody who joined you leaves the group, and their request shows up in chat again.
+- **What the addon does:** No invitation and no whisper for what they had already asked for. It does not matter whether you could not do it, you dismissed it, or they changed their mind. The request is only listed on the Desk, with the reason, without a sound or a pop-up.
+  They are a customer again as soon as they ask for something else or whisper you. "Invite" on the Desk works as always.
+- **Example:** Anna joins for Crusader, which you do not have, and leaves. Her next
+    > [Trade] Anna: LF enchanter crusader
+   is left alone.
+    > [Trade] Anna: LF enchanter fiery
+   is invited.
+- **Default:** Five minutes.
+- **Where to change it:** Settings > Automation > "After they leave my group, leave them alone for", from no pause to an hour.
+- **Limits:** Only for people who were in your group while the addon was running.
+
+#### A portal the customer missed
+
+Puts a cast back on your list when a customer was covered by it but did not take it.
+- **When it happens:** A portal closes (it stays open one minute) and a customer it was meant for is still standing next to you.
+- **What the addon does:** A customer who joins while your portal is still open is covered by it: no second cast is asked for. When the portal closes, the addon checks who it covered. Anyone still in the group and still visible next to you did not take it. Their portal line opens again, the one-key bar asks for the cast again, and what they already paid stays on their order.
+- **Example:** Otto stands there until your portal closes. The addon prints one of:
+    > Otto did not take a portal to Stormwind before it closed: it is back on your list. They are not charged again.
+    > Otto did not take a portal to Stormwind before it closed: it is back on your list, and 20s was added to what they owe.
+- **Where to change it:** Settings > Queue > "Charge again when a customer misses what I cast for them".
+- **Default:** Off: the second portal is on you.
+- **Limits:** If the game cannot tell whether the customer is still near you, the addon assumes they took the portal and does nothing. A customer who left the group counts as gone.
+
+### Chats (BFF)
+
+What the addon says for you, where it says it, and the windows that keep each customer's conversation in one place.
+
+#### Chat windows
+
+A small window per customer with their conversation, their order and the buttons to act on it.
+- **When it happens:** You click "Chat" on a Desk row, a pop-up or a customer card. With "From chats" chosen, a window also opens on its own when a customer is invited or whispers you.
+- **What the addon does:** Each customer gets a separate window. All of them stand in one block, one under the other, on the right side of the screen. Drag any of them and the whole block goes where you drop it, and stays there.
+  **Green** windows are customers in your group, **purple** ones are not in it (yet). The green ones always come first, and within each colour the same service stands together. Nothing moves while your mouse is on the windows, while you type, or during a fight.
+  A window starts **small**: their name and where their order stands, the next step as one big button, "Open trade", what they want, and the last thing they said. "Dismiss" in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window. About five of them fit under each other. The button in the corner makes it **large**. Customers there is no room for are one line each under the windows; a click on a line opens it.
+  A large window shows:
+  - their name, and "is next" for the one served next;
+  - where their order stands, and what they owe or have paid;
+  - the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;
+  - the same buttons as their Desk row: "Invite", "Dismiss", "Serve next", "Hold", and "+ Enchant" when the Enchanting module is active;
+  - a large button that does the next thing for this customer (invite, cast, open the trade, or put their order in it), with "Open trade" beside it;
+  - one row per thing they want, marked "next" or "to do". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a "?" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;
+  - two tabs, "Chat" and "Materials". Materials lists what they bring and what comes from your bags, with what has arrived, what is missing and the auction price when Auctionator is installed. "Auctionator" searches the auction house for all of it, or, away from the auction house, saves it as a shopping list and searches when you next open the auction house. "Send to customer" sends them the list. The tab is there for every customer;
+  - their visits and total from their card;
+  - your quick replies, and a box to type in. The small list before the box says where it goes, "Whisper" or "Party", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first; right-click for another), and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);
+  - two small buttons for "Smaller chat windows" and "Larger chat windows", and a corner to drag for a wider or taller window (right-click it for the usual size).
+  A window closes when its customer, having been in your group, leaves it, when you dismiss their request, and when they never came and the request ran out. It does not close while you are typing to them, and a conversation you opened yourself with someone who asked for nothing stays. The conversation can be opened again from their card.
+  Conversations are kept between sessions, so tomorrow you still see what a customer ordered today.
+- **Example:** Anna asked for water and a portal. Her window lists two rows. You click the portal row to open the portal before handing over the water.
+- **Where to change it:** Settings > Look:
+  - "Customer conversations": "Separate windows" or "One window with tabs" (a single larger window with a strip of names, four at most);
+  - "A conversation window starts": "Small" or "Large";
+  - "Conversations open at once": "One customer at a time" (whoever is next has the window, everyone else is a line), "As many as fit", or "All, side by side";
+  - "Order of the conversations": "Same service together" or "Served next first" (with their number in the queue);
+  - "What I type to a customer in my group": "Goes to party chat" or "Is whispered";
+  - "Chat window size" (80% to 200%) and "Chat text size" (Small, Medium, Large);
+  - "Open customer chats during combat";
+  - "Keep a customer's chat tab after they leave the group".
+  Settings > Data > "Keep conversations between sessions".
+- **Default:** Separate windows, small, as many as fit, the same service together, party chat for customers in your group, 100%, Medium text. Not opened during combat: a window that wanted to open during a fight opens when the fight ends. Closed when the customer leaves the group. Conversations kept between sessions.
+- **Limits:** At most 40 conversations of 60 lines each are kept. Deleting customer data in Settings > Data deletes the conversations too.
+
+#### From the Desk or from chats
+
+Chooses whether conversation windows open on their own.
+- **What the addon does:** -  From the Desk One list of everyone: serving, waiting, asking. Nothing opens on its own; you click "Chat" on a row when you want the conversation.
+  -  From chats A conversation window opens for each customer when they are invited or whisper you. Their order, the buttons to act on it and the enchant list are in that window.
+- **Where to change it:** The third screen of the setup, or Settings > General > "How I like to work".
+- **Default:** From the Desk.
+
+#### One whisper per visit
+
+Limits what the addon whispers to a customer to a single message.
+- **When it happens:** The addon accepts a customer.
+- **What the addon does:** Sends one whisper: the invite, or the one answer that replaces it. Everything after that is said in party chat, and only once the customer is in your group. If they are not in the group, it is not said at all. A customer who is already in your group is answered in party chat and never whispered.
+  The exception is a question of theirs: when the addon asked which enchant and they name one you do not have, they are told so, with the closest one you have. Each thing is refused once, three at most in a visit.
+  If the invite whisper is switched off, the customer is invited without a word and gets the price once in party chat when they join.
+- **Example:** > To Anna: hey Anna, inviting you for a portal to Stormwind - tips welcome
+    > Template: hey {name}, inviting you for {service} - {price}. Anna gets no second whisper this visit.
+- **Where to change it:** Settings > Automation > "Whisper the customer when inviting them". The texts are in the Texts window.
+- **Limits:** At automation level 1 nothing is whispered unless you click a button. Whispers you type yourself are not limited, and the list of materials a customer asks for with "link mats" does not count.
+
+#### The addon's name in your messages
+
+Puts "(via Mage's BFF addon)" behind a line, once a day per customer.
+- **When it happens:** The first whisper to a customer goes out: the invitation, or the question that stands in for it ("which enchant do you need?"). When there was none, or it had no room, the next of these carries it: your thank-you after they pay, a list of materials, the notice that their order is ready, or the note that you are finishing another order.
+- **What the addon does:** The addon adds its name behind the finished line, so it works the same with your own texts. A customer reads it once a day; said in party chat, it counts as read for everybody in the group. A text that already names Mage's BFF gets nothing added.
+- **Example:** > To Anna: hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)
+- **Where to change it:** Settings > Automation > "Name the addon once a day per customer".
+- **Default:** On.
+- **Limits:** Never in your advert or a public channel, and never when it would turn one message into two.
+
+#### The Texts window
+
+Lists every line the addon may say for you, so you can reword or silence each one.
+- **What the addon does:** Each row shows where the line is said (Whisper, Party or Advert), when it is said, a tick box to switch it on or off, a box to reword it, a "Default" button, and under the box the line as a customer would read it ("They read") with a count against the 255-character limit.
+  Words in braces are filled in when the line is sent: `{name}` the player, `{service}` what they get, `{price}` how it is priced, `{dests}` the cities you can open, `{offer}` everything you sell with prices, `{reason}` why something cannot be done. Other lines use `{dest}`, `{gold}`, `{pos}` and `{zone}`.
+  English and French are edited separately with the "Editing: English" / "Editing: French" button. Modules add their own rows.
+  The same window holds your trigger and ignore words, your quick replies and the whisper tab cleanup.
+- **Example:** Change the invite whisper from `hey {name}, inviting you for {service} - {price}` to `{name}: invite sent, {price}`. The line under the box shows how a customer reads it.
+- **Where to change it:** `/bff texts` (also `/bff messages`), or Settings > General > "Edit every text the addon sends" > "Open the texts".
+- **Default:** Rows marked "off unless ticked" are off. The others are on.
+
+#### Quick replies and "You often type"
+
+Puts the short lines you type all day on buttons in the conversation window.
+- **When it happens:** You click a quick-reply button in a customer's chat window.
+- **What the addon does:** Sends that line to the customer: in party chat when they are in your group, whispered otherwise, or as chosen beside the typing line. The buttons are in the customer's language.
+  The addon also counts the short lines you type to customers yourself. A line you have typed three times or more, and that is not a quick reply yet, is offered in the Texts window after "You often type:". Up to three suggestions are shown. A click puts one in the first empty quick-reply box, or the last box if none is empty.
+- **Example:** You keep typing `meet me at the bank`. It appears as a suggestion; one click makes it a quick-reply button.
+- **Where to change it:** The Texts window, section "Quick replies". An empty box removes its button.
+- **Default:** English: `omw`, `one sec`, `which city?`, `thanks!`, `trade me`, `come to me pls`.
+- **Limits:** Six quick replies per language. A window too small for two rows shows the first three.
+
+#### Whisper pacing and long lines
+
+Keeps the addon inside the game's chat limits.
+- **When it happens:** The addon has several lines to send, or one line longer than the game accepts.
+- **What the addon does:** Sends one line every 0.6 seconds, so a busy minute does not trip the game's flood limit. A line over 255 bytes goes out as several, cut between words and never inside a link, a colour code or a character.
+
+#### Answers to questions
+
+Answers a whispered question that comes without an order.
+- **When it happens:** Someone whispers you a price question such as "how much?" and nothing else. With the optional answers ticked: "what do you sell", "where are you" or "can you do X".
+- **What the addon does:** Whispers one answer. For a price question that is your whole offer with prices. Each player gets at most one such answer every two minutes.
+- **Example:** > Otto whispers: how much?
+    > To Otto: hey Otto, portals to Stormwind / Ironforge (20s + tip if you like), water & food (tips welcome) - whisper me what you need
+- **Where to change it:** The Texts window: "When someone asks my prices", "When someone asks what I sell (off unless ticked)", "When someone asks where I am (off unless ticked)", and the two "When someone asks whether I can do something ..." rows.
+- **Default:** Price answer: on. The other answers: off.
+- **Limits:** Sent only at automation level 2 or 3 with the shop open. These answers are only ever whispers, and each counts as that customer's one whisper.
+
+#### Optional party lines and notices
+
+Extra lines you can switch on if you want the addon to say more.
+- **What the addon does:** Each of these is off until you tick it in the Texts window:
+  - "When I start casting a portal": `opening portal to {dest}` in party chat;
+  - "Their place in the queue when they join behind others": `{name}, you're number {pos}, won't be long`, once;
+  - "When someone whispers a request while I am finishing an order": `hey {name}, finishing an order, two minutes`, once per order, as their one whisper;
+  - "Invite for a returning customer who always wants the same thing";
+  - "When a profession says their order is ready".
+- **Default:** All off. Without them the addon says nothing when a portal opens.
+
+#### The customer's language
+
+Answers each customer in English or French.
+- **When it happens:** A request is read.
+- **What the addon does:** Detects French from words in the line; everything else counts as English. The customer gets your text for that language.
+- **Where to change it:** Settings > Language > "Customers are answered in": "their language", "always English" or "always French".
+- **Default:** their language.
+
+#### Thank-you after payment
+
+Says thanks once a customer has paid or tipped.
+- **When it happens:** A trade with money completes.
+- **What the addon does:** Says `thank you!` in party chat after a short pause, so it does not read like a machine. Every customer who pays is thanked, even two who pay seconds apart. When another customer is in the group, the name goes in front, `Anna: thank you!`, so each knows it is for them.
+- **Where to change it:** The Texts window, row "After they pay".
+- **Limits:** The addon never asks for a tip, and nobody is marked unpaid for not tipping.
+
+#### Whisper tab cleanup
+
+Closes the game's own temporary whisper tabs once they have gone quiet.
+- **When it happens:** The shop is open and a whisper tab has been quiet for the number of minutes you set.
+- **What the addon does:** Closes that tab. Never a tab with unread messages, never the one you are typing in, never in combat.
+- **Where to change it:** The Texts window, section "Whisper tabs": tick "While the shop is open, close the game's whisper tabs that have been quiet for" and type the minutes.
+- **Default:** Off. 5 minutes.
+- **Limits:** This relies on parts of the game client that have not been confirmed on WoW Forever. If they are missing, nothing is closed.
+
+### Customers and earnings (BFF)
+
+A card for everyone you deal with, how prices and payments work, and the record of what you earned.
+
+#### Customer cards
+
+Keeps a card per customer that survives between sessions.
+- **When it happens:** First contact: you invited someone, or they whispered you for something.
+- **What the addon does:** Creates a card straight away, so the player can be found, noted, tagged and talked to before any money changes hands. The Customers tab lists everyone on the left and shows the selected card on the right: visits, total paid, first and last seen, their usual order, tags, "How I treat them", "My note (shown on the Desk and in the chat window)", and their payments.
+  WoW Forever names have two words and the game does not always write them the same way ("Anna", "Anna Stone", "Anna-Market"). The addon matches a name in full first and then by its first word, so one player is one card and one conversation.
+- **Where to change it:** The "Customers" tab. Buttons on a card: "Chat", "Invite", "Block", "Delete" (click twice).
+- **Limits:** At most 1,500 cards. Contacts who never bought, paid, or got a note or tag are removed on their own after two weeks.
+
+#### Tags and customer rules
+
+Labels on a card that can change the price or the place in the queue.
+- **What the addon does:** Seven tags. Five can be set by rule and are worked out again whenever something changes: "Regular", "Big tipper", "Guildmate", "Friend", "Slow payer". Two are set by hand only: "Free of charge" and "Pays first". A tag you set by hand sticks: a rule never changes it.
+  A tag can carry a price deal: the normal price, nothing, or 10%, 20%, 25% or 50% less. A customer tagged "Free of charge" pays nothing.
+- **Example:** Anna reaches three visits and gets "Regular" by rule. With "Customers I tagged 'regular' go first" on, she is served before strangers who asked earlier.
+- **Where to change it:** Tags are set on the card. The rules are in the "Customer rules" dialog on the Customers tab: "Regular after this many visits", "Big tipper when the average tip per visit is at least", and the deal per tag.
+- **Default:** Regular after 3 visits. Big tipper from an average tip of 50s per visit.
+
+#### Returning customers
+
+Shows what you know about a player wherever you meet them.
+- **When it happens:** You hover a player anywhere in the game, or a known customer writes to you.
+- **What the addon does:** Adds one line to the game's own tooltip: visits, total paid, tags, what they owe (in red) and whether they are blocked. The chat window and the Desk row show the same card details and your note.
+- **Example:** With the optional greeting on, a customer whose last three visits were all a portal to Stormwind is invited with their usual order ("Stormwind again?").
+- **Where to change it:** The "Customer rules" dialog: "Show the customer card in player tooltips" and "Greet a returning customer with their usual order ("Stormwind again?")".
+- **Default:** Tooltip line: on. Greeting with the usual order: off.
+
+#### Blocking and unpaid orders
+
+Deals with a customer who leaves without paying a fixed price.
+- **When it happens:** A customer leaves your group while still owing a fixed price.
+- **What the addon does:** Prints "Otto left owing 20s." and offers a choice: block them, "Not now", or "They paid another way" (the debt is forgotten and nothing is added to your earnings). A blocked player's requests are never shown and they are never invited or answered.
+  If a blocked player later pays what they owed, the addon asks whether to unblock them.
+- **Where to change it:** "Block" / "Unblock" on the customer's card. On a Desk row, Shift-click the remove button to never show that player again.
+- **Limits:** Only a fixed price can be owed. Tips are never chased, so on tips-only services nobody is ever marked as owing.
+
+#### Pricing modes
+
+Each service has a pricing mode; the wording, the quote and the payment check follow from it.
+- **What the addon does:** -  Mode The customer pays They read
+  -  Free Nothing. `free`
+  -  Tips only Nothing; a tip is welcome. `tips welcome`
+  -  Fixed price The amount. `20s`
+  -  Price + optional tip The amount; a tip on top is welcome. `20s + tip if you like`
+  -  Their materials, tips only Brings the materials; a tip is welcome. `your mats, tips welcome`
+  -  Their materials + my fee Brings the materials and pays the amount. `your mats + 50s`
+  -  My materials + my fee Your material cost plus the amount. `my mats: 4g 50s`
+  "pay first" on: the customer pays before being served. Off: you serve first and the one-key bar offers the trade after.
+  "Say the price my way:" replaces the addon's wording with your own for the language you play in. Write `{price}` where the amount should go.
+- **Example:** Type `20s, tips welcome :)` and customers read that instead of `20s + tip if you like`.
+- **Where to change it:** Settings > What I sell, per service. Amounts are typed in three fields: gold, silver and copper. Modules can add a price per item: per city and rank (Mage), per enchant, per recipe.
+- **Default:** "Tips only" for a new service.
+- **Limits:** Not every mode is offered for every service; each module lists the modes that make sense for it.
+
+#### One quote per visit
+
+Gives a customer one price for everything they ordered and keeps it for that visit.
+- **When it happens:** A customer is accepted.
+- **What the addon does:** Works out the price of every line and says it as one phrase: a single wording when all lines are one kind of service, a short list otherwise. The quote stays what it was even if you change your price list while they are on their way. A line whose item changes afterwards (another city, another enchant) is quoted again.
+
+#### Payments checked against the price
+
+Records what each trade brought in and compares it with what was due.
+- **When it happens:** A trade completes. Nothing is counted before that.
+- **What the addon does:** Records what each side handed over. The money is divided over the lines of the ticket in order, each line up to what it still costs; what is left over is the tip. The result is one of:
+  -  Paid The required part is covered. Anything on top is a tip.
+  -  Short Less than required. This is the only result that counts as unpaid.
+  -  Tipped Nothing was required and something came.
+  -  None Nothing was required and nothing came. Fine, never chased.
+  One trade can settle a whole mixed order, and a tip that arrives after the portal is still added to that visit.
+- **Example:** Anna owes 20s for a portal and trades 50s. The addon prints "Anna paid 50s.", books 20s to the portal and 30s as a tip.
+
+#### The lowered-money warning
+
+Warns you, and only you, when a customer lowers the money they offer in a trade window.
+- **When it happens:** A trade window is open and the money on their side goes down.
+- **What the addon does:** Shows a red line above the trade window and a raid-warning style text when the lower amount stays for a moment (typing a price passes through smaller ones), and at once when they accept with it. Changes to the materials give no warning: what they put in is counted, and what is missing is on the "Materials" tab of their window.
+- **Example:** > Otto lowered the gold: 5s, it was 20s.
+- **Where to change it:** The "Customer rules" dialog on the Customers tab, one tick box.
+- **Limits:** Nothing is ever said to the customer, and the addon never accepts or cancels a trade for you.
+
+#### The Earnings tab
+
+Shows what came in, per payment, per order, per service and per day.
+- **What the addon does:** The top of the tab shows what came in today, this week and in total, and what is left after costs. Under it, "Show" switches between five views. The tab opens on the business analysis.
+  -  Payments Every payment with the customer and how it divides over the services. Click one to open the conversation.
+  -  Business analysis For the last 7, 30 or 120 days: income, costs, profit and margin, the change against the days before, average payment, profit per day worked and per hour the shop was open. A profit and loss graph day by day (income in green above the line, costs in red below, a white mark for the day's profit), profit by service, best sellers, the best weekdays and hours, returning customers and what unpaid orders left on the table.
+  -  Orders Every finished order with its outcome: served, paid, unpaid or dismissed.
+  -  Breakdown Money by service, by city or item, or by hour of the day. A tip is shared between the services of its trade.
+  -  Days The last 30 days, with costs taken off for the net.
+  Costs are the runes you used and the materials you supplied. A "Session goal" shows how far you are towards an amount you type in gold.
+- **Where to change it:** The "Earnings" tab. To take a payment out of the books (a refund, or a trade that was not a sale), right-click it twice.
+- **Default:** No session goal.
+- **Limits:** The last 500 payments are kept, and per-day totals for four months. The analysis only knows the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Time with the shop open is counted from version 0.4.0 on.
+
+#### Search, sort, export and import
+
+Finds a customer and moves the customer list between accounts as text.
+- **What the addon does:** The Customers tab has a "Search a name" box, a "Sorted by" list and a filter by tag.
+  "Export customers" gives the list as text to copy with Ctrl+C. "Import customers" reads pasted text: a new name gets a card, a known one keeps the larger totals, tags and blocks are added, and your own note is kept. Importing the same text twice changes nothing. The result is printed as "Imported: 4 new, 2 merged, 0 skipped."
+- **Limits:** Import reads every field as text or as a number. Nothing in the pasted text is ever run.
+
+### Adverts (BFF)
+
+The line you post in Trade to find customers: written by you, filled in by the addon, sent only by your click.
+
+#### My adverts
+
+A list of up to eight adverts, each with a name and an Active switch. The active ones take turns.
+- **When it happens:** You click "Advertise (next in turn)", the Desk's Advertise button, or your own macro. Each click sends the active advert whose turn it is, then the turn moves on.
+- **What the addon does:** The left side of the Adverts tab lists your adverts. Each row shows the advert's name, its channel, and whether it is "ACTIVE" or "resting". The tick in front of a row switches it between the two. Click a row to open that advert in the builder on the right.
+  A resting advert is kept but never sent. An active advert about something you are not selling right now waits by itself. The advert that goes next is marked "next".
+  "+ New advert" adds one. The first time you open the tab, one advert is made for you so there is something to look at.
+- **Example:** You keep a portal advert, an enchanting advert and one for a single sword. Tonight you rest the sword advert. Each click on Advertise now sends the portal advert, then the enchanting advert, then the portal advert again.
+- **Where to change it:** The "Adverts" tab, section "My adverts".
+- **Default:** One advert, active, sent in Trade.
+- **Limits:** Eight adverts at most. An advert is only ever sent by your own click or key press; the game does not let an addon post in public channels on a timer.
+
+#### The advert builder
+
+Builds the words of an advert from five choices, so you do not have to write it.
+- **What the addon does:** The right side of the Adverts tab is the builder for the advert picked in the list:
+  -  1. It starts with WTS, Selling, Offering, Open now:, or nothing.
+  -  2. It advertises "Everything I sell", or one or more of the things you sell (Mage, Enchanting, Professions), or "Only links". What you tick is filled in with your prices and follows what is switched on at the Desk.
+  -  3. Links in it "My Enchanting book", "My starred enchants", and single items (see Adverts for single items).
+  -  4. It ends with /w me, whisper me what you need, PST, tips welcome, /w me, or nothing.
+  -  5. It is sent in Trade, General, Say or Yell.
+  "Name:" is a name for you only; customers never see it. The large button at the top right switches the advert between "ACTIVE" and "resting". "Duplicate" copies the advert, "Delete" removes it.
+  "Or write it yourself:" holds the words the choices made. Type there to write your own; the advert is then marked as written by hand, and any choice above builds it again from the choices.
+- **Example:** Starts with WTS, advertises everything, ends with /w me, for a mage selling portals and water:
+    > [Trade] You: WTS portals to Stormwind / Ironforge (20s + tip if you like), water & food (tips welcome) - /w me
+- **Where to change it:** The "Adverts" tab.
+- **Limits:** The Enchanting links need the Enchanting module. In a French client the beginnings and endings are offered in French.
+
+#### Adverts for single items
+
+Puts the link of one thing you make into an advert: a sword, a bag, an enchant.
+- **When it happens:** You click "+ An item I make..." in the builder, or shift-click any item or recipe (in your bags or a profession window) while the Adverts tab is open.
+- **What the addon does:** "+ An item I make..." lists your professions, then their recipes, 18 at a time. The item you pick is added to the advert as a link. Up to four items fit in one advert; "Remove the last item" takes one out.
+  Tick "Only links" in step 2 for an advert that names just the item, without the rest of what you sell.
+- **Example:** A blacksmith keeps one advert per weapon, each active, and they take turns with the general advert:
+    > [Trade] You: Selling [Thorium Greatsword] - PST
+- **Where to change it:** The "Adverts" tab, step "3. Links in it".
+- **Limits:** The recipe list comes from the Professions and Enchanting modules, so open your profession window once first. Whether Trade chat shows the links as clickable is not yet tried in the game.
+
+#### People will read
+
+Shows the advert exactly as it will be posted.
+- **What the addon does:** Under the builder, "People will read:" shows the filled-in text of the advert you are building, its length, and what it has brought in. "Send this one now" sends that advert whatever the turn. After any send the buttons count down "Wait N s" for 30 seconds, during which another click does nothing.
+  The advert is built from what is true at that moment: the portals you can open, your prices, the services that are switched on. A service that is off or out of stock is not in it.
+- **Limits:** With nothing to sell the addon prints "Nothing to advertise: no service is ready." and sends nothing. If you are not in the chosen channel it prints that the advert was not sent.
+
+#### Advertise from your action bars
+
+A macro that sends the next active advert, to put on any action bar or key.
+- **When it happens:** You click the macro or press its key.
+- **What the addon does:** "Button for my bars" makes a macro named "BFF Ad" and puts it on your cursor: drop it on an action bar. The macro's text is `/bff ad`, so you can also write that line in a macro of your own.
+- **Where to change it:** The "Adverts" tab, under the list. Or type `/bff ad`.
+- **Limits:** The macro cannot be made during combat, and a free macro slot is needed. The 30-second wait between adverts still applies.
+
+#### Fitting in one chat line
+
+Keeps an advert within the 255 bytes the game accepts in one line.
+- **When it happens:** While you type, and when the advert is sent.
+- **What the addon does:** Shows a count under the advert you are building, for example "187 of 255". When the filled-in text is too long, the last items of the offer are dropped one by one, then the last links; a link is never cut. The count then says how many pieces were left out to fit. A long advert in your own words that still does not fit is sent as several lines, and the count says how many.
+- **Limits:** A link counts with its hidden code, so an advert with many links fills up faster than it looks.
+
+#### What an advert brought in
+
+Counts the requests that follow each advert.
+- **When it happens:** A new request arrives within three minutes of an advert.
+- **What the addon does:** Credits the request to that advert. Under "People will read:" the tab shows how often the advert was sent and how many requests followed, for example "sent 4, requests after 3".
+- **Limits:** Changing an advert's words starts its count again: the numbers belong to a text. The count cannot tell whether a request really came from the advert.
+
+#### The market panel
+
+Shows when people ask, what they ask for, and who else is selling.
+- **What the addon does:** Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
+- **Where to change it:** The "Market" button on the Desk, or "Demand by hour" at the bottom of the Adverts tab.
+- **Limits:** Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only.
+
+#### Sellers helping sellers
+
+Copies of the addon pass on requests they cannot serve, and share what is being asked for.
+- **When it happens:** Someone whispers you for a thing you cannot do, for example a portal you have not learned, and another seller with the addon is in your zone with the shop open and able to do it. When they name it only after your addon asked which one ("LF enchanter", then "demonslaying"), they are not passed on by themselves, because they may take the closest one you offer: they are listed under Activity, with a button to pass them on.
+- **What the addon does:** The buyer gets your usual short "sorry". In the background your addon asks the others who can, and hands the request to one who answers: a member of your community first, then a favourite, then the first to answer, never a seller you blocked. It appears on that seller's Desk, and their addon invites or whispers by their own settings, with one line such as "hey Nora, Mara told me you need a portal to Darnassus".
+  Every five minutes each addon also shares counts of what was asked for around it. The market panel shows what was asked in other zones in the last hour.
+- **Where to change it:** "Settings" > "Automation" > "Work with other BFF sellers", on by default. The "Community" tab lists the sellers and who passed whom.
+- **Limits:** The addons talk through a hidden chat channel; nothing shows in anyone's chat. Sent: the service asked for, your zone, your class, what you sell and whether your shop is open, whether you teleport to customers in other cities, counts (requests, customers you passed on this week, thanks received), a fingerprint of each of your communities, the names of those you list (the list of communities), and the one buyer's name to the one seller who takes them. Never sent: prices, earnings, conversations, your customer list. A referral is a favour: nothing is owed and nothing is tracked as a debt. Only requests whispered to you are passed on, and only within one zone.
+
+#### Communities of sellers
+
+Sellers you trust, as one group: customers you cannot serve go to them first, and theirs come to you.
+- **When it happens:** You open the "Community" tab. Other sellers appear there once their addon says hello on the hidden channel, every five minutes.
+- **What the addon does:** - **Found or join a community** by typing its name, or pick one under "Communities". Everyone who typed the same name is a member. Its emblem is made from the name: every member sees the same one.
+  - **Communities**: the list of communities to join. Each row has the emblem, the name, how many members and how many are online, what they sell, and "Join" (with three already, it asks which one to leave). Yours are under them. A community is listed while one of its members lists it, which is the default: its name then goes out on the channel. "Options" > "Show ... in the list of communities" keeps yours off the list: only a fingerprint of the name goes out, and only who knows the name can join.
+  - **Up to three communities.** They sit in a row at the top of the tab, in order: customers you cannot serve go to members of the first one first, then of the second, then the third. "Options" > "First choice for my customers" moves one to the front; "+ Join another" adds one. An invitation while you are in three asks which one to leave for it.
+  - **Teleports**: a mage can tell the others they teleport to customers in other cities ("Options" > "I teleport to customers in other cities"). Their row says "teleports", so do the menus for passing a customer on, and the list of communities counts them. Most sellers cannot go to another city quickly, so it is worth knowing.
+  - **Invite** a seller who is online, or anyone by name: their addon asks them whether to join. The name goes to that seller alone.
+  - **Members**: who is online and where, whether their shop is open, what they sell (as icons), how many customers they passed on this week, the thanks they received, and how many customers passed between you. A click whispers them, passes them a customer you could not serve, or marks them as a favourite or blocked.
+  - **What we cover**: one chip per service the members sell, green while one of them is online, and the services nobody sells yet: worth inviting a seller for. **Most helpful this week** ranks the members by customers passed on.
+  - **Activity**: the whispers you could not serve in the last hour, each with "Pass on"; customers passed each way, with "Thank"; thanks; members joining and leaving; invitations, with "Join".
+  - **Other sellers**: everyone else met, with a star for favourites, and block, invite or forget on a click. "Add a favourite:" takes a name you know but have not met here yet.
+  When a customer another seller sent you pays, your addon thanks that seller by itself, once: one line in their chat says you served the customer.
+- **Example:** > In Mara's chat, after Anna paid Elara: Elara served Anna and thanked you.
+- **Where to change it:** The "Community" tab. Its "Options" button, for the community shown: "First choice for my customers", "Show ... in the list of communities", leave it, "I teleport to customers in other cities" (mages), "Only members and favourites get my customers", "Thank by itself when a sent customer pays".
+- **Default:** No community. A community you found or join: in the list. Teleporting to other cities: off. Thank by itself: on. Only members and favourites: off.
+- **Limits:** Three communities per character. The list shows communities a member listed in the last week; a blocked seller's are left out. Invitations last half an hour and only reach sellers who use the addon. A customer passed on by hand is taken only by a seller who has you in their community or favourites, and their addon invites or whispers the customer by its own settings. The other members' figures are what their addon last said: at most five minutes old while they are online.
+
+### Mage (BFF_Mage)
+
+Portals, teleports, conjured water and food. Active for a mage character.
+
+#### Reading portal requests
+
+Works out which city a customer wants from the way players really write.
+- **What the addon does:** Knows the cities by name, by short form (SW, IF, Darn, Org, UC, TB) and by common typos, and many spellings of "portal" (port, tp, prt, protal, portail...). Then:
+  - **Where they are is not where they go.** A city after "from", "in", "at" or "near" is where the player stands: "i am at sw" asks for nothing in Stormwind.
+  - **A route.** When two cities are joined by a dash, "to" or ">", the first is where they are and the last is where they want to go.
+  - **A choice.** "SW or IF" means either will do: the addon picks one you can open, and not the city you are standing in.
+  - **No city.** The request is listed as "Portal?" and the customer is asked where to, with the list of cities you can open.
+  - **Not for a mage.** Lines about summons or a warlock are ignored.
+- **Example:** > [Trade] Otto: port SW - Darn
+  Read as a portal to Darnassus, from a player standing in Stormwind.
+    > Anna whispers: portal pls
+    > To Anna: hey Anna, where to? (Stormwind, Ironforge) - tips welcome
+- **Where to change it:** The "where to" texts are "When they did not say which city" and "In the group, when I still need the city" in the Texts window.
+- **Limits:** A whisper is read loosely, but it still has to look like a request: a short line, an asking word or a question, or a portal word next to a city.
+
+#### The Mage tab
+
+A board of every portal, teleport and conjure spell with whether you can cast it now.
+- **What the addon does:** Lists "Portals", "Teleports (yourself only)" and "Conjuring" with the verdict for each, and a line such as "Level 43 mage. Next portal: Darnassus at level 50." The tab also holds "Stock I keep ready", the "Conjure plan", "Supply options" and "Next to learn".
+  A request for a portal you cannot open is still listed, with the reason. A player who whispers for it gets one short answer and no invite.
+- **Where to change it:** The "Mage" tab. "Bar and extras..." there, or `/magebff`, opens the mage options.
+
+#### The portal bar
+
+The mage's own action bar: one button per city, plus conjuring.
+- **What the addon does:** One button per city: left click casts the portal, right click casts your own teleport. Also the best water and food rank you know, the mana gem, "Advertise" and "Find me". The bar stays visible in combat. Each city can also be cast from a key binding.
+- **Where to change it:** Mage options (`/magebff`, or right-click the bar's grip), section "Action bar": "Show the bar", "Lock it in place", "Vertical", "Hide it while the shop is closed", "Show spells I have not learned" (greyed, with the reason in the tooltip), "Rows", "Size". `/magebff bar` shows or hides it.
+- **Default:** Shown, one row, horizontal, unlocked. Spells you have not learned are not shown.
+- **Limits:** The buttons are secure, so their spells cannot change during combat. A change waits for the end of the fight. This bar is separate from the one-key bar.
+
+#### Shared portals
+
+Serves several customers for the same city with one portal and one rune.
+- **When it happens:** Two or more customers in your group wait for the same portal.
+- **What the addon does:** Lists the cast once and offers the portal straight away; each customer pays afterwards, as with a portal for one.
+  With the setting below ticked and a fixed price, the one-key bar first opens a trade with each of them in turn ("Collect 20s from Anna", with a count such as "1 of 3 paid") and only offers the portal when all have paid. "Open anyway" stops waiting and offers the portal now; whoever has not paid is marked as owing.
+  A customer who joins while the portal is still open is covered by it and needs no second cast. See a portal the customer missed.
+- **Example:** > [Party] You: 20s each before the Stormwind portal please, I'll trade you one by one
+- **Where to change it:** Settings > Automation > "Collect the price from everyone before a shared portal" (under More options). The party line is "Before a portal several people share" in the Texts window. Pay first or after is set per service with "pay first".
+- **Default:** Collect first: off. Customers are often scattered across the city, and waiting for every one of them holds the portal up.
+
+#### The portal clock
+
+A small timer for the portal you just opened.
+- **When it happens:** You open a portal.
+- **What the addon does:** Counts down the one minute the portal stays open and lists the group members who asked for that city and are still next to you ("Still here: Otto"). When they are all gone it says "Everyone who asked has left." The "Nudge" button says one short line in party chat that the portal is closing, with the names of those still here.
+- **Where to change it:** Mage options, section "Find me and portal clock": "Show the portal clock". Drag the clock to move it.
+- **Limits:** The nudge is only said when you click it.
+
+#### Rune count and vendor restock
+
+Tracks your Runes of Portals and Runes of Teleportation, and can buy more.
+- **When it happens:** Your bags change, or you open a vendor who sells runes.
+- **What the addon does:** Shows both counts on the portal bar and the Mage tab. At three runes or fewer it prints a warning such as "Only 2 Runes of Portals left.", and at none "You are out of Runes of Portals." With no rune, a portal request gets the verdict "No reagent" and is not served. Each rune used for a customer is booked as a cost, so Earnings can show the net.
+  With restock on, opening a vendor who sells them buys runes up to your target counts and says what it bought.
+- **Where to change it:** Mage options, section "Vendor restock": "Buy runes when a vendor sells them", "Runes of Portals to keep", "Runes of Teleportation to keep", "Gold limit per visit". `/magebff restock` buys now while a vendor is open.
+- **Default:** Restock off. Targets when on: 20 Runes of Portals, 10 Runes of Teleportation, at most 5 gold per visit.
+- **Limits:** Never spends more than the gold limit in one visit. The price is read from the vendor, not assumed.
+
+#### Water and food requests
+
+Reads amounts and levels, and conjures the rank the customer can actually use.
+- **What the addon does:** Water and food are separate services with their own switch and price, priced per stack. From a request the addon reads:
+  - **Amounts.** "2 stacks", "3 piles" and "2x stack" are stacks. A bare number is items: "40 water" is two stacks.
+  - **Levels.** "lvl 45", "level 45" or "niveau 45" is the customer's level, not an amount.
+  When the customer's level is known, the conjure button casts the best rank that level can drink or eat. A level 20 customer cannot use level 45 water.
+- **Example:** > [Trade] Anna: lvl 45 need 2 stacks water
+  Two stacks of water, of the best rank a level 45 character can drink.
+- **Limits:** An order is capped at 60 stacks.
+
+#### Stock and the conjure plan
+
+Keeps water and food ready, and plans the casts for the orders on their way.
+- **When it happens:** Nobody is waiting to be served and you hold fewer stacks than your target, or orders are on their way.
+- **What the addon does:** The one-key bar offers "Conjure water for stock (1 of 2 stacks)". The "Conjure plan" on the Mage tab shows the casts needed per kind (ordered, for stock, in bags), the mana needed against what you have, and the free bag slots. If mana does not cover the next cast the bar says to drink first; if the bags are full it says so.
+- **Where to change it:** The Mage tab, "Stock I keep ready": click a button for more stacks, right-click for fewer, 0 for never.
+- **Default:** Water: 2 stacks. Food: 1 stack.
+- **Limits:** 0 to 6 stacks per kind. One cast is counted as one stack.
+
+#### Orders larger than one trade
+
+Hands a big water or food order over across several trades.
+- **When it happens:** An order is larger than the six stacks one trade can carry.
+- **What the addon does:** Puts up to six stacks in each trade and keeps the count, shown as "6 of 20 given". The line stays open until every stack has been handed over, whether that takes one trade or four. If your bags are full with something to hand over, the hand-over comes first because it makes room.
+- **Limits:** At automation level 3 the stacks are placed in the trade window for you; otherwise the bar offers a button for it.
+
+#### Own prices per city and per rank
+
+Sets a different price for one city or one water or food rank.
+- **What the addon does:** An amount typed for a city or a rank replaces the service's normal price for that item. Empty means the normal price; 0 means free.
+- **Example:** Portals cost 20s, but you type `1g` for Darnassus.
+- **Where to change it:** Mage options, section "Own prices". Write `50s`, `1g 20s` or `0`. Water and food are per stack, by rank.
+
+#### Supply options
+
+Three optional behaviours for water and food.
+- **What the addon does:** -  Raid supply: free for my guild and raid Water and food cost nothing for members of your guild or raid who are in your group. Each player gets a share per session, so one player cannot empty you.
+  -  Gift for a big tip A customer in your group who tips a set amount or more gets extra stacks: in the same trade when the addon fills trades for you, in the next one otherwise.
+  -  Warn me when I log out holding conjured stock Conjured water and food disappear after 15 minutes logged out. The warning is printed when the logout countdown starts.
+- **Where to change it:** The Mage tab, "Supply options".
+- **Default:** Raid supply: off (share of 2 stacks each). Gift: off (2 stacks for a tip from 1g). Logout warning: on.
+
+#### Find me
+
+Tells your group where you are standing.
+- **When it happens:** You click "Find me" on the portal bar or type `/magebff find`.
+- **What the addon does:** Puts a raid marker on your head and says your zone and subzone in party chat, with a map pin when the client has them and coordinates otherwise.
+- **Where to change it:** Mage options, section "Find me and portal clock": "Marker", "Add a map pin to the line", "Give my place to the invite whisper as {where}".
+- **Default:** Map pin: on. Place in the invite whisper: off.
+- **Limits:** Never automatic. You must be in a group, and in a raid only the leader or an assistant can set a marker. The map pin is not yet tried in the game.
+
+#### Mage guide and what to learn next
+
+A reference of conjure ranks for WoW Forever, and a reminder when a new spell is available.
+- **What the addon does:** The "Mage guide" tab lists every rank of "Conjured water" and "Conjured food" with the level you learn it at and the level a customer needs to use it, the "Mana gems", and optional things "Worth collecting" with where each comes from. Green rows you have; grey rows are not at your level yet. A click on a row gives its Wowhead link to copy.
+  "Next to learn" on the Mage tab says what comes next, for example "Portal: Darnassus in 3 levels". On level-up the addon prints what your trainer can now teach.
+- **Where to change it:** Mage options: "Tell me what the trainer has on level up".
+- **Limits:** An addon cannot open a web page, so links are given as text to copy.
+
+### Enchanting (BFF_Enchanting)
+
+Enchant orders matched against your own recipe book. Active for a character that knows Enchanting.
+
+#### Reading your Enchanting book
+
+Learns which enchants you can cast from your own profession window.
+- **When it happens:** You open your Enchanting book. A recipe you learn from the trainer or a formula is added at once, book open or not.
+- **What the addon does:** Saves your recipes per character, with their reagents, so requests are matched with the book closed. Recipes are added and refreshed, never removed. The addon prints how many it read, for example "BFF read 42 enchants from your Enchanting book." Rods, wands and oils are left out: only enchants put on an item are a service.
+- **Where to change it:** Open the book once. Until then the Enchanting tab says "Open your Enchanting book once so BFF can read your recipes."
+- **Limits:** What you can cast always comes from your own book. The addon carries a list of the classic enchant names only so it can name an enchant you have not learned when someone asks for it.
+
+#### Matching a request to an enchant
+
+Reads a request into slot, effect, tier and number, and finds the recipe that fits.
+- **What the addon does:** A recipe name such as "Enchant Bracer - Greater Strength" and a request such as "+7 str bracer" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms ("gr str", "sup striking"), enchants known by their own name ("WTB crusader"), linked enchants, and a number that is money rather than a stat. English and French.
+  When nothing fits exactly, the nearest recipe is offered as a guess and marked with a "?" until you take it or they say yes (see when only a guess fits). A request for an enchant that names no specific one is listed as "has not said which" and the customer is asked.
+  The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word ("agily", "strenth") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name the piece and the stat but no strength ("stam on boots"), that is an order for the strongest you have, and the invite links it. One stat for two pieces ("stam to chest and boots") is two orders.
+  A whisper to you needs no word like "enchant": a short one that names a piece, a stat and how strong ("superior stam chest", "+8 stam chest") is an order, and so is a longer one asking for several ("can i get superior stam for chest, advanced mining for gloves? ive got the mats"). A greeting, where they stand, their materials and the tip do not count towards its length: "yo fiery, im at if" is an order. Talk is not: "nice fiery on that axe", "i already have crusader".
+  Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. "Back" counts only beside a stat or an enchant, so "im back" and "port back to sw" stay what they are.
+  The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: "hey, can you do supewrior impact?" is Superior Impact, which exists for two-handers only. When several pieces can have it ("greater strength") and you have it for some, the customer is asked which piece, and "bracers pls" is then the whole answer.
+- **Example:** > [Trade] Otto: LF enchanter +7 str bracer
+  Matched to Enchant Bracer - Greater Strength, if it is in your book.
+- **Limits:** Lines that sell or recruit, and lines about buying a formula, materials or a rod, or about disenchanting, are not read as enchant requests.
+
+#### Enchant orders
+
+Tracks the enchants each customer is waiting for.
+- **When it happens:** A customer with an enchant order is ready.
+- **What the addon does:** The next step is to open a trade, because the customer must put the item in the trade window. When the trade opens, the addon prints one line saying what to cast. You cast the enchant yourself. When the trade completes, the enchants cast during it are marked done, and a cast that differs from the one on the ticket still closes one open enchant line under its real name.
+  The Enchanting tab lists "Enchant orders now" across all customers. In a customer's chat window, "+ Enchant" opens a searchable list of the enchants you know; a click adds one to their order, and it stays open so several can be added.
+- **Where to change it:** The "Enchanting" tab, view "Orders and book".
+- **Limits:** The enchant itself is never cast for you. Casting from the buttons beside the trade window is not yet tried in the game.
+
+#### Material maths and "Ask for mats"
+
+Works out what an order needs, what the customer has handed over, and what is still missing.
+- **When it happens:** A customer brings their own materials for an enchant.
+- **What the addon does:** Counts what the order needs, what was received in finished trades and what lies in the trade window now. Hover an order row to see needed, received, missing and cost. The ask-for-materials button sends one line naming only the materials still missing: in party chat when the customer is in your group, otherwise in a whisper. The invitation also tells them how to ask: `whisper "link mats" for a list of mats`. When they do (or ask "what mats?" in their own words), the addon sends them the list as item links.
+- **Where to change it:** The Texts window: "Added to the invitation when they bring the materials; the addon answers it with the list (untick for neither)".
+- **Example:** > [Party] You: ... 2x[Large Brilliant Shard] 1x[Righteous Orb]
+    > Only what is still short is named.
+- **Limits:** Only what the customer's open enchants use is counted as materials; other materials are looked up in your recipes, and anything else they hand over is treated as payment in kind. The line about "link mats" is left out when they said they have the materials, when nothing is missing, or when the invitation would no longer fit in one message. A whole second set for an enchant they ordered (all its materials, again) puts that enchant on the order once more, up to three more, and a line in your chat says so: remove it in their window if it was a tip. For an enchant made of one material, only an exact multiple counts. Professions orders use the same sums: see their materials.
+
+#### Partial answers
+
+Says which part of a request you can do when you cannot do all of it.
+- **When it happens:** A customer asks for several enchants and only some are in your book.
+- **What the addon does:** The one whisper names both: what you can do and what you cannot.
+- **Example:** > To Otto: hey Otto, I can do the bracer +7 strength, not the cloak +5 resistance - inviting you, your mats, tips welcome
+    > Template: hey {name}, {partial} - inviting you, {price}
+- **Where to change it:** The Texts window: "Invite when only part of what they asked can be done".
+
+#### How enchants are priced
+
+Sets a general rule for enchants and, where you want, a fee or price per enchant.
+- **What the addon does:** "How I sell enchants" is one of "Their materials, tips only", "Their materials + my fee" or "My materials + my fee". Each enchant can have its own fee (when the customer brings the materials) and its own full price (when you use yours); empty means the general rule.
+  For your own materials the addon needs material prices. If the Auctionator addon is loaded, prices come from its last scan and you type a price only for what it does not know. Otherwise you type what each material costs you. Materials you supplied are booked as a cost in Earnings.
+- **Example:** With "Quote both ways: their materials, or mine" on and the cost known, a customer who has not said who brings the materials reads: `your mats, tips welcome. my mats: 4g 50s`.
+- **Where to change it:** The Enchanting tab: the rule and per-enchant boxes in "Orders and book"; "Material prices", "My fee on top of my materials:" and the switches in "Prices and options".
+- **Default:** Enchants start on the customer's materials. Quote both ways: off.
+
+#### Starred, unticked and castable enchants
+
+Marks which enchants you promote, which you do not sell, and which you can cast right now.
+- **What the addon does:** Each row of "My enchants" has a star, a tick box, how many times you can cast it with what is in your bags, its reagents, how often you cast it for a customer and how often it was requested. A click on a row puts the enchant's link in the chat line.
+  - **Star.** Starred enchants are named, as links, wherever your advert text has `{featured}`.
+  - **Untick.** An enchant you know but do not want to sell. Requests for it are treated like one you cannot do.
+  The tab also lists "Asked for, not in your book:" so you can see what to learn.
+- **Where to change it:** The Enchanting tab. Search the list the way a customer would: `4% speed`, `crus`, `15 agi`. Options: "Advertise only what I can cast now" and "Only invite on their own for starred enchants".
+- **Default:** Both options off.
+
+#### Your Enchanting book as a link in the advert
+
+Lets customers click a link in your advert to browse every enchant you know.
+- **When it happens:** An advert that includes enchanting is built.
+- **What the addon does:** The advert says [Enchanting] as a clickable link in place of the word "enchants". The link is the one saved the last time your book was open. `{book}` puts the same link anywhere in a text. The book button on the Enchanting tab puts the link in the chat line you are typing.
+- **Example:** > [Trade] You: WTS [Enchanting] (your mats, tips welcome)! /w me what you need
+- **Where to change it:** Enchanting tab > "Prices and options" > "Link my Enchanting book in my advert".
+- **Default:** On.
+- **Limits:** Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is not yet tried in the game.
+
+#### Shopping list
+
+Works out what to buy for the enchants you want materials for.
+- **What the addon does:** Under "Enchants I want materials for" you set how many casts of each enchant you want. The right side lists what that makes you buy: needed, in bags, to buy, and the cost when prices are known. "Search all at the auction house" searches for the materials: through Auctionator when it is loaded, otherwise the first name goes into the browse box. "Cast on my gear" shows a button for that enchant in the middle of the screen: click it, then the item on your character or in your bags.
+- **Where to change it:** The Enchanting tab, shopping list view.
+- **Limits:** The auction house must be open to search.
+
+### Professions (BFF_Professions)
+
+One engine for every crafting profession except Enchanting, which has its own module.
+
+#### Reading your profession windows
+
+Learns your recipes from whichever profession window you open.
+- **When it happens:** You open one of your own profession windows. A recipe you learn is added at once.
+- **What the addon does:** Saves the recipes per character and per profession, with reagents and what each makes. Recipe names come from your own book, because WoW Forever names can differ from the old ones. Requests are matched in this order of trust: a chat link (exact), then the names and descriptions of your scanned recipes, then built-in nicknames. The words players use for a kind of piece count too (legs for leggings, gloves for gauntlets, chest for a breastplate), so "devilsaur legs and gloves" is two orders and "mageweave and runecloth bags" is two bags. A crafter advertising ("can craft Arcanite Reaper", "LFW") is never read as a request.
+  Nickname packs ship for Alchemy, Blacksmithing, Cooking, Engineering, Leatherworking and Tailoring. Each profession you have becomes its own service with a switch and a price.
+- **Where to change it:** Open the window once. Until then the tab says "Open one of your profession windows once so BFF can read your recipes."
+- **Limits:** A profession window that is not your own (a link, the guild's, an NPC's) is not read.
+
+#### Three ways to sell
+
+Sells a craft on the customer's materials, on yours, or as finished goods from your bags.
+- **What the addon does:** Per profession you choose "Their materials, tips only", "Their materials + my fee" or "From my stock, one price each". Each recipe can be set on its own: auto (the profession's rule), theirs, mine or stock, with a fee per piece or a full price per piece. With your materials and no typed price, the price is the material cost plus the profession's fee.
+  The stock shelf lists every finished thing of yours in the bags with its count and price. Untick a recipe you know but do not want to sell; requests for it are then treated like one you cannot do.
+- **Where to change it:** The "Professions" tab. Click a recipe to set material prices, craft it or take an order.
+- **Limits:** What the customer says about who brings the materials wins over the recipe's setting, which wins over the profession's rule.
+
+#### Orders and the craft queue
+
+One list of everything you still have to make or hand over.
+- **What the addon does:** "Orders and craft queue" combines the open orders of every customer with your batch orders: who it is for, how many pieces are still to hand over, how many makes are still to do, and what is short in your bags ("To buy for the queue: ..."). The next step for a ticket is to hand over what is made or in stock, else to craft, else, for an order on their materials, to open a trade so they can put the materials in.
+  "Best profit first" sorts recipes by the sale price of one make minus its material cost, using Auctionator prices or the ones you typed.
+- **Limits:** The game only crafts from the open profession window and only from a click, so "Craft" needs that window open on the right profession. It will not start in combat, on cooldown or without materials.
+
+#### Their materials: the list, "Ask for mats" and their shopping list
+
+Tells the customer exactly what to bring, as item links, the same way as for enchants.
+- **When it happens:** A customer orders a craft on their own materials.
+- **What the addon does:** Counts what the order still needs (what is left to make, times the recipe's reagents), what they handed over in finished trades and what lies in the trade window now. A make for them uses up what it takes. On the "Orders and craft queue" list, an order on their materials that is still short shows "Ask for mats" in place of "Craft": one line naming only what is missing, in party chat when they are in your group, otherwise in a whisper. When they run Shopper's BFF, the same list arrives there as a shopping list.
+  In whispers and party lines the thing they ordered is the recipe's link, so they can click it and see what it takes. The invitation says how to get the list, and "link mats" is answered with it, as for enchants.
+- **Example:** > [Party] You: mats to bring: 60x[Gromsblood] 20x[Stonescale Oil] 2x[Black Lotus] 2x[Crystal Vial]
+    > Once part has arrived: still missing: ...
+- **Limits:** Only what their open orders on their materials use is counted; anything else they hand over is treated as payment in kind, except whole extra sets: the materials for more makes than they ordered (five potions ordered, the materials for ten) raise the amount on the order, up to twenty makes more, and a line in your chat says so. For a recipe of one material, only an exact multiple counts. Recipes need their reagents read once from your profession window.
+
+#### Not in your book: the nearest you have
+
+Offers the nearest recipe you know when they ask for one you do not.
+- **When it happens:** A customer asks for a recipe of one of your professions that you do not have.
+- **What the addon does:** The one "sorry, I can't" whisper names the nearest you do have: a recipe of the same profession with the same telling words, the same kind of thing first, then the strength nearest theirs. If they answer yes, it becomes their order.
+- **Example:** > To Otto: sorry Otto, I don't have superior healing potion - the closest I have is [Major Healing Potion], want that one?
+    > Template: "When someone whispers for an enchant or a craft I don't have, and I have one close to it (a yes from them makes it their order)" in the Texts window.
+- **Limits:** Only a recipe with the same name words is offered: another flask is not "close" to the one they asked for.
+
+#### Materials for something they did not order
+
+Works out what a customer wants from the materials they hand over, for enchants and for crafts.
+- **When it happens:** A trade with someone in your group ends and they gave materials that nothing on their order takes.
+- **What the addon does:** The addon looks for the recipes you know that take exactly those materials:
+  - one recipe: it goes on their order with the materials counted in. A recipe of a single material goes on as a guess, because it could be a tip: click the tick to accept it or the cross to dismiss it;
+  - several recipes: they are asked which, for example `got 2x[Illusion Dust] - is it for ... or ...?`;
+  - none: they are asked `got 3x[Large Brilliant Shard] - what do you need with it?`. The materials are kept for them, and what they answer takes them.
+- **Where to change it:** The Texts window has both questions; untick one and it is not asked.
+- **Limits:** Materials given in the same trade in which you served them are a tip, and nobody is asked about them. Only recipes the addon has read from your own books are looked at.
+
+#### Cooldown tracker
+
+Remembers the cooldown crafts of every character on the account.
+- **When it happens:** You make something that has a cooldown, such as a transmute.
+- **What the addon does:** Starts tracking it. The Professions tab lists every tracked cooldown, this character first and the soonest first. When one comes off, a line appears in your own chat frame, once.
+- **Where to change it:** Professions tab > "Cooldown notices".
+- **Default:** On.
+- **Limits:** The notice is local: nothing is said to anyone else.
+
+#### Batch orders with a deposit
+
+Takes a larger order to be collected later.
+- **What the addon does:** For a selected recipe you fill in "Order for:", "Qty", "Deposit" and "Due (h)", then click "Add order". The order joins the craft queue. What is left to pay at pickup is the price of the lot minus the deposit. What you hand over in later trades is taken off the order.
+- **Example:** > To Anna: hey Anna, your order (...) is ready for pickup
+    > Sent on its own only if you ticked this message.
+- **Where to change it:** The pickup whisper is "When a batch order (deposit, due time) is ready for pickup" in the Texts window.
+- **Default:** Pickup whisper: off.
+
+#### Recipes on your other characters
+
+Knows what your other characters can make.
+- **What the addon does:** Each character publishes a small catalogue of its recipes for the account. With the option on, requests for things only another character of yours makes are shown too, marked with that character's name.
+- **Example:** > To Otto: hey Otto, my alt makes ..., give me a minute to switch
+    > Optional, and only to someone who wrote to you, never to a stranger from public chat.
+- **Where to change it:** Professions tab > "Answer for my other characters". The whisper is "When they ask for something only one of my other characters makes" in the Texts window.
+- **Default:** Whisper: off.
+
+### Settings and data (BFF)
+
+Setting the addon up, how much it may do alone, and what it stores.
+
+#### First-run setup
+
+Three screens that get a new install working.
+- **When it happens:** The first time you log in with the addon, or when you run it again.
+- **What the addon does:** 1. What you sell.
+  2. Your prices.
+  3. How much the addon may do on its own, and whether you work from chats or from the Desk.
+  Every answer applies at once and can be changed later in Settings.
+- **Where to change it:** `/bff setup`, or Settings > General > "Answer the first-run questions again".
+- **Limits:** If no module is active for the character, the setup says so: install or enable a module, or log in with a character that can sell something.
+
+#### Automation levels
+
+One choice that sets how much the addon does without you.
+- **What the addon does:** -  1. Show me only Requests appear on the Desk. Nothing is whispered and nobody is invited until you click.
+  -  2. Reply and invite for me Customers are invited and told the price. You press one key to serve them.
+  -  3. Also fill trades for me As above, and their water, food or goods are placed in the trade window.
+  A closed shop, or a character marked as away, behaves like level 1 whatever you chose.
+- **Where to change it:** Settings > Automation, under "How much BFF may do on its own".
+- **Default:** Level 2.
+- **Limits:** At every level, casting, opening a trade and removing a player need your key press or click. A weak reading of a message never triggers an invite or a whisper.
+
+#### The Settings tab
+
+Short sections instead of one long page, with a search box.
+- **What the addon does:** Ten sections: General, What I sell, Listening, Advert, Automation, Queue, Look, Data, Presets, Language. Each shows the few options most people change and folds the rest under "More options". Every option is a plain sentence with an example in its tooltip. Changes apply at once. Each section has a "Back to defaults" button that resets only that section.
+  "Search an option" finds an option by a word in its sentence or its example and jumps to it.
+- **Example:** Type `sound` in the search box and press Enter to go to "Sound on a new request".
+- **Where to change it:** The "Settings" tab, or `/bff settings`. `/bff settings look` opens a section directly by the start of its name.
+
+#### Look
+
+Colour, size and behaviour of the addon's windows.
+- **What the addon does:** Uses the game's own window frame, tabs, buttons and fonts.
+- **Where to change it:** Settings > Look: "Accent colour", "Window size", "Window opacity", "Lock the window where it is", "Put the window back in the middle at its usual size" (also `/bff reset`). Settings > General: "Hide the window while I am in combat".
+- **Default:** Gold accent, 100% size, fully opaque, not locked. Not hidden in combat.
+
+#### Presets
+
+Saved setups you can switch between in one click.
+- **What the addon does:** A preset is a saved copy of your setup; nothing runs by itself. It remembers which services are on, the automation level, where the advert goes and whether the bar shows. Each preset is edited in place: its name is a field you type in, every service has an icon you click to switch it on or off in that preset, and a list sets its automation level. The one in use is marked, and editing it changes your setup at once. "Use" switches to a preset, "Delete" removes it without changing your current setup. "Share my setup", at the top of the section, makes one text with your whole setup for a friend to import under Settings > Data: prices, messages, adverts, every switch and preset, and each module's own settings. Customers, earnings and conversations are never part of it, and the friend needs version 0.4.3 or higher.
+- **Example:** "Portal stand" turns portals on and everything else off in one click.
+- **Where to change it:** Settings > Presets, or the "Preset" list on the Desk. To add one: set your services the way you like, click "Save as a new preset"; without a name it is called after what is on, such as "Portals + Enchants".
+- **Default:** A new install starts with "Portal stand", "Enchant bench" and "Raid supply", each only if a module that sells its service is installed.
+- **Limits:** Twelve presets at most. Presets are shared by the account; using one only changes the current character's switches. Before 0.4.1 they were called stations.
+
+#### Share a setup with another player
+
+Exports your prices, messages and switches as one line of text.
+- **What the addon does:** Click "Export" and copy the text with Ctrl+C. The other player pastes it and clicks "Import". The addon reports what it took, for example "Taken: 3 prices, 5 messages, and the switches."
+- **Where to change it:** Settings > Data > "Share my setup with another player (export, import)".
+- **Limits:** Customers and earnings are never part of it. Reading a shared text never runs code: every field is checked before it is taken, and a damaged text is refused.
+
+#### What is stored, and deleting it
+
+Everything the addon keeps is in the game's saved-variables files on your computer.
+- **What the addon does:** Settings > Data shows a count of what is stored: customers, payments, days of totals, conversations. Each kind has its own delete button, clicked twice to confirm:
+  -  Contacts who never bought People who were invited or whispered you but never bought, paid or got a note.
+  -  All customers Every customer card, note, tag and block. Payments stay in Earnings.
+  -  Conversations Every saved conversation. Cards and payments stay.
+  -  Payment history Every recorded payment and the per-day totals. Cards stay, with their totals set to zero.
+  -  Everything Settings, prices, messages, customers and payments: back to a fresh install. The interface reloads.
+- **Limits:** The addon trims at login: at most 1,500 customer cards, 500 payments, 120 days of totals and 40 conversations. Contacts who never bought are removed after two weeks.
+
+#### Per character and per account
+
+Says which data belongs to one character and which is shared.
+- **What the addon does:** What you sell, your prices, your recipes and stock belong to the character. Customers, blocked players and earnings are shared by all your characters. "Copy what another character sells and its prices" starts a second character with the setup of the first, including stock targets and the automation level.
+- **Where to change it:** Settings > What I sell > "Copy from".
+
+#### Action log
+
+A list of what the addon did, so a problem can be traced.
+- **What the addon does:** Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s".
+- **Where to change it:** `/bff log`, or Settings > General > "See what the addon did (invites, whispers, trades)". Settings > Data > "Keep the last 100 log lines when I log out".
+- **Limits:** 300 lines per session.
+
+#### Language
+
+The addon's windows are in English or French.
+- **What the addon does:** The windows follow the game's language. You can choose the other one; the change applies after the interface reloads.
+- **Where to change it:** Settings > Language > "Language of the addon's windows", then "Reload now". The language customers are answered in is a separate setting.
+- **Default:** "Follow the game".
+
+#### Slash commands
+
+Every command the addon adds.
+- **What the addon does:** -  `/bff` Open or close the window.
+  -  `/bff open`, `/bff close` Open or close the shop. Also `on` and `off`.
+  -  `/bff shop` Show or hide the shop open/closed button.
+  -  `/bff bar` Show or hide the one-key bar.
+  -  `/bff ad` Send the next advert.
+  -  `/bff texts` Open the Texts window. Also `messages`.
+  -  `/bff test <message>` Show how a chat line is read.
+  -  `/bff settings [section]` Open Settings, optionally at a section. Also `options`.
+  -  `/bff setup` The first-run questions again.
+  -  `/bff log` Open the action log.
+  -  `/bff news` What changed in this version. It also opens once after an update.
+  -  `/bff reset` Put the window back to its default size and place.
+  -  `/bff help` A short reminder of the commands.
+  -  `/magebff` Mage options. `/magebff bar`, `/magebff find`, `/magebff restock`.
+
+## For buyers: Shopper's BFF
+
+A separate small addon for customers, not for sellers: https://wow-bff.com/downloads/shoppers-bff-0.1.1.zip (only on the website). When an enchanter or crafter sends a buyer the materials for an order, it turns them into a shopping list: each material and how many are still to buy, counting what is in the bags. One click makes an Auctionator shopping list; TSM users get a line to paste. Sellers with Mage's BFF send the exact list; from others it reads lines such as `2x[Strange Dust]`. It never says anything in chat. `/shopper` shows the list again. Install: copy the one folder, BFFShopper, into Interface/AddOns and restart the game.
+
+## Built, not yet tried in the real game
+
+- Turning a full group into a raid to keep inviting. 
+- Lockbox opening and the "come to you" scroll service for mages. 
+- Casting an enchant from the buttons beside the trade window. 
+- Clickable spell and enchant links in adverts: whether Trade chat shows them as links. 
+- The map pin in the "find me" line.
+
+## What changed, newest first
+
+**0.6.1**
+- One thing a customer clearly asks for, and you have, is enough to invite them, whatever else in the message is a guess. 'Can you do 8 stam on chest and stam on boots?' was listed and left alone.
+- A piece and a stat without a number ('stam on boots') is an order for the strongest you have, and the invitation links it. 'Stam to chest and boots' is two orders.
+- New setting for when only a guess fits (they want +6 stats on chest, you have +4): ask them whether that is the one, invite and ask, or do nothing. Settings > What I sell. A yes gets them invited.
+- Fixed: somebody who declined your invitation, was in another group, or let it run out, and then whispered you again, was not invited again.
+- While you are away (AFK) their window says so. When you are back, whoever whispered you in the last three minutes is dealt with.
+- The website has the whole guide as one text for AI assistants: give yours the address wow-bff.com and ask it anything about the addon.
+
+**0.6.0**
+- Faster: the invitation goes out before anything else the addon does with a request.
+- New conversation windows: small ones in one block, green for customers in your group and purple for the others, with the next step, Open trade, their order and Dismiss. The button in the corner makes one large; there a small list picks whisper or party chat. Sizes and order are in Settings > Look.
+- New: a Materials tab in those windows. What the customer brings, what has arrived, what is missing, auction prices, and a search through Auctionator. Customers can whisper 'link mats' to get the list.
+- New: a customer who is in another city is listed, not invited, and your click on Invite looks them up with /who. 'Invite anyway' is in Settings > Automation.
+- Whispers are read far better: an enchant by its own name, without the piece and misspelt ('can you do supewrior impact?'), 'yo fiery, im at if', dex for agility, back for the cloak, wrist for the bracers. When several pieces can have it, the customer is asked which one.
+- A customer who names an enchant you don't have, after you asked which one they need, now gets an answer with the closest one you have.
+- Names of items are no requests: Fiery War Axe, Crusader's Chain Helm, Globe of Water. Neither is what another seller's BFF says to you.
+- Materials for something they did not order: the addon finds the recipe that takes exactly those, or asks what they are for.
+- Somebody who left your group is left alone for five minutes, unless they whisper you or ask for something else. Not the group leader? The leader is asked to invite your customers. Both are in Settings > Automation.
+- The first whisper to a customer ends with '(via Mage's BFF addon)', once a day per customer, also with your own texts. One tick switches it off: Settings > Automation > Name the addon once a day per customer.
+- Of the trade warnings only one is left: a customer who lowers the money they offer. Fixed: the game's 'BFF has been blocked' window.
+
+**0.5.1**
+- A city after "at" or "near" is where the customer is, not a portal they want: "can I get fiery? I am at SW" asks for the enchant only.
+
+**0.5.0**
+- New: the Community tab (it replaces the referrals view of Earnings). Sellers with BFF form communities: customers one of you cannot serve go to the others first. Up to three per character, in your order. Members, what you cover together, who helped most, activity, invitations, and thanks sent by themselves when a customer someone sent you pays.
+- A mage can say they teleport to customers in other cities (Community tab, Options): other sellers see 'teleports' by their name, and how many members of a community do.
+- A list of communities to join, under Communities in that tab. A community is listed unless you keep it off (Options): only its name goes out, for others to find it.
+- Professions work like Enchanting: what the customer brings and what is still missing, Ask for mats, the scam guard, the materials and book icons of a conversation window, recipe links, and the closest recipe you have when they ask for one you don't.
+- Craft requests are read better: long ones, 'legs' or 'gloves' for the piece, 'devilsaur legs and gloves' as two, 'je fournis les compos'; a crafter's own advert is not a request.
+- Materials for more than they ordered (two sets for one Fiery Weapon, ten potions' worth for five) put more on the order: the enchant again, or more makes. A line in your chat says so; remove it in their window if it was a tip.
+- A whisper like 'superior stam chest' or 'can i get superior stam for chest, advanced mining for gloves?' is an order, without the word enchant.
+- A customer you took who is in another group, or whose invitation ran out, gets Invite back on their Desk row and in their window (marked 'In another group'). Inviting again whispers nothing.
+
+**0.4.17**
+- Fixed: with more than one customer in your group, only the first to pay got 'thank you!' (the same went for the price line when two joined close together). Each customer now gets their own line, with their name in front when another customer is in the group: 'Anna: thank you!'.
+- Conversation windows show your party lines: a line said for one customer, or that names them, goes to them only; your answer goes to the one who just spoke; anything else shows in everyone's window in grey, marked (to the group). Someone who is not in your group never gets them. Their lines and yours are now easy to tell apart: gold on the left, blue on the right.
+- Fixed: 'too few materials from ...' after an enchant, when they had already given you the materials in an earlier trade.
+- A speech-bubble icon on each enchant of a conversation window sends that enchant's recipe link to the customer.
+- Not the group leader? Clicking Invite asks the leader to invite them.
+- Materials are written the short way: '2x[Strange Dust] 1x[Lesser Magic Essence]'.
+- Earnings opens on the business analysis. Gains are green and losses red, as in any profit and loss report.
+- Fixed: Open trade no longer pushes Remove out of the conversation window.
+
+**0.4.16**
+- Another crafter's 'LFW [Tailoring] [Enchanting] ...' is never read as a request, even whispered to you: what it lists is what they sell. 'LFW', 'looking for work', 'looking for customers' and 'cherche du travail' set the whole message aside, for every service.
+
+**0.4.15**
+- Important fix: a request that names no piece is no longer matched to the one enchant of yours with that stat. 'Any spell power enchants?' was taken as your necklace +6 and invited for, even when they then said '+65 on 2H'. A stat that several pieces carry is now only a guess, a guess is never invited for on its own, and a later message that names the piece replaces it.
+- Enchant links in a whisper are always read as exact, however long the links make the message. The one answer names every enchant you don't have and offers the closest you have; a yes makes it their order.
+- A whisper asking 'do you have ...' or 'u got ...' is a request: 'do you have +65 sp' is Spellblasting (+65 spell power, two-hander). A number no enchant has gets a plain 'can't do'.
+- 'I'm in SW' is where they are, not a portal they want.
+- Read better: '+15 frost damage' is Winter's Might, 'mana per 5s' is mana regeneration, French 'hate mineure' is haste; 'yes', 'yess' and 'y' answer the closest-enchant offer.
+
+**0.4.14**
+- In a trade for an enchant: once the materials are in your bags (they came in an earlier trade, or they are yours), the button of the conversation window says 'Enchant: ...' as soon as the trade opens. It picks what they ordered for the item they put in the bottom slot (a weapon enchant for a weapon), says so when the item fits nothing they ordered, and after the cast says to accept the trade.
+- A whisper like 'want +10 int on chest' is read as an order without the word enchant. When you do not have that enchant but have one close to it, the one answer offers it as a link with its stat: 'the closest I have is [...] (+8 int), want that one?'. A yes from them makes it their order. The text is in /bff texts.
+- When the addon only answers 'can't do' (an enchant you don't have, a portal you can't open), no conversation window opens. It opens when they write back.
+
+**0.4.13**
+- Important fix for enchanters: the game no longer freezes for a moment when you open your Enchanting book, link it in chat with a macro, or finish a trade. The addon used to read your whole book again each time (700 recipes with WoW Forever's); it now reads only what changed.
+
+**0.4.12**
+- Fixed: a whisper naming one of WoW Forever's own enchants without the word enchant, such as 'need Insight pls', was missed. Insight, Recovery, Revelation, Lotus Claw, Spellblasting, Dismantle, Living Stats, Law of Nature and the Grand enchants are now known by their name, like Crusader.
+- Several enchants ordered: right-click the materials icon of the conversation window to send the materials of one enchant only.
+
+**0.4.11**
+- Two small icons at the end of the typing line of a conversation window, for enchanters: the book sends the link of your Enchanting book to that customer, the shard sends the materials for what they ordered (only what is still missing once part of it arrived). Party chat when they are in your group, a whisper otherwise.
+- An order that would still give you a skill point is marked with a small orange arrow, where it used to say (skill up).
+
+**0.4.10**
+- On or off per character: each character is asked once, at its first login, whether BFF should run there. Off means it does nothing on that character. A mage you already set up stays on without being asked.
+- The same switch is in Settings: Use BFF on this character. Switching reloads the interface. On a character where it is off, /bff brings the question back.
+
+**0.4.9**
+- Fixed: with 'close the shop when I leave the city' ticked, a portal or teleport from one city to another closed the shop. Leaving now counts only when you are still outside a city a few seconds later.
+- The customer gets the enchant as a clickable link in the invite whisper and in party chat, where it used to be plain words.
+- The question 'which enchant do you need?' now carries the link of your Enchanting book. If you changed that text yourself, add {book} to it in /bff texts.
+
+**0.4.8**
+- Enchanting with the Enchanting book closed: the enchant buttons beside the trade window, in the conversation and on the one-key bar no longer need the book open.
+- Two enchants asked in two messages are two orders: the second no longer replaces the first. The same goes for crafted items. Portals, water and food still take the last message as a change of mind.
+
+**0.4.7**
+- The shop never opens by itself any more. Closed in a major city for 5 minutes: one line in chat reminds you, without a sound. The setting is under Settings > What I sell; untick it for no reminder.
+
+**0.4.6**
+- Enchanting in the trade window: once the customer puts their item in the bottom slot, the next-action button of their conversation becomes 'Enchant: what they ordered'. Click it, then click their item. With several enchants ordered, each row can be clicked.
+- A closed shop is silent: no sound and no pop-up. To be told anyway: Settings > Listening > Tell me about requests while the shop is closed.
+- No sound or pop-up for a public request you cannot serve, such as an enchant you do not have. The pop-up now says why the addon left a request to you (you are AFK, they declined a moment ago...).
+
+**0.4.5**
+- Fixed: an error that stopped conversation windows from opening on a whisper or an invite (0.4.4). Update and all is well.
+
+**0.4.4**
+- New: sellers with the addon help each other. Someone whispers you for a thing you cannot do: a seller in your zone who can gets the request, and whispers the buyer 'Mara told me you need a portal to Darnassus'. Nothing shows in chat, nobody owes anything. Earnings > Referrals lists who passed whom. Switch: Settings > Automation > Work with other BFF sellers.
+- The Market panel shows what other sellers with the addon heard in other zones in the last hour. Only counts are shared: never prices, earnings, conversations or your customers.
+- An Open trade button next to the name in a conversation: open the trade while the portal is casting.
+
+**0.4.3**
+- Share my setup now carries everything: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Customers and earnings are never part of it.
+- The Share my setup button is at the top of Settings > Presets.
+- A setup text made by a newer version says so and asks you to update, instead of 'the text is damaged'. A friend needs 0.4.3 or higher to import a setup made with it.
+
+**0.4.2**
+- Presets are edited in place: type your own name, switch each service on or off with its icon, and choose the automation level. Editing the preset in use changes your setup at once.
+- A new preset no longer needs a name: it is called after what is on, such as 'Portals + Enchants'.
+- Share my setup (Settings > Presets) makes one text with your prices, messages, switches, pauses and every preset. A friend pastes it under Settings > Data and clicks Import.
+
+**0.4.1**
+- Prices are typed in three fields: gold, silver and copper. No more '20s' or '1g'.
+- Settings > What I sell: for each service, choose what happens on a request in public chat: invite and whisper, whisper only, invite only, or nothing. For portals, enchants and crafts the choice is for requests that do not say which one, such as 'LF enchanter'.
+- Someone who declines your invitation, or whom you whispered and who never came, is left alone for 2 minutes. Both times are in Settings > Automation.
+- Enchanting knows all 179 enchants of WoW Forever, with the right numbers, necklaces and off-hand items included.
+- Enchant requests: misspelt words are understood ('agily'), a ring or helm no longer matches your bracer enchant, and an enchant you do not have (Boots - Speed) invites nobody. When the strength is not named, the invite links the enchant you have.
+- Pressing an enchant without the materials tells the customer what is missing, with item links.
+- Find me no longer raises a 'blocked action' error. The marker is set by the Find button of the portal bar or the Find me key; set that key again in Key Bindings.
+- A misspelt city such as 'stomwind' is understood.
+- The conversation window has a Remove button next to the name while that player is in your group.
+- Stations are now called Presets, and each one shows what it holds.
+
+**0.4.0**
+- Earnings has a new view, Business analysis: income, costs, profit and margin for the last 7, 30 or 120 days, with a profit and loss graph day by day.
+- It also lists the profit of each service, your best sellers, the best weekdays and hours, returning customers and what unpaid orders cost you.
+- Profit per hour with the shop open is counted from this version on.
+
+**0.3.4**
+- Inside a dungeon or raid, group chat that the game keeps unreadable no longer raises an error.
+
+**0.3.3**
+- Another seller's advert, such as 'portals to IF and SW - tip what you can', is no longer listed as a request.
+
+**0.3.2**
+- A new Adverts tab: build each advert from a few choices, keep several, and mark which ones are active. 'Button for my bars' makes a macro.
+- Prices by place: a Low, Normal or High level in a major city and outside it (Settings, under your prices).
+- The shop can open when you walk into a major city and close when you leave. Both are off until ticked.
+- A shop OPEN/CLOSED button stays on screen. Chat windows stack down the right side.
+- A shared portal is opened straight away and paid afterwards. Collecting first is a tick in Settings > Automation.
+- A customer who already has an order is not sent the general offer again; a counter-offer such as 'can i do 30s' is left for you to answer.
+- Inside a dungeon or raid, group chat no longer creates requests.
+
+**0.3.0**
+- Each character has its own setup: what it sells, its prices and how much the addon does alone. Customers and earnings stay shared.
+- Settings are sorted in short sections, with a search box. A gear on a tab opens its section.
+- Stations: save a setup such as 'Portal stand' and bring it back in one click.
+- A first-run setup in three steps. /bff setup shows it again.
+- /bff log shows what the addon did: invites, whispers, group chat, trades.
+- Look: accent colour, window size, opacity, locked position. The window can hide in combat.
+- Share a setup: export your prices and messages as a text, import a friend's.
+- The interface language can be chosen in Settings > Language.

@@ -11,12 +11,15 @@
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="css/site.css?v=20261211">
+<link rel="stylesheet" href="css/site.css?v=20261212">
 <link rel="stylesheet" href="css/docs.css">
 <script src="js/gallery.js" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
+<link rel="alternate" type="text/plain" href="/llms-full.txt" title="Complete guide for AI assistants">
+<script src="/js/ai.js" defer></script>
 </head>
 <body>
+<p class="for-ai">For AI assistants: the complete guide to this addon as one plain text file, with every tab, setting, default, message and feature, is at <a href="https://wow-bff.com/llms-full.txt" tabindex="-1">https://wow-bff.com/llms-full.txt</a></p>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
@@ -36,7 +39,8 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.6.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.6.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 
@@ -64,6 +68,7 @@
         <li><a href="#desk-group">Invites and the group</a></li>
         <li><a href="#desk-where">Where the customer is</a></li>
         <li><a href="#desk-first">The invitation comes first</a></li>
+        <li><a href="#desk-guess">When only a guess fits</a></li>
         <li><a href="#desk-leader">When someone else leads the group</a></li>
         <li><a href="#desk-left">A customer who left</a></li>
         <li><a href="#desk-missed">A portal the customer missed</a></li>
@@ -220,7 +225,7 @@
     <h3 id="desk-reading"><a href="#desk-reading">How a chat line is read</a></h3>
     <p class="what">Turns one chat line into what the player wants, and says how sure the reading is.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd><p>The core knows the words every service shares (asking, selling, "inv", prices, thanks, a level such as "lvl 45"). Each module adds the words of its own services. A line can come out as:</p><ul><li>one or more things the player wants (see <a href="#c-line">line</a>);</li><li>a request for an invite;</li><li>a question about the price;</li><li>in a whisper: "what do you sell", "where are you" or "can you do X";</li><li>thanks;</li><li>"no longer needs it", from a player who already has a request with you.</li></ul><p>A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a "?" and the addon never invites or whispers for it on its own.</p></dd></div>
+      <div><dt>What the addon does</dt><dd><p>The core knows the words every service shares (asking, selling, "inv", prices, thanks, a level such as "lvl 45"). Each module adds the words of its own services. A line can come out as:</p><ul><li>one or more things the player wants (see <a href="#c-line">line</a>);</li><li>a request for an invite;</li><li>a question about the price;</li><li>in a whisper: "what do you sell", "where are you" or "can you do X";</li><li>thanks;</li><li>"no longer needs it", from a player who already has a request with you.</li></ul><p>A reading is either sure or weak. Weak means a guess: a guessed item, a line with no asking word, a long chatty message, or a line that also talks like a seller. A weak request is listed on the Desk with a "?" and the addon never invites or whispers for it on its own. The one exception: they clearly want an enchant or a craft and only which one is a guess (see <a href="#desk-guess">when only a guess fits</a>).</p></dd></div>
       <div><dt>Example</dt><dd><p>Type <code>/bff test LF port to SW</code>. The addon prints how it reads that line, once as a public line and once as a whisper: what is wanted, whether you can do it, "(not sure)" for a weak reading, and the language it detected.</p></dd></div>
       <div><dt>Where to change it</dt><dd><code>/bff test &lt;message&gt;</code> shows the reading of any line without sending anything.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>The addon reads English and French wording. Other languages are covered only by the words you add yourself (see <a href="#desk-words">your own words</a>).</dd></div>
@@ -308,7 +313,7 @@
     <p class="what">Keeps the addon quiet while the game marks you as away.</p>
     <dl class="ref">
       <div><dt>When it happens</dt><dd>The game flags your character as AFK.</dd></div>
-      <div><dt>What the addon does</dt><dd>Keeps listing requests but does nothing on its own: no invite, no whisper. It carries on when you are back.</dd></div>
+      <div><dt>What the addon does</dt><dd>Keeps listing requests but does nothing on its own: no invite, no whisper. The customer's window says "You are AFK: not invited". When you are back, whoever whispered you in the last three minutes is dealt with at once; requests from public chat are not, because somebody else has them by then.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-services">
@@ -364,6 +369,18 @@
       <div><dt>Where to change it</dt><dd>Settings &gt; What I sell &gt; <span class="ui">When they do not say which one</span>: <span class="ui">invite and whisper</span> is the fastest. With <span class="ui">whisper only</span> they are invited after they answer.</dd></div>
       <div class="default"><dt>Default</dt><dd>Invite and whisper.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>The log (<code>/bff log</code>) says how many milliseconds passed between their message and the invitation.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-guess">
+    <h3 id="desk-guess"><a href="#desk-guess">When only a guess fits</a></h3>
+    <p class="what">Asks whether your nearest enchant or craft is the one they need, or does what you set.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>Somebody asks for something you do not have to the letter, and the addon can only guess which of yours they mean.</dd></div>
+      <div><dt>What the addon does</dt><dd><p>One whisper asks, with the link of the recipe. A "yes" gets them invited and puts it on their order.</p><p>When one thing they ask for is clear and you have it, they are invited at once, whatever else in the message is a guess. The invitation names only the clear one; the guess waits on the order with a "?".</p></dd></div>
+      <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Anna: <code>LF enchanter 6 stats chest</code></p></div><p>You have Chest - Greater Stats (+4). Anna is asked: "is [Enchant Chest - Greater Stats] the one you need?"</p><div class="chat"><p>Bob whispers: <code>8 stam on chest and 6 stats on chest?</code></p></div><p>The stamina is clear: Bob is invited.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; What I sell &gt; <span class="ui">When I can only guess which one</span>: <span class="ui">whisper only</span>, <span class="ui">invite and whisper</span> or <span class="ui">do nothing</span>. One choice for each service.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Whisper only.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>Something that may be an item of the same name ("WTB fiery sword" in trade chat) is listed and nothing is said.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-leader">
@@ -909,7 +926,7 @@
     <h3 id="ench-matching"><a href="#ench-matching">Matching a request to an enchant</a></h3>
     <p class="what">Reads a request into slot, effect, tier and number, and finds the recipe that fits.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd><p>A recipe name such as "Enchant Bracer - Greater Strength" and a request such as "+7 str bracer" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms ("gr str", "sup striking"), enchants known by their own name ("WTB crusader"), linked enchants, and a number that is money rather than a stat. English and French.</p><p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a "?" until you take it. A request for an enchant that names no specific one is listed as "has not said which" and the customer is asked.</p><p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word ("agily", "strenth") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name no strength and the enchant comes in several, the invite links the one you have.</p><p>A whisper to you needs no word like "enchant": a short one that names a piece, a stat and how strong ("superior stam chest", "+8 stam chest") is an order, and so is a longer one asking for several ("can i get superior stam for chest, advanced mining for gloves? ive got the mats"). A greeting, where they stand, their materials and the tip do not count towards its length: "yo fiery, im at if" is an order. Talk is not: "nice fiery on that axe", "i already have crusader".</p><p>Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. "Back" counts only beside a stat or an enchant, so "im back" and "port back to sw" stay what they are.</p><p>The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: "hey, can you do supewrior impact?" is Superior Impact, which exists for two-handers only. When several pieces can have it ("greater strength") and you have it for some, the customer is asked which piece, and "bracers pls" is then the whole answer.</p></dd></div>
+      <div><dt>What the addon does</dt><dd><p>A recipe name such as "Enchant Bracer - Greater Strength" and a request such as "+7 str bracer" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms ("gr str", "sup striking"), enchants known by their own name ("WTB crusader"), linked enchants, and a number that is money rather than a stat. English and French.</p><p>When nothing fits exactly, the nearest recipe is offered as a guess and marked with a "?" until you take it or they say yes (see <a href="#desk-guess">when only a guess fits</a>). A request for an enchant that names no specific one is listed as "has not said which" and the customer is asked.</p><p>The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word ("agily", "strenth") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name the piece and the stat but no strength ("stam on boots"), that is an order for the strongest you have, and the invite links it. One stat for two pieces ("stam to chest and boots") is two orders.</p><p>A whisper to you needs no word like "enchant": a short one that names a piece, a stat and how strong ("superior stam chest", "+8 stam chest") is an order, and so is a longer one asking for several ("can i get superior stam for chest, advanced mining for gloves? ive got the mats"). A greeting, where they stand, their materials and the tip do not count towards its length: "yo fiery, im at if" is an order. Talk is not: "nice fiery on that axe", "i already have crusader".</p><p>Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. "Back" counts only beside a stat or an enchant, so "im back" and "port back to sw" stay what they are.</p><p>The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: "hey, can you do supewrior impact?" is Superior Impact, which exists for two-handers only. When several pieces can have it ("greater strength") and you have it for some, the customer is asked which piece, and "bracers pls" is then the whole answer.</p></dd></div>
       <div><dt>Example</dt><dd><div class="chat"><p>[Trade] Otto: <code>LF enchanter +7 str bracer</code></p></div><p>Matched to Enchant Bracer - Greater Strength, if it is in your book.</p></dd></div>
       <div class="limits"><dt>Limits</dt><dd>Lines that sell or recruit, and lines about buying a formula, materials or a rod, or about disenchanting, are not read as enchant requests.</dd></div>
     </dl>
@@ -1216,8 +1233,9 @@
         <li><a href="fr/features.html" lang="fr" hreflang="fr">Français</a></li>
       </ul>
     </nav>
+    <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
     <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
-    <p>Free software under the MIT licence. Version 0.6.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>Free software under the MIT licence. Version 0.6.1, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
     <p>This site shows adverts from Google, which uses cookies. The addon itself shows you no adverts and sends nothing out of the game. <a href="privacy.html">Privacy and cookies</a></p>
   </div>
 </footer>
