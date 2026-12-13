@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.6.2: les fonctions en détail
+﻿# Mage's BFF 0.6.3: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 

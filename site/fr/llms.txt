@@ -1,6 +1,6 @@
 ﻿# Mage's BFF
 
-> Une suite d'addons gratuite pour les vendeurs de WoW Forever (World of Warcraft, interface 16001) : lit les demandes de portails, nourriture, eau, enchantements et fabrications dans le chat, invite les clients, tient la file, les fiches clients et les comptes. Français et anglais. Version 0.6.2.
+> Une suite d'addons gratuite pour les vendeurs de WoW Forever (World of Warcraft, interface 16001) : lit les demandes de portails, nourriture, eau, enchantements et fabrications dans le chat, invite les clients, tient la file, les fiches clients et les comptes. Français et anglais. Version 0.6.3.
 
 Le guide complet est un seul fichier texte : les onglets, chaque réglage et sa valeur par défaut, chaque message et chaque fonction.
 

@@ -677,6 +677,10 @@ eq("two, slot first", read("LF enchanter bracer 7 str chest 4 stats"), "Bracer -
 eq("two, number first", read("WTB enchants 7 str bracer 4 stats chest"), "Bracer - Greater Strength + Chest - Greater Stats (en)")
 eq("number goes with what follows", read("LF enchanter crusader 15 agi"), "Weapon - Crusader + Weapon - Agility (en)")
 eq("slot carries over", read("need enchanter: boots minor speed and stam"), "Boots - Minor Speed + Boots - Greater Stamina (en)")
+-- a number before an enchant that has no number is how many they want
+eq("two of an enchant without a number", read("hey can i get 2 fiery", { direct = true }), read("fiery weapon", { direct = true }))
+eq("two crusaders", read("LF enchanter need 2 crusader"), "Weapon - Crusader (en)")
+eq("a number that is a strength stays one", read("LF enchanter 2h weapon 9 dmg"), "2H Weapon - Superior Impact (en)")
 eq("one is still one", read("LF enchanter 2h weapon 9 dmg"), "2H Weapon - Superior Impact (en)")
 eq("links", read("LF enchanter |cff71d5ff|Henchant:20034|h[Enchant Weapon - Crusader]|h|r and |cff71d5ff|Henchant:13939|h[Enchant Bracer - Greater Strength]|h|r"),
 	"Weapon - Crusader + Bracer - Greater Strength (en)")

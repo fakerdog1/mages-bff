@@ -7,6 +7,9 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.6.3", {
+		"\"Can I get 2 fiery\" is two Fiery Weapons, not a Fiery Weapon +2: a number before an enchant that has no number is how many they want.",
+	} },
 	{ "0.6.2", {
 		"Faster again: from a line in chat to the invitation now takes about a third of the time it took, and a line of ordinary city chat a fifth. The word lists are indexed, so a line is looked up word by word and no longer searched once per word the addon knows. Nothing is read differently: tens of thousands of lines were read both ways, with the same answer every time.",
 		"An enchant written the way the game names it ('Enchant Cloak - Agility') is that very recipe. With only Lesser Agility in your book the customer is told so and offered that one; before, the weaker one was taken without a word.",
@@ -274,6 +277,7 @@ ns.AddStrings("frFR", {
 	["Choose the sound of a new request: Settings > General, twenty of the game's sounds, heard as you pick. 'No sound' is there too."] = "Choisissez le son d'une nouvelle demande : Réglages > Général, vingt sons du jeu, entendus dès que vous les choisissez. « Aucun son » y est aussi.",
 	["If you teleport to customers in other cities (Community tab): someone of your group who is elsewhere makes 'Go to Ironforge' your first step. For a mage who knows the teleport, the click casts it."] = "Si vous vous téléportez chez les clients d'autres villes (onglet Communauté) : un membre du groupe qui est ailleurs fait de « Aller à Forgefer » votre première étape. Pour un mage qui connaît la téléportation, le clic la lance.",
 	["A request in General, said or yelled beside you is from your city: nothing is asked of the game about where they are."] = "Une demande dans Général, dite ou criée près de vous vient de votre ville : rien n'est demandé au jeu sur l'endroit où se trouve le client.",
+	["\"Can I get 2 fiery\" is two Fiery Weapons, not a Fiery Weapon +2: a number before an enchant that has no number is how many they want."] = "« Can I get 2 fiery » veut dire deux Arme flamboyante, pas une Arme flamboyante +2 : un nombre devant un enchantement sans nombre est une quantité.",
 	["Your recipe book is read more carefully: a recipe is yours only when the game says you learned it, and nothing is read while another addon or a linked book is changing what the profession window shows. Enchants that got into your book by mistake are taken out the next time you open your Enchanting window."] = "Votre livre de recettes est lu avec plus de soin : une recette n'est la vôtre que si le jeu dit que vous l'avez apprise, et rien n'est lu pendant qu'un autre addon ou un livre lié change ce que montre la fenêtre de métier. Les enchantements entrés par erreur dans votre livre en sont retirés à la prochaine ouverture de votre fenêtre d'Enchantement.",
 	["Right-click a player's name or portrait: 'BFF: open chat' opens their conversation window."] = "Clic droit sur le nom ou le portrait d'un joueur : « BFF : ouvrir la discussion » ouvre sa fenêtre de conversation.",
 	["'Resistance cloak' is the all-resistances enchant, no longer answered with a fire resistance one. Another mage's 'I can port you to SW' and talk such as 'what enchant is best, crusader or fiery?' are not orders."] = "« Resistance cloak » est l'enchantement toutes résistances, et non plus une résistance au feu. « I can port you to SW » d'un autre mage et une discussion comme « what enchant is best, crusader or fiery? » ne sont pas des commandes.",

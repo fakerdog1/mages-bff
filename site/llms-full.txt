@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.6.2, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.6.3, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.6.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.6.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -1393,6 +1393,9 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.6.3**
+- "Can I get 2 fiery" is two Fiery Weapons, not a Fiery Weapon +2: a number before an enchant that has no number is how many they want.
 
 **0.6.2**
 - Faster again: from a line in chat to the invitation now takes about a third of the time it took, and a line of ordinary city chat a fifth. The word lists are indexed, so a line is looked up word by word and no longer searched once per word the addon knows. Nothing is read differently: tens of thousands of lines were read both ways, with the same answer every time.

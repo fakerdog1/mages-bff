@@ -627,8 +627,39 @@ function E.pieces(wish, ...)
 	end
 	return count(false, ...)
 end
+-- Whether a number makes sense for this effect. It does not for an enchant that exists only as a plain name with
+-- no number and no strength word: Fiery, Crusader, Lifestealing. (An effect no enchant has, or one that comes in
+-- strengths such as Minor Speed, keeps its number: "+100 health chest", "4% speed boots".)
+local plainOnly, plainAt = {}, 0
+local function takesNumber(effect, known)
+	if plainAt ~= #E.CATALOG then plainOnly, plainAt = {}, #E.CATALOG end -- the list of the game's enchants grew
+	local v = plainOnly[effect]
+	if v == nil then
+		local seen = false
+		v = true
+		for _, c in ipairs(E.CATALOG) do
+			if c.effect == effect then
+				seen = true
+				-- (weapon enchants only: "+12 crit gloves" asks for a number, whatever the game has)
+				if c.amount or (c.tier and c.tier ~= "") or (c.slot ~= "weapon" and c.slot ~= "2h") then v = false break end
+			elseif c.alt and c.alt.effect == effect then
+				v = false break
+			end
+		end
+		v = seen and v
+		plainOnly[effect] = v
+	end
+	if not v then return true end
+	for _, r in ipairs(known or {}) do
+		if (r.effect == effect and (r.amount or (r.tier and r.tier ~= ""))) or (r.alt and r.alt.effect == effect) then return true end
+	end
+	return false
+end
 function E.find(wish, known)
 	if not wish.effect then return nil end
+	-- "can i get 2 fiery", "3 crusaders": an enchant that has no number in it, so the number is how many they
+	-- want, not a strength. It is that enchant, as if no number had been written.
+	if wish.amount and wish.amount <= 9 and not takesNumber(wish.effect, known) then wish.count, wish.amount = wish.amount, nil end
 	local several = false
 	if not wish.slot then
 		local slots, n = E.pieces(wish, known or {}, E.CATALOG)
