@@ -1780,6 +1780,25 @@ do
 	check("at the auction house: searched at once", #searches .. " " .. #lists, "2 1")
 	rows[3].scripts.OnClick(rows[3])
 	check("a click on one searches for it alone", searches[3], "1Essence of Fire1")
+	-- the same from the icon in the conversation window; the saved list goes when the conversation or the order does
+	AuctionFrame = nil
+	local deleted = {}
+	Auctionator.Shopping = { ListManager = { GetIndexForName = function() return 1 end, Delete = function(_, n) deleted[#deleted + 1] = n end } }
+	local icon
+	for _, b in ipairs(w.sends) do if b.shown and b.send and b.send.id == "shop" then icon = b end end
+	check("an icon for the auction house in the window", icon ~= nil, true)
+	if icon then icon.scripts.OnClick(icon, "LeftButton") end
+	check("the icon saves the list", #lists .. " " .. tostring(db.shopLists and db.shopLists["BFF: Kit"] ~= nil), "2 true")
+	BFF.Auction.Sweep()
+	check("it stays while their order is on the Desk", #deleted, 0)
+	BFF.Auction.Drop(w.key)
+	check("gone from Auctionator with the conversation", tostring(deleted[1]) .. " " .. tostring(next(db.shopLists)), "BFF: Kit nil")
+	if icon then icon.scripts.OnClick(icon, "LeftButton") end
+	local real = D.FindByUnitName
+	D.FindByUnitName = function() return nil end -- their order left the Desk
+	BFF.Auction.Sweep()
+	D.FindByUnitName = real
+	check("and with the order", #deleted .. " " .. tostring(next(db.shopLists)), "2 nil")
 	AuctionFrame, Auctionator = nil, nil
 	from = #sentChat
 	w.mats.send.scripts.OnClick()
@@ -1905,6 +1924,51 @@ do
 	Wh.CheckGroup()
 	is("arrived: the order goes on", tostring(t.far) .. tostring(t.waitingFor ~= "place"), "niltrue")
 	fresh("Hugo") leave("Hugo")
+
+	-- heard beside us (General, say, yell) and no town named: here, and the game is asked nothing
+	do
+		local looks, real = 0, C_Map.GetBestMapForUnit
+		C_Map.GetBestMapForUnit = function(...) looks = looks + 1 return real(...) end
+		local one = {}
+		Wh.Read(one, "LF enchanter crusader pls", nil, true)
+		is("said beside us: here, nothing asked of the game", tostring(one.here) .. " " .. looks, "true 0")
+		local two = {}
+		Wh.Read(two, "LF portal to SW", nil, true)
+		is("a town in the line: still read the long way", looks > 0, true)
+		C_Map.GetBestMapForUnit = real
+	end
+
+	-- a seller who teleports to customers: the first step is the way there
+	do
+		local N = BFF.Net
+		local was = N.Travels()
+		N.SetTravels(true)
+		advance(400)
+		heard("LF enchanter crusader, in IF", "Jude")
+		local j = ticket("Jude")
+		is("goes to customers: somebody in Ironforge is invited", tostring(j ~= nil and (j.stage ~= "lead" or D.Auto() < 2)), "true")
+		if j.stage == "lead" then D.Accept(j, true) end
+		at.Jude = 1455
+		join("Jude") advance(1)
+		local c = #sentChat
+		local a = D.NextActions()[1]
+		is("known from their words: go there first", tostring(a.travel) .. " " .. tostring(a.text:find(Wh.Name(1455), 1, true) ~= nil), "1455 true")
+		Wh.CheckGroup() Wh.CheckGroup() advance(2)
+		is("seen in the group: the order waits for us", j.stage .. " " .. tostring(j.waitingFor), "waiting place")
+		is("they are not told to come here", #sentChat - c, 0)
+		a = D.NextActions()[1]
+		is("the step is still the way there", tostring(a.travel), "1455")
+		is("for a mage who knows it, the teleport itself", a.kind == "spell" and a.spellID == 3562 or a.kind == "idle", true)
+		TEST_ZONE = "Ironforge"
+		local realMap = C_Map.GetBestMapForUnit
+		C_Map.GetBestMapForUnit = function() return 1455 end -- we arrived
+		Wh.CheckGroup()
+		a = D.NextActions()[1]
+		is("there: the order goes on", tostring(j.far) .. " " .. tostring(a.travel), "nil nil")
+		C_Map.GetBestMapForUnit, TEST_ZONE = realMap, "Stormwind City"
+		fresh("Jude") leave("Jude")
+		N.SetTravels(was)
+	end
 
 	db.otherCity = "any"
 	local any = heard("LF portal from darnassus to IF", "Iris")

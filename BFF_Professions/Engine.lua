@@ -239,7 +239,7 @@ function X.checkCooldowns()
 		end
 	end
 	if said > 0 then
-		call(PlaySound, 8959)
+		call(BFF.Chime)
 		if BFF.UI and BFF.UI.Refresh then pcall(BFF.UI.Refresh) end
 	end
 	return said
@@ -391,7 +391,7 @@ local function store(pid, p, r, learned)
 	if type(old) == "table" then -- data that came back empty (not loaded yet) does not wipe good data
 		if (not r.reagents or #r.reagents == 0) and type(old.reagents) == "table" then r.reagents = old.reagents end
 		r.desc, r.item = r.desc or old.desc, r.item or old.item
-		if old.learned ~= false then learned = true end
+		if old.learned ~= false and not r.notOurs then learned = true end
 	end
 	local cdLen = math.max(tonumber(old and old.cdLen) or 0, tonumber(r.cd) or 0)
 	p.recipes[key] = { name = r.name, desc = r.desc, reagents = r.reagents or {}, item = r.item, makes = (r.makes or 1) > 1 and r.makes or nil,
@@ -415,8 +415,10 @@ function X.Scan()
 			local info = call(C.GetRecipeInfo, id)
 			if BFF.NoteDifficulty then BFF.NoteDifficulty(id, info) end
 			if type(info) == "table" and type(info.name) == "string" then
-				if info.learned ~= false then found[#found + 1] = modernRecipe(C, id, info.name)
-				else unlearned[#unlearned + 1] = { id = id, name = info.name } end
+				-- ours only when the game says so in so many words; its plain "not learned" also takes back
+				-- a recipe that was saved as ours by mistake
+				if info.learned == true then found[#found + 1] = modernRecipe(C, id, info.name)
+				else unlearned[#unlearned + 1] = { id = id, name = info.name, notOurs = info.learned == false } end
 			end
 		end
 	else

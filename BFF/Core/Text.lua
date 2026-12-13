@@ -58,10 +58,110 @@ function T.hasWord(t, word)
 	return t:find(" " .. word .. " ", 1, true) ~= nil
 end
 
+-- ---- Word lists, indexed. A line is cut into its words once, and each word is looked up in the list's index (by the
+-- first word of every entry), in place of searching the line once per entry. The answers are the very same as a
+-- search per entry gives: tests/same.lua reads thousands of lines both ways.
+-- The words of a text with their places; kept for the last texts read (one chat line is looked at many times).
+local SCAN, scanned = {}, 0
+local function scan(t)
+	local s = SCAN[t]
+	if s then return s end
+	if scanned >= 64 then SCAN, scanned = {}, 0 end
+	local pos, tok, n = {}, {}, 0
+	for a, w in t:gmatch("()(%S+)") do n = n + 1 pos[n], tok[n] = a, w end
+	s = { pos = pos, tok = tok, n = n }
+	SCAN[t], scanned = s, scanned + 1
+	return s
+end
+T.scan = scan
+-- The index of a list: by[first word] = its entries in the order of the list, each { i = place in the list, word = ,
+-- pad = " word ", len = , one = it is a single word }. Built once per list, again when the list has grown.
+-- odd: entries that are no plain words (empty, a space in front): those are searched the plain way.
+local INDEX = setmetatable({}, { __mode = "k" })
+local function index(list)
+	local idx = INDEX[list]
+	local n = #list
+	if idx and idx.n == n then return idx end
+	idx = { n = n, by = {} }
+	for i = 1, n do
+		local word = list[i]
+		local first = type(word) == "string" and word:match("^(%S+)") or nil
+		if first then
+			local c = idx.by[first]
+			if not c then c = {} idx.by[first] = c end
+			c[#c + 1] = { i = i, word = word, pad = " " .. word .. " ", len = #word, one = first == word }
+		else
+			idx.odd = idx.odd or {}
+			idx.odd[#idx.odd + 1] = i
+		end
+	end
+	INDEX[list] = idx
+	return idx
+end
+T.index = index
+-- Is the entry e in t at the word that starts at a?
+local function at(t, a, e)
+	if e.one then return t:byte(a - 1) == 32 and t:byte(a + e.len) == 32 end
+	return t:sub(a - 1, a + e.len) == e.pad
+end
+T.at = at
+
+-- The first entry of `list` found in t as whole words: its place in the list, or nil.
+function T.first(t, list)
+	local idx = INDEX[list]
+	if not idx or idx.n ~= #list then idx = index(list) end
+	local s = SCAN[t] or scan(t)
+	local by, pos, tok, best = idx.by, s.pos, s.tok, nil
+	for k = 1, s.n do
+		local c = by[tok[k]]
+		if c then
+			local a = pos[k]
+			for j = 1, #c do
+				local e = c[j]
+				if best and e.i >= best then break end
+				if at(t, a, e) then best = e.i break end
+			end
+		end
+	end
+	if idx.odd then
+		for _, i in ipairs(idx.odd) do
+			if best and i >= best then break end
+			if t:find(" " .. list[i] .. " ", 1, true) then best = i break end
+		end
+	end
+	return best
+end
+local first = T.first
 -- The first entry of `list` found in t as whole words, or nil.
 function T.hasAny(t, list)
-	for i = 1, #list do
-		if t:find(" " .. list[i] .. " ", 1, true) then return list[i] end
+	local i = first(t, list)
+	return i and list[i] or nil
+end
+-- The entry of `list` that stands first in t: where (the space before it), the entry, its place in the list.
+-- At the same place the entry listed first.
+function T.earliest(t, list)
+	local idx = INDEX[list]
+	if not idx or idx.n ~= #list then idx = index(list) end
+	if idx.odd then
+		local best, bestI
+		for i = 1, #list do
+			local p = t:find(" " .. list[i] .. " ", 1, true)
+			if p and (not best or p < best) then best, bestI = p, i end
+		end
+		if best then return best, list[bestI], bestI end
+		return nil
+	end
+	local s = SCAN[t] or scan(t)
+	local by, pos, tok = idx.by, s.pos, s.tok
+	for k = 1, s.n do
+		local c = by[tok[k]]
+		if c then
+			local a = pos[k]
+			for j = 1, #c do
+				local e = c[j]
+				if at(t, a, e) then return a - 1, e.word, e.i end
+			end
+		end
 	end
 	return nil
 end

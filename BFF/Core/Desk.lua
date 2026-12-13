@@ -1142,7 +1142,7 @@ function D.Handle(sender, req, source, direct, text)
 				if now() - (t.haggleAt or -1000) > 20 then
 					t.haggleAt, t.haggle = now(), text
 					ns.Print(ns.L["%s asks about the price: \"%s\". Nothing was answered: that one is yours."]:format(t.short or ns.FirstName(sender), tostring(text or "")))
-					if ns.db.sound and PlaySound then pcall(PlaySound, 8959) end
+					ns.Chime()
 				end
 				changed()
 			elseif D.Auto() >= 2 and not ns.db.msgOff.priceAnswer and now() - (D.answered[key] or -1000) > 120 then
@@ -1199,7 +1199,7 @@ function D.Handle(sender, req, source, direct, text)
 		-- asked in public for something we cannot do: listed, but no sound (a city is full of those)
 		-- a closed shop is silent unless the seller asked to be told (Settings > Listening)
 		-- (nor for someone who left our group and repeats what they had asked for)
-		if ns.db.sound and PlaySound and (direct or (#D.Open(t) > 0 and not D.LeftUs(t))) and (ns.db.open or ns.db.ui.closedAlerts == true) then pcall(PlaySound, 8959) end
+		if (direct or (#D.Open(t) > 0 and not D.LeftUs(t))) and (ns.db.open or ns.db.ui.closedAlerts == true) then ns.Chime() end
 		ns.Signal("NEW_REQUEST", t)
 		if D.Auto() >= 2 and mayAct(t) then
 			-- mid-order and they whispered: the optional "finishing an order, two minutes" is their one whisper
@@ -1488,8 +1488,31 @@ function D.NextActions(max)
 	end
 
 	local direct, money, blocked, seen = {}, {}, {}, {}
+	-- a seller who teleports to customers: someone of the group in another city comes first, "Go to Ironforge".
+	-- A module may make it a click that takes us there (a mage's teleport); else it is the reminder.
+	if ns.Where.Travels() then
+		local here = ns.Where.Here()
+		for _, t in ipairs(q:ordered(n)) do
+			local place, name = nil, nil
+			if t.unit and t.stage ~= "lead" and t.stage ~= "done" and not t.held then place, name = ns.Where.GoTo(t, here) end
+			if place and not seen["go:" .. tostring(place)] then
+				seen["go:" .. tostring(place)] = true
+				local text = L["Go to %s"]:format(ns.Where.Name(place, nil, name)) .. "  -  " .. (t.short or "?")
+				local action
+				for _, m in ipairs(ns.ActiveModules()) do
+					if m.travelStep and not action then
+						local ok, a = pcall(m.travelStep, place, text)
+						if ok and type(a) == "table" then action = a end
+					end
+				end
+				action = action or { kind = "idle", icon = "Interface\\Icons\\Ability_Rogue_Sprint", text = text }
+				action.ticket, action.travel = t, place
+				direct[#direct + 1] = action
+			end
+		end
+	end
 	for _, t in ipairs(q:ordered(n)) do
-		if t.stage == "ready" and not t.held then
+		if t.stage == "ready" and not t.held and not ns.Where.GoTo(t) then
 			local action
 			for _, m in ipairs(ns.ActiveModules()) do
 				if m.step then

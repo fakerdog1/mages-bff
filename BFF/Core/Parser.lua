@@ -75,6 +75,7 @@ end
 
 -- "lvl 45", "level 45", "45 lvl", "niveau 45": the level the player says they are (1-60), or nil.
 function P.level(t)
+	if not t:find("%d") then return nil end -- no number in the line: no level
 	for _, w in ipairs(P.words.level) do
 		local n = tonumber(t:match(" " .. w .. " ?(%d+) ") or t:match(" (%d+) ?" .. w .. " "))
 		if n and n >= 1 and n <= 60 then return n end
@@ -84,6 +85,7 @@ end
 
 -- The text without its level phrases, so "lvl 45 water" is not read as 45 waters.
 function P.withoutLevel(t)
+	if not t:find("%d") then return t end
 	for _, w in ipairs(P.words.level) do
 		t = t:gsub(" " .. w .. " ?%d+ ", " "):gsub(" %d+ ?" .. w .. " ", " ")
 	end

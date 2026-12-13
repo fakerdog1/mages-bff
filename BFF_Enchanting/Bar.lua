@@ -24,7 +24,7 @@ BFF.AddStrings("frFR", {
 	["Enchanted: now accept the trade with %s"] = "Enchanté : acceptez maintenant l'échange avec %s",
 	["Their %s fits nothing they ordered (%s): pick an enchant on the bar beside the trade."] = "Leur objet (%s) ne correspond à rien de leur commande (%s) : choisissez un enchantement sur la barre à côté de l'échange.",
 	["BFF: start order"] = "BFF : nouvelle commande", ["BFF: invite"] = "BFF : inviter", ["BFF: send my book"] = "BFF : envoyer mon livre",
-	["BFF: ignore"] = "BFF : ignorer", ["BFF will not read %s any more."] = "BFF ne lira plus %s.",
+	["BFF: ignore"] = "BFF : ignorer", ["BFF: open chat"] = "BFF : ouvrir la discussion", ["BFF will not read %s any more."] = "BFF ne lira plus %s.",
 })
 
 local function inCombat() return InCombatLockdown and InCombatLockdown() or false end
@@ -357,7 +357,7 @@ function E.ArmSelfCast(recipe)
 end
 
 -- ---------------------------------------------------------------------------------------------
--- The right-click menu of a player name: four BFF entries. Our functions do nothing protected (an invite, a
+-- The right-click menu of a player name or portrait: five BFF entries. Our functions do nothing protected (an invite, a
 -- whisper, our own windows), so a tainted menu entry cannot block anything.
 local function playerName(ctx)
 	if type(ctx) ~= "table" then return nil end
@@ -397,6 +397,8 @@ local MENU = {
 		BFF.Print(L["BFF will not read %s any more."]:format(BFF.FirstName(name) or name))
 		BFF.Signal("DESK_CHANGED")
 	end },
+	-- their conversation window, to write to them or start their order from it
+	{ "BFF: open chat", function(name) if BFF.ChatWindows and BFF.ChatWindows.Open then BFF.ChatWindows.Open(name) end end },
 }
 E.PlayerMenu = MENU
 -- Runs one entry for a name, shielded: an error in here must not break the game's menu.

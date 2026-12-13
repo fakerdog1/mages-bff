@@ -36,6 +36,7 @@ BFF.AddStrings("frFR", {
 	["%s wants: %s. They put the item in the bottom slot of the trade window, then you cast %s on it."] = "%s veut : %s. Le client place l'objet dans l'emplacement du bas de la fenêtre d'échange, puis vous lancez %s dessus.",
 	["Open your Enchanting book once so BFF can read your recipes."] = "Ouvrez une fois votre livre d'Enchantement pour que BFF puisse lire vos recettes.",
 	["%d enchants read from your Enchanting book."] = "%d enchantements lus dans votre livre d'Enchantement.",
+	["BFF took %d enchants you do not know out of your book."] = "BFF a retiré de votre livre %d enchantements que vous ne connaissez pas.",
 	["BFF read %d enchants from your Enchanting book."] = "BFF a lu %d enchantements dans votre livre d'Enchantement.",
 	["have %d"] = "en sac : %d",
 	["Material cost:"] = "Coût des compos :", ["Orders and book"] = "Commandes et livre", ["Shopping list"] = "Liste de courses",
@@ -289,19 +290,34 @@ local function sameReagents(a, b)
 end
 -- Reads the open profession window into the saved recipes. Recipes are added and refreshed, never removed: a
 -- filtered list shows only part of the book. Returns how many enchants were read, and whether anything changed.
+-- While the game swaps whose book the window shows (ours, then a linked one of another player, or back), what it
+-- says is a mix of both: nothing is read until the swap is over.
+local swapping = false
+function E.BookSwapping(on) swapping = on and true or false end
+local function someoneElses()
+	local C = C_TradeSkillUI
+	return C ~= nil and (call(C.IsTradeSkillLinked) or call(C.IsTradeSkillGuild) or call(C.IsNPCCrafting)) and true or false
+end
 function E.Scan()
+	if swapping or someoneElses() then return 0 end
 	local open = enchantingOpen()
 	if open == false then return 0 end
-	local found, changed = {}, false
+	local found, changed, dropped = {}, false, nil
 	local C = C_TradeSkillUI
 	local ids = C and call(C.GetAllRecipeIDs)
 	if type(ids) == "table" and #ids > 0 then
 		for _, id in ipairs(ids) do
 			local info = call(C.GetRecipeInfo, id)
 			if BFF.NoteDifficulty then BFF.NoteDifficulty(id, info) end
-			if type(info) == "table" and type(info.name) == "string" and info.learned ~= false then
+			-- ours only when the game says so in so many words: a recipe it says nothing about is not known
+			if type(info) == "table" and type(info.name) == "string" and info.learned == true then
 				found[#found + 1] = { id = id, name = info.name, lazy = true }
 			elseif type(info) == "table" and type(info.name) == "string" then
+				-- in our saved book all the same (read wrongly once, or unlearned since): taken out again
+				if info.learned == false and db().recipes[id] then
+					dropped = dropped or {}
+					dropped[#dropped + 1] = id
+				end
 				-- not learned yet: kept as "exists in this game", so a request for it is named exactly. Its
 				-- description is asked for once: there are 600+ of them, every time the book opens.
 				local old = db().others[id]
@@ -320,6 +336,15 @@ function E.Scan()
 				reagent = GetCraftReagentInfo, reagentLink = GetCraftReagentItemLink, link = GetCraftItemLink,
 				desc = GetCraftDescription }, found)
 		end
+	end
+	-- the window changed hands while we were reading: none of it is kept
+	if swapping or someoneElses() then return 0 end
+	-- (only with learned recipes in the same list: a list with none of ours is not our book)
+	if dropped and #found > 0 then
+		for _, id in ipairs(dropped) do db().recipes[id] = nil end
+		changed = true
+	else
+		dropped = nil
 	end
 	local saved, read = db().recipes, 0
 	for _, r in ipairs(found) do
@@ -341,6 +366,10 @@ function E.Scan()
 			end
 			read = read + 1
 		end
+	end
+	if dropped then
+		forget()
+		BFF.Print(L["BFF took %d enchants you do not know out of your book."]:format(#dropped))
 	end
 	if read > 0 then
 		local before = known and #known or -1
@@ -377,6 +406,9 @@ end
 local function learned(id)
 	id = tonumber(id)
 	local name = id and spellName(id)
+	-- the game's word for it, where it gives one: only a recipe it calls learned
+	local info = id and C_TradeSkillUI and call(C_TradeSkillUI.GetRecipeInfo, id)
+	if not (type(info) == "table" and info.learned == true) then name = nil end -- no word from the game: the next read of the book decides
 	if name then
 		local desc = call(C_Spell and C_Spell.GetSpellDescription, id) or call(GetSpellDescription, id)
 		desc = type(desc) == "string" and desc ~= "" and desc or nil
@@ -1353,7 +1385,10 @@ BFF.RegisterModule({
 if CreateFrame then
 	local frame = CreateFrame("Frame")
 	local handlers = {
-		TRADE_SKILL_SHOW = scanSoon, TRADE_SKILL_LIST_UPDATE = scanSoon, TRADE_SKILL_DATA_SOURCE_CHANGED = scanSoon,
+		TRADE_SKILL_SHOW = scanSoon, TRADE_SKILL_LIST_UPDATE = scanSoon,
+		TRADE_SKILL_DATA_SOURCE_CHANGING = function() E.BookSwapping(true) end,
+		TRADE_SKILL_DATA_SOURCE_CHANGED = function() E.BookSwapping(false) scanSoon() end,
+		TRADE_SKILL_CLOSE = function() E.BookSwapping(false) end,
 		TRADE_SKILL_UPDATE = scanSoon, NEW_RECIPE_LEARNED = learned, CRAFT_SHOW = scanSoon, CRAFT_UPDATE = scanSoon,
 		-- bags changed: only what is drawn (counts are read live); the list of enchants does not depend on bags
 		UNIT_SPELLCAST_SUCCEEDED = onCast, TRADE_SHOW = onTradeShow,

@@ -214,8 +214,14 @@ local function buildGeneral(sec)
 	pick(sec, L["How I like to work"], L["Example: 'From chats' opens a conversation window for each customer on its own; 'From the Desk' opens nothing until you click Chat on a row."],
 		{ { "desk", L["From the Desk"] }, { "chat", L["From chats"] } }, function() return ns.db.ui.style or "desk" end,
 		function(v) ns.db.ui.style = v end)
-	tick(sec, L["Sound on a new request"], L["Example: a short sound when someone in Trade asks for a portal."],
-		function() return ns.db.sound end, function(on) ns.db.sound = on end)
+	do -- one drop-down: no sound, or which of the game's sounds (heard at once when picked)
+		local sounds = { { "off", L["No sound"] } }
+		for _, one in ipairs(ns.SOUNDS) do sounds[#sounds + 1] = { one[1], L[one[2]] } end
+		pick(sec, L["Sound on a new request"], L["Example: pick 'Coins' and you hear it at once; that is the sound when someone in Trade asks for a portal from then on. 'No sound' is silence."],
+			sounds, function() return ns.db.sound == false and "off" or ns.db.soundKit or "raid" end, function(v)
+				if v == "off" then ns.db.sound = false else ns.db.sound, ns.db.soundKit = true, v ns.Chime(v) end
+			end)
+	end
 	tick(sec, L["Pop up new requests"], L["Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed."],
 		function() return ns.db.ui.alerts ~= false end, function(on) ns.db.ui.alerts = on end)
 	tick(sec, L["Show the one-key bar"], L["The small bar with the button that does the next thing. Bind a key to it in Options > Keybindings > BFF."],
@@ -240,7 +246,7 @@ local function buildGeneral(sec)
 		function() if ns.News then ns.News.Open() end end, true)
 	finish(sec, function()
 		local db = ns.db
-		db.sound, db.ui.alerts, db.ui.bar, db.ui.minimap, db.ui.hideCombat, db.ui.style = true, nil, nil, nil, nil, "desk"
+		db.soundKit, db.sound, db.ui.alerts, db.ui.bar, db.ui.minimap, db.ui.hideCombat, db.ui.style = nil, true, nil, nil, nil, nil, "desk"
 		if ns.Bar then ns.Bar.Apply() end
 		if ns.MinimapRefresh then ns.MinimapRefresh() end
 	end)
@@ -1186,7 +1192,28 @@ ns.AddStrings("frFR", {
 	["More options"] = "Plus d'options", ["Back to defaults"] = "Valeurs par défaut", ["Click again to confirm"] = "Cliquez encore pour confirmer",
 	["Only the options of this section go back to how a new install has them."] = "Seules les options de cette section reviennent à leur état d'origine.",
 	["Example: 'From chats' opens a conversation window for each customer on its own; 'From the Desk' opens nothing until you click Chat on a row."] = "Exemple : « Depuis les discussions » ouvre seule une fenêtre de conversation par client ; « Depuis le Comptoir » n'ouvre rien tant que vous ne cliquez pas sur Discussion.",
-	["Example: a short sound when someone in Trade asks for a portal."] = "Exemple : un son bref quand quelqu'un demande un portail dans Commerce.",
+	["No sound"] = "Aucun son",
+	["Example: pick 'Coins' and you hear it at once; that is the sound when someone in Trade asks for a portal from then on. 'No sound' is silence."] = "Exemple : choisissez « Pièces » et vous l'entendez aussitôt ; c'est désormais le son quand quelqu'un demande un portail dans Commerce. « Aucun son » : le silence.",
+	["Raid warning"] = "Avertissement de raid",
+	["Ready check"] = "Appel de préparation",
+	["Whisper"] = "Chuchotement",
+	["Map ping"] = "Signal sur la carte",
+	["Group invitation"] = "Invitation de groupe",
+	["Auction house opens"] = "Ouverture de l'hôtel des ventes",
+	["Auction house closes"] = "Fermeture de l'hôtel des ventes",
+	["Coins"] = "Pièces",
+	["Money changes hands"] = "Échange d'argent",
+	["Quest complete"] = "Quête terminée",
+	["Level up"] = "Niveau supérieur",
+	["Battleground is ready"] = "Champ de bataille prêt",
+	["Alarm clock"] = "Réveil",
+	["Alarm clock, longer"] = "Réveil, plus long",
+	["Friend comes online"] = "Ami qui se connecte",
+	["Role check"] = "Appel des rôles",
+	["Dungeon reward"] = "Récompense de donjon",
+	["Repair"] = "Réparation",
+	["Menu opens"] = "Ouverture du menu",
+	["Bag opens"] = "Ouverture du sac",
 	["Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed."] = "Exemple : une petite carte « Anna veut un portail pour Hurlevent » avec Inviter et Écarter, même fenêtre fermée.",
 	["Example: left click opens the window, right click opens these settings."] = "Exemple : le clic gauche ouvre la fenêtre, le clic droit ouvre ces réglages.",
 	["Hide the window while I am in combat"] = "Cacher la fenêtre pendant que je suis en combat",

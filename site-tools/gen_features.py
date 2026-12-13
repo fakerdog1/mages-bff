@@ -154,7 +154,7 @@ entry("desk-services", "A switch and a price per service",
 entry("desk-alert", "Sound and pop-up for a new request",
       "Tells you about a new request when the window is closed.",
       ("when", "A new request arrives."),
-      ("does", "Plays a short sound. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: " + ui("Invite") + ", " + ui("Chat") + ", " + ui("Dismiss") + ". The card goes away on its own after 12 seconds."),
+      ("does", "Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: " + ui("Invite") + ", " + ui("Chat") + ", " + ui("Dismiss") + ". The card goes away on its own after 12 seconds."),
       ("where", "Settings &gt; General: " + ui("Sound on a new request") + " and " + ui("Pop up new requests") + "."),
       ("default", "Both on."))
 
@@ -180,7 +180,7 @@ entry("desk-where", "Where the customer is",
       ("ex", chat("[Trade] Anna: <code>LF portal from IF to Darn</code>") + "<p>You are in Stormwind: the request is listed with \"in Ironforge\", nobody is invited.</p>"),
       ("where", "Settings &gt; Automation &gt; " + ui("A customer who is in another city") + ": " + ui("Do not invite") + ", " + ui("Only after my click") + " (nobody is invited by itself unless they are known to be here) or " + ui("Invite anyway") + ". The two lines are in the Texts window."),
       ("default", "Do not invite."),
-      ("limits", "The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped."))
+      ("limits", "The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped: for them, someone of the group who is in another city makes <b>Go to Ironforge</b> the first step, and the click casts the teleport when they know it. A request in General, said or yelled beside you is from your city, and nothing is looked up for it."))
 
 entry("desk-first", "The invitation comes first",
       "Sends the invitation before anything else, and only for something you have.",
@@ -955,7 +955,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.6.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.6.2: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

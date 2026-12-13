@@ -1,13 +1,13 @@
-# Mage's BFF 0.6.1: settings, tabs and commands
+# Mage's BFF 0.6.2: settings, tabs and commands
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
 ## In short
 
-- Version 0.6.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.6.2, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.6.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -76,7 +76,7 @@ Settings tab, section by section, with the default of a new install. "More optio
 ### General
 
 - **How I like to work**. Choices: "From the Desk", "From chats". Default: "From the Desk". Example: 'From chats' opens a conversation window for each customer on its own; 'From the Desk' opens nothing until you click Chat on a row.
-- **Sound on a new request**. Default: on. Example: a short sound when someone in Trade asks for a portal.
+- **Sound on a new request**. Choices: "No sound", "Raid warning", "Ready check", "Whisper", "Map ping", "Group invitation", "Auction house opens", "Auction house closes", "Coins", "Money changes hands", "Quest complete", "Level up", "Battleground is ready", "Alarm clock", "Alarm clock, longer", "Friend comes online", "Role check", "Dungeon reward", "Repair", "Menu opens", "Bag opens". Default: "Raid warning". Example: pick 'Coins' and you hear it at once; that is the sound when someone in Trade asks for a portal from then on. 'No sound' is silence.
 - **Pop up new requests**. Default: on. Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed.
 - **Show the one-key bar**. Default: on. The small bar with the button that does the next thing. Bind a key to it in Options > Keybindings > BFF.
 - **Show the minimap button**. Default: on. Example: left click opens the window, right click opens these settings.

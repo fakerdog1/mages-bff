@@ -156,7 +156,7 @@ entry("desk-services", "Un interrupteur et un prix par service",
 entry("desk-alert", "Son et fenêtre pour une nouvelle demande",
       "Vous signale une nouvelle demande quand la fenêtre est fermée.",
       ("when", "Une nouvelle demande arrive."),
-      ("does", "Joue un son bref. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : " + ui("Inviter") + ", " + ui("Discussion") + ", " + ui("Écarter") + ". La carte disparaît d'elle-même après 12 secondes."),
+      ("does", "Joue le son que vous avez choisi : l'un des vingt sons du jeu, entendu dès que vous le choisissez, ou aucun. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : " + ui("Inviter") + ", " + ui("Discussion") + ", " + ui("Écarter") + ". La carte disparaît d'elle-même après 12 secondes."),
       ("where", "Réglages &gt; Général : " + ui("Son à chaque nouvelle demande") + " et " + ui("Fenêtre pour les nouvelles demandes") + "."),
       ("default", "Les deux activés."))
 
@@ -182,7 +182,7 @@ entry("desk-where", "Où se trouve le client",
       ("ex", chat("[Commerce] Anna : <code>cherche portail de IF à Darn</code>") + "<p>Vous êtes à Hurlevent : la demande est listée avec « à Forgefer », personne n'est invité.</p>"),
       ("where", "Réglages &gt; Automatisation &gt; " + ui("Un client qui est dans une autre ville") + " : " + ui("Ne pas inviter") + ", " + ui("Seulement après mon clic") + " (personne n'est invité tout seul sans savoir qu'il est ici) ou " + ui("Inviter quand même") + ". Les deux lignes sont dans la fenêtre Textes."),
       ("default", "Ne pas inviter."),
-      ("limits", "Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés."))
+      ("limits", "Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés : pour eux, un membre du groupe qui se trouve dans une autre ville fait de <b>Aller à Forgefer</b> la première étape, et le clic lance la téléportation quand ils la connaissent. Une demande dans Général, dite ou criée près de vous vient de votre ville, et rien n'est cherché pour elle."))
 
 entry("desk-first", "L'invitation d'abord",
       "Envoie l'invitation avant tout le reste, et seulement pour ce que vous avez.",
@@ -995,7 +995,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.6.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.6.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1008,7 +1008,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.6.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.6.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

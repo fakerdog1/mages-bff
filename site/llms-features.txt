@@ -1,4 +1,4 @@
-# Mage's BFF 0.6.1: features in detail
+# Mage's BFF 0.6.2: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -184,7 +184,7 @@ Turns each thing you sell on or off without changing anything else.
 
 Tells you about a new request when the window is closed.
 - **When it happens:** A new request arrives.
-- **What the addon does:** Plays a short sound. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
+- **What the addon does:** Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
 - **Where to change it:** Settings > General: "Sound on a new request" and "Pop up new requests".
 - **Default:** Both on.
 
@@ -213,7 +213,7 @@ Does not invite somebody who is in another city, whatever they asked for: a port
   You are in Stormwind: the request is listed with "in Ironforge", nobody is invited.
 - **Where to change it:** Settings > Automation > "A customer who is in another city": "Do not invite", "Only after my click" (nobody is invited by itself unless they are known to be here) or "Invite anyway". The two lines are in the Texts window.
 - **Default:** Do not invite.
-- **Limits:** The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped.
+- **Limits:** The game allows /who only on a click of yours, so a stranger who does not say where they are is checked when they join, or when you click Invite. Mages who said they teleport to customers are not stopped: for them, someone of the group who is in another city makes **Go to Ironforge** the first step, and the click casts the teleport when they know it. A request in General, said or yelled beside you is from your city, and nothing is looked up for it.
 
 #### The invitation comes first
 

@@ -21,6 +21,8 @@ ns.AddStrings("frFR", {
 	["%s is in %s, not here. Not invited: click Invite again to invite them anyway."] = "%s est à %s, pas ici. Pas d'invitation : cliquez encore sur Inviter pour l'inviter quand même.",
 	["%s joined, but is in %s. They are served once they are here."] = "%s a rejoint le groupe, mais se trouve à %s. Le service attend son arrivée.",
 	["%s is here now."] = "%s est arrivé.",
+	["%s joined and is in %s: your next step takes you there."] = "%s a rejoint le groupe et se trouve à %s : votre prochaine étape vous y emmène.",
+	["Go to %s"] = "Aller à %s",
 })
 local W = {}
 ns.Where = W
@@ -74,6 +76,19 @@ function W.TownsIn(t)
 		end
 	end
 	return out
+end
+
+-- Does the text name any town at all? One look in the word index (Text.lua), for the short way of W.Read.
+local TOWN_WORDS
+function W.NamesTown(text)
+	if not TOWN_WORDS then
+		TOWN_WORDS = {}
+		for _, town in ipairs(W.TOWNS) do
+			for _, name in ipairs(town.names) do TOWN_WORDS[#TOWN_WORDS + 1] = name end
+			for _, code in ipairs(town.codes) do TOWN_WORDS[#TOWN_WORDS + 1] = code end
+		end
+	end
+	return T.hasAny(T.normalize(text), TOWN_WORDS) ~= nil
 end
 
 local function mapName(id)
@@ -136,6 +151,20 @@ function W.On()
 end
 function W.Mode() return ns.db.otherCity == "any" and "any" or ns.db.otherCity == "click" and "click" or "check" end
 
+-- A seller who teleports to customers (Community tab): is this customer somewhere else, and where? place, name, or nil.
+-- From the group once they are in it (t.far), else from what they wrote or the game said (t.away).
+function W.Travels() return ns.Net ~= nil and ns.Net.Travels ~= nil and ns.Net.Travels() == true end
+function W.GoTo(t, here)
+	if not (t and W.Travels()) or W.Mode() == "any" then return nil end
+	if t.far then return t.far.place, t.far.name end
+	local a = t.away
+	if a and a.place and a.how ~= "dest" and not t.here then
+		here = here or W.Here()
+		if here and a.place ~= here then return a.place, a.name end
+	end
+	return nil
+end
+
 -- ---- 1. What they wrote
 -- Reads a request (or a later line of theirs) and notes on the ticket what it says about where they are:
 --   t.away = { place, name, how = "said" | "dest" | "who" }   somewhere else
@@ -145,6 +174,12 @@ local HERE = { "i m here", "im here", "am here", "here now", "i am at you", "nex
 	"je suis la", "j y suis", "suis arrive", "je suis arrive", "chuis la" }
 function W.Read(t, text, lines, near)
 	if W.Mode() == "any" then return end -- "invite anyway": nothing is looked at, nothing is looked up
+	-- heard in General of this zone, said or yelled beside us: they are here, with nothing asked of the game
+	-- and nothing looked up. (Only a line that names a town is still read: "port to IF" asked in Ironforge.)
+	if near and not W.NamesTown(text) then
+		t.away, t.here = nil, true
+		return
+	end
 	local here = W.Here()
 	if not here then return end
 	local n = T.normalize(text)
@@ -289,7 +324,8 @@ end)
 function W.CheckGroup()
 	if not ns.queue then return end
 	local here, zone = W.Here()
-	local on, any = W.On() and here ~= nil, false
+	local travels = W.Travels() and W.Mode() ~= "any"
+	local on, any = (W.On() or travels) and here ~= nil, false
 	for _, t in ipairs(ns.queue.tickets) do
 		local unit = t.stage ~= "lead" and t.stage ~= "done" and ns.Group.UnitFor(t.key) or nil
 		local place, name
@@ -305,7 +341,9 @@ function W.CheckGroup()
 				local first = not t.far
 				t.far, any = { place = place, name = name }, true
 				ns.Desk.Restage(t)
-				if first then
+				if first and travels then
+					ns.Print(L["%s joined and is in %s: your next step takes you there."]:format(t.short or "?", W.Name(place, nil, name)))
+				elseif first then
 					ns.Print(L["%s joined, but is in %s. They are served once they are here."]:format(t.short or "?", W.Name(place, nil, name)))
 					ns.Desk.Tell(t, "wrongCity", { zone = W.Name(place, t.lang, name), here = W.Name(here, t.lang, zone) })
 				end

@@ -162,6 +162,7 @@ local function hear(text, sender, source, direct)
 	if direct and had and (not req or #req.lines == 0) and ns.Desk.Arrived(had, text) then return end
 	if not req then return end
 	-- heard through the zone's own channel, or said beside us: they are where we are
+	-- (not Trade: the capitals share it, which is how somebody in another city reaches us at all)
 	req.near = source == L["Say"] or source == L["Yell"] or R.ChannelKind(source) == "general" or nil
 	if req.cancel then
 		-- served elsewhere: the lead goes, nothing is said. (An order we already took is left alone.)

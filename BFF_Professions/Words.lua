@@ -191,11 +191,19 @@ local function best(seg, book, score)
 end
 
 -- A nickname of the packs said in the segment: the pack's row.
+-- (X.nicks is in the order that decides, the longest first. Its names are indexed by their words, Text.lua: the
+-- first of them in the line as typed and the first in the line without its plurals, whichever is listed first.)
+local NICK_NAMES, nickFirst, nickLast
 local function nickIn(seg)
-	for _, n in ipairs(X.nicks) do
-		if seg.t:find(n.alias, 1, true) or seg.stemmed:find(n.alias, 1, true) then return n.nick, n.alias end
+	local all = X.nicks
+	if not NICK_NAMES or #NICK_NAMES ~= #all or nickFirst ~= all[1] or nickLast ~= all[#all] then
+		NICK_NAMES, nickFirst, nickLast = {}, all[1], all[#all]
+		for i, n in ipairs(all) do NICK_NAMES[i] = n.alias:sub(2, -2) end
 	end
-	return nil
+	local a, b = T.first(seg.t, NICK_NAMES), T.first(seg.stemmed, NICK_NAMES)
+	local i = (a and b) and math.min(a, b) or a or b
+	if not i then return nil end
+	return all[i].nick, all[i].alias
 end
 local function byNick(nick, book)
 	local byName, byItem

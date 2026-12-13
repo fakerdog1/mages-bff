@@ -60,9 +60,16 @@ local function say(p, text, r, g, b)
 	p.msg:SetTextColor(r or 1, g or 0.82, b or 0)
 end
 local function buy(p, list)
-	local how, name = ns.Auction.Buy(p.owner.short or "?", list)
+	local how, name = ns.Auction.Buy(p.owner.short or "?", list, p.owner.key)
 	local s = SAID[how] or SAID.error
 	say(p, L[s[1]]:format(name or ""), s[2], s[3], s[4])
+	return L[s[1]]:format(name or "")
+end
+-- The same from the icon in the conversation window (small or large): what is still missing of their order to the
+-- auction house. Returns what happened, in words.
+function P.Shop(p)
+	local t = ns.Desk.FindByUnitName(p.owner.key)
+	return buy(p, ns.Mats.Sheet(t and t.stage ~= "done" and t or nil).buy)
 end
 
 local function makeRow(p, i)
@@ -142,10 +149,7 @@ function P.Build(owner)
 	p.msg:SetPoint("BOTTOMLEFT", 2, 25)
 	p.msg:SetPoint("BOTTOMRIGHT", -2, 25)
 	p.msg:SetJustifyH("LEFT")
-	p.auction = button(p, L["Auctionator"], "", function()
-		local t = ns.Desk.FindByUnitName(owner.key)
-		buy(p, ns.Mats.Sheet(t and t.stage ~= "done" and t or nil).buy)
-	end)
+	p.auction = button(p, L["Auctionator"], "", function() P.Shop(p) end)
 	p.auction.tipTitle = L["Find the missing materials at the auction house"]
 	p.auction:SetPoint("BOTTOMLEFT", 0, 0)
 	p.send = button(p, L["Send to customer"], L["The materials go to this customer as item links: in party chat when they are in your group, whispered otherwise. Only what is still missing once part of it arrived."], function()

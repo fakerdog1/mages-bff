@@ -16,7 +16,8 @@ local FOOD_WORDS = { "food", "foods", "bread", "breads", "conjured food", "mage 
 local SUPPLY_ASK = { "wtb", "need", "needs", "buy", "buying", "lf", "any", "anyone", "someone", "pls", "plz", "please",
 	"cherche", "recherche", "besoin", "achete", "svp", "stp", "qqn", "veux", "voudrais" }
 -- Summons are a warlock's job, and "lock" is a warlock: not a request for a mage.
-local NOT_MAGE = { "summon", "summons", "warlock", "lock", "invocation", "demoniste", "demo" }
+local NOT_MAGE = { "summon", "summons", "warlock", "lock", "invocation", "demoniste", "demo",
+	"i can port", "can port you", "can port u", "i can do portals", "je peux tp" } -- another mage offering
 -- The city after one of these is where the player stands, not where they want to go.
 local ORIGIN_WORDS = { "from", "in", "at", "near", "outside", "depuis", "suis a", "je suis a" } -- "i am at sw": where they are
 local EITHER_WORDS = { "or", "ou", "either", "any", "soit" }
@@ -27,6 +28,7 @@ BFF.Parser.AddFrenchHints({ "portail", "portails", "eau", "bouffe", "nourriture"
 	"pitons", "depuis" })
 
 local function guardedHit(t, word, direct)
+	if not T.hasWord(t, word) then return false end -- every wording below has the word itself in it
 	for _, p in ipairs(PORT_WORDS) do
 		if T.hasWord(t, p .. " " .. word) or T.hasWord(t, word .. " " .. p) then return true end
 		for _, to in ipairs(TO_WORDS) do
@@ -49,28 +51,73 @@ local function namedAsOrigin(t, words)
 end
 
 -- Every destination named in the text, in M.DEST_ORDER: { { code = , origin = bool } }.
+-- Every name of every city in one list (indexed by its words, Text.lua): ALIAS_OF[i] = whose name the i-th is.
+local ALIASES, ALIAS_OF
+-- The cities a misspelt word may stand for, worked out once per word and remembered: NEAR[word] = their codes, in
+-- the order of the search; false for none.
+local NEAR, nearCount = {}, 0
+local function nearCities(tok)
+	local hits = NEAR[tok]
+	if hits ~= nil then return hits end
+	hits = false
+	for _, code in ipairs(M.DEST_ORDER) do
+		for _, w in ipairs(M.DEST[code].aliases) do
+			if #w >= 7 and not w:find(" ", 1, true) and tok:byte(1) == w:byte(1) then
+				local allowed = #w >= 9 and 2 or 1
+				if T.distance(tok, w, allowed) <= allowed then
+					hits = hits or {}
+					hits[#hits + 1] = code
+				end
+			end
+		end
+	end
+	if nearCount >= 3000 then NEAR, nearCount = {}, 0 end
+	NEAR[tok], nearCount = hits, nearCount + 1
+	return hits
+end
 function M.findDests(t, direct)
+	if not ALIASES then
+		ALIASES, ALIAS_OF = {}, {}
+		for _, code in ipairs(M.DEST_ORDER) do
+			for _, w in ipairs(M.DEST[code].aliases) do ALIASES[#ALIASES + 1] = w ALIAS_OF[#ALIASES] = code end
+		end
+	end
+	-- the names in the line, city by city: the words found and where the last one stands
+	local named, last = {}, {}
+	local idx, s = T.index(ALIASES), T.scan(t)
+	for k = 1, s.n do
+		local c = idx.by[s.tok[k]]
+		if c then
+			local a = s.pos[k]
+			for j = 1, #c do
+				local e = c[j]
+				if T.at(t, a, e) then
+					local code = ALIAS_OF[e.i]
+					named[code] = named[code] or {}
+					table.insert(named[code], e.word)
+					last[code] = math.max(last[code] or 0, a - 1)
+				end
+			end
+		end
+	end
 	local hits = {}
 	for _, code in ipairs(M.DEST_ORDER) do
 		local d = M.DEST[code]
-		local words = {}
-		for _, w in ipairs(d.aliases) do
-			if T.hasWord(t, w) then words[#words + 1] = w end
-		end
+		local words = named[code] or {}
+		-- where it stands in the message: "SW - Darn" is a route, and the city named last is where they want to go
+		local at = last[code] or 0
 		for _, w in ipairs(d.guarded or {}) do
-			if guardedHit(t, w, direct) then words[#words + 1] = w end
-		end
-		if #words > 0 then
-			-- where it stands in the message: "SW - Darn" is a route, and the city named last is where they want to go
-			local at = 0
-			for _, w in ipairs(words) do
+			if guardedHit(t, w, direct) then
+				words[#words + 1] = w
 				local from = 1
 				while true do
-					local s = t:find(" " .. w .. " ", from, true)
-					if not s then break end
-					at, from = math.max(at, s), s + 1
+					local p = t:find(" " .. w .. " ", from, true)
+					if not p then break end
+					at, from = math.max(at, p), p + 1
 				end
 			end
+		end
+		if #words > 0 then
 			hits[#hits + 1] = { code = code, origin = namedAsOrigin(t, words), at = at }
 		end
 	end
@@ -80,15 +127,11 @@ function M.findDests(t, direct)
 	local found, word, clash
 	for tok in t:gmatch("%a+") do
 		if #tok >= 6 and tok ~= "ironfoe" then -- a mace, not a city
-			for _, code in ipairs(M.DEST_ORDER) do
-				for _, w in ipairs(M.DEST[code].aliases) do
-					if #w >= 7 and not w:find(" ", 1, true) and tok:byte(1) == w:byte(1) then
-						local allowed = #w >= 9 and 2 or 1
-						if T.distance(tok, w, allowed) <= allowed then
-							if found and found ~= code then clash = true end
-							found, word = code, tok
-						end
-					end
+			local near = nearCities(tok)
+			if near then
+				for i = 1, #near do
+					if found and found ~= near[i] then clash = true end
+					found, word = near[i], tok
 				end
 			end
 		end
@@ -163,6 +206,7 @@ end
 -- The whole order is kept (up to 60 stacks): the trade window has six slots, so a larger order is handed over in
 -- several trades (Supply.lua counts them).
 function M.stacks(t)
+	if not t:find("%d") then return nil end -- an amount is a number
 	t = P.withoutLevel(t)
 	local n
 	for _, w in ipairs(STACK_WORDS) do

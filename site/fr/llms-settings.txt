@@ -1,13 +1,13 @@
-﻿# Mage's BFF 0.6.1: réglages, onglets et commandes
+﻿# Mage's BFF 0.6.2: réglages, onglets et commandes
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
 ## En bref
 
-- Version 0.6.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.6.2, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -76,7 +76,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 ### Général
 
 - **Ma façon de travailler**. Choix: "Depuis le Comptoir", "Depuis les conversations". Par défaut: "Depuis le Comptoir". Exemple : « Depuis les discussions » ouvre seule une fenêtre de conversation par client ; « Depuis le Comptoir » n'ouvre rien tant que vous ne cliquez pas sur Discussion.
-- **Son à chaque nouvelle demande**. Par défaut: oui. Exemple : un son bref quand quelqu'un demande un portail dans Commerce.
+- **Son à chaque nouvelle demande**. Choix: "Aucun son", "Avertissement de raid", "Appel de préparation", "Chuchoter", "Signal sur la carte", "Invitation de groupe", "Ouverture de l'hôtel des ventes", "Fermeture de l'hôtel des ventes", "Pièces", "Échange d'argent", "Quête terminée", "Niveau supérieur", "Champ de bataille prêt", "Réveil", "Réveil, plus long", "Ami qui se connecte", "Appel des rôles", "Récompense de donjon", "Réparation", "Ouverture du menu", "Ouverture du sac". Par défaut: "Avertissement de raid". Exemple : choisissez « Pièces » et vous l'entendez aussitôt ; c'est désormais le son quand quelqu'un demande un portail dans Commerce. « Aucun son » : le silence.
 - **Fenêtre pour les nouvelles demandes**. Par défaut: oui. Exemple : une petite carte « Anna veut un portail pour Hurlevent » avec Inviter et Écarter, même fenêtre fermée.
 - **Afficher la barre à une touche**. Par défaut: oui. La petite barre avec le bouton qui fait l'action suivante. Associez-lui une touche dans Options > Raccourcis > BFF.
 - **Afficher le bouton de la minicarte**. Par défaut: oui. Exemple : le clic gauche ouvre la fenêtre, le clic droit ouvre ces réglages.

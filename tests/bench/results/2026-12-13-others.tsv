@@ -1,0 +1,60 @@
+PortalForever	enchant not in the book	not sold	0	276
+PortalForever	enchant in the book, public	not sold	0	362
+PortalForever	enchant in the book, whispered	not sold	0	283
+PortalForever	portal you know, public	invite	22	25
+PortalForever	portal you know, whispered	invite	15	15
+PortalForever	portal to the city you stand in (not scored)	?	0	24
+PortalForever	portal you do not know, public	no	0	50
+PortalForever	portal you do not know, whispered	no	0	30
+PortalForever	portal you know, city misspelt	invite	18	24
+PortalForever	not an order (sellers, items, groups, talk)	no	0	52
+PortalForever	not an order, whispered	no	0	9
+PortalForever	open question (not scored)	?	0	7
+WootyPortals	enchant not in the book	not sold	0	276
+WootyPortals	enchant in the book, public	not sold	0	362
+WootyPortals	enchant in the book, whispered	not sold	0	283
+WootyPortals	portal you know, public	invite	25	25
+WootyPortals	portal you know, whispered	invite	15	15
+WootyPortals	portal to the city you stand in (not scored)	?	0	24
+WootyPortals	portal you do not know, public	no	0	50
+WootyPortals	portal you do not know, whispered	no	0	30
+WootyPortals	portal you know, city misspelt	invite	24	24
+WootyPortals	not an order (sellers, items, groups, talk)	no	3	52
+WootyPortals	not an order, whispered	no	0	9
+WootyPortals	open question (not scored)	?	2	7
+Enchanting4Ever	enchant not in the book	no	27	276
+Enchanting4Ever	enchant in the book, public	invite	356	362
+Enchanting4Ever	enchant in the book, whispered	invite	79	283
+Enchanting4Ever	portal you know, public	not sold	0	25
+Enchanting4Ever	portal you know, whispered	not sold	0	15
+Enchanting4Ever	portal to the city you stand in (not scored)	?	0	24
+Enchanting4Ever	portal you do not know, public	not sold	0	50
+Enchanting4Ever	portal you do not know, whispered	not sold	0	30
+Enchanting4Ever	portal you know, city misspelt	not sold	0	24
+Enchanting4Ever	not an order (sellers, items, groups, talk)	no	1	52
+Enchanting4Ever	not an order, whispered	no	0	9
+Enchanting4Ever	open question (not scored)	?	1	7
+CraftServices	enchant not in the book	no	66	276
+CraftServices	enchant in the book, public	invite	290	362
+CraftServices	enchant in the book, whispered	invite	168	283
+CraftServices	portal you know, public	not sold	0	25
+CraftServices	portal you know, whispered	not sold	0	15
+CraftServices	portal to the city you stand in (not scored)	?	0	24
+CraftServices	portal you do not know, public	not sold	0	50
+CraftServices	portal you do not know, whispered	not sold	0	30
+CraftServices	portal you know, city misspelt	not sold	0	24
+CraftServices	not an order (sellers, items, groups, talk)	no	3	52
+CraftServices	not an order, whispered	no	0	9
+CraftServices	open question (not scored)	?	0	7
+ProEnchanters	enchant not in the book	no	184	276
+ProEnchanters	enchant in the book, public	invite	362	362
+ProEnchanters	enchant in the book, whispered	invite	0	283
+ProEnchanters	portal you know, public	not sold	0	25
+ProEnchanters	portal you know, whispered	not sold	0	15
+ProEnchanters	portal to the city you stand in (not scored)	?	0	24
+ProEnchanters	portal you do not know, public	not sold	0	50
+ProEnchanters	portal you do not know, whispered	not sold	0	30
+ProEnchanters	portal you know, city misspelt	not sold	0	24
+ProEnchanters	not an order (sellers, items, groups, talk)	no	7	52
+ProEnchanters	not an order, whispered	no	0	9
+ProEnchanters	open question (not scored)	?	3	7

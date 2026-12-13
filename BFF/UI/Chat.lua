@@ -69,6 +69,7 @@ local MAX_ROWS, ROW_H = 6, 22      -- the rows of an order in a window
 -- the last thing they said. Small is how they start (db.ui.chatLarge = true: large); the button in the corner switches.
 local SMALL_ROWS, SMALL_TOP, LARGE_TOP = 4, -62, -89
 local DISMISS_W = 62 -- "Dismiss", in the corner of a small window
+local SEND_SMALL = 21 -- a send icon beside it
 local function smallHeight(order)
 	local n = order and #order.lines or 0
 	return -SMALL_TOP + math.min(n, SMALL_ROWS) * ROW_H + (n > SMALL_ROWS and 14 or 0) + 24
@@ -281,6 +282,50 @@ local function drawTitle(f, t, width)
 	-- no room for "is next" beside a long name: the name stays whole and its green "1." says it instead
 	if pos == 1 and f.title.IsTruncated and f.title:IsTruncated() then f.title:SetText("|cff40e659" .. pos .. ".|r " .. f.short) end
 end
+-- The send icons (a module names them with chatSends: the enchanter's book, the materials of their order), rightmost
+-- first: at the end of the typing line in a large window, beside "Dismiss" in a small one. Returns how many show.
+local function drawSends(f, t)
+	-- (an icon two modules both offer, the materials, shows once and comes last, at the far right)
+	local sends, seen, last = {}, {}, nil
+	for _, m in ipairs(ns.ActiveModules()) do
+		if m.chatSends then
+			local ok, list = pcall(m.chatSends, f.name, t)
+			for _, s in ipairs(ok and type(list) == "table" and list or {}) do
+				if type(s) == "table" and not (s.id and seen[s.id]) then
+					if s.id then seen[s.id] = true end
+					if s.id == "mats" then last = s else sends[#sends + 1] = s end
+				end
+			end
+		end
+	end
+	-- the core's own: what is still missing of their order, to the auction house (the Materials tab has the same)
+	local shop
+	if t and t.stage ~= "done" and ns.MatsPanel and ns.MatsPanel.Shop and f.mats and f.mats.owner and #ns.Mats.Sheet(t).buy > 0 then
+		local has = ns.Auction.HasAuctionator()
+		shop = { id = "shop", icon = "Interface\\Icons\\INV_Misc_Coin_02", title = L["Find the missing materials at the auction house"],
+			tip = has and L["At the auction house: Auctionator searches for everything still missing, with the amounts. Anywhere else: the list is saved in Auctionator under this customer's name, and searched by itself when you open the auction house."]
+				or L["At an open auction house: searches for the first missing material. With the Auctionator addon, for all of them at once."],
+			run = function()
+				local said = ns.MatsPanel.Shop(f.mats)
+				if said and (f.small or f.view ~= "mats") then ns.Print((f.short or f.name or "?") .. ": " .. said) end
+			end }
+	end
+	while #sends > #(f.sends or {}) - (last and 1 or 0) - (shop and 1 or 0) do table.remove(sends) end
+	if shop then sends[#sends + 1] = shop end
+	if last then sends[#sends + 1] = last end
+	for i, b in ipairs(f.sends or {}) do
+		local s = sends[#sends - i + 1]
+		b.send = s
+		b:SetShown(s ~= nil)
+		if s then
+			b.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+			if b.icon.SetDesaturated then b.icon:SetDesaturated(s.off and true or false) end
+			b:SetAlpha(s.off and 0.5 or 1)
+			if b.more then b.more:SetShown(s.menu ~= nil and not s.off) end
+		end
+	end
+	return #sends
+end
 -- The bottom line of a small window: the last thing they said, gold until you have seen it.
 local function drawLast(f)
 	local all = Ch.Lines(f.key)
@@ -417,6 +462,10 @@ function paint(f)
 		local sw = math.min(190, (tonumber(f.stage:GetStringWidth()) or 80) + 6)
 		f.stage:SetWidth(sw)
 		drawTitle(f, t, width - 12 - sw - 8 - 52)
+		-- the book and the materials, one click each, between the last thing they said and "Dismiss"
+		local room = drawSends(f, t) * SEND_SMALL
+		f.todo:SetPoint("BOTTOMRIGHT", -14 - DISMISS_W - room, 8)
+		f.last:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W - room, 5)
 		drawLast(f)
 		return
 	end
@@ -513,34 +562,8 @@ function paint(f)
 	else
 		drawTalk(f, viewH)
 	end
-	-- the send icons at the end of the typing line, rightmost first
-	-- (an icon two modules both offer, the materials, shows once and comes last, at the far right)
-	local sends, seen, last = {}, {}, nil
-	for _, m in ipairs(ns.ActiveModules()) do
-		if m.chatSends then
-			local ok, list = pcall(m.chatSends, f.name, t)
-			for _, s in ipairs(ok and type(list) == "table" and list or {}) do
-				if type(s) == "table" and not (s.id and seen[s.id]) then
-					if s.id then seen[s.id] = true end
-					if s.id == "mats" then last = s else sends[#sends + 1] = s end
-				end
-			end
-		end
-	end
-	while #sends > #(f.sends or {}) - (last and 1 or 0) do table.remove(sends) end
-	if last then sends[#sends + 1] = last end
-	for i, b in ipairs(f.sends or {}) do
-		local s = sends[#sends - i + 1]
-		b.send = s
-		b:SetShown(s ~= nil)
-		if s then
-			b.icon:SetTexture(s.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-			if b.icon.SetDesaturated then b.icon:SetDesaturated(s.off and true or false) end
-			b:SetAlpha(s.off and 0.5 or 1)
-			if b.more then b.more:SetShown(s.menu ~= nil and not s.off) end
-		end
-	end
-	f.box:SetPoint("RIGHT", -24 - #sends * 22 - (#sends > 0 and 2 or 0), 0)
+	local sent = drawSends(f, t)
+	f.box:SetPoint("RIGHT", -24 - sent * 22 - (sent > 0 and 2 or 0), 0)
 	-- where what you send from here goes
 	local party = Ch.Route(f.name) == "p"
 	f.via:SetText((party and "|cffaaaaff" or "|cffff9cff") .. (party and L["Party"] or L["Whisper"]) .. "|r |TInterface\\ChatFrame\\ChatFrameExpandArrow:9|t")
@@ -584,11 +607,17 @@ local function shape(f, small)
 	end
 	for _, w in ipairs(f.largeOnly) do w:SetShown(not small) end
 	if small then
-		for _, list in ipairs({ f.acts, f.quick, f.sends }) do
+		for _, list in ipairs({ f.acts, f.quick }) do
 			for _, b in ipairs(list) do b:Hide() end
 		end
 		f.lines:Hide()
 		f.mats:Hide()
+	end
+	for i, b in ipairs(f.sends) do
+		b:ClearAllPoints()
+		b:SetSize(small and 18 or 20, small and 18 or 20)
+		if small then b:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W - (i - 1) * SEND_SMALL, 4)
+		else b:SetPoint("BOTTOMRIGHT", -24 - (i - 1) * 22, 10) end
 	end
 	f.last:SetShown(small)
 	f.dismiss:SetShown(small)
@@ -1036,7 +1065,7 @@ local function build(name, compact)
 	-- things to send with one click, as small icons at the end of the typing line (a module names them with
 	-- chatSends: the enchanter's book, the materials of their order). No icon, no room taken: the line is full width.
 	f.sends = {}
-	for i = 1, 3 do
+	for i = 1, 4 do
 		local b = CreateFrame("Button", name and (name .. "Send" .. i) or nil, f)
 		b:SetSize(20, 20)
 		b:SetPoint("BOTTOMRIGHT", -24 - (i - 1) * 22, 10)
@@ -1329,6 +1358,7 @@ local function closeTalk(key)
 	table.remove(talks, i)
 	if t.win then t.win.key = nil t.win:Hide() end
 	if t.card then t.card.key = nil t.card:Hide() end
+	if ns.Auction and ns.Auction.Drop then ns.Auction.Drop(key) end -- their shopping list goes with the window
 	layout(true)
 end
 Chat.Close = closeTalk
@@ -1533,6 +1563,7 @@ local function arrange(now)
 		if not fighting() and (t.closing or (t.win and not t.win:IsShown())) then
 			if t.win then t.win.key = nil t.win:Hide() end
 			if t.card then t.card.key = nil t.card:Hide() end
+			if ns.Auction and ns.Auction.Drop then ns.Auction.Drop(t.key) end
 			table.remove(talks, i)
 		end
 	end
@@ -1707,6 +1738,7 @@ local function closeGone()
 					table.remove(talks, i)
 					if t.win then t.win.key = nil t.win:Hide() end
 					if t.card then t.card.key = nil t.card:Hide() end
+					if ns.Auction and ns.Auction.Drop then ns.Auction.Drop(t.key) end
 					removed = true
 				end
 			end

@@ -95,6 +95,13 @@ local function nameKey(n, d) local e = E.parseName(n, d) return e and e.key or "
 eq("name bracer", nameKey("Enchant Bracer - Greater Strength"), "bracer:strength:greater")
 eq("name base tier", nameKey("Enchant Chest - Stats"), "chest:stats:")
 eq("name 2h", nameKey("Enchant 2H Weapon - Superior Impact"), "2h:damage:superior")
+-- the game's own description of a fire enchant says "resistance to fire": not all resistances as a second meaning
+do
+	local e = E.parseName("Enchant Cloak - Lesser Fire Resistance", "Permanently enchant a cloak so that it increases resistance to fire by 10.")
+	eq("fire resistance, described", { e.key, e.amount, e.alt and e.alt.effect or "-" }, { "cloak:fireres:lesser", 10, "-" })
+end
+eq("another enchanter offering", read("I can enchant +7 agi bracers for you if you bring mats"), "-")
+eq("talk about enchants", read("what enchant is best for a warrior weapon, crusader or fiery?"), "-")
 eq("name fiery", nameKey("Enchant Weapon - Fiery Weapon"), "weapon:fiery:")
 eq("name cloak defense is armor", nameKey("Enchant Cloak - Superior Defense"), "cloak:armor:superior")
 eq("name deflect", nameKey("Enchant Bracer - Minor Deflect"), "bracer:defense:minor")
@@ -348,6 +355,15 @@ eq("w asking about gear, no stat", whisper("can you look at my chest"), "-")
 eq("w customer talk", whisper("that shield of yours has a lot of stam on it, where did you get it", true), "-")
 eq("w fr", whisper("tu peux enchanter mes brassards +7 force ? j'ai les compos"), "Bracer - Greater Strength [my] (fr)")
 eq("w sell me", whisper("can you sell me a crusader enchant"), "Weapon - Crusader (en)")
+-- the recipe as the game names it is that recipe, not "any strength": we only have Lesser Agility for cloaks
+eq("w recipe name, not ours", whisper("Enchant Cloak - Agility"), "!cloak:agility: (en)")
+eq("w recipe name asked", whisper("can you do Enchant Cloak - Agility?"), "!cloak:agility: (en)")
+eq("w recipe name no spaces", whisper("enchant cloak-agility pls"), "!cloak:agility: (en)")
+eq("w recipe name, ours", whisper("Enchant Bracer - Strength"), "Bracer - Strength (en)")
+eq("w recipe names, a list", whisper("hey can you do. Enchant Necklace - Agility,Enchant Cloak - Agility,Enchant Bracer - Superior Agility,Enchant Gloves - Greater Agility, Enchant Boots - Greater Agility"),
+	"!neck:agility: + !cloak:agility: + !bracer:agility:superior + Gloves - Greater Agility + Boots - Greater Agility (en)")
+eq("w loose words stay any strength", whisper("enchant cloak agility"), "Cloak - Lesser Agility (en)")
+eq("w loose words stay any strength 2", whisper("cloak agility pls"), "Cloak - Lesser Agility (en)")
 -- WoW Forever's own enchants are known by their name too, without an enchanting word (a real whisper, 2026-12-10)
 do
 	local fbook = E.recipes({ "Enchant Weapon - Insight", "Enchant Weapon - Recovery", "Enchant Gloves - Lotus Claw",
@@ -542,6 +558,31 @@ do
 		{ true, true, "bracer +10 strength" })
 	RECIPES[20010].desc = "Permanently enchant bracers to increase Strength by 9."
 	E.Scan()
+	-- a recipe the game does not call learned is never ours; one saved as ours by mistake is taken out again
+	C.GetAllRecipeIDs = function() return { 20034, 20010, 13890, 20051, 1248757, 27837, 23800 } end
+	C.GetRecipeInfo = function(id)
+		if id == 1248757 then return { name = "Enchant Weapon - Insight", learned = false } end
+		if id == 27837 then return { name = "Enchant 2H Weapon - Agility" } end -- nothing said about it
+		if id == 23800 then return { name = "Enchant Weapon - Agility", learned = false } end
+		return info(id)
+	end
+	BFFEnchantCharDB.recipes[23800] = { name = "Enchant Weapon - Agility", reagents = {} } -- saved by mistake
+	E.Scan()
+	eq("scan: not called learned, not ours", { mod.verdict({ service = "enchant", item = "2h:agility:" }), BFFEnchantCharDB.recipes[27837] == nil }, { "unknown", true })
+	eq("scan: saved by mistake, taken out", { mod.verdict({ service = "enchant", item = "weapon:agility:" }), BFFEnchantCharDB.recipes[23800] == nil }, { "unknown", true })
+	BFFEnchantCharDB.others[27837], BFFEnchantCharDB.others[23800] = nil, nil
+	-- somebody else's linked book, and the moment the window changes hands: nothing is read
+	do
+		local before = #E.known()
+		C.GetRecipeInfo = function(id) return { name = id == 27837 and "Enchant 2H Weapon - Agility" or id == 23800 and "Enchant Weapon - Agility" or (info(id) or {}).name, learned = true } end
+		C.IsTradeSkillLinked = function() return true, "Other" end
+		eq("scan: a linked book is not ours", { E.Scan(), BFFEnchantCharDB.recipes[27837] == nil }, { 0, true })
+		C.IsTradeSkillLinked = nil
+		E.BookSwapping(true)
+		eq("scan: not while the window changes hands", { E.Scan(), BFFEnchantCharDB.recipes[27837] == nil }, { 0, true })
+		E.BookSwapping(false)
+		eq("scan: the book is as it was", #E.known(), before)
+	end
 	C.GetAllRecipeIDs, C.GetRecipeInfo, C.GetRecipeDescription = ids, info, desc
 	BFFEnchantCharDB.others[1248757] = nil
 end
@@ -619,8 +660,15 @@ if E.Learned then
 	local oldName = C_Spell and C_Spell.GetSpellName
 	GetSpellInfo = function(id) if id == 777001 then return "Enchant Gloves - Greater Agility" end end
 	if C_Spell then C_Spell.GetSpellName = function(id) if id == 777001 then return "Enchant Gloves - Greater Agility" end return oldName and oldName(id) end end
+	-- only on the game's own word: an event about a recipe it does not call learned adds nothing
+	local realInfo = C_TradeSkillUI.GetRecipeInfo
+	C_TradeSkillUI.GetRecipeInfo = function(id) if id == 777001 then return { name = "Enchant Gloves - Greater Agility", learned = false } end return realInfo(id) end
+	E.Learned(777001)
+	eq("a recipe the game does not call learned is not added", #E.known(), before)
+	C_TradeSkillUI.GetRecipeInfo = function(id) if id == 777001 then return { name = "Enchant Gloves - Greater Agility", learned = true } end return realInfo(id) end
 	E.Learned(777001)
 	eq("new recipe is sold at once", #E.known(), before + 1)
+	C_TradeSkillUI.GetRecipeInfo = realInfo
 end
 
 -- several enchants in one message, and linked enchants
@@ -1015,9 +1063,18 @@ Menu = { ModifyMenu = function(tag, fn) hooks[tag] = fn end }
 E.HookMenus()
 local root = { CreateDivider = function() end, CreateButton = function(_, text, fn) entries[#entries + 1] = { text, fn } end }
 hooks.MENU_UNIT_FRIEND(nil, root, { name = "Zed" })
-eq("menu: four entries on a player name", { #entries, entries[1][1], entries[2][1], entries[3][1], entries[4][1],
-	hooks.MENU_UNIT_PLAYER ~= nil, hooks.MENU_UNIT_PARTY ~= nil },
-	{ 4, "BFF: start order", "BFF: invite", "BFF: send my book", "BFF: ignore", true, true })
+eq("menu: five entries on a player name", { #entries, entries[1][1], entries[2][1], entries[3][1], entries[4][1], entries[5][1],
+	hooks.MENU_UNIT_PLAYER ~= nil, hooks.MENU_UNIT_PARTY ~= nil, hooks.MENU_UNIT_TARGET ~= nil },
+	{ 5, "BFF: start order", "BFF: invite", "BFF: send my book", "BFF: ignore", "BFF: open chat", true, true, true })
+do -- the portrait of your target, of a group member: their conversation window
+	local opened
+	BFF.ChatWindows = BFF.ChatWindows or {}
+	local real = BFF.ChatWindows.Open
+	BFF.ChatWindows.Open = function(name) opened = name end
+	entries[5][2]()
+	eq("menu: open chat", opened, "Zed")
+	BFF.ChatWindows.Open = real
+end
 entries[3][2]()
 eq("menu: send my book", said[#said], "w:Zed:my enchants: |cffffd000|Htrade:333:300:300|h[Enchanting]|h|r")
 entries[2][2]()

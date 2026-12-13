@@ -69,6 +69,30 @@ function ns.Print(msg)
 	if f then f:AddMessage("|cff3fc7ebBFF|r " .. tostring(msg)) end
 end
 
+-- The sound of a new request: one of the game's own, chosen in Settings (db.soundKit; db.sound = false is no sound).
+-- { key, label, the game's name for it, its number where the game has no such name }
+ns.SOUNDS = {
+	{ "raid", "Raid warning", "RAID_WARNING", 8959 }, { "ready", "Ready check", "READY_CHECK", 8960 },
+	{ "tell", "Whisper", "TELL_MESSAGE", 3081 }, { "ping", "Map ping", "MAP_PING", 3175 },
+	{ "invite", "Group invitation", "IG_PLAYER_INVITE", 880 }, { "auction", "Auction house opens", "AUCTION_WINDOW_OPEN", 5274 },
+	{ "auctionClose", "Auction house closes", "AUCTION_WINDOW_CLOSE", 5275 }, { "coin", "Coins", "LOOT_WINDOW_COIN_SOUND", 120 },
+	{ "money", "Money changes hands", "MONEY_FRAME_OPEN", 891 }, { "quest", "Quest complete", "IG_QUEST_LIST_COMPLETE", 878 },
+	{ "level", "Level up", "LEVEL_UP", 888 }, { "queue", "Battleground is ready", "PVP_THROUGH_QUEUE", 8459 },
+	{ "alarm", "Alarm clock", "ALARM_CLOCK_WARNING_2", 12867 }, { "alarm2", "Alarm clock, longer", "ALARM_CLOCK_WARNING_3", 12889 },
+	{ "toast", "Friend comes online", "UI_BNET_TOAST", 18019 }, { "role", "Role check", "LFG_ROLE_CHECK", 17317 },
+	{ "reward", "Dungeon reward", "LFG_REWARDS", 17316 }, { "repair", "Repair", "ITEM_REPAIR", 7994 },
+	{ "menu", "Menu opens", "IG_MAINMENU_OPEN", 850 }, { "bag", "Bag opens", "IG_BACKPACK_OPEN", 862 },
+}
+-- Plays it. key: that one whatever the settings say (the preview in Settings).
+function ns.Chime(key)
+	if not PlaySound or (not key and ns.db and ns.db.sound == false) then return end
+	local want = key or (ns.db and ns.db.soundKit) or "raid"
+	local s = ns.SOUNDS[1]
+	for _, one in ipairs(ns.SOUNDS) do if one[1] == want then s = one end end
+	local id = (type(SOUNDKIT) == "table" and SOUNDKIT[s[3]]) or s[4]
+	pcall(PlaySound, id, "Master")
+end
+
 -- Saved settings. Account-wide: BFFDB (customers, ledger, options; the per-character setups are in BFFDB.chars).
 ns.DEFAULTS = {
 	open = true,        -- the shop: closed = the addon only shows requests, it never whispers or invites

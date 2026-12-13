@@ -4,6 +4,8 @@
 --   anywhere else the list is saved there under the customer's name, and searched by itself the next time you open
 --   the auction house (within half an hour).
 -- Without it: the first thing missing is searched in the game's own window.
+-- A list saved for a customer is taken out of Auctionator again when their conversation closes or their order
+-- leaves the Desk (A.Drop): only lists made here, by the name they were made under.
 -- Nothing here buys anything. Every call into another addon is guarded.
 local ADDON, ns = ...
 local A = {}
@@ -70,7 +72,8 @@ end
 --   "browse"  the first one searched, no Auctionator "none"   nothing in the list
 --   "names"   the game is still loading a name: press again in a moment
 --   "closed"  no Auctionator and no auction house open        "error"  Auctionator refused it
-function A.Buy(title, list)
+-- key: the customer it is for; their list goes when their conversation or their order does.
+function A.Buy(title, list, key)
 	if type(list) ~= "table" or #list == 0 then return "none" end
 	local terms = termsOf(list)
 	if not terms then return "names" end
@@ -88,10 +91,58 @@ function A.Buy(title, list)
 	end
 	local name = "BFF: " .. tostring(title or "?")
 	if not pcall(a.CreateShoppingList, CALLER, name, strings) then return "error" end
-	A.waiting = { terms = terms, at = GetTime and GetTime() or 0 }
+	A.waiting = { terms = terms, at = GetTime and GetTime() or 0, key = key }
+	if key then
+		local made = A.made()
+		-- had: they have an order on the Desk now, so the list goes with it; else with their conversation only
+		local t = ns.Desk and ns.Desk.FindByUnitName(key)
+		made[name] = { key = key, had = (t ~= nil and t.stage ~= "done") or nil }
+	end
 	return "list", name
 end
 
+-- The lists made here that are still in Auctionator: [name] = { key = , had = }. Kept over a /reload, so a list of
+-- yesterday's customer is cleared too.
+function A.made()
+	if not ns.db then return {} end
+	if type(ns.db.shopLists) ~= "table" then ns.db.shopLists = {} end
+	return ns.db.shopLists
+end
+-- Auctionator's public API makes lists and has nothing to delete one; its own list manager does (the API uses it
+-- to replace a list). Guarded: if it is not there, the list simply stays.
+local function delete(name)
+	local a = rawget(_G, "Auctionator")
+	local m = type(a) == "table" and type(a.Shopping) == "table" and a.Shopping.ListManager
+	if type(m) ~= "table" or type(m.Delete) ~= "function" or type(m.GetIndexForName) ~= "function" then return false end
+	local ok, at = pcall(m.GetIndexForName, m, name)
+	if not ok or at == nil then return ok end -- gone already (deleted by hand)
+	return (pcall(m.Delete, m, name))
+end
+-- This customer's lists out of Auctionator, and no search waiting for the auction house any more.
+function A.Drop(key)
+	if not key then return end
+	if A.waiting and A.waiting.key == key then A.waiting = nil end
+	local made = A.made()
+	for name, m in pairs(made) do
+		if type(m) ~= "table" or m.key == key then
+			if delete(name) then made[name] = nil end
+		end
+	end
+end
+-- Orders that left the Desk (dismissed, done, run out) take their list along.
+function A.Sweep()
+	if not (ns.db and type(ns.db.shopLists) == "table" and next(ns.db.shopLists)) or not ns.Desk then return end
+	local gone = {}
+	for _, m in pairs(ns.db.shopLists) do
+		if type(m) == "table" and m.had and m.key then
+			local t = ns.Desk.FindByUnitName(m.key)
+			if not t or t.stage == "done" then gone[m.key] = true end
+		end
+	end
+	for key in pairs(gone) do A.Drop(key) end
+end
+
+ns.Listen("DESK_CHANGED", function() A.Sweep() end)
 ns.Listen("READY", function()
 	pcall(ns.On, "AUCTION_HOUSE_SHOW", function()
 		local w = A.waiting

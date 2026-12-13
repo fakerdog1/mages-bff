@@ -20,7 +20,10 @@ local STRONG = { "crusader", "crusder", "cruasder", "crusadr", "crusador", "fier
 	"grand sorcier", "grand arcanist", "grand arcaniste", "grand inquisitor", "grand inquisiteur" }
 -- Public lines that sell or recruit: not a request for us.
 local SELL = { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lfw", "lf work", "looking for work", "here", "service", "services", "available",
-	"recruit", "recruiting", "guild", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde" }
+	"recruit", "recruiting", "guild", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde",
+	-- another enchanter offering ("I can enchant +7 agi for you"), and talk about enchants ("what enchant is best, crusader or fiery?")
+	"i can enchant", "i can do", "what enchant", "which enchant", "what enchants", "which enchants", "is best", "is better", "worth it",
+	"je peux enchanter", "quel enchantement", "quel enchant" }
 -- Buying a formula, materials or a rod, looking for the trainer, disenchanting: not an enchant to cast.
 local NOT_REQUEST = { "formula", "formulas", "recipe", "recipes", "formule", "formules", "recette", "recettes",
 	"enchanting mats", "enchant mats", "ench mats", "enchanting materials", "enchanting trainer", "enchant trainer",
@@ -113,11 +116,11 @@ local EFFECTS = {
 		"tueur d elementaires", "tueur d elementaire" }, weapon = true },
 	{ "unholy", "Unholy Weapon", "Arme impie", { "unholy weapon", "unholy", "arme impie", "impie" }, weapon = true },
 	{ "wintersmight", "frost damage", "dégâts de givre", { "winter s might", "winters might", "puissance de l hiver" }, weapon = true },
-	{ "fireres", "fire resistance", "résistance au feu", { "fire resistance", "fire resist", "fire res", "resistance au feu", "resist feu" } },
-	{ "frostres", "frost resistance", "résistance au givre", { "frost resistance", "frost resist", "frost res", "resistance au givre", "resist givre" } },
-	{ "natureres", "nature resistance", "résistance à la nature", { "nature resistance", "nature resist", "nature res",
+	{ "fireres", "fire resistance", "résistance au feu", { "fire resistance", "resistance to fire", "fire resist", "fire res", "resistance au feu", "resist feu" } },
+	{ "frostres", "frost resistance", "résistance au givre", { "frost resistance", "resistance to frost", "frost resist", "frost res", "resistance au givre", "resist givre" } },
+	{ "natureres", "nature resistance", "résistance à la nature", { "nature resistance", "resistance to nature", "nature resist", "nature res",
 		"resistance a la nature", "resist nature" } },
-	{ "shadowres", "shadow resistance", "résistance à l'ombre", { "shadow resistance", "shadow resist", "shadow res",
+	{ "shadowres", "shadow resistance", "résistance à l'ombre", { "shadow resistance", "resistance to shadow", "shadow resist", "shadow res",
 		"resistance a l ombre", "resist ombre" } },
 	{ "allres", "all resistances", "toutes résistances", { "all resistances", "all resistance", "all resist", "all res",
 		"resistance", "resistances", "resist", "resists", "all res", "res" } },
@@ -206,14 +209,26 @@ local function expand(w)
 end
 
 -- The earliest of `words` in w: the text without it, the word. Ties go to the word listed first.
+-- (The lists are indexed by their words, Text.lua: one look per word of the line, not one search per entry.)
 local function take(w, words)
-	local best, bestWord
-	for _, word in ipairs(words) do
-		local pos = w:find(" " .. word .. " ", 1, true)
-		if pos and (not best or pos < best) then best, bestWord = pos, word end
-	end
+	local best, bestWord = T.earliest(w, words)
 	if not best then return w, nil end
 	return w:sub(1, best) .. w:sub(best + #bestWord + 2), bestWord
+end
+-- The same for one word.
+local function takeWord(w, word)
+	local best = w:find(" " .. word .. " ", 1, true)
+	if not best then return w, nil end
+	return w:sub(1, best) .. w:sub(best + #word + 2), word
+end
+-- Every wording of every effect in one list, in the order of EFFECTS (the precise ones first), and the same for the
+-- slots: EFFECT_OF[i] / SLOT_OF[i] = whose wording the i-th is.
+local EFFECT_WORDS, EFFECT_OF, SLOT_WORDS, SLOT_OF = {}, {}, {}, {}
+for _, e in ipairs(EFFECTS) do
+	for _, p in ipairs(e[4]) do EFFECT_WORDS[#EFFECT_WORDS + 1] = p EFFECT_OF[#EFFECT_WORDS] = e[1] end
+end
+for _, sl in ipairs(SLOTS) do
+	for _, sw in ipairs(sl[2]) do SLOT_WORDS[#SLOT_WORDS + 1] = sw SLOT_OF[#SLOT_WORDS] = sl[1] end
 end
 
 -- Misspellings nobody listed ("agily", "strenth", "braser"). The distance between two words: letters added,
@@ -244,7 +259,12 @@ local function learn(words, class, id)
 	for _, word in ipairs(words) do
 		for part in word:gmatch("%S+") do KNOWN_WORD[part] = true end
 		if class and not word:find(" ", 1, true) and #word >= 5 then
-			VOCAB[class][#VOCAB[class] + 1] = { word = word, id = id }
+			local v = { word = word, id = id }
+			VOCAB[class][#VOCAB[class] + 1] = v
+			-- by first letter: a misspelling keeps its first letter
+			local b = word:byte(1)
+			VOCAB[class][-b] = VOCAB[class][-b] or {}
+			table.insert(VOCAB[class][-b], v)
 		end
 	end
 end
@@ -255,18 +275,40 @@ learn({ "might", "great", "super", "miner", "miners", "mayor", "manor", "mirror"
 learn(TWO_HAND) learn(OTHER_SLOTS) learn(ENCH_WORDS) learn({ "black" }) -- "black gloves" is not "block"
 -- The effect or slot a misspelt word of w stands for, and that word. One slip in a word of five or six letters,
 -- two in a longer one; the first letter must be right, and two different answers at the same distance mean none.
+-- What one word is near to is worked out once and remembered (chat repeats its words): NEAR[class][word] = the
+-- wordings within reach, in the order of the lists, each { id, distance, wording }; false for none.
+local NEAR, nearCount = { effect = {}, slot = {}, tier = {} }, 0
+local function near(tok, class)
+	local hits = NEAR[class][tok]
+	if hits ~= nil then return hits end
+	hits = false
+	local len = #tok
+	for _, v in ipairs(VOCAB[class][-tok:byte(1)] or {}) do
+		local vl = #v.word
+		local allowed = vl >= 7 and 2 or 1
+		if vl - len <= allowed and len - vl <= allowed then
+			local d = distance(tok, v.word, allowed)
+			if d <= allowed then
+				hits = hits or {}
+				hits[#hits + 1] = { v.id, d, v.word }
+			end
+		end
+	end
+	if nearCount >= 3000 then NEAR, nearCount = { effect = {}, slot = {}, tier = {} }, 0 end
+	NEAR[class][tok], nearCount = hits, nearCount + 1
+	return hits
+end
 local function fuzzy(w, class)
 	local found, foundWord, foundDist, clash, meant
 	for tok in w:gmatch("%a+") do
 		if #tok >= 5 and not KNOWN_WORD[tok] then
-			for _, v in ipairs(VOCAB[class]) do
-				local allowed = (#v.word >= 7 and #tok >= 5) and 2 or 1
-				if tok:byte(1) == v.word:byte(1) then
-					local d = distance(tok, v.word, allowed)
-					if d <= allowed then
-						if not found or d < foundDist then found, foundWord, foundDist, clash, meant = v.id, tok, d, false, v.word
-						elseif d == foundDist and v.id ~= found then clash = true end
-					end
+			local hits = near(tok, class)
+			if hits then
+				for i = 1, #hits do
+					local h = hits[i]
+					local d = h[2]
+					if not found or d < foundDist then found, foundWord, foundDist, clash, meant = h[1], tok, d, false, h[3]
+					elseif d == foundDist and h[1] ~= found then clash = true end
 				end
 			end
 		end
@@ -314,41 +356,29 @@ local function prep(t)
 end
 -- The name of an enchant that exists for one piece only: Impact is for two-handers, Striking for one-handers.
 local IMPLIES = { impact = "2h", striking = "weapon" }
-function E.read(t, prepped)
+local function read(t, prepped)
 	local w = prepped and t or prep(t)
 	local wish, word = {}, nil
 	w, word = take(w, TWO_HAND)
 	if word then wish.slot = "2h" end
 	-- the effect named first in the text; at the same place, the wording listed first (the precise one)
-	local at, phrase
-	for _, e in ipairs(EFFECTS) do
-		for _, p in ipairs(e[4]) do
-			local pos = w:find(" " .. p .. " ", 1, true)
-			if pos and (not at or pos < at) then at, phrase, wish.effect = pos, p, e[1] end
-		end
-	end
-	if phrase then w = take(w, { phrase })
+	local at, phrase, which = T.earliest(w, EFFECT_WORDS)
+	if phrase then wish.effect, w = EFFECT_OF[which], takeWord(w, phrase)
 	else
 		-- no effect in any spelling we list: one written wrongly ("agily")
 		local id, tok, meant = fuzzy(w, "effect")
-		if id then wish.effect, w, phrase = id, take(w, { tok }), meant end
+		if id then wish.effect, w, phrase = id, takeWord(w, tok), meant end
 	end
 	if not wish.slot then
-		local best, bestWord
-		for _, s in ipairs(SLOTS) do
-			for _, sw in ipairs(s[2]) do
-				local pos = w:find(" " .. sw .. " ", 1, true)
-				if pos and (not best or pos < best) then best, bestWord, wish.slot = pos, sw, s[1] end
-			end
-		end
-		if bestWord then w = take(w, { bestWord })
+		local best, bestWord, whichSlot = T.earliest(w, SLOT_WORDS)
+		if bestWord then wish.slot, w = SLOT_OF[whichSlot], takeWord(w, bestWord)
 		else
 			-- a piece no enchanter can work on, or a slot written wrongly
 			local rest, other = take(w, OTHER_SLOTS)
 			if other then wish.slot, w = "other", rest
 			else
 				local id, tok = fuzzy(w, "slot")
-				if id then wish.slot, w = id, take(w, { tok }) end
+				if id then wish.slot, w = id, takeWord(w, tok) end
 			end
 		end
 	end
@@ -359,7 +389,7 @@ function E.read(t, prepped)
 	end
 	if wish.effect and not wish.tier then -- "supewrior impact"
 		local id, tok = fuzzy(w, "tier")
-		if id then wish.tier, w = id, take(w, { tok }) end
+		if id then wish.tier, w = id, takeWord(w, tok) end
 	end
 	-- what they call it: "can't do superior impact", not "can't do 2H weapon +9 damage"
 	if phrase and IMPLIES[phrase] then wish.called = (wish.tier and wish.tier .. " " or "") .. phrase end
@@ -374,6 +404,21 @@ function E.read(t, prepped)
 	-- "Enchant Cloak - Defense" gives armor; only bracers get real defense
 	if wish.effect == "defense" and wish.slot == "cloak" then wish.effect = "armor" end
 	return wish, w
+end
+-- One line is read several times on its way (is it an order, which pieces, each part of it): what a text reads as is
+-- remembered, and every caller gets a wish of its own to change.
+local READ, readCount = { [true] = {}, [false] = {} }, 0
+function E.read(t, prepped)
+	local memo = READ[prepped and true or false]
+	local m = memo[t]
+	if not m then
+		local wish, left = read(t, prepped)
+		m = { wish, left }
+		if readCount >= 400 then READ, readCount = { [true] = {}, [false] = {} }, 0 memo = READ[prepped and true or false] end
+		memo[t], readCount = m, readCount + 1
+	end
+	local w = m[1]
+	return { slot = w.slot, effect = w.effect, tier = w.tier, amount = w.amount, called = w.called }, m[2]
 end
 
 function E.key(slot, effect, tier) return (slot or "") .. ":" .. effect .. ":" .. (tier or "") end
@@ -605,10 +650,11 @@ function findIn(wish, known)
 	if anyStrength and (not wish.implied or wish.asked) then mineGuess = false end
 	-- "boots speed" is Enchant Boots - Speed, an enchant of its own, not a weaker word for Minor Speed: where the
 	-- plain name exists and carries no number, a request without a tier names that one. Knowing only its
-	-- neighbour is not knowing it. (Stats are different: "cloak agility" is any strength, see `vague`.)
+	-- neighbour is not knowing it. (Stats are different: "cloak agility" is any strength, see `vague`; written as the
+	-- game names the recipe, "Enchant Cloak - Agility", it is that one all the same: wish.plain.)
 	if wish.slot and not wish.amount and not wish.tier then
 		for _, c in ipairs(E.CATALOG) do
-			if c.slot == wish.slot and c.effect == wish.effect and c.tier == "" and not c.amount then
+			if c.slot == wish.slot and c.effect == wish.effect and c.tier == "" and (wish.plain or not c.amount) then
 				local have = false
 				for _, r in ipairs(known or {}) do have = have or r.key == c.key end
 				return c.key, false, have
@@ -669,24 +715,36 @@ end
 -- Several enchants in one message: "crusader + 7 str bracer", "bracer 7 str chest 4 stats", "15 agi 2h, boots speed".
 -- The text is cut where the customer cut it (comma, "and", "+", "/"), and inside each piece wherever a second
 -- enchant starts: a second effect, or a second number or slot once an effect has been named. Returns the wishes.
-local function marks(w)
-	local ev = {}
+-- every word that starts something: an effect (E), a piece (S), a strength (N)
+local MARK_WORDS, MARK_CLASS = {}, {}
+do
 	local function all(words, class)
-		for _, word in ipairs(words) do
-			local from = 1
-			while true do
-				local pos = w:find(" " .. word .. " ", from, true)
-				if not pos then break end
-				ev[#ev + 1] = { pos = pos, stop = pos + #word, class = class }
-				from = pos + #word
-			end
-		end
+		for _, word in ipairs(words) do MARK_WORDS[#MARK_WORDS + 1] = word MARK_CLASS[#MARK_WORDS] = class end
 	end
 	for _, e in ipairs(EFFECTS) do all(e[4], "E") end
 	all(TWO_HAND, "S")
 	all(OTHER_SLOTS, "S")
 	for _, sl in ipairs(SLOTS) do all(sl[2], "S") end
 	for _, tier in ipairs(TIERS) do all(tier[2], "N") end
+end
+local function marks(w)
+	local ev = {}
+	local idx, s = T.index(MARK_WORDS), T.scan(w)
+	local by, after = idx.by, {}
+	for k = 1, s.n do
+		local c = by[s.tok[k]]
+		if c then
+			local a = s.pos[k]
+			for j = 1, #c do
+				local e = c[j]
+				-- (the same wording again only past the end of the one before, as a search from there finds it)
+				if a - 1 >= (after[e.i] or 0) and T.at(w, a, e) then
+					ev[#ev + 1] = { pos = a - 1, stop = a - 1 + e.len, class = MARK_CLASS[e.i] }
+					after[e.i] = a - 1 + e.len
+				end
+			end
+		end
+	end
 	local from = 1
 	while true do
 		local pos, stop, num, nxt = w:find(" (%d+) ()", from)
@@ -734,14 +792,19 @@ local function cut(w)
 end
 function E.readAll(raw)
 	local text = tostring(raw or "")
+	-- the game's own name for a recipe, dash and all ("Enchant Cloak - Agility"): that very recipe, not any strength
+	text = text:gsub("([Ee][Nn][Cc][Hh][Aa][Nn][Tt]%a*%s+[%w' \128-\255]-)%s*%-%s*(%a)", "%1 zzname %2")
 	text = text:gsub("[,;&/|]", " zzcut "):gsub("%+%s", " zzcut "):gsub("%+(%a)", " zzcut %1")
 	local t = T.normalize(text):gsub(" and ", " zzcut "):gsub(" et ", " zzcut "):gsub(" plus ", " zzcut ")
 	local wishes = {}
 	for piece in (t .. "zzcut "):gmatch("(.-)zzcut ") do
 		if piece:find("%S") then
+			local byName = piece:find("zzname ", 1, true) ~= nil
+			if byName then piece = piece:gsub("zzname ", "") end
 			for _, part in ipairs(cut(prep(" " .. piece:gsub("^ +", "")))) do
 				local wish, left = E.read(part, true)
 				local last = wishes[#wishes]
+				if byName and wish.effect and wish.slot and not wish.tier and not wish.amount then wish.plain, byName = true, false end
 				if wish.effect then wishes[#wishes + 1] = wish
 				-- "stam to chest and boots", "8 stam on chest and bracers": the same for a second piece, when that
 				-- piece can have it
@@ -841,6 +904,7 @@ function E.match(ctx, lines)
 	-- a whisper that asks for a stat on a piece we enchant is an order without the word: "want +10 int on chest",
 	-- and so is a stat with its number and no piece: "do you have +65 sp"
 	local function asksForPiece()
+		if not (ctx.direct and ctx.asks) then return false end -- before the line is read: most of chat ends here
 		wish = wish or E.read(t)
 		local what = (wish.slot and wish.slot ~= "other") or (not wish.slot and wish.amount)
 		if not (ctx.direct and ctx.asks and wish.effect and what) then return false end
@@ -855,6 +919,7 @@ function E.match(ctx, lines)
 	-- a short whisper naming a piece, a stat and how strong is an order without any other word: "superior stam
 	-- chest", "+8 stam chest", "advanced mining gloves"; and so are the piece and the stat alone: "dex gloves"
 	local function bareOrder()
+		if not ctx.direct then return false end
 		wish = wish or E.read(t)
 		-- several at once: "7 agi gloves and 3 agi back"
 		if ctx.direct and ctx.n > 5 and ctx.n <= 20 and wish.effect and wish.slot then
@@ -930,7 +995,7 @@ function E.match(ctx, lines)
 		added = added + 1
 		-- vague: they named no number and no tier, and the enchant comes in several strengths ("cloak agility"),
 		-- or we took the nearest we have. The invite then links the one we mean (Module.lua, describe).
-		local vague = guess or (w and not (w.amount or w.tier) and E.versions(w) > 1) or nil
+		local vague = guess or (w and not (w.amount or w.tier or w.plain) and E.versions(w) > 1) or nil
 		-- linked: they clicked the very enchant into the message, nothing to doubt (the parser counts it sure)
 		hold({ service = E.SERVICE, item = key, module = E.MODULE, guess = guess or nil, mats = mats,
 			slot = w and w.slot, amount = w and w.amount, vague = vague or nil, linked = link or nil,
@@ -941,7 +1006,11 @@ function E.match(ctx, lines)
 	-- one enchant, or none made out piece by piece: the whole line read as one, as before
 	-- (not when the one made out has its own piece: "chest +8 and bracers +5 dex" is agility on the bracers)
 	local own = #wishes == 1 and wishes[1].slot ~= nil and wish.slot ~= nil and wishes[1].slot ~= wish.slot and (wishes[1].amount or wishes[1].tier)
-	if #wishes <= 1 and not own then wishes = (#linked > 0) and wishes or { wish } end
+	if #wishes <= 1 and not own then
+		local one = wishes[1]
+		if one and one.plain and one.slot == wish.slot and one.effect == wish.effect and not wish.tier and not wish.amount then wish.plain = true end
+		wishes = (#linked > 0) and wishes or { wish }
+	end
 	local slot
 	for _, w in ipairs(wishes) do
 		-- "boots: speed and stamina": the slot carries over when the enchant exists there

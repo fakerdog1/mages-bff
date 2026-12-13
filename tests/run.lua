@@ -45,6 +45,7 @@ eq("links", core.Text.normalize("|cff71d5ff|Hspell:10059|h[Portal: Stormwind]|h|
 
 -- ---- public requests, English
 eq("lf port", read("LF port to SW"), "portal:SW [en]")
+eq("another mage offering", read("I can port you to SW if you need"), "-")
 eq("wtb portal typo", read("WTB protal darnasus"), "portal:DN [en]")
 eq("mage + city", read("any mage for IF?"), "portal:IF [en]")
 eq("if as a word", read("anyone know if mage trainers sell runes?"), "-")

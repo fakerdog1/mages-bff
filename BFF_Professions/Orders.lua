@@ -301,7 +301,7 @@ function X.notices()
 				if ready and not o.readySaid then
 					o.readySaid = true
 					BFF.Print(L["Order for %s is ready: %d x %s."]:format(o.who, o.qty, e.name))
-					call(PlaySound, 8959)
+					call(BFF.Chime)
 					if not o.told then X.TellPickup(o) end
 				elseif not ready and o.due and not o.dueSaid and o.due - X.now() < 1800 then
 					o.dueSaid = true

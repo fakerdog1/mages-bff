@@ -544,6 +544,15 @@ BFF.RegisterModule({
 	short = short,
 	step = step,
 	whereFrom = function(text, line) return M.whereFrom(text, line) end,
+	-- a customer of the group is in another city and we go to them: our own teleport there, when we know it
+	travelStep = function(place, text)
+		for _, d in pairs(M.DEST) do
+			if d.map == place and d.teleport and spellKnown(d.teleport) then
+				return { kind = "spell", spell = spellName(d.teleport), spellID = d.teleport, icon = spellIcon(d.teleport), text = text }
+			end
+		end
+		return nil
+	end,
 	idleStep = idleStep,
 	tradeItems = M.tradeItems,
 	onSpell = onSpell,

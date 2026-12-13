@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.6.1: les fonctions en détail
+﻿# Mage's BFF 0.6.2: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -184,7 +184,7 @@ Active ou désactive chaque chose que vous vendez sans rien changer d'autre.
 
 Vous signale une nouvelle demande quand la fenêtre est fermée.
 - **Quand cela se produit:** Une nouvelle demande arrive.
-- **Ce que fait l'addon:** Joue un son bref. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
+- **Ce que fait l'addon:** Joue le son que vous avez choisi : l'un des vingt sons du jeu, entendu dès que vous le choisissez, ou aucun. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
 - **Où le régler:** Réglages > Général : "Son à chaque nouvelle demande" et "Fenêtre pour les nouvelles demandes".
 - **Par défaut:** Les deux activés.
 
@@ -213,7 +213,7 @@ N'invite pas quelqu'un qui est dans une autre ville, quelle que soit sa demande 
   Vous êtes à Hurlevent : la demande est listée avec « à Forgefer », personne n'est invité.
 - **Où le régler:** Réglages > Automatisation > "Un client qui est dans une autre ville" : "Ne pas inviter", "Seulement après mon clic" (personne n'est invité tout seul sans savoir qu'il est ici) ou "Inviter quand même". Les deux lignes sont dans la fenêtre Textes.
 - **Par défaut:** Ne pas inviter.
-- **Limites:** Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés.
+- **Limites:** Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés : pour eux, un membre du groupe qui se trouve dans une autre ville fait de **Aller à Forgefer** la première étape, et le clic lance la téléportation quand ils la connaissent. Une demande dans Général, dite ou criée près de vous vient de votre ville, et rien n'est cherché pour elle.
 
 #### L'invitation d'abord
 

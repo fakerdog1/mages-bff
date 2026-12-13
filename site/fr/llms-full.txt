@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.6.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.6.2, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.6.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -86,7 +86,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 ### Général
 
 - **Ma façon de travailler**. Choix: "Depuis le Comptoir", "Depuis les conversations". Par défaut: "Depuis le Comptoir". Exemple : « Depuis les discussions » ouvre seule une fenêtre de conversation par client ; « Depuis le Comptoir » n'ouvre rien tant que vous ne cliquez pas sur Discussion.
-- **Son à chaque nouvelle demande**. Par défaut: oui. Exemple : un son bref quand quelqu'un demande un portail dans Commerce.
+- **Son à chaque nouvelle demande**. Choix: "Aucun son", "Avertissement de raid", "Appel de préparation", "Chuchoter", "Signal sur la carte", "Invitation de groupe", "Ouverture de l'hôtel des ventes", "Fermeture de l'hôtel des ventes", "Pièces", "Échange d'argent", "Quête terminée", "Niveau supérieur", "Champ de bataille prêt", "Réveil", "Réveil, plus long", "Ami qui se connecte", "Appel des rôles", "Récompense de donjon", "Réparation", "Ouverture du menu", "Ouverture du sac". Par défaut: "Avertissement de raid". Exemple : choisissez « Pièces » et vous l'entendez aussitôt ; c'est désormais le son quand quelqu'un demande un portail dans Commerce. « Aucun son » : le silence.
 - **Fenêtre pour les nouvelles demandes**. Par défaut: oui. Exemple : une petite carte « Anna veut un portail pour Hurlevent » avec Inviter et Écarter, même fenêtre fermée.
 - **Afficher la barre à une touche**. Par défaut: oui. La petite barre avec le bouton qui fait l'action suivante. Associez-lui une touche dans Options > Raccourcis > BFF.
 - **Afficher le bouton de la minicarte**. Par défaut: oui. Exemple : le clic gauche ouvre la fenêtre, le clic droit ouvre ces réglages.
@@ -521,7 +521,7 @@ Active ou désactive chaque chose que vous vendez sans rien changer d'autre.
 
 Vous signale une nouvelle demande quand la fenêtre est fermée.
 - **Quand cela se produit:** Une nouvelle demande arrive.
-- **Ce que fait l'addon:** Joue un son bref. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
+- **Ce que fait l'addon:** Joue le son que vous avez choisi : l'un des vingt sons du jeu, entendu dès que vous le choisissez, ou aucun. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
 - **Où le régler:** Réglages > Général : "Son à chaque nouvelle demande" et "Fenêtre pour les nouvelles demandes".
 - **Par défaut:** Les deux activés.
 
@@ -550,7 +550,7 @@ N'invite pas quelqu'un qui est dans une autre ville, quelle que soit sa demande 
   Vous êtes à Hurlevent : la demande est listée avec « à Forgefer », personne n'est invité.
 - **Où le régler:** Réglages > Automatisation > "Un client qui est dans une autre ville" : "Ne pas inviter", "Seulement après mon clic" (personne n'est invité tout seul sans savoir qu'il est ici) ou "Inviter quand même". Les deux lignes sont dans la fenêtre Textes.
 - **Par défaut:** Ne pas inviter.
-- **Limites:** Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés.
+- **Limites:** Le jeu ne permet /who que sur un clic de votre part : un inconnu qui ne dit pas où il est est donc vérifié quand il rejoint, ou quand vous cliquez sur Inviter. Les mages qui se téléportent vers les clients ne sont pas arrêtés : pour eux, un membre du groupe qui se trouve dans une autre ville fait de **Aller à Forgefer** la première étape, et le clic lance la téléportation quand ils la connaissent. Une demande dans Général, dite ou criée près de vous vient de votre ville, et rien n'est cherché pour elle.
 
 #### L'invitation d'abord
 
@@ -1395,6 +1395,19 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.6.2**
+- Encore plus rapide : d'une ligne de discussion à l'invitation, il faut environ un tiers du temps d'avant, et un cinquième pour une ligne ordinaire du canal de la ville. Les listes de mots sont indexées : une ligne est lue mot par mot, et non plus cherchée une fois par mot que l'addon connaît. Rien n'est lu autrement : des dizaines de milliers de lignes ont été lues des deux façons, avec la même réponse à chaque fois.
+- Un enchantement écrit comme le jeu le nomme (« Enchant Cloak - Agility ») est cette recette-là. Si votre livre n'a que la version inférieure, le client en est informé et elle lui est proposée ; avant, la plus faible était prise sans un mot.
+- La petite fenêtre de discussion a les icônes de la grande, à côté d'Écarter : envoyer votre livre d'enchantement, envoyer les compos de sa commande.
+- Nouvelle icône dans les fenêtres de discussion, petites et grandes : ce qui manque encore à sa commande part à l'hôtel des ventes (Auctionator) en un clic.
+- La liste d'achats enregistrée dans Auctionator pour un client est retirée quand vous fermez sa discussion, l'écartez ou terminez sa commande.
+- Choisissez le son d'une nouvelle demande : Réglages > Général, vingt sons du jeu, entendus dès que vous les choisissez. « Aucun son » y est aussi.
+- Si vous vous téléportez chez les clients d'autres villes (onglet Communauté) : un membre du groupe qui est ailleurs fait de « Aller à Forgefer » votre première étape. Pour un mage qui connaît la téléportation, le clic la lance.
+- Une demande dans Général, dite ou criée près de vous vient de votre ville : rien n'est demandé au jeu sur l'endroit où se trouve le client.
+- Votre livre de recettes est lu avec plus de soin : une recette n'est la vôtre que si le jeu dit que vous l'avez apprise, et rien n'est lu pendant qu'un autre addon ou un livre lié change ce que montre la fenêtre de métier. Les enchantements entrés par erreur dans votre livre en sont retirés à la prochaine ouverture de votre fenêtre d'Enchantement.
+- Clic droit sur le nom ou le portrait d'un joueur : « BFF : ouvrir la discussion » ouvre sa fenêtre de conversation.
+- « Resistance cloak » est l'enchantement toutes résistances, et non plus une résistance au feu. « I can port you to SW » d'un autre mage et une discussion comme « what enchant is best, crusader or fiery? » ne sont pas des commandes.
 
 **0.6.1**
 - Une seule chose que le client demande clairement, et que vous avez, suffit pour l'inviter, même si le reste du message est deviné. « Can you do 8 stam on chest and stam on boots? » était listé et laissé de côté.

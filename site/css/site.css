@@ -357,3 +357,14 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
 .ask-ai a { color: var(--cyan); }
 .ask-ai [role="status"] { color: var(--good); margin-left: 0.35rem; }
 .docs-top .ask-ai { max-width: 46rem; }
+
+/* the measured numbers on the home page */
+.stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.stats li { margin: 0; padding: 1.5rem 1.4rem 1.3rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--tile); }
+.stats b { display: block; font-family: var(--display, inherit); font-size: clamp(2.4rem, 4.2vw, 3.4rem); line-height: 1; font-weight: 800; color: var(--gold); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stats b small { font-size: 0.32em; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.stats h3 { margin: 0.9rem 0 0.35rem; font-size: 1.05rem; }
+.stats p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.stats-note { color: var(--muted); font-size: 0.86rem; max-width: 60rem; margin: 1.4rem 0 0; }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
