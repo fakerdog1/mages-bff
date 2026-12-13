@@ -363,8 +363,10 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
 .stats li { margin: 0; padding: 1.5rem 1.4rem 1.3rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--tile); }
 .stats b { display: block; font-family: var(--display, inherit); font-size: clamp(2.4rem, 4.2vw, 3.4rem); line-height: 1; font-weight: 800; color: var(--gold); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stats b small { font-size: 0.32em; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-.stats h3 { margin: 0.9rem 0 0.35rem; font-size: 1.05rem; }
+.stats h3 { margin: 0.9rem 0 0.15rem; font-size: 1.05rem; }
 .stats p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.stats p.m { margin: 0 0 0.6rem; font-size: 0.8rem; letter-spacing: 0.01em; opacity: 0.85; }
+.stats b small { margin-left: 0.08em; }
 .stats-note { color: var(--muted); font-size: 0.86rem; max-width: 60rem; margin: 1.4rem 0 0; }
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
