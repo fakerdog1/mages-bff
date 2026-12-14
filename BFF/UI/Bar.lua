@@ -180,6 +180,15 @@ local function build()
 		b:RegisterForDrag("LeftButton")
 		b:SetScript("OnDragStart", startMove)
 		b:SetScript("OnDragStop", stopMove)
+		-- "open the trade" with "Mark the customer when I open the trade" on: the icon goes on with the same press
+		b:SetScript("PreClick", function(self, _, down)
+			local a = actions[i]
+			if not (a and a.kind == "trade" and not a.macro and a.ticket and ns.Marks and ns.Marks.Auto()) then return end
+			if InCombatLockdown and InCombatLockdown() then return end
+			local line = ns.Marks.Line(a.ticket.key, down, false)
+			self:SetAttribute("type", line and "macro" or nil)
+			self:SetAttribute("macrotext", line)
+		end)
 		b:SetScript("PostClick", function(_, _, down)
 			if actions[i] and actions[i].afterClick then
 				if not down then pcall(actions[i].afterClick, actions[i]) end

@@ -190,15 +190,79 @@ function D.Count(ticket, day, hour, store)
 	end
 	if fresh then D.Trim(store) end
 end
+-- What other sellers with the addon heard in other zones (Core/Net.lua), kept in the background: db.demand.far, the
+-- same shape as the days above and the same thirty days. It is never added to your own numbers; the Market panel
+-- draws it behind them. Sellers in one zone hear the same chat, so for one zone, thing and hour the highest count
+-- any of them reported is kept, not their sum.
+function D.FarStore()
+	local store = D.Store()
+	if not store then return nil end
+	if type(store.far) ~= "table" then store.far = {} end
+	if type(store.far.days) ~= "table" then store.far.days = {} end
+	return store.far
+end
+local farSeen, farKept = {}, {} -- this session: slot -> sender -> count, and slot -> what is saved of it
+function D.Far(from, zone, key, n, day, hour, store)
+	n = tonumber(n) or 0
+	if n <= 0 or type(key) ~= "string" or key == "" then return 0 end
+	store = store or D.FarStore()
+	if not store then return 0 end
+	day = tostring(day or (date and date("%Y-%m-%d")) or "?")
+	hour = math.max(0, math.min(23, math.floor(tonumber(hour or (date and date("%H"))) or 0)))
+	local slot = day .. "|" .. hour .. "|" .. tostring(zone) .. "|" .. key
+	local seen = farSeen[slot] or {}
+	farSeen[slot] = seen
+	seen[tostring(from)] = (seen[tostring(from)] or 0) + n
+	local best = 0
+	for _, v in pairs(seen) do if v > best then best = v end end
+	local more = best - (farKept[slot] or 0)
+	if more <= 0 then return 0 end
+	farKept[slot] = best
+	local fresh = store.days[day] == nil
+	local d = store.days[day] or {}
+	store.days[day] = d
+	local bucket = d[hour] or {}
+	d[hour] = bucket
+	if bucket[key] == nil then
+		local count = 0
+		for _ in pairs(bucket) do count = count + 1 end
+		if count >= D.KEYS then key = key:match("^([^:]+)") or key end
+	end
+	bucket[key] = (bucket[key] or 0) + more
+	if fresh then D.Trim(store) end
+	return more
+end
+-- Asked for, and no request is listed for it (a service you switched off): counted all the same, so the Market
+-- panel knows what is asked while you are not selling it. Somebody who repeats the line every half minute is
+-- counted once in ten minutes for the same thing.
+D.AGAIN = 600
+local counted = {}
+function D.Extra(who, lines, at)
+	at = at or (GetTime and GetTime()) or 0
+	local fresh = {}
+	for _, line in ipairs(lines or {}) do
+		if line.service then
+			local key = tostring(who) .. "|" .. line.service .. ":" .. tostring(line.item)
+			if not counted[key] or at - counted[key] >= D.AGAIN then
+				counted[key] = at
+				fresh[#fresh + 1] = line
+			end
+		end
+	end
+	if #fresh == 0 then return 0 end
+	D.Count({ lines = fresh }, date and date("%Y-%m-%d") or "?", date and tonumber(date("%H")) or 0)
+	ns.Signal("DEMAND_CHANGED")
+	return #fresh
+end
 local function serviceOf(key) return key:match("^([^:]+)") end
 -- Requests per hour of the day over the saved days: hours[0..23], the highest value, the total.
--- service = nil for everything.
-function D.ByHour(service, store)
+-- service = nil for everything. weekday = 1 (Monday) to 7: that day of the week only.
+function D.ByHour(service, store, weekday)
 	store = store or D.Store()
 	local hours, max, total = {}, 0, 0
 	for h = 0, 23 do hours[h] = 0 end
-	for _, d in pairs(store and store.days or {}) do
-		for h, bucket in pairs(d) do
+	for day, d in pairs(store and store.days or {}) do
+		for h, bucket in pairs(weekday and D.Weekday(day) ~= weekday and {} or d) do
 			if hours[h] then
 				for key, n in pairs(bucket) do
 					if not service or serviceOf(key) == service then hours[h] = hours[h] + n end
@@ -231,6 +295,75 @@ function D.Top(max, service, store)
 	while #list > (max or 8) do table.remove(list) end
 	return list
 end
+-- The day of the week of "2026-12-07": 1 Monday ... 7 Sunday, or nil. Worked out from the date itself, so the
+-- same answer everywhere.
+local SHIFT = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
+function D.Weekday(day)
+	local y, m, d = tostring(day):match("^(%d+)-(%d+)-(%d+)$")
+	y, m, d = tonumber(y), tonumber(m), tonumber(d)
+	if not (y and m and d) or m < 1 or m > 12 then return nil end
+	if m < 3 then y = y - 1 end
+	local w = (y + math.floor(y / 4) - math.floor(y / 100) + math.floor(y / 400) + SHIFT[m] + d) % 7 -- 0 Sunday
+	return w == 0 and 7 or w
+end
+-- Requests per day of the week and hour over the saved days: grid[1..7][0..23] (1 Monday), the highest value,
+-- the total, and the total of each day. service = nil for everything.
+function D.ByWeek(service, store)
+	store = store or D.Store()
+	local grid, perDay, max, total = {}, {}, 0, 0
+	for w = 1, 7 do
+		grid[w], perDay[w] = {}, 0
+		for h = 0, 23 do grid[w][h] = 0 end
+	end
+	for day, d in pairs(store and store.days or {}) do
+		local row = grid[D.Weekday(day) or 0]
+		if row then
+			for h, bucket in pairs(d) do
+				if row[h] then
+					for key, n in pairs(bucket) do
+						if not service or serviceOf(key) == service then row[h] = row[h] + n end
+					end
+				end
+			end
+		end
+	end
+	for w = 1, 7 do
+		for h = 0, 23 do
+			local n = grid[w][h]
+			perDay[w], total = perDay[w] + n, total + n
+			if n > max then max = n end
+		end
+	end
+	return grid, max, total, perDay
+end
+-- The busiest hours of the week: { { day = 1..7, hour = 0..23, count = }, ... }, at most `max`.
+function D.Best(max, service, store)
+	local grid = D.ByWeek(service, store)
+	local list = {}
+	for w = 1, 7 do
+		for h = 0, 23 do
+			if grid[w][h] > 0 then list[#list + 1] = { day = w, hour = h, count = grid[w][h] } end
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.count ~= b.count then return a.count > b.count end
+		if a.day ~= b.day then return a.day < b.day end
+		return a.hour < b.hour
+	end)
+	while #list > (max or 3) do table.remove(list) end
+	return list
+end
+-- What is asked most, in two lists: what you can do and what you cannot. can(row) says which: true, false, or nil
+-- for a row that belongs in neither ("LF enchanter" names nothing). At most `max` rows each.
+function D.Split(max, service, can, store)
+	local have, lack = {}, {}
+	for _, row in ipairs(D.Top(100000, service, store)) do
+		local ok, mine = pcall(can, row)
+		local list = ok and ((mine == true and have) or (mine == false and lack)) or nil
+		if list and #list < (max or 6) then list[#list + 1] = row end
+	end
+	return have, lack
+end
 -- The services that have been asked for, sorted.
 function D.Services(store)
 	store = store or D.Store()
@@ -256,6 +389,7 @@ end
 ns.Listen("READY", function()
 	local store = D.Store()
 	if store then D.Trim(store) end
+	if D.FarStore() then D.Trim(D.FarStore()) end
 	ns.Listen("NEW_REQUEST", function(ticket)
 		local day = date and date("%Y-%m-%d") or "?"
 		local hour = date and tonumber(date("%H")) or 0

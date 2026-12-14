@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="favicon.png" type="image/png">
-<link rel="stylesheet" href="css/site.css?v=20261214">
-<link rel="stylesheet" href="css/docs.css?v=20261214">
+<link rel="stylesheet" href="css/site.css?v=20261214b">
+<link rel="stylesheet" href="css/docs.css?v=20261214b">
 <script src="js/gallery.js" defer></script>
 <script src="js/docs.js" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
@@ -40,7 +40,7 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.6.4: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.0: every feature, when it acts, what it does, and where its setting is.</p>
   <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
@@ -67,6 +67,7 @@
         <li><a href="#desk-services">A switch and a price per service</a></li>
         <li><a href="#desk-alert">Sound and pop-up for a new request</a></li>
         <li><a href="#desk-group">Invites and the group</a></li>
+        <li><a href="#desk-mark">A raid icon on your customer</a></li>
         <li><a href="#desk-where">Where the customer is</a></li>
         <li><a href="#desk-first">The invitation comes first</a></li>
         <li><a href="#desk-guess">When only a guess fits</a></li>
@@ -346,6 +347,17 @@
       <div><dt>Where to change it</dt><dd>Settings &gt; Automation: <span class="ui">Whisper the customer when inviting them</span>, <span class="ui">Remove served customers from my group</span>, <span class="ui">Served customers stay in my group for</span> (10 sec to 5 min).</dd></div>
       <div class="default"><dt>Default</dt><dd>Whisper on invite: on. Remove served customers: on, after 45 sec.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>Automatic invites need you to lead the group. When you are not the leader, clicking <span class="ui">Invite</span> asks the leader to invite them (the game passes it on as a suggestion) and the addon prints "Asked the group leader to invite Anna." Removing a player always needs your key press. Turning a full party into a raid is <a href="#wip">not yet tried in the game</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-mark">
+    <h3 id="desk-mark"><a href="#desk-mark">A raid icon on your customer</a></h3>
+    <p class="what">Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.</p>
+    <dl class="ref">
+      <div><dt>When it happens</dt><dd>A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on.</dd></div>
+      <div><dt>What the addon does</dt><dd><ul><li><b>The icon button</b> is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.</li><li><b><span class="ui">Mark the customer when I open the trade</span></b>: the icon goes on with the same press that opens the trade, from <span class="ui">Open trade</span>, the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.</li><li>Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon <span class="ui">Find me</span> puts over your own head.</li></ul></dd></div>
+      <div><dt>Where to change it</dt><dd>Settings &gt; Automation: <span class="ui">Mark the customer when I open the trade</span>.</dd></div>
+      <div class="default"><dt>Default</dt><dd>Off. The button is always there.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-where">
@@ -739,11 +751,11 @@
   </article>
   <article class="entry" aria-labelledby="ads-market">
     <h3 id="ads-market"><a href="#ads-market">The market panel</a></h3>
-    <p class="what">Shows when people ask, what they ask for, and who else is selling.</p>
+    <p class="what">Shows when people ask, on which day and at what hour, what they ask for and whether you have it, and who else is selling.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd><p>Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</p></dd></div>
-      <div><dt>Where to change it</dt><dd>The <span class="ui">Market</span> button on the Desk, or <span class="ui">Demand by hour</span> at the bottom of the Adverts tab.</dd></div>
-      <div class="limits"><dt>Limits</dt><dd>Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only.</dd></div>
+      <div><dt>What the addon does</dt><dd><ul><li><b>Requests by hour of the day</b>, as gold bars, with the busiest hour.</li><li><b>When to open: by day and hour</b>: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.</li><li><b>Asked most, you have it</b> (green) and <b>Asked most, you don't have it</b> (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.</li><li><b>Asked elsewhere, last hour</b>: what sellers with the addon heard in other zones.</li><li><b>Other sellers</b> seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</li></ul><p>The button at the top right steps through your services; every view follows it.</p></dd></div>
+      <div><dt>Where to change it</dt><dd>The <span class="ui">Market</span> button on the Desk, <span class="ui">Demand by hour</span> at the bottom of the Adverts tab, or <code>/bffmarket</code>.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd><p>Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.</p><p>What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.</p></dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="ads-network">
@@ -1236,7 +1248,7 @@
     </nav>
     <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
     <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
-    <p>Free software under the MIT licence. Version 0.6.4, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>Free software under the MIT licence. Version 0.7.0, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
     <p>This site shows adverts from Google, which uses cookies. The addon itself shows you no adverts and sends nothing out of the game. <a href="privacy.html">Privacy and cookies</a></p>
   </div>
 </footer>

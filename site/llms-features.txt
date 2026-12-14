@@ -1,4 +1,4 @@
-# Mage's BFF 0.6.4: features in detail
+# Mage's BFF 0.7.0: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -198,6 +198,17 @@ Invites customers, and clears served customers out of your group to make room.
 - **Where to change it:** Settings > Automation: "Whisper the customer when inviting them", "Remove served customers from my group", "Served customers stay in my group for" (10 sec to 5 min).
 - **Default:** Whisper on invite: on. Remove served customers: on, after 45 sec.
 - **Limits:** Automatic invites need you to lead the group. When you are not the leader, clicking "Invite" asks the leader to invite them (the game passes it on as a suggestion) and the addon prints "Asked the group leader to invite Anna." Removing a player always needs your key press. Turning a full party into a raid is not yet tried in the game.
+
+#### A raid icon on your customer
+
+Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.
+- **When it happens:** A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on.
+- **What the addon does:** - **The icon button** is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.
+  - **"Mark the customer when I open the trade"**: the icon goes on with the same press that opens the trade, from "Open trade", the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.
+  - Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon "Find me" puts over your own head.
+- **Where to change it:** Settings > Automation: "Mark the customer when I open the trade".
+- **Default:** Off. The button is always there.
+- **Limits:** The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once.
 
 #### Where the customer is
 
@@ -608,10 +619,16 @@ Counts the requests that follow each advert.
 
 #### The market panel
 
-Shows when people ask, what they ask for, and who else is selling.
-- **What the addon does:** Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
-- **Where to change it:** The "Market" button on the Desk, or "Demand by hour" at the bottom of the Adverts tab.
-- **Limits:** Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only.
+Shows when people ask, on which day and at what hour, what they ask for and whether you have it, and who else is selling.
+- **What the addon does:** - **Requests by hour of the day**, as gold bars, with the busiest hour.
+  - **When to open: by day and hour**: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.
+  - **Asked most, you have it** (green) and **Asked most, you don't have it** (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.
+  - **Asked elsewhere, last hour**: what sellers with the addon heard in other zones.
+  - **Other sellers** seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
+  The button at the top right steps through your services; every view follows it.
+- **Where to change it:** The "Market" button on the Desk, "Demand by hour" at the bottom of the Adverts tab, or `/bffmarket`.
+- **Limits:** Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.
+  What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.
 
 #### Sellers helping sellers
 

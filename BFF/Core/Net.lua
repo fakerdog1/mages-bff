@@ -267,6 +267,8 @@ function handlers.D(sender, zone, counts)
 		n = n + 1
 		if n > 8 then break end
 		N.pool[#N.pool + 1] = { from = key, zone = zone, key = k, n = math.min(50, tonumber(v) or 0), at = now() }
+		-- kept in the background for the Market panel (not our own zone: that chat we hear ourselves)
+		if ns.Demand and ns.Demand.Far and zone ~= N.Zone() then ns.Demand.Far(key, zone, k, math.min(50, tonumber(v) or 0)) end
 	end
 	while #N.pool > 400 do table.remove(N.pool, 1) end
 	ns.Signal("DEMAND_CHANGED")

@@ -133,7 +133,7 @@ local function safe(v, depth, budget)
 end
 Sh.Safe = safe
 
-local OPTS = { autoKick = "boolean", autoRaid = "boolean", suggest = "boolean", sound = "boolean", collectFirst = "boolean", kickDelay = "number", noShow = "number" }
+local OPTS = { autoKick = "boolean", autoRaid = "boolean", autoMark = "boolean", suggest = "boolean", sound = "boolean", collectFirst = "boolean", kickDelay = "number", noShow = "number" }
 local LISTEN = { trade = true, general = true, other = true, say = true, whisper = true, group = true }
 local CHANNELS = { trade = true, general = true, say = true, yell = true }
 

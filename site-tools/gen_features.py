@@ -168,6 +168,18 @@ entry("desk-group", "Invites and the group",
       ("default", "Whisper on invite: on. Remove served customers: on, after 45 sec."),
       ("limits", "Automatic invites need you to lead the group. When you are not the leader, clicking " + ui("Invite") + " asks the leader to invite them (the game passes it on as a suggestion) and the addon prints \"Asked the group leader to invite Anna.\" Removing a player always needs your key press. Turning a full party into a raid is <a href=\"#wip\">not yet tried in the game</a>."))
 
+entry("desk-mark", "A raid icon on your customer",
+      "Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.",
+      ("when", "A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on."),
+      ("does", "<ul>"
+               "<li><b>The icon button</b> is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.</li>"
+               "<li><b>" + ui("Mark the customer when I open the trade") + "</b>: the icon goes on with the same press that opens the trade, from " + ui("Open trade") + ", the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.</li>"
+               "<li>Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon " + ui("Find me") + " puts over your own head.</li>"
+               "</ul>"),
+      ("where", "Settings &gt; Automation: " + ui("Mark the customer when I open the trade") + "."),
+      ("default", "Off. The button is always there."),
+      ("limits", "The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once."))
+
 entry("desk-where", "Where the customer is",
       "Does not invite somebody who is in another city, whatever they asked for: a portal, an enchant, a craft.",
       ("when", "A request arrives, you click " + ui("Invite") + ", or a customer joins your group."),
@@ -522,10 +534,16 @@ entry("ads-results", "What an advert brought in",
       ("limits", "Changing an advert's words starts its count again: the numbers belong to a text. The count cannot tell whether a request really came from the advert."))
 
 entry("ads-market", "The market panel",
-      "Shows when people ask, what they ask for, and who else is selling.",
-      ("does", "<p>Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</p>"),
-      ("where", "The " + ui("Market") + " button on the Desk, or " + ui("Demand by hour") + " at the bottom of the Adverts tab."),
-      ("limits", "Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only."))
+      "Shows when people ask, on which day and at what hour, what they ask for and whether you have it, and who else is selling.",
+      ("does", "<ul>"
+               "<li><b>Requests by hour of the day</b>, as gold bars, with the busiest hour.</li>"
+               "<li><b>When to open: by day and hour</b>: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.</li>"
+               "<li><b>Asked most, you have it</b> (green) and <b>Asked most, you don't have it</b> (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing (\"LF enchanter\") is in neither list.</li>"
+               "<li><b>Asked elsewhere, last hour</b>: what sellers with the addon heard in other zones.</li>"
+               "<li><b>Other sellers</b> seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</li>"
+               "</ul><p>The button at the top right steps through your services; every view follows it.</p>"),
+      ("where", "The " + ui("Market") + " button on the Desk, " + ui("Demand by hour") + " at the bottom of the Adverts tab, or <code>/bffmarket</code>."),
+      ("limits", "<p>Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.</p><p>What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.</p>"))
 
 entry("ads-network", "Sellers helping sellers",
       "Copies of the addon pass on requests they cannot serve, and share what is being asked for.",
@@ -955,7 +973,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.6.4: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

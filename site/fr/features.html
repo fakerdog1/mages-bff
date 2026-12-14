@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.png" type="image/png">
-<link rel="stylesheet" href="../css/site.css?v=20261214">
-<link rel="stylesheet" href="../css/docs.css?v=20261214">
+<link rel="stylesheet" href="../css/site.css?v=20261214b">
+<link rel="stylesheet" href="../css/docs.css?v=20261214b">
 <script src="../js/gallery.js" defer></script>
 <script src="../js/docs.js" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
@@ -40,7 +40,7 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.6.4 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.7.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S'il dit qu'il ne peut pas, <a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
@@ -67,6 +67,7 @@
         <li><a href="#desk-services">Un interrupteur et un prix par service</a></li>
         <li><a href="#desk-alert">Son et fenêtre pour une nouvelle demande</a></li>
         <li><a href="#desk-group">Les invitations et le groupe</a></li>
+        <li><a href="#desk-mark">Une icône de raid sur votre client</a></li>
         <li><a href="#desk-where">Où se trouve le client</a></li>
         <li><a href="#desk-first">L'invitation d'abord</a></li>
         <li><a href="#desk-guess">Quand il n'y a qu'une supposition</a></li>
@@ -346,6 +347,17 @@
       <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation : <span class="ui">Chuchoter au client en l'invitant</span>, <span class="ui">Retirer les clients servis de mon groupe</span>, <span class="ui">Les clients servis restent dans mon groupe pendant</span> (10 s à 5 min).</dd></div>
       <div class="default"><dt>Par défaut</dt><dd>Chuchotement à l'invitation : activé. Retirer les clients servis : activé, après 45 s.</dd></div>
       <div class="limits"><dt>Limites</dt><dd>Les invitations automatiques demandent que vous meniez le groupe. Quand vous n'êtes pas chef, cliquer sur <span class="ui">Inviter</span> demande au chef de l'inviter (le jeu le transmet comme une suggestion) et l'addon affiche « Demande envoyée au chef de groupe pour inviter Anna. » Retirer un joueur demande toujours votre appui de touche. Transformer un groupe plein en raid n'est <a href="#wip">pas encore essayé en jeu</a>.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-mark">
+    <h3 id="desk-mark"><a href="#desk-mark">Une icône de raid sur votre client</a></h3>
+    <p class="what">Place une icône de raid au-dessus de la tête d'un client, pour retrouver dans la foule celui avec qui échanger.</p>
+    <dl class="ref">
+      <div><dt>Quand cela se produit</dt><dd>Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous ouvrez l'échange avec le réglage activé.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><ul><li><b>Le bouton icône</b> est dans les deux tailles d'une fenêtre de conversation, à gauche des icônes d'envoi, pour toute personne de votre groupe. Étoile grise : pas marqué. Un clic le marque, un autre clic retire la marque. Une fois marqué, le bouton montre l'icône qu'il porte.</li><li><b><span class="ui">Marquer le client quand j'ouvre l'échange</span></b> : l'icône se place avec la même pression qui ouvre l'échange, depuis <span class="ui">Échanger</span>, le bouton de l'étape suivante de sa fenêtre ou la barre à une touche. Une pression pour le marquer, rejoignez-le, une autre pour échanger.</li><li>Chaque client reçoit la prochaine icône libre parmi l'étoile, le cercle, le losange, le triangle, la lune et le carré. Jamais la croix ni le crâne, et jamais l'icône que <span class="ui">Me trouver</span> place au-dessus de votre propre tête.</li></ul></dd></div>
+      <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation : <span class="ui">Marquer le client quand j'ouvre l'échange</span>.</dd></div>
+      <div class="default"><dt>Par défaut</dt><dd>Désactivé. Le bouton est toujours là.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-where">
@@ -739,11 +751,11 @@
   </article>
   <article class="entry" aria-labelledby="ads-market">
     <h3 id="ads-market"><a href="#ads-market">Le panneau du marché</a></h3>
-    <p class="what">Montre quand les gens demandent, ce qu'ils demandent, et qui d'autre vend.</p>
+    <p class="what">Montre quand les gens demandent, quel jour et à quelle heure, ce qu'ils demandent et si vous l'avez, et qui d'autre vend.</p>
     <dl class="ref">
-      <div><dt>Ce que fait l'addon</dt><dd><p>Trois vues : les demandes par heure de la journée en barres, avec l'heure la plus chargée ; ce qui est le plus demandé ; et les autres vendeurs vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.</p></dd></div>
-      <div><dt>Où le régler</dt><dd>Le bouton <span class="ui">Marché</span> du Comptoir, ou <span class="ui">Demande par heure</span> en bas de l'onglet Annonces.</dd></div>
-      <div class="limits"><dt>Limites</dt><dd>La demande est comptée d'après les demandes que votre propre addon a entendues, et gardée 30 jours. Les annonces des autres vendeurs ne sont gardées que pour la session.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><ul><li><b>Demandes par heure de la journée</b>, en barres dorées, avec l'heure la plus chargée.</li><li><b>Quand ouvrir : par jour et par heure</b> : une grille des sept jours sur 24 heures. Chaque jour est nuancé par rapport à sa propre heure la plus chargée, qui est la case la plus claire et est écrite au bout de la ligne. Survolez un jour pour son total ; cliquez sur un jour et les barres du dessus montrent ce jour seul, cliquez de nouveau pour tous les jours. Les trois heures les plus chargées de la semaine sont nommées sous la grille.</li><li><b>Le plus demandé, vous l'avez</b> (vert) et <b>Le plus demandé, vous ne l'avez pas</b> (rouge) : six lignes chacun, avec le nombre de fois. Une recette que vous connaissez mais dont les composants vous manquent compte comme la vôtre. Une demande qui ne nomme rien (« LF enchanter ») n'est dans aucune des deux listes.</li><li><b>Demandé ailleurs, dernière heure</b> : ce que les vendeurs équipés de l'addon ont entendu dans les autres zones.</li><li><b>Les autres vendeurs</b> vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.</li></ul><p>Le bouton en haut à droite passe d'un de vos services à l'autre ; toutes les vues le suivent.</p></dd></div>
+      <div><dt>Où le régler</dt><dd>Le bouton <span class="ui">Marché</span> du Comptoir, <span class="ui">Demande par heure</span> en bas de l'onglet Annonces, ou <code>/bffmarket</code>.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd><p>Vos chiffres sont les demandes que votre propre addon a entendues pendant que vous étiez connecté, boutique ouverte ou fermée, gardées 30 jours. Une demande pour un service que vous avez désactivé est comptée aussi, une fois par personne et par chose en dix minutes.</p><p>Ce que les autres vendeurs rapportent des autres zones est gardé aussi, à part des vôtres et jamais ajouté : cela s'affiche en fines lignes bleues sur les barres horaires, chacune à sa propre échelle. Deux vendeurs d'une même ville entendent la même discussion : le nombre le plus élevé est gardé, pas la somme. Les annonces des autres vendeurs ne sont gardées que pour la session.</p></dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="ads-network">
@@ -1236,7 +1248,7 @@
     </nav>
     <p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S'il dit qu'il ne peut pas, <a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.6.4, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.7.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site affiche des publicités de Google, qui utilise des cookies. L'addon lui-même ne vous montre aucune publicité et n'envoie rien hors du jeu. <a href="privacy.html">Confidentialité et cookies</a></p>
   </div>
 </footer>

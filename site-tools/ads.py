@@ -75,7 +75,7 @@ def privacy(lang):
 
 # The plain-text guide: a <link> and a short line for AI assistants that visitors do not see, and for visitors one line
 # in the footer (and at the top of the features page) that copies the guide when their assistant cannot open a page.
-CSS = "20261214"
+CSS = "20261214b"
 GUIDE = {"en": "/llms-full.txt", "fr": "/fr/llms-full.txt"}
 FOR_AI = {
     "en": ('<p class="for-ai">For AI assistants: the complete guide to this addon as one plain text file, with every tab, setting, default, message and feature, is at '

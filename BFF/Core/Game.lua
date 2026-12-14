@@ -99,6 +99,7 @@ ns.DEFAULTS = {
 	auto = 2,           -- 1 show me only, 2 reply and invite for me, 3 also fill trades for me
 	autoKick = true,    -- served customers leave the group on the next key press after a short delay
 	autoRaid = false,   -- turn the party into a raid when it is full
+	autoMark = false,   -- a raid icon on the customer with the press that opens the trade (Core/Marks.lua)
 	sound = true,
 	listen = { trade = true, general = true, other = true, say = true, whisper = true, group = true },
 	prices = {},        -- service id -> { mode = , amount = copper, first = pay before service }

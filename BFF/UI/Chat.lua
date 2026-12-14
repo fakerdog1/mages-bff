@@ -326,6 +326,23 @@ local function drawSends(f, t)
 	end
 	return #sends
 end
+-- The mark button, left of the `slots` send icons that show. Returns 1 when it takes room.
+local function drawMark(f, slots)
+	local b = f.mark
+	if not b then return 0 end
+	if not (InCombatLockdown and InCombatLockdown()) then -- a secure button: not moved, shown or hidden in a fight
+		b:SetShown(f.inGroup and true or false)
+		b:ClearAllPoints()
+		b:SetSize(f.small and 18 or 20, f.small and 18 or 20)
+		if f.small then b:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W - slots * SEND_SMALL, 4)
+		else b:SetPoint("BOTTOMRIGHT", -24 - slots * 22, 10) end
+	end
+	local has = ns.Marks.Of(f.key)
+	b.icon:SetTexture(ns.Marks.Texture(has and has > 0 and has or 1))
+	if b.icon.SetDesaturated then b.icon:SetDesaturated(not has) end
+	b.icon:SetAlpha(has and 1 or 0.45)
+	return (b.IsShown and b:IsShown()) and 1 or 0
+end
 -- The bottom line of a small window: the last thing they said, gold until you have seen it.
 local function drawLast(f)
 	local all = Ch.Lines(f.key)
@@ -463,7 +480,8 @@ function paint(f)
 		f.stage:SetWidth(sw)
 		drawTitle(f, t, width - 12 - sw - 8 - 52)
 		-- the book and the materials, one click each, between the last thing they said and "Dismiss"
-		local room = drawSends(f, t) * SEND_SMALL
+		local sends = drawSends(f, t)
+		local room = (sends + drawMark(f, sends)) * SEND_SMALL
 		f.todo:SetPoint("BOTTOMRIGHT", -14 - DISMISS_W - room, 8)
 		f.last:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W - room, 5)
 		drawLast(f)
@@ -563,6 +581,7 @@ function paint(f)
 		drawTalk(f, viewH)
 	end
 	local sent = drawSends(f, t)
+	sent = sent + drawMark(f, sent)
 	f.box:SetPoint("RIGHT", -24 - sent * 22 - (sent > 0 and 2 or 0), 0)
 	-- where what you send from here goes
 	local party = Ch.Route(f.name) == "p"
@@ -878,6 +897,14 @@ local function build(name, compact)
 	smallFont(f.trade)
 	f.trade:RegisterForClicks("AnyUp", "AnyDown")
 	f.trade:SetText(L["Open trade"])
+	-- "Mark the customer when I open the trade": the icon goes on with the same press
+	f.trade:SetScript("PreClick", function(self, _, down)
+		if not f.name or (InCombatLockdown and InCombatLockdown()) then return end
+		local text = "/cleartarget\n/targetexact " .. f.name .. "\n/trade"
+		local line = ns.Marks.Auto() and ns.Marks.Line(f.key, down, false) or nil
+		if line then text = line .. "\n" .. text end
+		if self:GetAttribute("macrotext") ~= text then self:SetAttribute("macrotext", text) end
+	end)
 	tooltip(f.trade, function()
 		GameTooltip:AddLine(L["Open trade"])
 		GameTooltip:AddLine(L["Opens a trade with this player, whatever else you are doing. They must be next to you. Your target changes to them."], 1, 1, 1, true)
@@ -902,6 +929,14 @@ local function build(name, compact)
 	nb.text:SetJustifyH("LEFT")
 	nb.text:SetWordWrap(true) -- "Open trade with Anna  -  weapon Crusader" needs two lines
 	if nb.text.SetMaxLines then nb.text:SetMaxLines(2) end
+	-- the next step is "open the trade": the mark goes on with the same press, when that is switched on
+	nb:SetScript("PreClick", function(self, _, down)
+		local a = f.action
+		if not (a and a.kind == "trade" and not a.macro and ns.Marks.Auto()) or (InCombatLockdown and InCombatLockdown()) then return end
+		local line = ns.Marks.Line(f.key, down, false)
+		self:SetAttribute("type", line and "macro" or nil)
+		self:SetAttribute("macrotext", line)
+	end)
 	nb:SetScript("PostClick", function(self, _, down)
 		-- a cast started by the button itself: its module looks at the result when the button is released
 		if f.action and f.action.afterClick then
@@ -1106,6 +1141,35 @@ local function build(name, compact)
 		b:Hide()
 		f.sends[i] = b
 	end
+
+	-- the mark: a raid icon over their head, to find them in a crowd. A secure button: the game lets nothing else
+	-- set an icon (Core/Marks.lua). Shown for someone in your group, left of the send icons.
+	local mk = CreateFrame("Button", name and (name .. "Mark") or nil, f, "SecureActionButtonTemplate")
+	f.mark = mk
+	mk:SetSize(20, 20)
+	mk:SetPoint("BOTTOMRIGHT", -24, 10)
+	mk:RegisterForClicks("AnyUp", "AnyDown")
+	mk:SetAttribute("type", "macro")
+	mk.icon = mk:CreateTexture(nil, "ARTWORK")
+	mk.icon:SetAllPoints()
+	if mk.SetHighlightTexture then mk:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
+	mk:SetScript("PreClick", function(self, _, down)
+		if InCombatLockdown and InCombatLockdown() then return end
+		local line, why = ns.Marks.Line(f.key, down, true)
+		self:SetAttribute("macrotext", line)
+		self.why = self.why or (not line and why) or nil
+	end)
+	mk:SetScript("PostClick", function(self, _, down)
+		if down then return end
+		if self.why then ns.Marks.Explain(self.why) end
+		self.why = nil
+		paint(f)
+	end)
+	tooltip(mk, function()
+		GameTooltip:SetText(ns.Marks.Of(f.key) and L["Take the mark off"] or L["Mark this customer"])
+		GameTooltip:AddLine(L["Puts a raid icon over their head, so you find them in a crowd. Your group sees it too. Click again to take it off."], 1, 1, 1, true)
+	end)
+	mk:Hide()
 
 	-- quick replies: the lines you type all day, one click each (party chat when they are in your group)
 	f.quick = {}
@@ -1812,6 +1876,7 @@ end
 ns.Listen("READY", function()
 	-- materials put in the trade window count at once
 	pcall(ns.On, "TRADE_TARGET_ITEM_CHANGED", function() C_Timer.After(0.1, paintAll) end)
+	ns.Listen("MARKS_CHANGED", function() paintAll() end)
 	ns.Listen("DESK_CHANGED", function() -- the order moved on: keep the ribbons and the places in the queue current
 		for _, t in ipairs(talks) do
 			if not t.wasIn then

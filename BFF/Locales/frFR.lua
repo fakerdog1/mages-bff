@@ -79,6 +79,8 @@ ns.AddStrings("frFR", {
 	["Queue"] = "File",
 	["Ready"] = "Prêt",
 	["Remove from the list. Shift-click: never show this player again."] = "Retirer de la liste. Maj-clic : ne plus jamais afficher ce joueur.",
+	["Mark the customer when I open the trade"] = "Marquer le client quand j'ouvre l'échange",
+	["A raid icon goes over their head with the click or key press that opens the trade, so you find them in a crowd: press once to mark them, walk over, press again to trade. The game lets an addon set an icon only on a press of yours. The icon button in their conversation window marks them at any time."] = "Une icône de raid se place au-dessus de sa tête avec le clic ou la touche qui ouvre l'échange, pour le retrouver dans la foule : une pression pour le marquer, rejoignez-le, une autre pour échanger. Le jeu ne laisse un addon placer une icône que sur une action de votre part. Le bouton icône de sa fenêtre de conversation le marque à tout moment.",
 	["Remove served customers from my group"] = "Retirer les clients servis de mon groupe",
 	["Remove served customers from the group"] = "Retirer les clients servis du groupe",
 	["Reply and invite for me"] = "Répondre et inviter pour moi",

@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.6.4, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.7.0, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.6.4.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.7.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -141,6 +141,7 @@ Settings tab, section by section, with the default of a new install. "More optio
 - **Whisper the customer when inviting them**. Default: on. Off: they are invited without a word, and get the price in party chat once they join.
 - **Name the addon once a day per customer**. Default: on. Example: "hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)". The first whisper carries it, or the thank-you when there was none, whatever you wrote in your own texts. Never in your advert or a public channel.
 - **Remove served customers from my group**. Default: on. After the time set below, on your next key press. The game does not allow it without a key press.
+- **Mark the customer when I open the trade**. Default: off. A raid icon goes over their head with the click or key press that opens the trade, so you find them in a crowd: press once to mark them, walk over, press again to trade. The game lets an addon set an icon only on a press of yours. The icon button in their conversation window marks them at any time.
 - **Served customers stay in my group for**. Choices: "10 sec", "20 sec", "30 sec", "45 sec", "60 sec", "90 sec", "2 min", "5 min". Default: "45 sec". Time for them to take the portal before the one-key button offers to remove them (or to leave, when someone else leads the group). Click to change.
 - **A customer who is in another city**. Choices: "Do not invite", "Only after my click", "Invite anyway". Default: "Do not invite". For everything you sell. 'Do not invite' lists people who say they are elsewhere (LF enchanter in IF, port from IF); Invite looks up where the others are, and someone who joins from another city is asked to come first. 'Only after my click' invites nobody by itself unless they are known to be here: your click on Invite looks them up, because the game allows that only on a click.
 - **After a declined invitation, leave them alone for**. Choices: "no pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Default: "2 min". Example: 2 min. Someone who declines your invitation and asks again in public chat within that time is only listed on the Desk: no invite, no whisper. A whisper to you is always answered, and you can still invite them yourself.
@@ -533,6 +534,17 @@ Invites customers, and clears served customers out of your group to make room.
 - **Where to change it:** Settings > Automation: "Whisper the customer when inviting them", "Remove served customers from my group", "Served customers stay in my group for" (10 sec to 5 min).
 - **Default:** Whisper on invite: on. Remove served customers: on, after 45 sec.
 - **Limits:** Automatic invites need you to lead the group. When you are not the leader, clicking "Invite" asks the leader to invite them (the game passes it on as a suggestion) and the addon prints "Asked the group leader to invite Anna." Removing a player always needs your key press. Turning a full party into a raid is not yet tried in the game.
+
+#### A raid icon on your customer
+
+Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.
+- **When it happens:** A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on.
+- **What the addon does:** - **The icon button** is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.
+  - **"Mark the customer when I open the trade"**: the icon goes on with the same press that opens the trade, from "Open trade", the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.
+  - Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon "Find me" puts over your own head.
+- **Where to change it:** Settings > Automation: "Mark the customer when I open the trade".
+- **Default:** Off. The button is always there.
+- **Limits:** The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once.
 
 #### Where the customer is
 
@@ -943,10 +955,16 @@ Counts the requests that follow each advert.
 
 #### The market panel
 
-Shows when people ask, what they ask for, and who else is selling.
-- **What the addon does:** Three views: requests per hour of the day as bars, with the busiest hour; what is asked most; and other sellers seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
-- **Where to change it:** The "Market" button on the Desk, or "Demand by hour" at the bottom of the Adverts tab.
-- **Limits:** Demand is counted from the requests your own addon heard, and kept for 30 days. Other sellers' adverts are kept for the session only.
+Shows when people ask, on which day and at what hour, what they ask for and whether you have it, and who else is selling.
+- **What the addon does:** - **Requests by hour of the day**, as gold bars, with the busiest hour.
+  - **When to open: by day and hour**: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.
+  - **Asked most, you have it** (green) and **Asked most, you don't have it** (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.
+  - **Asked elsewhere, last hour**: what sellers with the addon heard in other zones.
+  - **Other sellers** seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
+  The button at the top right steps through your services; every view follows it.
+- **Where to change it:** The "Market" button on the Desk, "Demand by hour" at the bottom of the Adverts tab, or `/bffmarket`.
+- **Limits:** Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.
+  What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.
 
 #### Sellers helping sellers
 
@@ -1393,6 +1411,13 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.7.0**
+- Market panel: what is asked most now comes in two lists, what you have (green) and what you don't have (red). Worth a look before you buy a formula.
+- Market panel, when to open: a grid of the seven days by 24 hours, each day shaded against its own busiest hour. Click a day and the bars show that day alone.
+- A raid icon on your customer: a new icon button in every conversation window, small and large, marks someone of your group so you find them in a crowd. Settings > Automation > 'Mark the customer when I open the trade' puts it on with the press that opens the trade. The game allows it only on a press of yours.
+- The Market counts more: requests for a service you switched off are counted, and what other sellers with the addon hear in other cities is kept apart, shown as thin blue lines, never added to your own numbers.
+- Fixed: the Market panel opened behind the main window, and portals were listed in it as 'an enchant'.
 
 **0.6.4**
 - A whisper such as 'yooo i would like fiery weapon and movement speed on boots (8%) got mats' was left unanswered. 'Would like' and 'I'd like' now ask, a drawn-out greeting ('yooo', 'heyyy') is a greeting, and an enchant by its name with a second one on its piece is an order.

@@ -553,6 +553,8 @@ local function buildAuto(sec)
 		function() return ns.db.sign ~= false end, function(on) if on then ns.db.sign = nil else ns.db.sign = false end end)
 	tick(sec, L["Remove served customers from my group"], L["After the time set below, on your next key press. The game does not allow it without a key press."],
 		function() return ns.db.autoKick end, function(on) ns.db.autoKick = on end)
+	tick(sec, L["Mark the customer when I open the trade"], L["A raid icon goes over their head with the click or key press that opens the trade, so you find them in a crowd: press once to mark them, walk over, press again to trade. The game lets an addon set an icon only on a press of yours. The icon button in their conversation window marks them at any time."],
+		function() return ns.db.autoMark == true end, function(on) ns.db.autoMark = on and true or false end)
 	local delays = {}
 	for _, d in ipairs({ 10, 20, 30, 45, 60, 90, 120, 300 }) do
 		delays[#delays + 1] = { d, d >= 120 and L["%d min"]:format(d / 60) or L["%d sec"]:format(d) }

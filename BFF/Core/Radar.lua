@@ -72,8 +72,14 @@ function R.Read(text, direct, known, hasLead, t)
 	local active = {}
 	for _, m in ipairs(ns.ActiveModules()) do active[m.id] = m end
 	local kept = {}
+	R.unsold = nil
 	for _, line in ipairs(req.lines) do
 		local m = active[line.module]
+		-- a service you switched off: not listed, but still counted for the Market panel (hear, below)
+		if m and not ns.Desk.Sells(line.service) then
+			R.unsold = R.unsold or {}
+			R.unsold[#R.unsold + 1] = line
+		end
 		if m and ns.Desk.Sells(line.service) then
 			if m.verdict then
 				local ok, state, unlock = pcall(m.verdict, line)
@@ -145,7 +151,9 @@ local function hear(text, sender, source, direct)
 		had.quiet = nil
 		ns.Signal("CUSTOMER_REPLIED", had)
 	end
+	R.unsold = nil
 	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead", had)
+	if R.unsold and ns.Demand and ns.Demand.Extra then ns.Demand.Extra(key, R.unsold) end
 	-- "ok" to what we offered in place of what they asked (the closest enchant we have): that is their order now
 	if direct and had and had.suggest and (not req or #req.lines == 0) and ns.Parser.agrees(text) and ns.Desk.TakeSuggestion then
 		if ns.Desk.TakeSuggestion(had) then return end

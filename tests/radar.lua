@@ -313,6 +313,54 @@ for i = 1, 100 do Dm.Count({ lines = { { service = "enchant", item = "e" .. i } 
 local keys = 0
 for _ in pairs(bucket.days.d[3]) do keys = keys + 1 end
 eq("keys per hour bounded", keys <= Dm.KEYS + 1, true)
+-- the week: which day a date is, requests per day and hour, the busiest hours
+eq("weekday of a date", { Dm.Weekday("2026-12-14"), Dm.Weekday("2026-12-13"), Dm.Weekday("2024-02-29"), Dm.Weekday("d") }, { 1, 7, 4 })
+local week = { days = {} }
+for _ = 1, 3 do Dm.Count({ lines = { { service = "portal", item = "SW" } } }, "2026-12-13", 20, week) end
+Dm.Count({ lines = { { service = "portal", item = "IF" }, { service = "enchant", item = "weapon:crusader:" } } }, "2026-12-06", 20, week)
+Dm.Count({ lines = { { service = "enchant" } } }, "2026-12-14", 9, week)
+local grid, gmax, gtotal, perDay = Dm.ByWeek(nil, week)
+eq("week grid: two Sundays add up", { grid[7][20], grid[1][9], gmax, gtotal, perDay[7] }, { 5, 1, 5, 6, 5 })
+eq("week grid: one service", (Dm.ByWeek("enchant", week))[7][20], 1)
+local sun, sunMax, sunTotal = Dm.ByHour(nil, week, 7)
+eq("the hours of one day of the week", { sun[20], sun[9], sunMax, sunTotal }, { 5, 0, 5, 5 })
+eq("the hours of another", select(3, Dm.ByHour(nil, week, 1)), 1)
+eq("a day nothing was asked", select(3, Dm.ByHour(nil, week, 3)), 0)
+local best = Dm.Best(2, nil, week)
+eq("busiest hours", { #best, best[1].day, best[1].hour, best[1].count, best[2].day }, { 2, 7, 20, 5, 1 })
+-- asked most, split by whether you have it; a row that names nothing is in neither list
+local have, lack = Dm.Split(6, nil, function(row)
+	if not row.item then return nil end
+	return row.service == "portal"
+end, week)
+eq("split: have", { #have, have[1].item, have[1].count }, { 2, "SW", 3 })
+eq("split: lack", { #lack, lack[1].item }, { 1, "weapon:crusader:" })
+eq("split: at most so many", #(Dm.Split(1, nil, function() return true end, week)), 1)
+-- what other sellers heard elsewhere: kept apart, and two sellers of one zone are not added up
+do
+	local far = { days = {} }
+	eq("far: a first report", Dm.Far("anna", "Stormwind", "portal:IF", 3, "2026-12-14", 20, far), 3)
+	eq("far: the same zone, another seller heard less: nothing more", Dm.Far("bob", "Stormwind", "portal:IF", 2, "2026-12-14", 20, far), 0)
+	eq("far: that seller heard more in the end: only the difference", Dm.Far("bob", "Stormwind", "portal:IF", 2, "2026-12-14", 20, far), 1)
+	eq("far: another zone adds up", Dm.Far("carl", "Darnassus", "portal:IF", 2, "2026-12-14", 20, far), 2)
+	eq("far: nothing for nothing", Dm.Far("carl", "Darnassus", "portal:IF", 0, "2026-12-14", 20, far), 0)
+	local fh, _, ftotal = Dm.ByHour(nil, far)
+	eq("far: read like the rest", { fh[20], ftotal }, { 6, 6 })
+	eq("far: not in your own numbers", Dm.FarStore() ~= Dm.Store() and Dm.FarStore().days ~= Dm.Store().days, true)
+end
+-- a service that is switched off: nothing is listed, and the Market panel still counts what was asked
+do
+	local total0 = select(3, Dm.ByHour("water"))
+	db.sell.water = false
+	trade("need water pls", "Gil")
+	eq("switched off: no request listed", ticket("Gil"), nil)
+	eq("switched off: counted", select(3, Dm.ByHour("water")) - total0, 1)
+	trade("need water pls", "Gil")
+	eq("the same person again a moment later: once", select(3, Dm.ByHour("water")) - total0, 1)
+	trade("need water pls", "Hal")
+	eq("another person: counted", select(3, Dm.ByHour("water")) - total0, 2)
+	db.sell.water = nil
+end
 
 -- ---- 3 again, live: a lead is closed silently
 db.auto = 1 -- show only: the request stays a lead
@@ -433,6 +481,21 @@ for key in pairs(BFF.MSG_DEFAULTS.en) do
 end
 BFF.DemandPanel.Toggle()
 eq("market panel", BFF.DemandPanel.Shown(), true)
+eq("market: the bars of one day, and back", { n = 2, BFF.DemandPanel.Day(7), BFF.DemandPanel.Day(nil) }, { n = 2, 7, nil })
+eq("market: a portal we can open is ours", BFF.DemandPanel.CanDo({ service = "portal", item = "SW" }), true)
+eq("market: a service named without which one is in neither list", BFF.DemandPanel.CanDo({ service = "portal" }), nil)
+eq("market: a service nobody here sells", BFF.DemandPanel.CanDo({ service = "nothing" }), nil)
+-- a row is named by the module that sells it, never by another one (a portal was listed as "an enchant")
+do
+	local other = { id = "other", services = { { id = "zzz" } }, short = function() return "icon", "an enchant" end }
+	BFF.modules.other = other
+	table.insert(BFF.moduleOrder, 1, "other")
+	eq("market: the stand-in module is asked first", BFF.ActiveModules()[1], other)
+	local label = BFF.DemandPanel.Label({ service = "portal", item = "SW", key = "portal:SW", count = 1 })
+	table.remove(BFF.moduleOrder, 1)
+	BFF.modules.other = nil
+	eq("market: a portal keeps its own name", label ~= "an enchant" and (label:find("Stormwind") or label:find("Hurlevent")) ~= nil, true)
+end
 BFFDB.ui.chatWindows = "tabs"
 BFF.ChatWindows.Open("Lou-Market")
 eq("chat window has quick buttons", #BFFChat.quick, 6)

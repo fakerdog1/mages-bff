@@ -523,6 +523,8 @@ BFF.RegisterModule({
 		return class == "MAGE"
 	end,
 	services = M.services,
+	-- the raid icon "Find me" puts over our own head: never given to a customer (core, Marks.lua)
+	ownMark = function() return tonumber(M.FindMeCfg().icon) end,
 	-- every service a mage sells, for a community's "what we cover" (whoever is playing now)
 	catalogue = { M.services[1], M.services[2], M.services[3] },
 	parseOpts = function()
