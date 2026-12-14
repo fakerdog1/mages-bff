@@ -1,13 +1,13 @@
-# Mage's BFF 0.6.3: messages and common questions
+# Mage's BFF 0.6.4: messages and common questions
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
 ## In short
 
-- Version 0.6.3, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.6.4, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.6.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.6.4.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.

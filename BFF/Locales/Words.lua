@@ -5,9 +5,10 @@ local P = ns.Parser
 
 -- Someone is asking.
 P.AddWords("ask", { "wtb", "lf", "lfg", "need", "needs", "needed", "buy", "buying", "any", "anyone", "anybody", "someone",
-	"somebody", "pls", "plz", "please", "pliz", "can", "could", "looking", "want", "wanna", "who", "where" })
+	"somebody", "pls", "plz", "please", "pliz", "can", "could", "looking", "want", "wanna", "who", "where",
+	"would like", "would love", "d like", "d love", "id like", "id love" })
 P.AddWords("ask", { "cherche", "recherche", "ch", "rech", "besoin", "qqn", "qqun", "quelqu un", "quelqun", "svp", "stp",
-	"veux", "voudrais", "voudrait", "achete", "achat", "dispo", "qui", "peut", "peux", "pourrait", "pourrais" })
+	"veux", "voudrais", "voudrait", "aimerais", "aimerait", "achete", "achat", "dispo", "qui", "peut", "peux", "pourrait", "pourrais" })
 -- Asking us in a whisper whether we have it is asking for it: "do you have +65 sp", "u got crusader". Whispers only:
 -- in public chat these are mostly said to someone else ("nice ench u got there").
 P.AddWords("askDirect", { "do you have", "do u have", "do ya have", "you have", "u have", "have you got", "have u got",

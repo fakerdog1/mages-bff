@@ -953,14 +953,25 @@ function E.match(ctx, lines)
 		if not ctx.direct then return false end
 		wish = wish or E.read(t)
 		-- several at once: "7 agi gloves and 3 agi back"
-		if ctx.direct and ctx.n > 5 and ctx.n <= 20 and wish.effect and wish.slot then
+		if ctx.direct and ctx.n > 3 and ctx.n <= 20 and wish.effect and wish.slot then
 			local n = 0
 			for _, w in ipairs(E.readAll(whole)) do
 				if w.effect and w.slot and w.slot ~= "other" and (w.tier or w.amount) then n = n + 1 end
 			end
-			return n >= 2 and ctx.n <= 4 * n
+			if n >= 2 and ctx.n <= 4 * n then return true end
+			if ctx.n > 5 then return false end
 		end
 		return ctx.direct and wish.effect and wish.slot and wish.slot ~= "other" and (((wish.tier or wish.amount) and ctx.n <= 5) or ctx.n <= 3)
+	end
+	-- an enchant by its own name and another on its piece: "fiery weapon and movement speed on boots"
+	local function severalNamed()
+		if ctx.n > 20 then return false end
+		local n = 0
+		for _, w in ipairs(E.readAll(whole)) do
+			-- with its piece, or one only a single piece can have ("fiery": a weapon)
+			if w.effect and ((w.slot and w.slot ~= "other") or (not w.slot and select(2, E.pieces(w, E.CATALOG)) == 1)) then n = n + 1 end
+		end
+		return n >= 2 and ctx.n <= 4 * n
 	end
 	-- "superior impact", "can you do superior stamina?", "stealth?": an enchant by the name the game gives it, and no
 	-- piece. Only when nothing else is said: "greater healing potion" is not for us.
@@ -1001,7 +1012,7 @@ function E.match(ctx, lines)
 		-- A whisper is read loosely, but it still has to look like an order: "nice enchant bro" is talk.
 		local wanted = ctx.known or ctx.asks
 		local ok = (ench and (wanted or wish.effect or wish.slot))
-			or (named and (wanted or ctx.n <= 4 or #linked > 0))
+			or (named and (wanted or ctx.n <= 4 or #linked > 0 or severalNamed()))
 			-- our customer answering "what do you need?": "+7 str bracer"
 			or (ctx.known and wish.slot and wish.effect and T.wordCount(t) <= 12)
 			or alone or asksForPiece() or bareOrder()

@@ -176,6 +176,14 @@ eq("money is not the number", read("LF enchanter crusader 5g tip"), "Weapon - Cr
 eq("enchanter only", read("LF enchanter"), "? (en)")
 eq("with a mage order", read("LF mage port to SW and an enchanter for crusader"), "portal + Weapon - Crusader (en)")
 
+-- a real whisper nobody answered (2026-12-14): "would like" asks, "yooo" is a greeting, two enchants in five words
+eq("whisper: would like, drawn-out greeting", whisper("yooo i would like fiery weapon and movement speed on boots (8%) got mats"),
+	"Weapon - Fiery Weapon [my] + ~Boots - Minor Speed [my] (en)")
+eq("whisper: two enchants, one by name", whisper("fiery weapon and movement speed on boots"), "Weapon - Fiery Weapon + !boots:speed: (en)")
+eq("whisper: would like, one", whisper("yooo i would like fiery weapon got mats"), "Weapon - Fiery Weapon [my] (en)")
+eq("whisper: fr aimerais", whisper("salut j'aimerais arme flamboyante"), "Weapon - Fiery Weapon (fr)")
+eq("whisper: talk stays talk", whisper("nice fiery and that speed on boots"), "-")
+eq("whisper: would like to chat", whisper("i would like to know if you had fun"), "-")
 -- ---- guesses
 -- a stat that several pieces carry, and no piece: they are asked which ("half": what is known so far)
 local function halfOf(msg, direct, half, names)
@@ -891,6 +899,13 @@ local t4 = { key = "finn", name = "Finn", short = "Finn", lang = "en", lines = l
 eq("partial: en", mod.partial(t4, "en"), "I can do the weapon Crusader and the boots minor run speed, not the chest +4 all stats")
 eq("partial: fr", mod.partial(t4, "fr"), "je peux faire arme Croisé et bottes vitesse de déplacement mineur, pas plastron +4 toutes caractéristiques")
 eq("partial: all possible", mod.partial(t3, "en"), nil)
+-- a real whisper nobody answered (2026-12-14): 8% asked, 4% in the book
+local t4b = { key = "gus", name = "Gus", short = "Gus", lang = "en", lines = lines(CRUS, BRACER) }
+t4b.lines[2].guess, t4b.lines[2].amount = true, 7
+eq("partial: another number than ours is said", { mod.partial(t4b, "en"), mod.partial(t4b, "fr") },
+	{ "I can do the weapon Crusader, not the bracer +7 strength (I have bracer +9 strength)", "je peux faire arme Croisé, pas brassards +7 force (j'ai brassards +9 force)" })
+t4b.lines[2].amount = nil
+eq("partial: a guess with no number is not promised either way", mod.partial(t4b, "en"), nil)
 eq("partial: token", { mod.tokens("en", t4).partial, mod.tokens("en", t3).partial }, { mod.partial(t4, "en"), "" })
 
 -- 6. material prices

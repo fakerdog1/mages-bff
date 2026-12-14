@@ -189,8 +189,15 @@ function E.partial(t, lang)
 		if l.service == E.SERVICE and not l.done and l.item then
 			local known = recipeOf(l.item) and not db().off[l.item]
 			local list = known and can or cannot
+			local r = known and l.guess and l.amount and recipeOf(l.item)
+			local have = r and (r.amount or E.AMOUNT[l.item])
+			if have and have ~= l.amount then
+				-- they named a number and ours is another ("8% speed on boots", we have 4%): said, so nobody is
+				-- invited thinking they get theirs
+				cannot[#cannot + 1] = E.describe(l.item, lang, l.amount, r.percent)
+					.. (lang == "fr" and " (j'ai " or " (I have ") .. E.say(l.item, lang) .. ")"
 			-- what we only guess they mean is not promised
-			if not (known and l.guess) then list[#list + 1] = E.say(l.item, lang) end
+			elseif not (known and l.guess) then list[#list + 1] = E.say(l.item, lang) end
 		end
 	end
 	if #can == 0 or #cannot == 0 then return nil end

@@ -2343,7 +2343,8 @@ do
 	-- one clear, one we can only guess
 	said = says("Yul", "can you do 8 stam on chest and 6 stats chest?")
 	check("one clear, one a guess: invited", said:sub(1, 7) .. " " .. items("Yul"), "INVITED chest:stamina:superior chest:stats:greater?")
-	check("only the clear one is promised", said, "INVITED hey Yul, inviting you for chest +8 stamina - your mats, tips welcome")
+	check("only the clear one is promised, the other number said", said,
+		"INVITED hey Yul, I can do the chest +8 stamina, not the chest +6 all stats (I have chest +4 all stats) - inviting you, your mats, tips welcome")
 	check("the same in public", says("Yma", "LF enchanter 8 stam chest and 6 stats chest", trade):sub(1, 7), "INVITED")
 	-- only a guess: the user's choice, "whisper" unless set otherwise
 	local ASK = "hey %s, is chest +4 all stats the one you need? - your mats, tips welcome"

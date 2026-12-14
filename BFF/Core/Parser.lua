@@ -344,7 +344,8 @@ for w in pairs(AROUND) do SMALL_TALK[w] = true end
 function P.core(t)
 	local n = 0
 	for w in t:gmatch("%S+") do
-		if not AROUND[w] and not w:find("^%d+[gsc]$") then n = n + 1 end
+		-- "yooo", "heyyy", "plsss": the same greeting, drawn out
+		if not AROUND[w] and not w:find("^%d+[gsc]$") and not AROUND[(w:gsub("(%a)%1+", "%1"))] then n = n + 1 end
 	end
 	return n
 end
