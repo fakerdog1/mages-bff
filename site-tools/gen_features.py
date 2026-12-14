@@ -170,15 +170,16 @@ entry("desk-group", "Invites and the group",
 
 entry("desk-mark", "A raid icon on your customer",
       "Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.",
-      ("when", "A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on."),
+      ("when", "A customer is in your group. You click the icon button in their conversation window, or do the next step for them with the setting on."),
       ("does", "<ul>"
                "<li><b>The icon button</b> is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.</li>"
-               "<li><b>" + ui("Mark the customer when I open the trade") + "</b>: the icon goes on with the same press that opens the trade, from " + ui("Open trade") + ", the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.</li>"
+               "<li><b>" + ui("Mark the customer when I open the trade") + "</b>: when the next step for them is opening the trade, your click on the next-step button of their window, or your one-key press, also sets the icon. Press once to mark them, walk over, press again to trade.</li>"
+               "<li><b>It comes off by itself after a minute</b>, with your next press of the one-key bar or of a next-step button that is not a cast. It is gone at once when they leave your group.</li>"
                "<li>Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon " + ui("Find me") + " puts over your own head.</li>"
                "</ul>"),
       ("where", "Settings &gt; Automation: " + ui("Mark the customer when I open the trade") + "."),
       ("default", "Off. The button is always there."),
-      ("limits", "The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once."))
+      ("limits", "The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join, and an icon is taken off on a press as well, not by a timer. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once."))
 
 entry("desk-where", "Where the customer is",
       "Does not invite somebody who is in another city, whatever they asked for: a portal, an enchant, a craft.",
@@ -973,7 +974,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.7.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

@@ -1,13 +1,13 @@
-﻿# Mage's BFF 0.7.0: réglages, onglets et commandes
+﻿# Mage's BFF 0.7.1: réglages, onglets et commandes
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
 ## En bref
 
-- Version 0.7.0, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.7.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -132,7 +132,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 - **Chuchoter au client en l'invitant**. Par défaut: oui. Décoché : il est invité sans un mot, et reçoit le prix dans le chat de groupe une fois arrivé.
 - **Nommer l'addon une fois par jour et par client**. Par défaut: oui. Exemple : « salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu (via l'addon Mage's BFF) ». Le premier chuchotement le porte, ou le merci quand il n'y en a pas eu, même avec vos propres textes. Jamais dans votre annonce ni dans un canal public.
 - **Retirer les clients servis de mon groupe**. Par défaut: oui. Après le délai réglé ci-dessous, à votre prochaine pression de touche. Le jeu ne le permet pas sans pression de touche.
-- **Marquer le client quand j'ouvre l'échange**. Par défaut: non. Une icône de raid se place au-dessus de sa tête avec le clic ou la touche qui ouvre l'échange, pour le retrouver dans la foule : une pression pour le marquer, rejoignez-le, une autre pour échanger. Le jeu ne laisse un addon placer une icône que sur une action de votre part. Le bouton icône de sa fenêtre de conversation le marque à tout moment.
+- **Marquer le client quand j'ouvre l'échange**. Par défaut: non. Quand l'étape suivante pour un client est d'ouvrir l'échange, votre clic sur cette étape ou votre touche unique place aussi une icône de raid au-dessus de sa tête, pour le retrouver dans la foule : une pression pour le marquer, rejoignez-le, une autre pour échanger. Le jeu ne laisse un addon placer une icône que sur une action de votre part. Le bouton icône de sa fenêtre de conversation le marque à tout moment.
 - **Les clients servis restent dans mon groupe pendant**. Choix: "10 s", "20 s", "30 s", "45 s", "60 s", "90 s", "2 min", "5 min". Par défaut: "45 s". Le temps de prendre le portail avant que le bouton propose de les retirer (ou de quitter le groupe, si quelqu'un d'autre le dirige). Cliquez pour changer.
 - **Un client qui est dans une autre ville**. Choix: "Ne pas inviter", "Seulement après mon clic", "Inviter quand même". Par défaut: "Ne pas inviter". Pour tout ce que vous vendez. « Ne pas inviter » liste ceux qui disent être ailleurs (cherche enchanteur à IF, portail depuis IF) ; Inviter cherche où sont les autres, et celui qui rejoint depuis une autre ville est d'abord prié de venir. « Seulement après mon clic » n'invite personne tout seul sans savoir qu'il est ici : votre clic sur Inviter le cherche, car le jeu ne le permet que sur un clic.
 - **Après une invitation refusée, les laisser tranquilles pendant**. Choix: "pas de pause", "1 min", "2 min", "5 min", "10 min", "30 min", "60 min". Par défaut: "2 min". Exemple : 2 min. Quelqu'un qui refuse votre invitation et redemande en canal public pendant ce temps est seulement listé au Comptoir : ni invitation, ni chuchotement. Un chuchotement qui vous est adressé reçoit toujours une réponse, et vous pouvez toujours l'inviter vous-même.

@@ -183,11 +183,12 @@ local function build()
 		-- "open the trade" with "Mark the customer when I open the trade" on: the icon goes on with the same press
 		b:SetScript("PreClick", function(self, _, down)
 			local a = actions[i]
-			if not (a and a.kind == "trade" and not a.macro and a.ticket and ns.Marks and ns.Marks.Auto()) then return end
-			if InCombatLockdown and InCombatLockdown() then return end
-			local line = ns.Marks.Line(a.ticket.key, down, false)
-			self:SetAttribute("type", line and "macro" or nil)
-			self:SetAttribute("macrotext", line)
+			-- (a cast, an item or a macro is the button's own protected step: nothing is added to it)
+			if not (a and ns.Marks) or a.macro or (a.kind == "spell" and a.spell) or (a.kind == "item" and a.itemUse) then return end
+			local set
+			if a.kind == "trade" and a.ticket and ns.Marks.Auto() then set = ns.Marks.Arm(self, a.ticket.key, down, false) end
+			-- an icon set a minute ago goes with this press
+			if not set then ns.Marks.ArmDue(self, down) end
 		end)
 		b:SetScript("PostClick", function(_, _, down)
 			if actions[i] and actions[i].afterClick then

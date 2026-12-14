@@ -68,6 +68,10 @@ local MAX_ROWS, ROW_H = 6, 22      -- the rows of an order in a window
 -- A separate window is large (everything) or small: their name and stage, the next step, "Open trade", the order and
 -- the last thing they said. Small is how they start (db.ui.chatLarge = true: large); the button in the corner switches.
 local SMALL_ROWS, SMALL_TOP, LARGE_TOP = 4, -62, -89
+-- The raid icon on a customer (Core/Marks.lua). The game reads a file added by an update only when it starts: after
+-- an update and a mere /reload that file is missing, and the windows must still work, without the mark button.
+local Marks = ns.Marks or { missing = true, Auto = function() return false end, Of = function() end, Arm = function() end, ArmDue = function() end,
+	Explain = function() end, Texture = function() return "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1" end }
 local DISMISS_W = 62 -- "Dismiss", in the corner of a small window
 local SEND_SMALL = 21 -- a send icon beside it
 local function smallHeight(order)
@@ -330,6 +334,10 @@ end
 local function drawMark(f, slots)
 	local b = f.mark
 	if not b then return 0 end
+	if Marks.missing then
+		if not (InCombatLockdown and InCombatLockdown()) then b:Hide() end
+		return 0
+	end
 	if not (InCombatLockdown and InCombatLockdown()) then -- a secure button: not moved, shown or hidden in a fight
 		b:SetShown(f.inGroup and true or false)
 		b:ClearAllPoints()
@@ -337,8 +345,8 @@ local function drawMark(f, slots)
 		if f.small then b:SetPoint("BOTTOMRIGHT", -12 - DISMISS_W - slots * SEND_SMALL, 4)
 		else b:SetPoint("BOTTOMRIGHT", -24 - slots * 22, 10) end
 	end
-	local has = ns.Marks.Of(f.key)
-	b.icon:SetTexture(ns.Marks.Texture(has and has > 0 and has or 1))
+	local has = Marks.Of(f.key)
+	b.icon:SetTexture(Marks.Texture(has and has > 0 and has or 1))
 	if b.icon.SetDesaturated then b.icon:SetDesaturated(not has) end
 	b.icon:SetAlpha(has and 1 or 0.45)
 	return (b.IsShown and b:IsShown()) and 1 or 0
@@ -897,14 +905,6 @@ local function build(name, compact)
 	smallFont(f.trade)
 	f.trade:RegisterForClicks("AnyUp", "AnyDown")
 	f.trade:SetText(L["Open trade"])
-	-- "Mark the customer when I open the trade": the icon goes on with the same press
-	f.trade:SetScript("PreClick", function(self, _, down)
-		if not f.name or (InCombatLockdown and InCombatLockdown()) then return end
-		local text = "/cleartarget\n/targetexact " .. f.name .. "\n/trade"
-		local line = ns.Marks.Auto() and ns.Marks.Line(f.key, down, false) or nil
-		if line then text = line .. "\n" .. text end
-		if self:GetAttribute("macrotext") ~= text then self:SetAttribute("macrotext", text) end
-	end)
 	tooltip(f.trade, function()
 		GameTooltip:AddLine(L["Open trade"])
 		GameTooltip:AddLine(L["Opens a trade with this player, whatever else you are doing. They must be next to you. Your target changes to them."], 1, 1, 1, true)
@@ -929,13 +929,14 @@ local function build(name, compact)
 	nb.text:SetJustifyH("LEFT")
 	nb.text:SetWordWrap(true) -- "Open trade with Anna  -  weapon Crusader" needs two lines
 	if nb.text.SetMaxLines then nb.text:SetMaxLines(2) end
-	-- the next step is "open the trade": the mark goes on with the same press, when that is switched on
+	-- the next step is "open the trade": the mark goes on with the same press, when that is switched on; and a
+	-- press with nothing protected of its own takes off an icon that is a minute old
 	nb:SetScript("PreClick", function(self, _, down)
 		local a = f.action
-		if not (a and a.kind == "trade" and not a.macro and ns.Marks.Auto()) or (InCombatLockdown and InCombatLockdown()) then return end
-		local line = ns.Marks.Line(f.key, down, false)
-		self:SetAttribute("type", line and "macro" or nil)
-		self:SetAttribute("macrotext", line)
+		if not a or a.macro or (a.kind == "spell" and a.spell) or (a.kind == "item" and a.itemUse) then return end
+		local set
+		if a.kind == "trade" and Marks.Auto() then set = Marks.Arm(self, f.key, down, false) end
+		if not set then Marks.ArmDue(self, down) end -- an icon set a minute ago goes with this press
 	end)
 	nb:SetScript("PostClick", function(self, _, down)
 		-- a cast started by the button itself: its module looks at the result when the button is released
@@ -1149,24 +1150,21 @@ local function build(name, compact)
 	mk:SetSize(20, 20)
 	mk:SetPoint("BOTTOMRIGHT", -24, 10)
 	mk:RegisterForClicks("AnyUp", "AnyDown")
-	mk:SetAttribute("type", "macro")
 	mk.icon = mk:CreateTexture(nil, "ARTWORK")
 	mk.icon:SetAllPoints()
 	if mk.SetHighlightTexture then mk:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD") end
 	mk:SetScript("PreClick", function(self, _, down)
-		if InCombatLockdown and InCombatLockdown() then return end
-		local line, why = ns.Marks.Line(f.key, down, true)
-		self:SetAttribute("macrotext", line)
-		self.why = self.why or (not line and why) or nil
+		local step, why = Marks.Arm(self, f.key, down, true)
+		self.why = self.why or (not step and why) or nil
 	end)
 	mk:SetScript("PostClick", function(self, _, down)
 		if down then return end
-		if self.why then ns.Marks.Explain(self.why) end
+		if self.why then Marks.Explain(self.why) end
 		self.why = nil
 		paint(f)
 	end)
 	tooltip(mk, function()
-		GameTooltip:SetText(ns.Marks.Of(f.key) and L["Take the mark off"] or L["Mark this customer"])
+		GameTooltip:SetText(Marks.Of(f.key) and L["Take the mark off"] or L["Mark this customer"])
 		GameTooltip:AddLine(L["Puts a raid icon over their head, so you find them in a crowd. Your group sees it too. Click again to take it off."], 1, 1, 1, true)
 	end)
 	mk:Hide()

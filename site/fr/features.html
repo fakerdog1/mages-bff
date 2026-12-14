@@ -40,7 +40,7 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.7.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.7.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S'il dit qu'il ne peut pas, <a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
@@ -353,11 +353,11 @@
     <h3 id="desk-mark"><a href="#desk-mark">Une icône de raid sur votre client</a></h3>
     <p class="what">Place une icône de raid au-dessus de la tête d'un client, pour retrouver dans la foule celui avec qui échanger.</p>
     <dl class="ref">
-      <div><dt>Quand cela se produit</dt><dd>Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous ouvrez l'échange avec le réglage activé.</dd></div>
-      <div><dt>Ce que fait l'addon</dt><dd><ul><li><b>Le bouton icône</b> est dans les deux tailles d'une fenêtre de conversation, à gauche des icônes d'envoi, pour toute personne de votre groupe. Étoile grise : pas marqué. Un clic le marque, un autre clic retire la marque. Une fois marqué, le bouton montre l'icône qu'il porte.</li><li><b><span class="ui">Marquer le client quand j'ouvre l'échange</span></b> : l'icône se place avec la même pression qui ouvre l'échange, depuis <span class="ui">Échanger</span>, le bouton de l'étape suivante de sa fenêtre ou la barre à une touche. Une pression pour le marquer, rejoignez-le, une autre pour échanger.</li><li>Chaque client reçoit la prochaine icône libre parmi l'étoile, le cercle, le losange, le triangle, la lune et le carré. Jamais la croix ni le crâne, et jamais l'icône que <span class="ui">Me trouver</span> place au-dessus de votre propre tête.</li></ul></dd></div>
+      <div><dt>Quand cela se produit</dt><dd>Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous faites l'étape suivante pour lui avec le réglage activé.</dd></div>
+      <div><dt>Ce que fait l'addon</dt><dd><ul><li><b>Le bouton icône</b> est dans les deux tailles d'une fenêtre de conversation, à gauche des icônes d'envoi, pour toute personne de votre groupe. Étoile grise : pas marqué. Un clic le marque, un autre clic retire la marque. Une fois marqué, le bouton montre l'icône qu'il porte.</li><li><b><span class="ui">Marquer le client quand j'ouvre l'échange</span></b> : quand l'étape suivante pour lui est d'ouvrir l'échange, votre clic sur le bouton de l'étape suivante de sa fenêtre, ou votre touche unique, place aussi l'icône. Une pression pour le marquer, rejoignez-le, une autre pour échanger.</li><li><b>Elle s'enlève d'elle-même après une minute</b>, avec votre prochaine pression sur la barre à une touche ou sur un bouton d'étape suivante qui n'est pas un sort. Elle disparaît aussitôt quand il quitte votre groupe.</li><li>Chaque client reçoit la prochaine icône libre parmi l'étoile, le cercle, le losange, le triangle, la lune et le carré. Jamais la croix ni le crâne, et jamais l'icône que <span class="ui">Me trouver</span> place au-dessus de votre propre tête.</li></ul></dd></div>
       <div><dt>Où le régler</dt><dd>Réglages &gt; Automatisation : <span class="ui">Marquer le client quand j'ouvre l'échange</span>.</dd></div>
       <div class="default"><dt>Par défaut</dt><dd>Désactivé. Le bouton est toujours là.</dd></div>
-      <div class="limits"><dt>Limites</dt><dd>Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe, et une icône s'enlève elle aussi sur une pression, pas par un minuteur. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-where">
@@ -1248,7 +1248,7 @@
     </nav>
     <p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S'il dit qu'il ne peut pas, <a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.7.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.7.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site affiche des publicités de Google, qui utilise des cookies. L'addon lui-même ne vous montre aucune publicité et n'envoie rien hors du jeu. <a href="privacy.html">Confidentialité et cookies</a></p>
   </div>
 </footer>

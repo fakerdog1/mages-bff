@@ -1,4 +1,4 @@
-# Mage's BFF 0.7.0: features in detail
+# Mage's BFF 0.7.1: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -202,13 +202,14 @@ Invites customers, and clears served customers out of your group to make room.
 #### A raid icon on your customer
 
 Puts a raid icon over a customer's head, so you find the one to trade with in a crowd.
-- **When it happens:** A customer is in your group. You click the icon button in their conversation window, or open the trade with the setting on.
+- **When it happens:** A customer is in your group. You click the icon button in their conversation window, or do the next step for them with the setting on.
 - **What the addon does:** - **The icon button** is in both sizes of a conversation window, left of the send icons, for anyone in your group. Grey star: not marked. A click marks them, another click takes it off. Once marked, the button shows the icon they carry.
-  - **"Mark the customer when I open the trade"**: the icon goes on with the same press that opens the trade, from "Open trade", the next-step button of their window or the one-key bar. Press once to mark them, walk over, press again to trade.
+  - **"Mark the customer when I open the trade"**: when the next step for them is opening the trade, your click on the next-step button of their window, or your one-key press, also sets the icon. Press once to mark them, walk over, press again to trade.
+  - **It comes off by itself after a minute**, with your next press of the one-key bar or of a next-step button that is not a cast. It is gone at once when they leave your group.
   - Each customer gets the next free icon of star, circle, diamond, triangle, moon and square. Never the cross or the skull, and never the icon "Find me" puts over your own head.
 - **Where to change it:** Settings > Automation: "Mark the customer when I open the trade".
 - **Default:** Off. The button is always there.
-- **Limits:** The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once.
+- **Limits:** The game lets an addon set a raid icon only on a click or key press of yours, so nobody is marked the moment they join, and an icon is taken off on a press as well, not by a timer. In a raid only the leader and the assistants can mark. Six customers can carry an icon at once.
 
 #### Where the customer is
 

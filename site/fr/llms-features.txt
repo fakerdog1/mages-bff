@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.7.0: les fonctions en détail
+﻿# Mage's BFF 0.7.1: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -202,13 +202,14 @@ Invite les clients, et sort de votre groupe les clients servis pour faire de la 
 #### Une icône de raid sur votre client
 
 Place une icône de raid au-dessus de la tête d'un client, pour retrouver dans la foule celui avec qui échanger.
-- **Quand cela se produit:** Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous ouvrez l'échange avec le réglage activé.
+- **Quand cela se produit:** Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous faites l'étape suivante pour lui avec le réglage activé.
 - **Ce que fait l'addon:** - **Le bouton icône** est dans les deux tailles d'une fenêtre de conversation, à gauche des icônes d'envoi, pour toute personne de votre groupe. Étoile grise : pas marqué. Un clic le marque, un autre clic retire la marque. Une fois marqué, le bouton montre l'icône qu'il porte.
-  - **"Marquer le client quand j'ouvre l'échange"** : l'icône se place avec la même pression qui ouvre l'échange, depuis "Échanger", le bouton de l'étape suivante de sa fenêtre ou la barre à une touche. Une pression pour le marquer, rejoignez-le, une autre pour échanger.
+  - **"Marquer le client quand j'ouvre l'échange"** : quand l'étape suivante pour lui est d'ouvrir l'échange, votre clic sur le bouton de l'étape suivante de sa fenêtre, ou votre touche unique, place aussi l'icône. Une pression pour le marquer, rejoignez-le, une autre pour échanger.
+  - **Elle s'enlève d'elle-même après une minute**, avec votre prochaine pression sur la barre à une touche ou sur un bouton d'étape suivante qui n'est pas un sort. Elle disparaît aussitôt quand il quitte votre groupe.
   - Chaque client reçoit la prochaine icône libre parmi l'étoile, le cercle, le losange, le triangle, la lune et le carré. Jamais la croix ni le crâne, et jamais l'icône que "Me trouver" place au-dessus de votre propre tête.
 - **Où le régler:** Réglages > Automatisation : "Marquer le client quand j'ouvre l'échange".
 - **Par défaut:** Désactivé. Le bouton est toujours là.
-- **Limites:** Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps.
+- **Limites:** Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe, et une icône s'enlève elle aussi sur une pression, pas par un minuteur. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps.
 
 #### Où se trouve le client
 

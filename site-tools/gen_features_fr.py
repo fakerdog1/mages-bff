@@ -172,15 +172,16 @@ entry("desk-group", "Les invitations et le groupe",
 
 entry("desk-mark", "Une icône de raid sur votre client",
       "Place une icône de raid au-dessus de la tête d'un client, pour retrouver dans la foule celui avec qui échanger.",
-      ("when", "Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous ouvrez l'échange avec le réglage activé."),
+      ("when", "Un client est dans votre groupe. Vous cliquez sur le bouton icône de sa fenêtre de conversation, ou vous faites l'étape suivante pour lui avec le réglage activé."),
       ("does", "<ul>"
                "<li><b>Le bouton icône</b> est dans les deux tailles d'une fenêtre de conversation, à gauche des icônes d'envoi, pour toute personne de votre groupe. Étoile grise : pas marqué. Un clic le marque, un autre clic retire la marque. Une fois marqué, le bouton montre l'icône qu'il porte.</li>"
-               "<li><b>" + ui("Marquer le client quand j'ouvre l'échange") + "</b> : l'icône se place avec la même pression qui ouvre l'échange, depuis " + ui("Échanger") + ", le bouton de l'étape suivante de sa fenêtre ou la barre à une touche. Une pression pour le marquer, rejoignez-le, une autre pour échanger.</li>"
+               "<li><b>" + ui("Marquer le client quand j'ouvre l'échange") + "</b> : quand l'étape suivante pour lui est d'ouvrir l'échange, votre clic sur le bouton de l'étape suivante de sa fenêtre, ou votre touche unique, place aussi l'icône. Une pression pour le marquer, rejoignez-le, une autre pour échanger.</li>"
+               "<li><b>Elle s'enlève d'elle-même après une minute</b>, avec votre prochaine pression sur la barre à une touche ou sur un bouton d'étape suivante qui n'est pas un sort. Elle disparaît aussitôt quand il quitte votre groupe.</li>"
                "<li>Chaque client reçoit la prochaine icône libre parmi l'étoile, le cercle, le losange, le triangle, la lune et le carré. Jamais la croix ni le crâne, et jamais l'icône que " + ui("Me trouver") + " place au-dessus de votre propre tête.</li>"
                "</ul>"),
       ("where", "Réglages &gt; Automatisation : " + ui("Marquer le client quand j'ouvre l'échange") + "."),
       ("default", "Désactivé. Le bouton est toujours là."),
-      ("limits", "Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps."))
+      ("limits", "Le jeu ne laisse un addon placer une icône de raid que sur un clic ou une touche de votre part : personne n'est donc marqué à l'instant où il rejoint le groupe, et une icône s'enlève elle aussi sur une pression, pas par un minuteur. En raid, seuls le chef et les assistants peuvent marquer. Six clients peuvent porter une icône en même temps."))
 
 entry("desk-where", "Où se trouve le client",
       "N'invite pas quelqu'un qui est dans une autre ville, quelle que soit sa demande : un portail, un enchantement, une fabrication.",
@@ -1013,7 +1014,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.7.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.7.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1026,7 +1027,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.7.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.7.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 
