@@ -13,7 +13,7 @@ local ADDON, ns = ...
 local L = ns.L
 local Ch = ns.Chats
 ns.AddStrings("frFR", {
-	["(to the group)"] = "(à tout le groupe)",
+	["(to the group)"] = "(à tout le groupe)", ["in public"] = "en public",
 	["Send the recipe"] = "Envoyer la recette",
 	["Sends the recipe link to %s: in party chat when they are in your group, whispered otherwise."] =
 		"Envoie le lien de la recette à %s : dans le groupe s'il est dans votre groupe, en chuchotement sinon.",
@@ -148,7 +148,8 @@ local function drawTalk(f, height)
 		local l = all[i]
 		local at = (l.day and l.day ~= today and not l.dated) and (l.day .. " " .. l.at) or l.at
 		local tag = (l.where == "p" and (" |cff999999" .. L["(group)"] .. "|r"))
-			or (l.where == "g" and (" |cff999999" .. L["(to the group)"] .. "|r")) or ""
+			or (l.where == "g" and (" |cff999999" .. L["(to the group)"] .. "|r"))
+			or (l.where == "c" and (" |cff999999(" .. (l.src or L["in public"]) .. ")|r")) or ""
 		local look = (l.mine and l.where == "g" and GROUP) or (l.mine and ME) or THEM
 		n = n + 1
 		local b = bubble(f, n)

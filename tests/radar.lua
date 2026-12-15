@@ -572,5 +572,43 @@ do
 	for k in pairs(inv) do inv[k] = nil end
 end
 
+-- ---- the message a request was taken from shows in the customer's conversation
+do
+	local Ch = BFF.Chats
+	local function pub(who)
+		local out = {}
+		for _, l in ipairs(Ch.Lines(who .. "-Market")) do if l.where == "c" then out[#out + 1] = l.text .. "@" .. tostring(l.src) end end
+		return out
+	end
+	local auto, open = db.auto, db.open
+	db.open = true
+	if BFF.Desk.SetAuto then BFF.Desk.SetAuto(1) else db.auto = 1 end
+	trade("WTB port to Stormwind", "Zed")
+	local t = ticket("Zed")
+	eq("asked: a lead is listed", t ~= nil and t.stage, "lead")
+	eq("asked: a lead has no conversation yet", pub("Zed"), {})
+	eq("asked: nothing unread", Ch.Unread("Zed-Market"), 0)
+	if t then
+		BFF.Desk.Accept(t)
+		eq("asked: ours now, the request is in the conversation", pub("Zed"), { "WTB port to Stormwind@Trade" })
+		eq("asked: still nothing unread", Ch.Unread("Zed-Market"), 0)
+		trade("WTB port to Stormwind", "Zed")
+		eq("asked: the same words are filed once", #pub("Zed"), 1)
+		trade("WTB port to Ironforge too", "Zed")
+		eq("asked: other words are a new line", #pub("Zed"), 2)
+		whisper("port to stormwind pls", "Zed")
+		eq("asked: a whisper is not filed twice", #pub("Zed"), 2)
+		BFF.Desk.Dismiss(t, true)
+	end
+	eq("asked: filed by its time", (function()
+		Ch.Forget("Yan-Market")
+		fire("CHAT_MSG_WHISPER", "hi", "Yan-Market")
+		local l = Ch.Lines("Yan-Market")[1]
+		Ch.Heard("Yan-Market", "wtb port", "Trade", (l.stamp or 0) - 5)
+		return Ch.Lines("Yan-Market")[1].text
+	end)(), "wtb port")
+	db.auto, db.open = auto, open
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

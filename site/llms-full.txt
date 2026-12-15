@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.7.2, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.7.3, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.7.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.7.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -647,7 +647,7 @@ A small window per customer with their conversation, their order and the buttons
   A large window shows:
   - their name, and "is next" for the one served next;
   - where their order stands, and what they owe or have paid;
-  - the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;
+  - the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. When the request was heard in a channel, in /say or in /yell, that message is among their lines, marked with where it was heard, e.g. (Trade); the same words show once and it never counts as a new message. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;
   - the same buttons as their Desk row: "Invite", "Dismiss", "Serve next", "Hold", and "+ Enchant" when the Enchanting module is active;
   - a large button that does the next thing for this customer (invite, cast, open the trade, or put their order in it), with "Open trade" beside it;
   - one row per thing they want, marked "next" or "to do". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a "?" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;
@@ -1414,6 +1414,9 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.7.3**
+- Conversation windows now start with the message the request was taken from: what the customer asked in Trade, General, /say or /yell shows among their lines, marked with where it was heard, e.g. (Trade), once they are yours. The same words are shown once, and it never counts as a new message.
 
 **0.7.2**
 - Faster: the addon reads a chat line and sends the invitation in about 40% less time than before (0.06 to 0.14 ms for a typical request, measured outside the game), with the very same answers. It also asks the game far less often which city you are in.

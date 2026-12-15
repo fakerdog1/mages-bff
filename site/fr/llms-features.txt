@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.7.2: les fonctions en détail
+﻿# Mage's BFF 0.7.3: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -311,7 +311,7 @@ Une petite fenêtre par client avec sa conversation, sa commande et les boutons 
   Une grande fenêtre montre :
   - le nom, et « à servir » pour le prochain servi ;
   - où en est sa commande, et ce qu'il doit ou a payé ;
-  - la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;
+  - la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Quand la demande a été entendue dans un canal, en /dire ou en /crier, ce message figure parmi ses lignes, marqué de l'endroit où il a été entendu, par ex. (Commerce) ; les mêmes mots ne s'affichent qu'une fois et cela ne compte jamais comme un nouveau message. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;
   - les mêmes boutons que sa ligne du Comptoir : "Inviter", "Écarter", "Servir ensuite", "Attente", et "+ Enchant." quand le module Enchantement est actif ;
   - un grand bouton qui fait la prochaine chose pour ce client (inviter, lancer le sort, ouvrir l'échange ou y placer sa commande), avec "Échanger" à côté ;
   - une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;

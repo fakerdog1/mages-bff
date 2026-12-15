@@ -257,7 +257,7 @@ entry("chats-windows", "Les fenêtres de discussion",
                "<p>Une grande fenêtre montre :</p><ul>"
                "<li>le nom, et « à servir » pour le prochain servi ;</li>"
                "<li>où en est sa commande, et ce qu'il doit ou a payé ;</li>"
-               "<li>la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;</li>"
+               "<li>la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Quand la demande a été entendue dans un canal, en /dire ou en /crier, ce message figure parmi ses lignes, marqué de l'endroit où il a été entendu, par ex. (Commerce) ; les mêmes mots ne s'affichent qu'une fois et cela ne compte jamais comme un nouveau message. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;</li>"
                "<li>les mêmes boutons que sa ligne du Comptoir : " + ui("Inviter") + ", " + ui("Écarter") + ", " + ui("Servir ensuite") + ", " + ui("Attente") + ", et " + ui("+ Enchant.") + " quand le module Enchantement est actif ;</li>"
                "<li>un grand bouton qui fait la prochaine chose pour ce client (inviter, lancer le sort, ouvrir l'échange ou y placer sa commande), avec " + ui("Échanger") + " à côté ;</li>"
                "<li>une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;</li>"
@@ -1015,7 +1015,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.7.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.7.3, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1028,7 +1028,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.7.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.7.3 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

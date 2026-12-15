@@ -1181,6 +1181,7 @@ function D.Handle(sender, req, source, direct, text)
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)
 		t.text, t.seen = text, now()
+		t.heard, t.heardAt = (not direct) and source or nil, time and time() or nil
 		if req.confidence ~= "weak" then t.weak = nil end
 		if direct then t.direct, t.wrote = true, true end
 		if req.askMats then t.matsAsked = true end
@@ -1203,7 +1204,8 @@ function D.Handle(sender, req, source, direct, text)
 	else
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
-			weak = D.WeakOf(req), referredBy = req.referredBy, matsAsked = req.askMats }, now())
+			weak = D.WeakOf(req), referredBy = req.referredBy, matsAsked = req.askMats,
+			heard = (not direct) and source or nil, heardAt = time and time() or nil }, now())
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)
 		inviteFirst(t)
@@ -1227,6 +1229,8 @@ function D.Handle(sender, req, source, direct, text)
 			tellFar(t)
 		end
 	end
+	-- asked in a channel and ours by now: their conversation shows the message it started from
+	if t.heard and ns.Chats and ns.Chats.Asked then ns.Chats.Asked(t) end
 	changed()
 end
 

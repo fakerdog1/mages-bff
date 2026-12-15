@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.7.2, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.7.3, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -649,7 +649,7 @@ Une petite fenêtre par client avec sa conversation, sa commande et les boutons 
   Une grande fenêtre montre :
   - le nom, et « à servir » pour le prochain servi ;
   - où en est sa commande, et ce qu'il doit ou a payé ;
-  - la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;
+  - la conversation, le plus récent en bas : ses lignes à gauche avec un bord doré, les vôtres à droite avec un bord bleu. Quand la demande a été entendue dans un canal, en /dire ou en /crier, ce message figure parmi ses lignes, marqué de l'endroit où il a été entendu, par ex. (Commerce) ; les mêmes mots ne s'affichent qu'une fois et cela ne compte jamais comme un nouveau message. Vos lignes du chat de groupe vont au client à qui elles s'adressaient : une ligne que l'addon a dite pour lui, une ligne qui le nomme, ou votre réponse quand il était le seul du groupe à avoir parlé dans la dernière minute. Toute autre ligne de groupe à vous s'affiche dans la fenêtre de chaque membre de votre groupe, en gris et marquée (à tout le groupe). Quelqu'un qui n'est pas dans votre groupe ne reçoit jamais vos lignes de groupe ;
   - les mêmes boutons que sa ligne du Comptoir : "Inviter", "Écarter", "Servir ensuite", "Attente", et "+ Enchant." quand le module Enchantement est actif ;
   - un grand bouton qui fait la prochaine chose pour ce client (inviter, lancer le sort, ouvrir l'échange ou y placer sa commande), avec "Échanger" à côté ;
   - une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;
@@ -1416,6 +1416,9 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.7.3**
+- Les fenêtres de discussion commencent maintenant par le message d'où vient la demande : ce que le client a demandé dans Commerce, Général, /dire ou /crier s'affiche parmi ses lignes, marqué de l'endroit où il a été entendu, par ex. (Commerce), dès qu'il est à vous. Les mêmes mots ne s'affichent qu'une fois, et cela ne compte jamais comme un nouveau message.
 
 **0.7.2**
 - Plus rapide : l'addon lit une ligne de discussion et envoie l'invitation en environ 40 % de temps en moins (0,06 à 0,14 ms pour une demande courante, mesuré hors du jeu), avec exactement les mêmes réponses. Il demande aussi bien moins souvent au jeu dans quelle ville vous êtes.

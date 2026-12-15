@@ -255,7 +255,7 @@ entry("chats-windows", "Chat windows",
                "<p>A large window shows:</p><ul>"
                "<li>their name, and \"is next\" for the one served next;</li>"
                "<li>where their order stands, and what they owe or have paid;</li>"
-               "<li>the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;</li>"
+               "<li>the conversation, newest at the bottom: their lines on the left with a gold edge, yours to the right with a blue edge. When the request was heard in a channel, in /say or in /yell, that message is among their lines, marked with where it was heard, e.g. (Trade); the same words show once and it never counts as a new message. Your group-chat lines go to the customer they were for: a line the addon said for them, a line that names them, or your answer when they were the only one in the group to speak in the last minute. Any other group line of yours shows in the window of everyone in your group, in grey and marked (to the group). Someone who is not in your group never gets your group lines;</li>"
                "<li>the same buttons as their Desk row: " + ui("Invite") + ", " + ui("Dismiss") + ", " + ui("Serve next") + ", " + ui("Hold") + ", and " + ui("+ Enchant") + " when the Enchanting module is active;</li>"
                "<li>a large button that does the next thing for this customer (invite, cast, open the trade, or put their order in it), with " + ui("Open trade") + " beside it;</li>"
                "<li>one row per thing they want, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a \"?\" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;</li>"
@@ -975,7 +975,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.7.2: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.3: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

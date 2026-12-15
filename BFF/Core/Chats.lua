@@ -39,6 +39,39 @@ local function add(name, text, mine, where)
 	ns.Signal("CHAT_LINE", key)
 end
 
+-- What they asked for in a channel, in /say or in /yell: the message the addon took their request from. It is not a
+-- whisper, so the game events below never bring it; the Desk hands it over once the customer is ours (Ch.Asked), and
+-- it is filed at the moment it was said. It never counts as unread, and the same words are filed once.
+function Ch.Heard(name, text, source, stamp)
+	local key = Ch.Key(name)
+	if not key or type(text) ~= "string" or text == "" then return false end
+	local list = Ch.log[key]
+	if not list then list = {} Ch.log[key] = list end
+	for _, l in ipairs(list) do
+		if l.where == "c" and l.text == text then return false end
+	end
+	local fresh = #list == 0
+	stamp = stamp or (time and time()) or 0
+	local at = #list + 1
+	while at > 1 and (list[at - 1].stamp or 0) > stamp do at = at - 1 end
+	table.insert(list, at, { text = text, where = "c", src = source and tostring(source) or nil,
+		at = date and date("%H:%M", stamp) or "", day = date and date("%d/%m", stamp) or nil, stamp = stamp })
+	while #list > MAX do table.remove(list, 1) end
+	local short = ns.ShortName(name) or name
+	if not Ch.names[key] or #short > #Ch.names[key] then Ch.names[key] = short end
+	if fresh then Ch.Trim() end
+	ns.Signal("CHAT_LINE", key)
+	return true
+end
+-- A ticket whose last request was heard in public (t.heard: where), once it is more than a lead.
+function Ch.Asked(t)
+	if type(t) ~= "table" or not t.heard or not t.text or t.stage == "lead" then return end
+	Ch.Heard(t.name or t.key, t.text, t.heard, t.heardAt)
+end
+ns.Listen("CUSTOMER_ACCEPTED", function(t)
+	if type(t) == "table" and t.heard and t.text then Ch.Heard(t.name or t.key, t.text, t.heard, t.heardAt) end
+end)
+
 -- Only the 40 most recent conversations are kept.
 local function trim()
 	local n = 0
@@ -296,7 +329,7 @@ local function spokeLately(key, seconds)
 	for i = #(list or {}), 1, -1 do
 		local l = list[i]
 		if now - (l.stamp or 0) > seconds then return false end
-		if not l.mine then return true end
+		if not l.mine and l.where ~= "c" then return true end -- a line in Trade is not said to the group
 	end
 	return false
 end

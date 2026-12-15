@@ -638,13 +638,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.7.2"
+tocVersion = "0.7.3"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.7.2"
+tocVersion = "0.7.3"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
