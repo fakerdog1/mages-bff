@@ -40,7 +40,7 @@
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.7.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.2: every feature, when it acts, what it does, and where its setting is.</p>
   <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
@@ -753,7 +753,7 @@
     <h3 id="ads-market"><a href="#ads-market">The market panel</a></h3>
     <p class="what">Shows when people ask, on which day and at what hour, what they ask for and whether you have it, and who else is selling.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd><ul><li><b>Requests by hour of the day</b>, as gold bars, with the busiest hour.</li><li><b>When to open: by day and hour</b>: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.</li><li><b>Asked most, you have it</b> (green) and <b>Asked most, you don't have it</b> (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.</li><li><b>Asked elsewhere, last hour</b>: what sellers with the addon heard in other zones.</li><li><b>Other sellers</b> seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</li></ul><p>The button at the top right steps through your services; every view follows it.</p></dd></div>
+      <div><dt>What the addon does</dt><dd><ul><li><b>Requests by hour of the day</b>, as gold bars, with the busiest hour.</li><li><b>When to open: by day and hour</b>: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.</li><li><b>Asked most, you have it</b> (green) and <b>Asked most, you don't have it</b> (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.</li><li><b>Asked elsewhere, last hour</b>: what sellers with the addon heard in other zones.</li><li><b>Invites, last 7 days</b>: how many invitations were sent, how many joined, how many were already in a group (and how many of those were invited at once, within a second of their line), how many declined. All services together.</li><li><b>Other sellers</b> seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</li></ul><p>The button at the top right steps through your services; every view follows it.</p></dd></div>
       <div><dt>Where to change it</dt><dd>The <span class="ui">Market</span> button on the Desk, <span class="ui">Demand by hour</span> at the bottom of the Adverts tab, or <code>/bffmarket</code>.</dd></div>
       <div class="limits"><dt>Limits</dt><dd><p>Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.</p><p>What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.</p></dd></div>
     </dl>
@@ -1194,7 +1194,7 @@
     <h3 id="set-log"><a href="#set-log">Action log</a></h3>
     <p class="what">A list of what the addon did, so a problem can be traced.</p>
     <dl class="ref">
-      <div><dt>What the addon does</dt><dd>Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s".</dd></div>
+      <div><dt>What the addon does</dt><dd><p>Records invites, whispers, casts and trades with the time to the millisecond, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s". An invitation says how long after their message it left, and "Anna is already in a group" is a line of its own, so the time between the two shows how long the answer took to come back.</p><p><span class="ui">Copy</span> puts the lines that are listed in a box as plain text, all selected: press Ctrl+C to copy them. The game gives an addon no way to the clipboard itself.</p></dd></div>
       <div><dt>Where to change it</dt><dd><code>/bff log</code>, or Settings &gt; General &gt; <span class="ui">See what the addon did (invites, whispers, trades)</span>. Settings &gt; Data &gt; <span class="ui">Keep the last 100 log lines when I log out</span>.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>300 lines per session.</dd></div>
     </dl>
@@ -1248,7 +1248,7 @@
     </nav>
     <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
     <p>Mage's BFF is a fan-made addon. It is not affiliated with, endorsed by or sponsored by Blizzard Entertainment. World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc.</p>
-    <p>Free software under the MIT licence. Version 0.7.1, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
+    <p>Free software under the MIT licence. Version 0.7.2, beta. Request-detection rules, city alias lists and classic spell and item IDs in BFF_Mage are adapted from the Portal Forever addon (MIT licence). Full credits are in CREDITS.md inside the download.</p>
     <p>This site shows adverts from Google, which uses cookies. The addon itself shows you no adverts and sends nothing out of the game. <a href="privacy.html">Privacy and cookies</a></p>
   </div>
 </footer>

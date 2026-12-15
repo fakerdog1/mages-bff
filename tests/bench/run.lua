@@ -237,6 +237,18 @@ local function loadToc(dir, addon, ns)
 	end
 end
 local ns = {}
+-- tickers run, as in the game (an addon that clears old requests every few seconds must get to do it: without
+-- this its list grows with every line of the run, and the run times the list, not the addon)
+C_Timer.NewTicker = function(d, fn)
+	local t = {}
+	d = math.max(1, tonumber(d) or 1)
+	local function arm()
+		timers[#timers + 1] = { at = clock + d, fn = function() if not t.off then arm() fn(t) end end }
+	end
+	arm()
+	t.Cancel = function() t.off = true end
+	return t
+end
 if SETUP then assert(loadfile(SETUP))("before", ns) end
 local first
 for one in NAME:gmatch("[^,]+") do -- several addons of one project: each in its folder under DIR

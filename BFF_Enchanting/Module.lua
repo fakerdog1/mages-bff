@@ -66,7 +66,10 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- The recipes this character knows, kept per character so requests are matched with the book closed.
 --   BFFEnchantCharDB.recipes[id or "n:Name"] = { name = , desc = , reagents = { { id = , count = , name = } } }
+local checked -- the saved table that was looked over last: asked for many times per chat line
 local function db()
+	local d = BFFEnchantCharDB
+	if d ~= nil and d == checked and d.recipes then return d end
 	if type(BFFEnchantCharDB) ~= "table" then BFFEnchantCharDB = {} end
 	if type(BFFEnchantCharDB.recipes) ~= "table" then BFFEnchantCharDB.recipes = {} end
 	if type(BFFEnchantCharDB.others) ~= "table" then BFFEnchantCharDB.others = {} end
@@ -78,6 +81,7 @@ local function db()
 	for _, k in ipairs({ "off", "fee", "price", "done", "asked", "missed", "opt", "want", "matPrice" }) do
 		if type(BFFEnchantCharDB[k]) ~= "table" then BFFEnchantCharDB[k] = {} end
 	end
+	checked = BFFEnchantCharDB
 	return BFFEnchantCharDB
 end
 

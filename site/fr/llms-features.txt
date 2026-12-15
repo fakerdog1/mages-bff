@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.7.1: les fonctions en détail
+﻿# Mage's BFF 0.7.2: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -625,6 +625,7 @@ Montre quand les gens demandent, quel jour et à quelle heure, ce qu'ils demande
   - **Quand ouvrir : par jour et par heure** : une grille des sept jours sur 24 heures. Chaque jour est nuancé par rapport à sa propre heure la plus chargée, qui est la case la plus claire et est écrite au bout de la ligne. Survolez un jour pour son total ; cliquez sur un jour et les barres du dessus montrent ce jour seul, cliquez de nouveau pour tous les jours. Les trois heures les plus chargées de la semaine sont nommées sous la grille.
   - **Le plus demandé, vous l'avez** (vert) et **Le plus demandé, vous ne l'avez pas** (rouge) : six lignes chacun, avec le nombre de fois. Une recette que vous connaissez mais dont les composants vous manquent compte comme la vôtre. Une demande qui ne nomme rien (« LF enchanter ») n'est dans aucune des deux listes.
   - **Demandé ailleurs, dernière heure** : ce que les vendeurs équipés de l'addon ont entendu dans les autres zones.
+  - **Invitations, 7 derniers jours** : combien d'invitations sont parties, combien ont été acceptées, combien de joueurs étaient déjà dans un groupe (et combien de ceux-là avaient été invités aussitôt, dans la seconde suivant leur ligne), combien ont refusé. Tous services confondus.
   - **Les autres vendeurs** vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.
   Le bouton en haut à droite passe d'un de vos services à l'autre ; toutes les vues le suivent.
 - **Où le régler:** Le bouton "Marché" du Comptoir, "Demande par heure" en bas de l'onglet Annonces, ou `/bffmarket`.
@@ -1034,7 +1035,8 @@ Dit quelles données appartiennent à un personnage et lesquelles sont communes.
 #### Le journal des actions
 
 Une liste de ce que l'addon a fait, pour remonter à la source d'un problème.
-- **Ce que fait l'addon:** Note les invitations, les chuchotements, les sorts et les échanges avec l'heure, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ».
+- **Ce que fait l'addon:** Note les invitations, les chuchotements, les sorts et les échanges avec l'heure à la milliseconde, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ». Une invitation dit combien de temps après le message elle est partie, et « Anna est déjà dans un groupe » est une ligne à part : le temps entre les deux montre combien la réponse a mis à revenir.
+  "Copier" met les lignes affichées dans une zone de texte, toutes sélectionnées : appuyez sur Ctrl+C pour les copier. Le jeu ne donne à un addon aucun accès au presse-papiers.
 - **Où le régler:** `/bff log`, ou Réglages > Général > "Voir ce que l'addon a fait (invitations, chuchotements, échanges)". Réglages > Données > "Garder les 100 dernières lignes du journal à la déconnexion".
 - **Limites:** 300 lignes par session.
 

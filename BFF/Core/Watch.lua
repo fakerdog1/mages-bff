@@ -194,6 +194,51 @@ end
 -- same shape as the days above and the same thirty days. It is never added to your own numbers; the Market panel
 -- draws it behind them. Sellers in one zone hear the same chat, so for one zone, thing and hour the highest count
 -- any of them reported is kept, not their sum.
+-- What became of our invitations, per day: sent, joined, declined, and "already in a group" (somebody else had
+-- them first, or they were grouped when they asked). "instant" = sent on our own within a second of their line,
+-- so it tells whether the ones we lose are lost by speed or by asking first. All services together.
+local FIELDS = { "sent", "instant", "joined", "other", "otherInstant", "declined" }
+function D.InviteStore()
+	local store = D.Store()
+	if not store then return nil end
+	if type(store.inv) ~= "table" then store.inv = {} end
+	return store.inv
+end
+local function bump(what, day)
+	local inv = D.InviteStore()
+	if not inv then return end
+	day = day or (date and date("%Y-%m-%d")) or "?"
+	if type(inv[day]) ~= "table" then
+		inv[day] = {}
+		local days = {}
+		for d in pairs(inv) do days[#days + 1] = d end
+		table.sort(days)
+		for i = 1, #days - D.DAYS do inv[days[i]] = nil end -- the newest 30 days
+	end
+	inv[day][what] = (tonumber(inv[day][what]) or 0) + 1
+end
+function D.Invited(instant, day)
+	bump("sent", day)
+	if instant then bump("instant", day) end
+end
+-- how = "joined" | "other" | "declined"
+function D.Answered(how, instant, day)
+	bump(how, day)
+	if how == "other" and instant then bump("otherInstant", day) end
+end
+-- Totals over the newest `days` days that have anything (default 7).
+function D.InviteSum(days)
+	local inv, sum, list = D.InviteStore(), {}, {}
+	for _, f in ipairs(FIELDS) do sum[f] = 0 end
+	if not inv then return sum end
+	for day in pairs(inv) do list[#list + 1] = day end
+	table.sort(list, function(a, b) return a > b end)
+	for i = 1, math.min(days or 7, #list) do
+		for _, f in ipairs(FIELDS) do sum[f] = sum[f] + (tonumber(inv[list[i]][f]) or 0) end
+	end
+	sum.days = math.min(days or 7, #list)
+	return sum
+end
 function D.FarStore()
 	local store = D.Store()
 	if not store then return nil end

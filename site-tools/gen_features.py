@@ -541,6 +541,7 @@ entry("ads-market", "The market panel",
                "<li><b>When to open: by day and hour</b>: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.</li>"
                "<li><b>Asked most, you have it</b> (green) and <b>Asked most, you don't have it</b> (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing (\"LF enchanter\") is in neither list.</li>"
                "<li><b>Asked elsewhere, last hour</b>: what sellers with the addon heard in other zones.</li>"
+               "<li><b>Invites, last 7 days</b>: how many invitations were sent, how many joined, how many were already in a group (and how many of those were invited at once, within a second of their line), how many declined. All services together.</li>"
                "<li><b>Other sellers</b> seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.</li>"
                "</ul><p>The button at the top right steps through your services; every view follows it.</p>"),
       ("where", "The " + ui("Market") + " button on the Desk, " + ui("Demand by hour") + " at the bottom of the Adverts tab, or <code>/bffmarket</code>."),
@@ -901,7 +902,7 @@ entry("set-scope", "Per character and per account",
 
 entry("set-log", "Action log",
       "A list of what the addon did, so a problem can be traced.",
-      ("does", "Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example \"To Anna: portal to Stormwind, 20s\"."),
+      ("does", "<p>Records invites, whispers, casts and trades with the time to the millisecond, newest first, with a filter by kind. For example \"To Anna: portal to Stormwind, 20s\". An invitation says how long after their message it left, and \"Anna is already in a group\" is a line of its own, so the time between the two shows how long the answer took to come back.</p><p>" + ui("Copy") + " puts the lines that are listed in a box as plain text, all selected: press Ctrl+C to copy them. The game gives an addon no way to the clipboard itself.</p>"),
       ("where", "<code>/bff log</code>, or Settings &gt; General &gt; " + ui("See what the addon did (invites, whispers, trades)") + ". Settings &gt; Data &gt; " + ui("Keep the last 100 log lines when I log out") + "."),
       ("limits", "300 lines per session."))
 
@@ -974,7 +975,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.7.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.7.2: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

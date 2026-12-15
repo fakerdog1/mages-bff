@@ -41,10 +41,19 @@ local function guardedHit(t, word, direct)
 	return direct and T.wordCount(t) <= 3 and T.hasWord(t, word)
 end
 
+local NO_WORDS = {}
+-- " from sw ", " in sw ", ...: put together once per city name
+local ORIGIN_PADS = {}
 local function namedAsOrigin(t, words)
 	for _, w in ipairs(words) do
-		for _, o in ipairs(ORIGIN_WORDS) do
-			if T.hasWord(t, o .. " " .. w) then return true end
+		local pads = ORIGIN_PADS[w]
+		if not pads then
+			pads = {}
+			for i, o in ipairs(ORIGIN_WORDS) do pads[i] = " " .. o .. " " .. w .. " " end
+			ORIGIN_PADS[w] = pads
+		end
+		for i = 1, #pads do
+			if t:find(pads[i], 1, true) then return true end
 		end
 	end
 	return false
@@ -75,7 +84,21 @@ local function nearCities(tok)
 	NEAR[tok], nearCount = hits, nearCount + 1
 	return hits
 end
+-- A portal request is read twice, by the matcher and by "where are they" (M.whereFrom): the last answer is kept.
+-- Every caller gets a list of its own (one of them sorts it).
+local findDests
+local lastT, lastDirect, lastHits
 function M.findDests(t, direct)
+	direct = direct and true or false
+	if t ~= lastT or direct ~= lastDirect then
+		lastHits = findDests(t, direct)
+		lastT, lastDirect = t, direct
+	end
+	local out = {}
+	for i = 1, #lastHits do out[i] = lastHits[i] end
+	return out
+end
+function findDests(t, direct)
 	if not ALIASES then
 		ALIASES, ALIAS_OF = {}, {}
 		for _, code in ipairs(M.DEST_ORDER) do
@@ -103,11 +126,12 @@ function M.findDests(t, direct)
 	local hits = {}
 	for _, code in ipairs(M.DEST_ORDER) do
 		local d = M.DEST[code]
-		local words = named[code] or {}
+		local words = named[code]
 		-- where it stands in the message: "SW - Darn" is a route, and the city named last is where they want to go
 		local at = last[code] or 0
-		for _, w in ipairs(d.guarded or {}) do
+		for _, w in ipairs(d.guarded or NO_WORDS) do
 			if guardedHit(t, w, direct) then
+				words = words or {}
 				words[#words + 1] = w
 				local from = 1
 				while true do
@@ -117,7 +141,7 @@ function M.findDests(t, direct)
 				end
 			end
 		end
-		if #words > 0 then
+		if words and #words > 0 then
 			hits[#hits + 1] = { code = code, origin = namedAsOrigin(t, words), at = at }
 		end
 	end
@@ -237,6 +261,8 @@ for _, list in ipairs({ PORT_WORDS, MAGE_WORDS, WATER_WORDS, FOOD_WORDS, SUPPLY_
 end
 function M.match(ctx, lines)
 	local direct = ctx.direct
+	-- what ends the reading further down, asked first: most of public chat asks for nothing
+	if ctx.talk or (not direct and (ctx.rejected or not ctx.asks)) then return end
 	local t, raw = P.plain(ctx, CITY)
 	t = P.plain({ t = t, raw = raw }, STUFF)
 	if not direct and (ctx.rejected or T.hasAny(t, NOT_MAGE)) then return end
@@ -244,6 +270,8 @@ function M.match(ctx, lines)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
 	local water = T.hasAny(t, WATER_WORDS) ~= nil
 	local food = T.hasAny(t, FOOD_WORDS) ~= nil
+	-- no city, no portal, no water, no food: nothing below can make a request of it
+	if dest == nil and not origin and not portalWord and not water and not food then return end
 	local qty = M.stacks(t)
 
 	local portal

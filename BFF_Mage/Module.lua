@@ -94,6 +94,7 @@ local function forget()
 end
 
 -- The capital we stand in (its code), or nil.
+local hereKnown, hereMap, hereZone, hereCode
 function M.here()
 	local id
 	if C_Map and C_Map.GetBestMapForUnit then
@@ -101,10 +102,14 @@ function M.here()
 		if ok then id = map end
 	end
 	local zone = GetRealZoneText and GetRealZoneText() or nil
+	-- asked for every chat line: the answer for the same map and zone is the same
+	if hereKnown and id == hereMap and zone == hereZone then return hereCode end
+	local found
 	for code, d in pairs(M.DEST) do
-		if (id and d.map == id) or (zone and zone:lower() == d.name:lower()) then return code end
+		if (id and d.map == id) or (zone and zone:lower() == d.name:lower()) then found = code break end
 	end
-	return nil
+	hereKnown, hereMap, hereZone, hereCode = true, id, zone, found
+	return found
 end
 
 -- Words for what we say to customers, in their language (the interface language can differ).

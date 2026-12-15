@@ -76,6 +76,40 @@ local function build()
 		f.rows[i] = fs
 	end
 	f.empty = ns.UI.Empty and ns.UI.Empty(f, "", -150) or f:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+	-- "Copy": the game gives an addon no way to the clipboard, so the lines are put in a box, all selected, and
+	-- Ctrl+C copies them.
+	local box = CreateFrame("Frame", nil, f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+	box:SetPoint("TOPLEFT", 12, -70)
+	box:SetPoint("BOTTOMRIGHT", -12, 42)
+	box:SetFrameLevel((f:GetFrameLevel() or 1) + 10)
+	box:EnableMouse(true)
+	if box.SetBackdrop then
+		box:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+		box:SetBackdropColor(0, 0, 0, 0.95)
+	end
+	box.hint = box:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+	box.hint:SetPoint("TOPLEFT", 8, -6)
+	box.hint:SetText(L["Press Ctrl+C to copy, then Esc."])
+	local scroll = CreateFrame("ScrollFrame", "BFFLogCopyScroll", box, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 8, -22)
+	scroll:SetPoint("BOTTOMRIGHT", -28, 6)
+	local edit = CreateFrame("EditBox", nil, scroll)
+	edit:SetMultiLine(true)
+	edit:SetAutoFocus(false)
+	edit:SetFontObject(ChatFontNormal or GameFontHighlightSmall)
+	edit:SetWidth(490)
+	edit:SetScript("OnEscapePressed", function() box:Hide() end)
+	scroll:SetScrollChild(edit)
+	box.edit = edit
+	box:SetScript("OnHide", function() edit:ClearFocus() if f.copy then f.copy:SetText(L["Copy"]) end end)
+	box:Hide()
+	f.box = box
+	f.copy = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+	f.copy:SetSize(90, 22)
+	f.copy:SetPoint("TOPRIGHT", -36, -42)
+	f.copy:SetText(L["Copy"])
+	f.copy:SetScript("OnClick", function() W.Copy() end)
 	f:EnableMouseWheel(true)
 	f:SetScript("OnMouseWheel", function(_, delta)
 		offset = offset - (delta or 0) * 4
@@ -113,6 +147,18 @@ function W.Open(kind)
 	frame:Show()
 	refresh()
 end
+-- Shows the lines of the kind that is listed as text to copy, all selected; a second click puts the list back.
+function W.Copy()
+	if not frame then return end
+	local box = frame.box
+	if box:IsShown() then box:Hide() return end
+	box.edit:SetText(ns.LogBook.Text(filter))
+	box:Show()
+	frame.copy:SetText(L["Back"])
+	box.edit:SetFocus()
+	box.edit:HighlightText()
+	if box.edit.SetCursorPosition then box.edit:SetCursorPosition(0) end
+end
 function W.Toggle()
 	if frame and frame:IsShown() then frame:Hide() else W.Open() end
 end
@@ -127,6 +173,7 @@ ns.AddStrings("frFR", {
 	["Nothing yet. Invites, whispers, group chat, trades, spells and blocks done by the addon are listed here as they happen."] = "Rien pour l'instant. Les invitations, chuchotements, messages de groupe, échanges, sorts et blocages faits par l'addon s'affichent ici au fur et à mesure.",
 	["%d-%d of %d"] = "%d-%d sur %d",
 	["BFF: what the addon did"] = "BFF : ce que l'addon a fait",
+	["Copy"] = "Copier", ["Back"] = "Retour", ["Press Ctrl+C to copy, then Esc."] = "Appuyez sur Ctrl+C pour copier, puis Échap.",
 	["Older"] = "Plus ancien", ["Newer"] = "Plus récent", ["Empty the log"] = "Vider le journal",
 	["Keep the last 100 lines when I log out"] = "Garder les 100 dernières lignes à la déconnexion",
 })

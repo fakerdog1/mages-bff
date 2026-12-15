@@ -222,6 +222,16 @@ function P.IsGear(w) return thing(w) and not NOT_GEAR[w] or false end
 -- rule.led     words right before the name that settle it ("to ironforge")
 -- rule.after / rule.before   more words that make a name of it ("water breathing"; "holy water")
 -- Returns the line (normalized, and as typed) without them, and true when "fiery sword" was left standing in doubt.
+-- One word as typed, normalized, without its spaces: the same words come back in every line.
+local WORD, wordCount = {}, 0
+local function plainWord(w)
+	local n = WORD[w]
+	if n then return n end
+	n = T.normalize(w):gsub(" ", "")
+	if wordCount >= 4000 then WORD, wordCount = {}, 0 end
+	WORD[w], wordCount = n, wordCount + 1
+	return n
+end
 function P.plain(ctx, rule)
 	local linked = ctx.raw:find("|Hitem:", 1, true)
 	local hit = T.hasAny(ctx.t, rule.names)
@@ -249,7 +259,7 @@ function P.plain(ctx, rule)
 	if not T.hasAny(t, rule.names) then return t, raw, false end
 	-- the words with their places in the line as typed
 	local words = {}
-	for a, w, b in raw:gmatch("()([%w\128-\255]+)()") do words[#words + 1] = { at = a, stop = b - 1, w = (T.normalize(w):gsub(" ", "")) } end
+	for a, w, b in raw:gmatch("()([%w\128-\255]+)()") do words[#words + 1] = { at = a, stop = b - 1, w = plainWord(w) } end
 	local maker = T.hasAny(t, MAKERS) ~= nil
 	local about, doubt, cuts = rule.about and rule.about(t) and true or false, false, {}
 	local i = 1
@@ -370,10 +380,15 @@ function P.parse(message, opts)
 	if type(message) ~= "string" or message == "" then return nil end
 	local direct = opts.direct and true or false
 	-- length as the player typed it: an item or enchant link counts as its name, not as its hidden code
-	local typed = message:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
-	local long = not direct and #typed > P.PUBLIC_MAX
+	-- (only a line that is too long with its codes needs them taken out to know)
+	local long = false
+	if not direct and #message > P.PUBLIC_MAX then
+		local typed = message:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
+		long = #typed > P.PUBLIC_MAX
+	end
 	local t = T.normalize(message)
-	local raw = T.raw(message)
+	-- the text as typed is only compared with the user's own words
+	local raw = (#P.user.ignore > 0 or #P.user.trigger > 0) and T.raw(message) or nil
 	if hasOwn(P.user.ignore, t, raw) then return nil end
 	-- "LFW [Tailoring] [Enchanting] - can do crusader": another crafter looking for work, in public or whispered to
 	-- us. Whatever it lists is what they sell, never an order, for every module.
@@ -394,14 +409,11 @@ function P.parse(message, opts)
 	ctx.n = direct and P.core(t) or T.wordCount(t) -- how long it is, for the limits of the matchers
 	ctx.talk = direct and not ctx.known and not ctx.asks and T.hasAny(t, TALK) ~= nil
 
-	local req = {
-		lines = {},
-		level = ctx.level,
-		lang = T.hasAny(t, P.french) and "fr" or "en",
-		invite = T.hasAny(t, P.words.invite) ~= nil,
-	}
+	-- (the language and "inv pls" are looked for once the line turns out to be something: most lines are not)
+	local req = { lines = {}, level = ctx.level }
 	-- "nvm, found a portal" names a service and still cancels: checked before the matchers read it as a request
 	if opts.hasLead and not long and P.cancels(t) then
+		req.lang = T.hasAny(t, P.french) and "fr" or "en"
 		req.cancel = true
 		req.invite = false
 		req.thanks = T.hasAny(t, P.words.thanks) ~= nil
@@ -410,10 +422,12 @@ function P.parse(message, opts)
 	for _, m in ipairs(P.matchers) do
 		if not long or m.long then m.fn(ctx, req.lines) end
 	end
+	if #req.lines == 0 and not direct then return nil end
+	req.lang = T.hasAny(t, P.french) and "fr" or "en"
+	req.invite = T.hasAny(t, P.words.invite) ~= nil
 	if direct then req.question = P.questionOf(t, req.lines) end
 
 	if #req.lines == 0 then
-		if not direct then return nil end
 		req.priceQuestion = P.askingPrice(message, t)
 		req.thanks = T.hasAny(t, P.words.thanks) ~= nil
 		if req.invite or req.priceQuestion or req.thanks or req.question then return req end

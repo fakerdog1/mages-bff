@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.7.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.7.2, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.7.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.7.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -961,6 +961,7 @@ Shows when people ask, on which day and at what hour, what they ask for and whet
   - **When to open: by day and hour**: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.
   - **Asked most, you have it** (green) and **Asked most, you don't have it** (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.
   - **Asked elsewhere, last hour**: what sellers with the addon heard in other zones.
+  - **Invites, last 7 days**: how many invitations were sent, how many joined, how many were already in a group (and how many of those were invited at once, within a second of their line), how many declined. All services together.
   - **Other sellers** seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
   The button at the top right steps through your services; every view follows it.
 - **Where to change it:** The "Market" button on the Desk, "Demand by hour" at the bottom of the Adverts tab, or `/bffmarket`.
@@ -1370,7 +1371,8 @@ Says which data belongs to one character and which is shared.
 #### Action log
 
 A list of what the addon did, so a problem can be traced.
-- **What the addon does:** Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s".
+- **What the addon does:** Records invites, whispers, casts and trades with the time to the millisecond, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s". An invitation says how long after their message it left, and "Anna is already in a group" is a line of its own, so the time between the two shows how long the answer took to come back.
+  "Copy" puts the lines that are listed in a box as plain text, all selected: press Ctrl+C to copy them. The game gives an addon no way to the clipboard itself.
 - **Where to change it:** `/bff log`, or Settings > General > "See what the addon did (invites, whispers, trades)". Settings > Data > "Keep the last 100 log lines when I log out".
 - **Limits:** 300 lines per session.
 
@@ -1412,6 +1414,11 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.7.2**
+- Faster: the addon reads a chat line and sends the invitation in about 40% less time than before (0.06 to 0.14 ms for a typical request, measured outside the game), with the very same answers. It also asks the game far less often which city you are in.
+- Market panel: a new line, 'Invites, last 7 days', says how many invitations were sent, how many joined, how many were already in a group and how many declined.
+- Log (/bff log): times to the millisecond, a line when someone you invited is already in a group, and a Copy button that puts the lines in a box to copy with Ctrl+C.
 
 **0.7.1**
 - Fixed: the mark button in conversation windows showed the game's 'blocked action' message instead of setting the raid icon. It now works. With 'Mark the customer when I open the trade' on, the icon goes on with the next-step button of their window or your one-key press, when that step is opening the trade.

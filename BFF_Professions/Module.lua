@@ -172,7 +172,7 @@ local MODULE = {
 	id = X.MODULE,
 	title = L["Professions"],
 	pageOrder = 60,
-	usable = function() return X.total() > 0 end,
+	usable = function() return X.any() end,
 	services = X.services,
 	-- every profession, for a community's "what we cover"; cooking, first aid and smelting are not missed when nobody has them
 	catalogue = function()

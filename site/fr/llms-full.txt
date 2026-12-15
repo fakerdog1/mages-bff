@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.7.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.7.2, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -963,6 +963,7 @@ Montre quand les gens demandent, quel jour et à quelle heure, ce qu'ils demande
   - **Quand ouvrir : par jour et par heure** : une grille des sept jours sur 24 heures. Chaque jour est nuancé par rapport à sa propre heure la plus chargée, qui est la case la plus claire et est écrite au bout de la ligne. Survolez un jour pour son total ; cliquez sur un jour et les barres du dessus montrent ce jour seul, cliquez de nouveau pour tous les jours. Les trois heures les plus chargées de la semaine sont nommées sous la grille.
   - **Le plus demandé, vous l'avez** (vert) et **Le plus demandé, vous ne l'avez pas** (rouge) : six lignes chacun, avec le nombre de fois. Une recette que vous connaissez mais dont les composants vous manquent compte comme la vôtre. Une demande qui ne nomme rien (« LF enchanter ») n'est dans aucune des deux listes.
   - **Demandé ailleurs, dernière heure** : ce que les vendeurs équipés de l'addon ont entendu dans les autres zones.
+  - **Invitations, 7 derniers jours** : combien d'invitations sont parties, combien ont été acceptées, combien de joueurs étaient déjà dans un groupe (et combien de ceux-là avaient été invités aussitôt, dans la seconde suivant leur ligne), combien ont refusé. Tous services confondus.
   - **Les autres vendeurs** vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.
   Le bouton en haut à droite passe d'un de vos services à l'autre ; toutes les vues le suivent.
 - **Où le régler:** Le bouton "Marché" du Comptoir, "Demande par heure" en bas de l'onglet Annonces, ou `/bffmarket`.
@@ -1372,7 +1373,8 @@ Dit quelles données appartiennent à un personnage et lesquelles sont communes.
 #### Le journal des actions
 
 Une liste de ce que l'addon a fait, pour remonter à la source d'un problème.
-- **Ce que fait l'addon:** Note les invitations, les chuchotements, les sorts et les échanges avec l'heure, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ».
+- **Ce que fait l'addon:** Note les invitations, les chuchotements, les sorts et les échanges avec l'heure à la milliseconde, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ». Une invitation dit combien de temps après le message elle est partie, et « Anna est déjà dans un groupe » est une ligne à part : le temps entre les deux montre combien la réponse a mis à revenir.
+  "Copier" met les lignes affichées dans une zone de texte, toutes sélectionnées : appuyez sur Ctrl+C pour les copier. Le jeu ne donne à un addon aucun accès au presse-papiers.
 - **Où le régler:** `/bff log`, ou Réglages > Général > "Voir ce que l'addon a fait (invitations, chuchotements, échanges)". Réglages > Données > "Garder les 100 dernières lignes du journal à la déconnexion".
 - **Limites:** 300 lignes par session.
 
@@ -1414,6 +1416,11 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.7.2**
+- Plus rapide : l'addon lit une ligne de discussion et envoie l'invitation en environ 40 % de temps en moins (0,06 à 0,14 ms pour une demande courante, mesuré hors du jeu), avec exactement les mêmes réponses. Il demande aussi bien moins souvent au jeu dans quelle ville vous êtes.
+- Panneau du marché : une nouvelle ligne, « Invitations, 7 derniers jours », dit combien d'invitations sont parties, combien ont été acceptées, combien de joueurs étaient déjà dans un groupe et combien ont refusé.
+- Journal (/bff log) : l'heure à la milliseconde, une ligne quand un joueur invité est déjà dans un groupe, et un bouton Copier qui met les lignes dans une zone de texte à copier avec Ctrl+C.
 
 **0.7.1**
 - Corrigé : le bouton de marque des fenêtres de conversation affichait le message « action bloquée » du jeu au lieu de placer l'icône de raid. Il fonctionne maintenant. Avec « Marquer le client quand j'ouvre l'échange », l'icône se place avec le bouton de l'étape suivante de sa fenêtre ou votre touche unique, quand cette étape est d'ouvrir l'échange.

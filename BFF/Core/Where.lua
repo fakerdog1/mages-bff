@@ -55,19 +55,41 @@ local AFTER = { "in", "at", "a", "en", "sur", "dans", "inside" }
 local NOT_AFTER = { to = true, vers = true, port = true, portal = true, portail = true, tp = true, pour = true }
 
 -- The towns a normalized text says they are in: { map number = true }, or nil when it names none.
+-- The texts looked for, per town, put together once: names[i] = " name ", codes[i] = { pad = " code ",
+-- [j] = " in code " for every word of AFTER }.
+local PADS = setmetatable({}, { __mode = "k" })
+local function pads(town)
+	local p = PADS[town]
+	if p and p.n == #town.names and p.c == #town.codes then return p end
+	p = { n = #town.names, c = #town.codes, names = {}, codes = {} }
+	for i, name in ipairs(town.names) do p.names[i] = " " .. name .. " " end
+	for i, code in ipairs(town.codes) do
+		local c = { pad = " " .. code .. " " }
+		for j, before in ipairs(AFTER) do c[j] = " " .. before .. " " .. code .. " " end
+		p.codes[i] = c
+	end
+	PADS[town] = p
+	return p
+end
 function W.TownsIn(t)
 	local out
 	for _, town in ipairs(W.TOWNS) do
 		local hit
-		for _, name in ipairs(town.names) do
-			local pos = t:find(" " .. name .. " ", 1, true)
+		local p = pads(town)
+		for i = 1, p.n do
+			local pos = t:find(p.names[i], 1, true)
 			if pos and not NOT_AFTER[t:sub(1, pos):match("(%S+) $") or ""] then hit = true end
 		end
-		for _, code in ipairs(town.codes) do
-			local tail = t:sub(-#code - 2) == " " .. code .. " " and t:match("(%S+) %S+ $")
+		for i = 1, p.c do
+			local c = p.codes[i]
+			local pad = c.pad
+			local tail = t:sub(-#pad) == pad and t:match("(%S+) %S+ $")
 			if tail and not NOT_AFTER[tail] then hit = true end
-			for _, before in ipairs(AFTER) do
-				if t:find(" " .. before .. " " .. code .. " ", 1, true) then hit = true end
+			-- " in if ": only a line that has the code as a word can have it after "in"
+			if t:find(pad, 1, true) then
+				for j = 1, #c do
+					if t:find(c[j], 1, true) then hit = true end
+				end
 			end
 		end
 		if hit then
@@ -98,19 +120,35 @@ local function mapName(id)
 	return type(name) == "string" and not secret(name) and name ~= "" and name or nil
 end
 -- The place a zone name is: the number of its map for a town and the zone at its gates, else the name itself.
-function W.PlaceOfName(zone)
-	if type(zone) ~= "string" or secret(zone) or zone == "" then return nil end
+-- Asked for every chat line, with the zone we stand in: the answer for a name is kept. (Not while the game gives
+-- no map names at all: then "no town" could be wrong, and is asked again next time.)
+local PLACE_OF, placesKept = {}, 0
+local function placeOfName(zone)
 	local z = T.normalize(zone)
+	local gotNames = false
 	for _, town in ipairs(W.TOWNS) do
 		for _, name in ipairs(town.names) do
-			if z:find(" " .. name .. " ", 1, true) then return town.map end
+			if z:find(" " .. name .. " ", 1, true) then return town.map, true end
 		end
-		if mapName(town.map) == zone then return town.map end
+		local own = mapName(town.map)
+		gotNames = gotNames or own ~= nil
+		if own == zone then return town.map, true end
 		for _, near in ipairs(town.near or {}) do
-			if mapName(near) == zone then return town.map end
+			if mapName(near) == zone then return town.map, true end
 		end
 	end
-	return z
+	return z, gotNames
+end
+function W.PlaceOfName(zone)
+	if type(zone) ~= "string" or secret(zone) or zone == "" then return nil end
+	local kept = PLACE_OF[zone]
+	if kept ~= nil then return kept end
+	local place, sure = placeOfName(zone)
+	if sure then
+		if placesKept >= 500 then PLACE_OF, placesKept = {}, 0 end
+		PLACE_OF[zone], placesKept = place, placesKept + 1
+	end
+	return place
 end
 -- The place of a unit (us, a group member), and the zone's name. Nil when the game does not say.
 local ZONE = (Enum and Enum.UIMapType and Enum.UIMapType.Zone) or 3

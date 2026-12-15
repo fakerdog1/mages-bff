@@ -523,6 +523,11 @@ local function invite(t, forced)
 	if ok then
 		t.invitedAt, t.wantInvite, t.otherGroup = now(), nil, nil
 		t.suggested = why == "suggested" or nil
+		-- for the Market panel: what becomes of our invitations (ns.Demand.Invited / Answered)
+		if why ~= "suggested" and ns.Demand and ns.Demand.Invited then
+			t.invSent = { instant = not forced and now() - (t.seen or 0) < 1 }
+			ns.Demand.Invited(t.invSent.instant)
+		end
 		if why == "suggested" then ns.Print(L["Asked the group leader to invite %s."]:format(t.short or t.name)) end
 		return true
 	end
@@ -637,6 +642,9 @@ end
 function D.InOtherGroup(name)
 	local t = q:find(ns.KeyOf(name))
 	if not t or t.stage == "done" or G.UnitFor(t.key) then return end
+	if t.invSent and ns.Demand and ns.Demand.Answered then ns.Demand.Answered("other", t.invSent.instant) end
+	if ns.Log then ns.Log("invite", L["%s is already in a group"]:format(t.short or name)) end
+	t.invSent = nil
 	t.otherGroup, t.invitedAt = now(), nil -- that invitation never reached them: the next one is no repeat
 	changed()
 end
@@ -692,6 +700,8 @@ local function takeHere(t)
 	end
 	t.unit = G.UnitFor(t.key)
 	t.joined = t.joined or now()
+	if t.invSent and ns.Demand and ns.Demand.Answered then ns.Demand.Answered("joined", t.invSent.instant) end
+	t.invSent = nil
 end
 -- What the seller puts on an order by hand ("+ Enchant" in the conversation window), or what the materials a customer
 -- handed over are for (Mats.lua): on the order and, when the customer is in the group, among the things to do next.
@@ -897,7 +907,8 @@ function D.Declined(name)
 	if not key then return end
 	D.declined[key] = now()
 	local t = q:find(key)
-	if t then t.invitedAt = nil end -- answered: the next one is no repeat
+	if t and t.invSent and ns.Demand and ns.Demand.Answered then ns.Demand.Answered("declined", t.invSent.instant) end
+	if t then t.invitedAt, t.invSent = nil, nil end -- answered: the next one is no repeat
 	if t and not G.UnitFor(key) and (t.stage == "coming" or t.stage == "lead") then
 		-- back to a request that is only listed; you can still invite them yourself
 		t.accepted, t.wantInvite = nil, nil

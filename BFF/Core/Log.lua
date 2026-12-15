@@ -16,10 +16,22 @@ local function saveList()
 	return db.log
 end
 
+-- "13:44:07.512". The game's clock counts whole seconds; its stopwatch (debugprofilestop) counts far finer. The two
+-- are set against each other once, so the time between two lines is right to the millisecond, and the time of day
+-- to within a second.
+local base
+local function stamp()
+	if not date then return "" end
+	if not (debugprofilestop and time) then return date("%H:%M:%S") end
+	local run = debugprofilestop() / 1000
+	base = base or (time() - run)
+	local now = base + run
+	return date("%H:%M:%S", math.floor(now)) .. (".%03d"):format(math.floor((now % 1) * 1000))
+end
 function ns.Log(kind, text)
 	if type(text) ~= "string" or text == "" then return end
 	kind = isKind[kind] and kind or "error"
-	local e = { at = (time and time()) or 0, clock = (date and date("%H:%M")) or "", kind = kind, text = text:sub(1, 200) }
+	local e = { at = (time and time()) or 0, clock = stamp(), kind = kind, text = text:sub(1, 200) }
 	table.insert(ring, 1, e)
 	while #ring > Lg.MAX do table.remove(ring) end
 	local kept = saveList()
@@ -40,6 +52,16 @@ function Lg.List(kind)
 	return out
 end
 function Lg.Count() return #ring end
+-- The log as plain text, newest first, one line each: "13:44:07  invite  Invited Anna  (0.1 ms after their message)".
+-- Colour codes and links are reduced to their text, so it can be pasted anywhere.
+function Lg.Text(kind)
+	local out = {}
+	for i, e in ipairs(Lg.List(kind)) do
+		local text = tostring(e.text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"):gsub("|", "/")
+		out[i] = ("%s  %s  %s"):format(tostring(e.clock or ""), tostring(e.kind or ""), text)
+	end
+	return table.concat(out, "\n")
+end
 function Lg.Clear()
 	ring = {}
 	if ns.db then ns.db.log = ns.db.logKeep and {} or nil end
@@ -153,6 +175,7 @@ ns.AddStrings("frFR", {
 	["To %s: %s"] = "À %s : %s",
 	["Invited %s"] = "%s invité", ["%.1f ms after their message"] = "%.1f ms après son message",
 	["Could not invite %s (%s)"] = "Impossible d'inviter %s (%s)",
+	["%s is already in a group"] = "%s est déjà dans un groupe",
 	["Blocked %s"] = "%s bloqué",
 	["Unblocked %s"] = "%s débloqué",
 	["New request from %s: %s"] = "Nouvelle demande de %s : %s",

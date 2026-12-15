@@ -1,4 +1,4 @@
-# Mage's BFF 0.7.1: features in detail
+# Mage's BFF 0.7.2: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -625,6 +625,7 @@ Shows when people ask, on which day and at what hour, what they ask for and whet
   - **When to open: by day and hour**: a grid of the seven days by 24 hours. Each day is shaded against its own busiest hour, which is the brightest cell and is written at the end of the row. Hover a day for its total; click a day and the bars above show that day alone, click it again for all days. The three busiest hours of the week are named under the grid.
   - **Asked most, you have it** (green) and **Asked most, you don't have it** (red): six rows each, with how often. A recipe you know and lack the materials for counts as yours. A request that names nothing ("LF enchanter") is in neither list.
   - **Asked elsewhere, last hour**: what sellers with the addon heard in other zones.
+  - **Invites, last 7 days**: how many invitations were sent, how many joined, how many were already in a group (and how many of those were invited at once, within a second of their line), how many declined. All services together.
   - **Other sellers** seen advertising in the last 15 minutes, with the lowest and highest price they quoted per service.
   The button at the top right steps through your services; every view follows it.
 - **Where to change it:** The "Market" button on the Desk, "Demand by hour" at the bottom of the Adverts tab, or `/bffmarket`.
@@ -1034,7 +1035,8 @@ Says which data belongs to one character and which is shared.
 #### Action log
 
 A list of what the addon did, so a problem can be traced.
-- **What the addon does:** Records invites, whispers, casts and trades with the time, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s".
+- **What the addon does:** Records invites, whispers, casts and trades with the time to the millisecond, newest first, with a filter by kind. For example "To Anna: portal to Stormwind, 20s". An invitation says how long after their message it left, and "Anna is already in a group" is a line of its own, so the time between the two shows how long the answer took to come back.
+  "Copy" puts the lines that are listed in a box as plain text, all selected: press Ctrl+C to copy them. The game gives an addon no way to the clipboard itself.
 - **Where to change it:** `/bff log`, or Settings > General > "See what the addon did (invites, whispers, trades)". Settings > Data > "Keep the last 100 log lines when I log out".
 - **Limits:** 300 lines per session.
 

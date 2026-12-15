@@ -22,14 +22,23 @@ FOLD["\197\146"], FOLD["\197\147"] = "oe", "oe"
 
 -- Lower case, colour codes and links reduced to their text, accents folded, everything but a-z and 0-9 turned into
 -- one space, padded with a space at both ends so a whole word is found with a plain search for " word ".
+-- One chat line is normalized by several readers (the parser, the market watch, where-they-are, each module): the
+-- last texts are kept, so it is worked out once.
+local NORM, OLD, normed = {}, {}, 0
 function T.normalize(message)
 	local t = tostring(message or "")
+	local done = NORM[t] or OLD[t]
+	if done then return done end
+	local key = t
 	t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 	t = t:gsub("|H.-|h(.-)|h", "%1")
 	t = t:gsub("[\195\197][\128-\191]", FOLD)
 	t = t:lower():gsub("[^a-z0-9]", " "):gsub(" +", " ")
 	if t:sub(1, 1) ~= " " then t = " " .. t end
 	if t:sub(-1) ~= " " then t = t .. " " end
+	-- two halves, so the line being read is still there after a long line's words went through
+	if normed >= 64 then OLD, NORM, normed = NORM, {}, 0 end
+	NORM[key], normed = t, normed + 1
 	return t
 end
 
@@ -78,6 +87,11 @@ T.scan = scan
 -- pad = " word ", len = , one = it is a single word }. Built once per list, again when the list has grown.
 -- odd: entries that are no plain words (empty, a space in front): those are searched the plain way.
 local INDEX = setmetatable({}, { __mode = "k" })
+-- Which lists can be in a line at all: STARTS[word] = the indexes that have an entry starting with it. A line's
+-- words are looked up once (marks, below), and every list none of them starts is answered without a search.
+-- STAMP counts the indexes built, so a line read before a list was indexed is marked again.
+-- Should lists ever be made anew for every line, this would only grow: past LISTS_MAX it is switched off.
+local STARTS, STAMP, LISTS_MAX = {}, 0, 400
 local function index(list)
 	local idx = INDEX[list]
 	local n = #list
@@ -96,9 +110,34 @@ local function index(list)
 		end
 	end
 	INDEX[list] = idx
+	STAMP = STAMP + 1
+	if STARTS then
+		if STAMP > LISTS_MAX then
+			STARTS = nil
+		else
+			for word in pairs(idx.by) do
+				local l = STARTS[word]
+				if not l then l = {} STARTS[word] = l end
+				l[#l + 1] = idx
+			end
+		end
+	end
 	return idx
 end
 T.index = index
+function T.Lists() return STAMP, STARTS ~= nil end -- how many lists were indexed, and is the short way on
+-- The indexes that one of the line's words starts an entry of: s.hit[idx] = true.
+local function marks(s)
+	local hit, tok = {}, s.tok
+	for k = 1, s.n do
+		local l = STARTS[tok[k]]
+		if l then
+			for j = 1, #l do hit[l[j]] = true end
+		end
+	end
+	s.hit, s.stamp = hit, STAMP
+	return hit
+end
 -- Is the entry e in t at the word that starts at a?
 local function at(t, a, e)
 	if e.one then return t:byte(a - 1) == 32 and t:byte(a + e.len) == 32 end
@@ -111,15 +150,24 @@ function T.first(t, list)
 	local idx = INDEX[list]
 	if not idx or idx.n ~= #list then idx = index(list) end
 	local s = SCAN[t] or scan(t)
-	local by, pos, tok, best = idx.by, s.pos, s.tok, nil
-	for k = 1, s.n do
-		local c = by[tok[k]]
-		if c then
-			local a = pos[k]
-			for j = 1, #c do
-				local e = c[j]
-				if best and e.i >= best then break end
-				if at(t, a, e) then best = e.i break end
+	local best
+	-- none of the line's words starts an entry of this list: nothing to look for
+	local may = true
+	if STARTS then
+		local hit = s.stamp == STAMP and s.hit or marks(s)
+		may = hit[idx] == true
+	end
+	if may then
+		local by, pos, tok = idx.by, s.pos, s.tok
+		for k = 1, s.n do
+			local c = by[tok[k]]
+			if c then
+				local a = pos[k]
+				for j = 1, #c do
+					local e = c[j]
+					if best and e.i >= best then break end
+					if at(t, a, e) then best = e.i break end
+				end
 			end
 		end
 	end

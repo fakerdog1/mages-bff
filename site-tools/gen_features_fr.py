@@ -543,6 +543,7 @@ entry("ads-market", "Le panneau du marché",
                "<li><b>Quand ouvrir : par jour et par heure</b> : une grille des sept jours sur 24 heures. Chaque jour est nuancé par rapport à sa propre heure la plus chargée, qui est la case la plus claire et est écrite au bout de la ligne. Survolez un jour pour son total ; cliquez sur un jour et les barres du dessus montrent ce jour seul, cliquez de nouveau pour tous les jours. Les trois heures les plus chargées de la semaine sont nommées sous la grille.</li>"
                "<li><b>Le plus demandé, vous l'avez</b> (vert) et <b>Le plus demandé, vous ne l'avez pas</b> (rouge) : six lignes chacun, avec le nombre de fois. Une recette que vous connaissez mais dont les composants vous manquent compte comme la vôtre. Une demande qui ne nomme rien (« LF enchanter ») n'est dans aucune des deux listes.</li>"
                "<li><b>Demandé ailleurs, dernière heure</b> : ce que les vendeurs équipés de l'addon ont entendu dans les autres zones.</li>"
+               "<li><b>Invitations, 7 derniers jours</b> : combien d'invitations sont parties, combien ont été acceptées, combien de joueurs étaient déjà dans un groupe (et combien de ceux-là avaient été invités aussitôt, dans la seconde suivant leur ligne), combien ont refusé. Tous services confondus.</li>"
                "<li><b>Les autres vendeurs</b> vus en train d'annoncer dans les 15 dernières minutes, avec le prix le plus bas et le plus haut qu'ils ont donné par service.</li>"
                "</ul><p>Le bouton en haut à droite passe d'un de vos services à l'autre ; toutes les vues le suivent.</p>"),
       ("where", "Le bouton " + ui("Marché") + " du Comptoir, " + ui("Demande par heure") + " en bas de l'onglet Annonces, ou <code>/bffmarket</code>."),
@@ -903,7 +904,7 @@ entry("set-scope", "Par personnage et par compte",
 
 entry("set-log", "Le journal des actions",
       "Une liste de ce que l'addon a fait, pour remonter à la source d'un problème.",
-      ("does", "Note les invitations, les chuchotements, les sorts et les échanges avec l'heure, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa »."),
+      ("does", "<p>Note les invitations, les chuchotements, les sorts et les échanges avec l'heure à la milliseconde, le plus récent en premier, avec un filtre par sorte. Par exemple « À Anna : portail pour Hurlevent, 20pa ». Une invitation dit combien de temps après le message elle est partie, et « Anna est déjà dans un groupe » est une ligne à part : le temps entre les deux montre combien la réponse a mis à revenir.</p><p>" + ui("Copier") + " met les lignes affichées dans une zone de texte, toutes sélectionnées : appuyez sur Ctrl+C pour les copier. Le jeu ne donne à un addon aucun accès au presse-papiers.</p>"),
       ("where", "<code>/bff log</code>, ou Réglages &gt; Général &gt; " + ui("Voir ce que l'addon a fait (invitations, chuchotements, échanges)") + ". Réglages &gt; Données &gt; " + ui("Garder les 100 dernières lignes du journal à la déconnexion") + "."),
       ("limits", "300 lignes par session."))
 
@@ -1014,7 +1015,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.7.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.7.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1027,7 +1028,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.7.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.7.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

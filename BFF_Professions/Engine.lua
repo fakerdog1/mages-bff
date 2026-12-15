@@ -25,11 +25,15 @@ X.now = now
 --   missed[key] = { n, label }, shelf[itemID] = { price, sold }, cost[itemID] = copper typed by the user,
 --   orders = batch orders, opt = switches
 local TABLES = { "profs", "off", "fee", "price", "way", "done", "asked", "missed", "shelf", "cost", "orders", "opt" }
+local checked -- the saved table looked over last: it is asked for several times per chat line
 function X.db()
+	local d = BFFProfCharDB
+	if d ~= nil and d == checked and d.profs then return d end
 	if type(BFFProfCharDB) ~= "table" then BFFProfCharDB = {} end
 	for _, k in ipairs(TABLES) do
 		if type(BFFProfCharDB[k]) ~= "table" then BFFProfCharDB[k] = {} end
 	end
+	checked = BFFProfCharDB
 	return BFFProfCharDB
 end
 -- Account-wide: BFFProfDB.chars["Name-Realm"] = { name, seen, profs = { [profID] = { name, list = { { id, n, i } } } },
@@ -155,6 +159,14 @@ function X.myProfs()
 	for pid in pairs(mine) do out[#out + 1] = pid end
 	table.sort(out, function(a, b) return tostring(X.profTitle(a)) < tostring(X.profTitle(b)) end)
 	return out
+end
+-- Has this character any recipe at all? (X.total() > 0, without counting and sorting: asked for every chat line.)
+function X.any()
+	X.book()
+	for _, list in pairs(mine) do
+		if #list > 0 then return true end
+	end
+	return false
 end
 function X.total()
 	local n = 0

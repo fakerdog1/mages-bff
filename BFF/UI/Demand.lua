@@ -11,6 +11,7 @@ ns.AddStrings("frFR", {
 	["No request counted yet. Leave the shop listening and come back."] = "Aucune demande comptée pour l'instant. Laissez la boutique à l'écoute et revenez.",
 	["When to open: by day and hour"] = "Quand ouvrir : par jour et par heure",
 	["Busiest: %s"] = "Le plus chargé : %s",
+	["Invites, last %d days: %d sent, %d joined, %d already in a group (%d of them invited at once), %d declined"] = "Invitations, %d derniers jours : %d envoyées, %d acceptées, %d déjà dans un groupe (dont %d invités aussitôt), %d refusées",
 	["%s: %d requests, busiest at %dh (%d)"] = "%s : %d demandes, le plus chargé à %dh (%d)",
 	["%s: no request yet"] = "%s : aucune demande pour l'instant",
 	["Asked most, you have it"] = "Le plus demandé, vous l'avez",
@@ -35,7 +36,7 @@ ns.AddStrings("frFR", {
 local P = {}
 ns.DemandPanel = P
 
-local W, H, BAR_W, BAR_H = 460, 610, 14, 110
+local W, H, BAR_W, BAR_H = 460, 626, 14, 110
 local LEFT, CELL_H, LIST = 46, 12, 6 -- where the columns of hours start; a row of the week grid; rows per list
 local DAYS = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
 local DAY_NAMES = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }
@@ -140,6 +141,10 @@ local function paint()
 	local best = {}
 	for _, b in ipairs(D.Best(3, shown)) do best[#best + 1] = ("%s %dh |cff999999%d|r"):format(L[DAYS[b.day]], b.hour, b.count) end
 	frame.best:SetText(#best > 0 and L["Busiest: %s"]:format(table.concat(best, "   ")) or "")
+	-- what became of our invitations (all services)
+	local inv = D.InviteSum(7)
+	frame.invites:SetText(inv.sent > 0 and L["Invites, last %d days: %d sent, %d joined, %d already in a group (%d of them invited at once), %d declined"]:format(
+		inv.days, inv.sent, inv.joined, inv.other, inv.otherInstant, inv.declined) or "")
 	-- what is asked most: what you have, and what you turn away
 	local have, lack = D.Split(LIST, shown, canDo)
 	for i = 1, LIST do
@@ -308,6 +313,8 @@ local function build()
 	end
 	local y = gridTop - 7 * CELL_H - 6
 	f.best = text(y, "GameFontHighlightSmall")
+	y = y - 16
+	f.invites = text(y, "GameFontHighlightSmall")
 	-- asked most, in two columns: green for what you have, red for what you turn away
 	y = y - 24
 	local half = (W - 28) / 2

@@ -50,9 +50,9 @@ function R.StateColored(state, unlock)
 end
 
 -- What the modules want the parser to know (the city we stand in, what we can open, ...).
-local function parseOpts(direct, known, hasLead, t)
+local function parseOpts(direct, known, hasLead, t, mods)
 	local opts = { direct = direct, known = known, hasLead = hasLead }
-	for _, m in ipairs(ns.ActiveModules()) do
+	for _, m in ipairs(mods or ns.ActiveModules()) do
 		if m.parseOpts then
 			local ok, extra = pcall(m.parseOpts, t) -- t: the order they have with us
 			if ok and type(extra) == "table" then
@@ -66,11 +66,12 @@ end
 -- Parses a line and judges every request line. Lines of modules this character cannot use are dropped.
 -- hasLead: the sender has a request with us that we have not taken yet (only then can "nvm" cancel it).
 function R.Read(text, direct, known, hasLead, t)
-	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead, t))
+	local mods = ns.ActiveModules() -- asked once per line
+	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead, t, mods))
 	if not req then return nil end
 	if req.cancel then return req end
 	local active = {}
-	for _, m in ipairs(ns.ActiveModules()) do active[m.id] = m end
+	for _, m in ipairs(mods) do active[m.id] = m end
 	local kept = {}
 	R.unsold = nil
 	for _, line in ipairs(req.lines) do

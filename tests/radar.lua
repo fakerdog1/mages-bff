@@ -554,5 +554,23 @@ do
 	eq("and one who names the tip", ticket("Buyertwo") ~= nil, true)
 end
 
+-- what became of our invitations
+do
+	local inv = Dm.InviteStore()
+	for k in pairs(inv) do inv[k] = nil end
+	Dm.Invited(true, "2026-12-14") Dm.Answered("other", true, "2026-12-14")
+	Dm.Invited(false, "2026-12-14") Dm.Answered("other", false, "2026-12-14")
+	Dm.Invited(true, "2026-12-15") Dm.Answered("joined", true, "2026-12-15")
+	Dm.Invited(true, "2026-12-15") Dm.Answered("declined", true, "2026-12-15")
+	local sum = Dm.InviteSum(7)
+	eq("invites: counted", { sum.sent, sum.instant, sum.joined, sum.other, sum.otherInstant, sum.declined, sum.days }, { 4, 3, 1, 2, 1, 1, 2 })
+	eq("invites: the newest day only", Dm.InviteSum(1).sent, 2)
+	for i = 1, 40 do Dm.Invited(true, ("2027-01-%02d"):format(i)) end
+	local n = 0
+	for _ in pairs(inv) do n = n + 1 end
+	eq("invites: 30 days kept", n, 30)
+	for k in pairs(inv) do inv[k] = nil end
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

@@ -521,6 +521,31 @@ function E.recipes(names, extra)
 	return out
 end
 
+-- The recipes of a list that carry an effect, by their name or by what their description says, in the order of
+-- the list: worked out once per list and effect, in place of walking the whole book or the whole catalogue for
+-- every request. A list that has grown is read again.
+local OF = setmetatable({}, { __mode = "k" })
+local NONE = {}
+local function of(list, effect)
+	if not list then return NONE end
+	if effect == nil then return list end
+	local c, n = OF[list], #list
+	if not c or c.n ~= n then
+		c = { n = n, by = {} }
+		OF[list] = c
+	end
+	local part = c.by[effect]
+	if not part then
+		part = {}
+		for i = 1, n do
+			local r = list[i]
+			if r.effect == effect or (r.alt ~= nil and r.alt.effect == effect) then part[#part + 1] = r end
+		end
+		c.by[effect] = part
+	end
+	return part
+end
+E.of = of
 local function slotFit(wish, r)
 	if not wish.slot or wish.slot == r.slot then return 2 end
 	-- "crusader offhand": the weapon in their off hand
@@ -541,7 +566,7 @@ function E.resolve(wish, list)
 	local specified = wish.amount ~= nil or wish.tier ~= nil
 	local best, bestScore, ties = nil, -1, 0
 	local cands = {}
-	for _, r in ipairs(list) do
+	for _, r in ipairs(of(list, wish.effect)) do
 		local fit = slotFit(wish, r)
 		-- the recipe answers by its name, or by what its description says it does
 		local viaAlt = r.effect ~= wish.effect and r.alt ~= nil and r.alt.effect == wish.effect
@@ -588,7 +613,7 @@ end
 -- In how many strengths the enchant of a wish exists (all vanilla recipes): "cloak agility" comes in two.
 function E.versions(wish)
 	local n = 0
-	for _, r in ipairs(E.CATALOG) do
+	for _, r in ipairs(of(E.CATALOG, wish.effect)) do
 		if r.effect == wish.effect and slotFit(wish, r) == 2 then n = n + 1 end
 	end
 	return n
@@ -609,7 +634,7 @@ function E.pieces(wish, ...)
 	local function count(byTier, ...)
 		local slots, list, n = {}, {}, 0
 		for i = 1, select("#", ...) do
-			for _, r in ipairs((select(i, ...)) or {}) do
+			for _, r in ipairs(of((select(i, ...)), wish.effect)) do
 				local byName, byAlt = r.effect == wish.effect, r.alt ~= nil and r.alt.effect == wish.effect
 				local amount = (byName and r.amount) or (byAlt and r.alt.amount) or nil
 				if (byName or byAlt) and r.slot and r.slot ~= "" and not slots[r.slot]
@@ -650,7 +675,7 @@ local function takesNumber(effect, known)
 		plainOnly[effect] = v
 	end
 	if not v then return true end
-	for _, r in ipairs(known or {}) do
+	for _, r in ipairs(of(known, effect)) do
 		if (r.effect == effect and (r.amount or (r.tier and r.tier ~= ""))) or (r.alt and r.alt.effect == effect) then return true end
 	end
 	return false
@@ -684,7 +709,7 @@ function findIn(wish, known)
 	-- neighbour is not knowing it. (Stats are different: "cloak agility" is any strength, see `vague`; written as the
 	-- game names the recipe, "Enchant Cloak - Agility", it is that one all the same: wish.plain.)
 	if wish.slot and not wish.amount and not wish.tier then
-		for _, c in ipairs(E.CATALOG) do
+		for _, c in ipairs(of(E.CATALOG, wish.effect)) do
 			if c.slot == wish.slot and c.effect == wish.effect and c.tier == "" and (wish.plain or not c.amount) then
 				local have = false
 				for _, r in ipairs(known or {}) do have = have or r.key == c.key end

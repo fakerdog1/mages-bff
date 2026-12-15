@@ -240,6 +240,30 @@ check("window filter", ns.LogWindow.Filter(), "whisper")
 local seen = false
 for _, r in ipairs(BFFLogFrame.rows) do if (r.text or ""):find("hello there", 1, true) then seen = true end end
 check("the whisper is listed", seen, true)
+-- with the game's stopwatch, the time of a line is told to the millisecond
+do
+	local keepDate, keepStop = date, debugprofilestop
+	local ran = 5000
+	debugprofilestop = function() return ran end
+	date = function(f, t) return f == "%H:%M:%S" and os.date("!%H:%M:%S", t) or keepDate(f, t) end
+	BFF.Log("cast", "first")
+	ran = ran + 1234.5
+	BFF.Log("cast", "second")
+	local a, b = Lg.List("cast")[2].clock, Lg.List("cast")[1].clock
+	local function ms(c) local h, m, s, x = c:match("^(%d+):(%d+):(%d+)%.(%d%d%d)$") return ((h * 60 + m) * 60 + s) * 1000 + x end
+	check("stamp has milliseconds", a:match("^%d%d:%d%d:%d%d%.%d%d%d$") ~= nil, true)
+	check("1234 ms later", ms(b) - ms(a), 1234)
+	date, debugprofilestop = keepDate, keepStop
+end
+-- "Copy": the lines of the kind that is listed, as plain text in a box, all of it selected
+BFF.Log("invite", "Invited |cffffd000|Henchant:1|h[Fiery]|h|r Anna")
+check("as text: codes taken out", Lg.Text("invite"):match("^[^\n]*"):find("invite  Invited [Fiery] Anna", 1, true) ~= nil, true)
+check("as text: one line each", select(2, Lg.Text():gsub("\n", "")) + 1, Lg.Count())
+ns.LogWindow.Copy()
+check("copy box shown", BFFLogFrame.box.shown, true)
+check("with the whispers only", BFFLogFrame.box.edit.text, Lg.Text("whisper"))
+ns.LogWindow.Copy()
+check("a second click puts the list back", BFFLogFrame.box.shown, false)
 Lg.Clear()
 ns.LogWindow.Open("all")
 check("empty state shown", BFFLogFrame.empty.shown, true)
@@ -614,13 +638,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.7.1"
+tocVersion = "0.7.2"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.7.1"
+tocVersion = "0.7.2"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
