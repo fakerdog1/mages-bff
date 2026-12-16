@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.7.3, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.7.4, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.7.4.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -1139,7 +1139,7 @@ Apprend quels enchantements vous pouvez lancer d'après votre propre fenêtre de
 Lit une demande en emplacement, effet, palier et valeur, et trouve la recette qui convient.
 - **Ce que fait l'addon:** Un nom de recette comme « Enchantement de bracelets (Force supérieure) » et une demande comme « +7 force brassards » sont lus de la même façon : ils peuvent donc être comparés quelle que soit la formulation. La reconnaissance gère les formes courtes des paliers (« gr str », « sup striking »), les enchantements connus par leur propre nom (« WTB crusader »), les enchantements donnés en lien, et un nombre qui est de l'argent plutôt qu'une caractéristique. En anglais et en français.
   Quand rien ne correspond exactement, la recette la plus proche est proposée comme supposition et marquée d'un « ? » jusqu'à ce que vous la preniez ou qu'ils disent oui (voir quand il n'y a qu'une supposition). Une demande d'enchantement qui n'en nomme aucun en particulier est listée comme « n'a pas dit lequel » et la question est posée au client.
-  La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris. Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils donnent la pièce et la caractéristique sans la puissance (« stam on boots »), c'est une commande pour le plus fort que vous avez, et l'invitation contient son lien. Une caractéristique pour deux pièces (« stam to chest and boots »), ce sont deux commandes.
+  La liste des enchantements est celle de WoW Forever, 179 en tout, avec les colliers, les objets de main gauche et les enchantements que le jeu classique n'a pas. Un mot mal orthographié (« agilte », « forse ») reste compris, et les formes courtes des rangs aussi (« inf », « lsr », « gr », « sup », « maj »). Une pièce que personne ne peut enchanter (un anneau, un casque) ne correspond jamais au même enchantement sur une autre pièce, et un enchantement nommé que vous n'avez pas (Bottes - Vitesse quand vous ne connaissez que Vitesse mineure) n'invite personne. Quand ils donnent la pièce et la caractéristique sans la puissance (« stam on boots »), c'est une commande pour le plus fort que vous avez, et l'invitation contient son lien. Une caractéristique pour deux pièces (« stam to chest and boots »), ce sont deux commandes.
   Un chuchotement n'a pas besoin d'un mot comme « enchant » : un court qui nomme une pièce, une caractéristique et sa puissance (« superior stam chest », « +8 endu torse ») est une commande, et un plus long qui en demande plusieurs aussi (« can i get superior stam for chest, advanced mining for gloves? ive got the mats »). La salutation, l'endroit où la personne se trouve, ses composants et le pourboire ne comptent pas dans la longueur : « yo fiery, im at if » est une commande. Le bavardage n'en est pas une : « nice fiery on that axe ».
   D'autres mots pour la même chose sont connus : dex pour l'agilité, back pour la cape, wrist pour les brassards, hands pour les gants, feet pour les bottes. « Back » ne compte qu'à côté d'une caractéristique ou d'un enchantement : « im back » et « port back to sw » restent ce qu'ils sont.
   Le nom que le jeu donne à un enchantement suffit dans un chuchotement, sans la pièce et même avec une faute de frappe : « hey, can you do supewrior impact? » est Impact excellent, qui n'existe que pour les armes à deux mains. Quand plusieurs pièces peuvent l'avoir (« greater strength ») et que vous l'avez pour certaines, la pièce est demandée au client, et « bracers pls » suffit alors comme réponse.
@@ -1416,6 +1416,11 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.7.4**
+- Corrigé : « inf » et « lsr » sont lus comme Inferior et Lesser (« inf » dans une phrase en français : inférieur). « LF enchanter inf stam chest » se voyait proposer votre enchantement d'endurance le plus fort.
+- Les chuchotements qui demandent un prix, comme « how much for +3 stats chest » ou « combien pour agi sur les bottes », sont lus comme une demande pour cet enchantement, avec ou sans point d'interrogation.
+- Plus de graphies comprises : crusade, crusdaer, firy, feiry, fairy, life stealing, et « 4 » pour « for » (« what mats 4 inf stam chest »). « WTB boots of agility » est un objet et ne compte plus comme une commande d'enchantement.
 
 **0.7.3**
 - Les fenêtres de discussion commencent maintenant par le message d'où vient la demande : ce que le client a demandé dans Commerce, Général, /dire ou /crier s'affiche parmi ses lignes, marqué de l'endroit où il a été entendu, par ex. (Commerce), dès qu'il est à vous. Les mêmes mots ne s'affichent qu'une fois, et cela ne compte jamais comme un nouveau message.

@@ -10,7 +10,8 @@ local ENCH_WORDS = { "enchant", "enchants", "enchanter", "enchanters", "enchantm
 	"enchat", "enchnat", "enchnt", "encahnt", "enchan", "enchanet", "enchantr", "enchnater", "encahnter", "enchanterr",
 	"enchantor", "enchanteur", "enchanteurs", "enchanteuse", "enchantement", "enchantements", "enchante" }
 -- Enchants known by their own name: one of these is enough without an enchanting word ("WTB crusader").
-local STRONG = { "crusader", "crusder", "cruasder", "crusadr", "crusador", "fiery weapon", "fiery", "lifestealing", "lifesteal", "icy chill", "demonslaying",
+local STRONG = { "crusader", "crusder", "cruasder", "crusdaer", "crusadr", "crusador", "fiery weapon", "fiery", "firy", "feiry", "fairy weapon", "lifestealing", "lifesteal",
+	"life stealing", "life steal", "icy chill", "demonslaying",
 	"beastslayer", "beastslaying", "unholy weapon", "winter s might", "arme flamboyante", "frisson glacial",
 	"tueur de demons",
 	-- WoW Forever's own ("need insight pls"). Not "wisdom" (a paladin blessing) nor "récupération" (an everyday word).
@@ -18,6 +19,10 @@ local STRONG = { "crusader", "crusder", "cruasder", "crusadr", "crusador", "fier
 	"explosion de sort", "lotus claw", "griffe du lotus", "retricutioner", "electrocution vengeresse", "living stats",
 	"caracteristiques vivantes", "law of nature", "loi de la nature", "grand crusader", "grand croise", "grand sorcerer",
 	"grand sorcier", "grand arcanist", "grand arcaniste", "grand inquisitor", "grand inquisiteur" }
+-- The same in a whisper only: in public chat "crusade" is a guild, or the people of the Scarlet Monastery, and
+-- "fairy" (for "fiery") a pet or a toy. FAIRY: what makes it one in a whisper too.
+local STRONG_DIRECT = { "crusade", "fairy" }
+local FAIRY = { "fairy dragon", "fairy dragons", "fairy dust", "fairy tale", "fairy tales", "fairy tail", "fairy wing", "fairy wings", "fairy fire", "fairy pet" }
 -- Public lines that sell or recruit: not a request for us.
 local SELL = { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lfw", "lf work", "looking for work", "here", "service", "services", "available",
 	"recruit", "recruiting", "guild", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde",
@@ -103,9 +108,9 @@ local EFFECTS = {
 	{ "holypower", "holy damage", "dégâts sacrés", { "holy power", "holy damage", "holy dmg", "puissance sacree", "degats sacres" } },
 	{ "naturepower", "nature damage", "dégâts de nature", { "natural power", "nature power", "nature damage", "nature dmg",
 		"puissance naturelle", "degats de nature" } },
-	{ "crusader", "Crusader", "Croisé", { "crusader", "crusaders", "crus", "crusder", "cruasder", "crusadr", "crusador",
+	{ "crusader", "Crusader", "Croisé", { "crusader", "crusaders", "crus", "crusder", "cruasder", "crusdaer", "crusadr", "crusador", "crusade",
 		"croise" }, weapon = true },
-	{ "fiery", "Fiery Weapon", "Arme flamboyante", { "fiery weapon", "fiery", "firey", "fierry", "firery", "arme flamboyante", "flamboyante" }, weapon = true },
+	{ "fiery", "Fiery Weapon", "Arme flamboyante", { "fiery weapon", "fiery", "firey", "fierry", "firery", "firy", "feiry", "fairy weapon", "fairy", "arme flamboyante", "flamboyante" }, weapon = true },
 	{ "lifesteal", "Lifestealing", "Vol de vie", { "lifestealing", "lifesteal", "lifesteel", "life stealing", "life steal", "vol de vie" }, weapon = true },
 	{ "icy", "Icy Chill", "Frisson glacial", { "icy chill", "icy", "frisson glacial", "glacial" }, weapon = true },
 	{ "demonslaying", "Demonslaying", "Tueur de démons", { "demonslaying", "demon slaying", "demonslayer", "demon slayer",
@@ -194,16 +199,20 @@ local RANK = { inferior = 0, minor = 1, lesser = 2, [""] = 3, advanced = 4, grea
 
 -- Short forms of the tiers ("gr str", "sup striking", "min stam"). They are common words too ("sup", "5 min"), so
 -- they count only with a word after them, not after a number, and "sup" not as the first word of the line.
+-- "inf" and "lsr" mean nothing else, so they count anywhere. In a French line "inf" is "inférieur", which is Lesser.
 local ABBR = { gr = "greater", gtr = "greater", grt = "greater", sup = "superior", min = "minor", maj = "major" }
+local ABBR_ANY = { inf = "inferior", lsr = "lesser" }
 local STARTS = {} -- the first words of the stats: "sup impact" is superior, "sup man" is a greeting
 for _, e in ipairs(EFFECTS) do for _, p in ipairs(e[4]) do STARTS[p:match("^%S+")] = true end end
 local function expand(w)
-	if not (w:find(" g[rt][rt]? ") or w:find(" sup ", 1, true) or w:find(" min ", 1, true) or w:find(" maj ", 1, true)) then return w end
+	if not (w:find(" g[rt][rt]? ") or w:find(" sup ", 1, true) or w:find(" min ", 1, true) or w:find(" maj ", 1, true)
+		or w:find(" inf ", 1, true) or w:find(" lsr ", 1, true)) then return w end
 	local toks = {}
 	for tok in w:gmatch("%S+") do toks[#toks + 1] = tok end
 	for i, tok in ipairs(toks) do
 		local full = ABBR[tok]
-		if full and toks[i + 1] and not (toks[i - 1] or ""):match("^%d+$") and not (tok == "sup" and i == 1 and not STARTS[toks[i + 1]]) then toks[i] = full end
+		if ABBR_ANY[tok] then toks[i] = (tok == "inf" and T.hasAny(w, P.french)) and "inferieur" or ABBR_ANY[tok]
+		elseif full and toks[i + 1] and not (toks[i - 1] or ""):match("^%d+$") and not (tok == "sup" and i == 1 and not STARTS[toks[i + 1]]) then toks[i] = full end
 	end
 	return " " .. table.concat(toks, " ") .. " "
 end
@@ -343,10 +352,26 @@ local function backIsCloak(w)
 	return " " .. table.concat(toks, " ") .. " "
 end
 
+-- the words of a strength, and the first words of the weapon enchants that go by a name ("fiery", "crusader")
+local TIER_WORD, NAME_WORD = {}, {}
+for _, tier in ipairs(TIERS) do for _, w in ipairs(tier[2]) do TIER_WORD[w] = true end end
+for a in pairs(ABBR) do TIER_WORD[a] = true end
+for a in pairs(ABBR_ANY) do TIER_WORD[a] = true end
+for _, e in ipairs(EFFECTS) do if e.weapon then for _, w in ipairs(e[4]) do NAME_WORD[w:match("^%S+")] = true end end end
+
 -- Reads a normalized text. Returns { slot = , effect = , tier = , amount = } (each may be nil) and what is left of
 -- the text once those words are taken out.
+-- "what mats 4 inf stam chest", "how much 4 fiery": that 4 is "for". Not before the stat itself ("got mats 4 stam
+-- bracers"), where it may as well be the number.
+local FOR_LEAD = { mats = true, mat = true, materials = true, much = true, price = true, cost = true, compos = true }
+local function fourIsFor(w)
+	if not w:find(" 4 ", 1, true) then return w end
+	return (w:gsub(" (%a+) 4 (%S+)", function(lead, after)
+		if FOR_LEAD[lead] and (after:find("^%d") or TIER_WORD[after] or NAME_WORD[after]) then return " " .. lead .. " for " .. after end
+	end))
+end
 local function prep(t)
-	local w = P.withoutLevel(t)
+	local w = fourIsFor(P.withoutLevel(t))
 	w = w:gsub(" (%d+)(%a%a+)", " %1 %2") -- "5str" -> "5 str"; "2h", "2m" and "50g" stay whole
 	-- "hit" alone is too common a word ("hit me up"): it counts next to its number only
 	w = w:gsub(" (%d+) hit ", " %1 hit chance "):gsub(" hit (%d+) ", " hit chance %1 ")
@@ -924,8 +949,19 @@ do
 		for _, w in ipairs(e[4]) do if e.weapon then add(w) else CLASH.own[w] = true end end
 	end
 end
+-- "wtb boots of agility", "buying cloak of the stamina": a green item by its suffix, to buy. Not with a word about
+-- enchanting or materials in the line.
+local BUY = { "wtb", "buy", "buying", "achete", "achat" }
+local function itemBySuffix(t)
+	if not t:find(" of ", 1, true) or not T.hasAny(t, BUY) or CLASH.about(t) then return false end
+	for piece, stat in t:gsub(" of the ", " of "):gmatch(" (%a+) of (%a+)") do
+		if P.IsGear(piece) and STARTS[stat] then return true end
+	end
+	return false
+end
 function E.match(ctx, lines)
 	local t, whole, doubt = P.plain(ctx, CLASH)
+	if not ctx.known and itemBySuffix(t) then return end
 	local known = ctx.opts and ctx.opts.enchants
 	local linked, rest = {}, whole
 	local links
@@ -955,7 +991,7 @@ function E.match(ctx, lines)
 		if key then linked[#linked + 1] = key end
 	end
 	local ench = T.hasAny(t, ENCH_WORDS) ~= nil
-	local named = T.hasAny(t, STRONG) ~= nil or #linked > 0
+	local named = T.hasAny(t, STRONG) ~= nil or #linked > 0 or (ctx.direct and T.hasAny(t, STRONG_DIRECT) ~= nil and not T.hasAny(t, FAIRY))
 	local wish
 	-- a whisper that asks for a stat on a piece we enchant is an order without the word: "want +10 int on chest",
 	-- and so is a stat with its number and no piece: "do you have +65 sp"

@@ -1,6 +1,6 @@
 # Mage's BFF
 
-> A free addon suite for sellers on WoW Forever (World of Warcraft, interface 16001): reads portal, food, water, enchant and craft requests in chat, invites customers, keeps a queue, customer cards and earnings. English and French. Version 0.7.3.
+> A free addon suite for sellers on WoW Forever (World of Warcraft, interface 16001): reads portal, food, water, enchant and craft requests in chat, invites customers, keeps a queue, customer cards and earnings. English and French. Version 0.7.4.
 
 The complete guide is one plain text file, with the tabs, every setting and its default, every message and every feature.
 

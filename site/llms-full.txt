@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.7.3, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.7.4, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.7.3.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.7.4.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -1137,7 +1137,7 @@ Learns which enchants you can cast from your own profession window.
 Reads a request into slot, effect, tier and number, and finds the recipe that fits.
 - **What the addon does:** A recipe name such as "Enchant Bracer - Greater Strength" and a request such as "+7 str bracer" are read the same way, so they can be compared whatever the wording. The matcher handles short tier forms ("gr str", "sup striking"), enchants known by their own name ("WTB crusader"), linked enchants, and a number that is money rather than a stat. English and French.
   When nothing fits exactly, the nearest recipe is offered as a guess and marked with a "?" until you take it or they say yes (see when only a guess fits). A request for an enchant that names no specific one is listed as "has not said which" and the customer is asked.
-  The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word ("agily", "strenth") is still understood. A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name the piece and the stat but no strength ("stam on boots"), that is an order for the strongest you have, and the invite links it. One stat for two pieces ("stam to chest and boots") is two orders.
+  The list of enchants is WoW Forever's own, 179 of them, including necklaces, off-hand items and the enchants plain vanilla lacks. A misspelt word ("agily", "strenth", "firy") is still understood, and so are the short strengths ("inf", "lsr", "gr", "sup", "maj"). A piece nobody can enchant (a ring, a helm) never matches the same enchant on another piece, and a named enchant you do not have (Boots - Speed when you only know Minor Speed) invites nobody. When they name the piece and the stat but no strength ("stam on boots"), that is an order for the strongest you have, and the invite links it. One stat for two pieces ("stam to chest and boots") is two orders.
   A whisper to you needs no word like "enchant": a short one that names a piece, a stat and how strong ("superior stam chest", "+8 stam chest") is an order, and so is a longer one asking for several ("can i get superior stam for chest, advanced mining for gloves? ive got the mats"). A greeting, where they stand, their materials and the tip do not count towards its length: "yo fiery, im at if" is an order. Talk is not: "nice fiery on that axe", "i already have crusader".
   Other words for the same thing are known: dex for agility, back for the cloak, wrist for the bracers, hands for the gloves, feet for the boots. "Back" counts only beside a stat or an enchant, so "im back" and "port back to sw" stay what they are.
   The name the game gives an enchant is enough in a whisper, without the piece and with a typing mistake: "hey, can you do supewrior impact?" is Superior Impact, which exists for two-handers only. When several pieces can have it ("greater strength") and you have it for some, the customer is asked which piece, and "bracers pls" is then the whole answer.
@@ -1414,6 +1414,11 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.7.4**
+- Fixed: 'inf' and 'lsr' are read as Inferior and Lesser. 'LF enchanter inf stam chest' used to be offered the strongest stamina enchant you have.
+- Whispers asking a price, like 'how much for +3 stats chest', are read as a request for that enchant, with or without a question mark.
+- More spellings are understood: crusade, crusdaer, firy, feiry, fairy, life stealing, and '4' for 'for' ('what mats 4 inf stam chest'). 'WTB boots of agility' is an item and no longer counts as an enchant order.
 
 **0.7.3**
 - Conversation windows now start with the message the request was taken from: what the customer asked in Trade, General, /say or /yell shows among their lines, marked with where it was heard, e.g. (Trade), once they are yours. The same words are shown once, and it never counts as a new message.

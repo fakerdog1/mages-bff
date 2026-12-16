@@ -480,6 +480,50 @@ eq("search nothing", #E.search("zzzz", known), 0)
 eq("line", E.line("bracer:strength:greater", "customer"),
 	{ service = "enchant", item = "bracer:strength:greater", module = "enchanting", mats = "customer", slot = "bracer" })
 
+-- ---- misreads found on 2026-12-16 by running the same whispers through another addon
+-- short "inferior" and "lesser": the weakest was read as no strength at all, and the strongest was offered
+eq("inf: whispered", whisper("i need inf stam bracers"), "Bracer - Inferior Stamina (en)")
+eq("inf: no asking word", whisper("inf stam bracers"), "Bracer - Inferior Stamina (en)")
+eq("inf: public", read("LF enchanter inf stam bracers, have mats"), "Bracer - Inferior Stamina [my] (en)")
+eq("inf: not in the book", read("LF enchanter inf stam chest"), "!chest:stamina:inferior (en)")
+eq("inf: after the piece", whisper("chest inf stam?"), "!chest:stamina:inferior (en)")
+eq("inf: french, where it is Lesser", whisper("besoin endu inf brassards svp"), "Bracer - Lesser Stamina (fr)")
+eq("inf: french, last word", whisper("brassards endu inf svp"), "Bracer - Lesser Stamina (fr)")
+eq("lsr", whisper("lsr stam bracers pls"), "Bracer - Lesser Stamina (en)")
+-- "4" for "for"
+eq("mats 4: a strength follows", whisper("what mats 4 inf stam bracers"), "Bracer - Inferior Stamina (en)")
+eq("much 4: a number follows", whisper("how much 4 9 stam bracers"), whisper("how much for 9 stam bracers"))
+eq("much 4: a name follows", whisper("how much 4 fiery"), "Weapon - Fiery Weapon (en)")
+eq("mats, 4 stam: the number stays", whisper("got mats 4 stam bracers pls"), whisper("4 stam bracers pls, got mats"))
+-- the price of an enchant, asked without a question mark, is a question about that enchant
+eq("price of one", whisper("how much for stats chest"), whisper("how much for stats chest?"))
+eq("price of one, with its number", whisper("how much for +3 stats chest"), whisper("how much for +3 stats chest?"))
+eq("price of one is read", whisper("how much for +3 stats chest") ~= "-", true)
+eq("price, french", whisper("combien pour agi sur les bottes"), whisper("combien pour agi sur les bottes ?"))
+eq("price of nothing named", whisper("how much for the chest"), "-")
+eq("price of an item", whisper("how much for the Fiery War Axe"), "-")
+eq("price in public is talk", read("how much do people pay for stats chest"), "-")
+-- names written wrongly
+for _, m in ipairs({ "crusdaer", "crusade", "can you do crusdaer", "crusade pls", "how much for crusade" }) do eq("crusader: " .. m, whisper(m), "Weapon - Crusader (en)") end
+for _, m in ipairs({ "firy", "feiry", "firy wep how mch", "ur price for feiry", "feiry weapon pls" }) do eq("fiery: " .. m, whisper(m), "Weapon - Fiery Weapon (en)") end
+-- "fairy" for "fiery" (seen by the user): an ordinary word too
+for _, m in ipairs({ "fairy", "fairy pls", "can you do fairy", "fairy how much", "fairy weapon?", "hi i need fairy" }) do eq("fiery: " .. m, whisper(m), "Weapon - Fiery Weapon (en)") end
+eq("fairy, with an enchanter", read("LF enchanter fairy my mats"), "Weapon - Fiery Weapon [my] (en)")
+eq("fairy weapon, public", read("LF fairy weapon"), "Weapon - Fiery Weapon (en)")
+for _, m in ipairs({ "WTB fairy dust", "anyone selling fairy dragon pet?", "any fairy around?", "LF fairy wings" }) do eq("a fairy: " .. m, read(m), "-") end
+for _, m in ipairs({ "do you have the fairy dragon pet?", "wtb fairy dust", "how much for the fairy wings" }) do eq("a fairy, whispered: " .. m, whisper(m), "-") end
+for _, m in ipairs({ "life stealing?", "life steal pls" }) do eq("lifestealing: " .. m, whisper(m), "Weapon - Lifestealing (en)") end
+eq("crusdaer, public", read("LF crusdaer my mats"), "Weapon - Crusader [my] (en)")
+eq("crusade, with an enchanter", read("LF enchanter crusade on 2h"), "Weapon - Crusader (en)")
+for _, m in ipairs({ "any crusade guild around?", "LF group scarlet crusade quests", "anyone know where the crusade camp is?", "need help with Scarlet Crusade pls" }) do eq("crusade, the people: " .. m, read(m), "-") end
+for _, m in ipairs({ "want to do scarlet crusade quests?", "are you in the argent crusade" }) do eq("crusade, the people, whispered: " .. m, whisper(m), "-") end
+-- "boots of agility" to buy is an item
+for _, m in ipairs({ "wtb boots of agility", "wtb cloak of stamina pls", "buying bracers of strength", "wtb gloves of the agility" }) do eq("an item by its suffix: " .. m, whisper(m), "-") end
+eq("not an item: on boots", whisper("wtb agility on boots"), "Boots - Greater Agility (en)")
+eq("not an item: an enchant said", whisper("wtb enchant boots of agility"), "Boots - Greater Agility (en)")
+eq("not an item: my mats", whisper("wtb boots of agility my mats"), "Boots - Greater Agility [my] (en)")
+eq("not an item: can you do", whisper("can you do boots of agility"), "Boots - Greater Agility (en)")
+
 -- ---------------------------------------------------------------------------------------------
 -- Part 2: Module.lua with stand-ins for the few game calls it needs.
 local prices, bags, printed = {}, {}, {}

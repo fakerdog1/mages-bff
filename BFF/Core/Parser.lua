@@ -403,8 +403,10 @@ function P.parse(message, opts)
 	}
 	ctx.known = opts.known and true or false -- already our customer: take their word for it
 	ctx.triggered = triggered
-	-- askDirect: "do you have", "u got": asking us in a whisper; in public it is mostly said to someone else
-	ctx.asks = T.hasAny(t, P.words.ask) ~= nil or (direct and T.hasAny(t, P.words.askDirect) ~= nil) or triggered
+	-- askDirect: "do you have", "u got": asking us in a whisper; in public it is mostly said to someone else. The same
+	-- for the price of something ("how much for +3 stats chest", with or without a question mark).
+	ctx.asks = T.hasAny(t, P.words.ask) ~= nil or triggered
+		or (direct and (T.hasAny(t, P.words.askDirect) ~= nil or T.hasAny(t, P.words.price) ~= nil))
 		or ctx.question
 	ctx.n = direct and P.core(t) or T.wordCount(t) -- how long it is, for the limits of the matchers
 	ctx.talk = direct and not ctx.known and not ctx.asks and T.hasAny(t, TALK) ~= nil
