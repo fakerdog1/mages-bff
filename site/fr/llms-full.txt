@@ -928,7 +928,7 @@ Met dans une annonce le lien d'une chose que vous fabriquez : une épée, un sac
 - **Exemple:** Un forgeron garde une annonce par arme, toutes actives, et elles passent à tour de rôle avec l'annonce générale :
     > [Commerce] Vous : Je propose [Espadon en thorium] - MP
 - **Où le régler:** L'onglet "Annonces", étape "3. Liens dedans".
-- **Limites:** La liste des recettes vient des modules Métiers et Enchantement : ouvrez donc d'abord une fois votre fenêtre de métier. Savoir si le canal Commerce affiche les liens comme cliquables n'est pas encore essayé en jeu.
+- **Limites:** La liste des recettes vient des modules Métiers et Enchantement : ouvrez donc d'abord une fois votre fenêtre de métier.
 
 #### Les gens liront
 
@@ -1157,7 +1157,7 @@ Suit les enchantements que chaque client attend.
 - **Ce que fait l'addon:** L'étape suivante est d'ouvrir un échange, parce que le client doit poser l'objet dans la fenêtre d'échange. Quand l'échange s'ouvre, l'addon affiche une ligne qui dit quoi lancer. Vous lancez l'enchantement vous-même. Quand l'échange se termine, les enchantements lancés pendant celui-ci sont marqués comme faits, et un sort différent de celui du ticket clôt quand même une ligne d'enchantement ouverte, sous son vrai nom.
   L'onglet Enchantement liste les "Commandes d'enchantement en cours" de tous les clients. Dans la fenêtre de discussion d'un client, "+ Enchant." ouvre une liste, avec recherche, des enchantements que vous connaissez ; un clic en ajoute un à sa commande, et la liste reste ouverte pour en ajouter plusieurs.
 - **Où le régler:** L'onglet "Enchantement", vue "Commandes et livre".
-- **Limites:** L'enchantement lui-même n'est jamais lancé pour vous. Le lancer depuis les boutons à côté de la fenêtre d'échange n'est pas encore essayé en jeu.
+- **Limites:** L'enchantement lui-même n'est jamais lancé pour vous.
 
 #### Le calcul des composants et « Demander les compos »
 
@@ -1205,7 +1205,7 @@ Permet aux clients de cliquer sur un lien de votre annonce pour parcourir tous l
 - **Exemple:** > [Commerce] Vous : Vends [Enchantement] (vos compos, pourboire bienvenu) ! /w moi ce qu'il vous faut
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Lier mon livre d'Enchantement dans mon annonce".
 - **Par défaut:** Activé.
-- **Limites:** Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple. Savoir si le canal Commerce l'affiche comme un lien n'est pas encore essayé en jeu.
+- **Limites:** Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple.
 
 #### Parcourir vos enchantements par chuchotement (!ench)
 
@@ -1440,8 +1440,6 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 
 - Transformer un groupe plein en raid pour continuer à inviter. 
 - L'ouverture de coffres et le service « venir à vous » par parchemin pour les mages. 
-- Lancer un enchantement depuis les boutons à côté de la fenêtre d'échange. 
-- Les liens cliquables de sorts et d'enchantements dans les annonces : le canal Commerce les affiche-t-il comme des liens ? 
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien

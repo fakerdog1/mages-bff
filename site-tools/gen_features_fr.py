@@ -509,7 +509,7 @@ entry("ads-items", "Des annonces pour un seul objet",
       ("ex", "<p>Un forgeron garde une annonce par arme, toutes actives, et elles passent à tour de rôle avec l'annonce générale :</p>" +
              chat("<span class=\"c-me\">[Commerce] Vous : <code>Je propose [Espadon en thorium] - MP</code></span>")),
       ("where", "L'onglet " + ui("Annonces") + ", étape " + ui("3. Liens dedans") + "."),
-      ("limits", "La liste des recettes vient des modules Métiers et Enchantement : ouvrez donc d'abord une fois votre fenêtre de métier. Savoir si le canal Commerce affiche les liens comme cliquables n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
+      ("limits", "La liste des recettes vient des modules Métiers et Enchantement : ouvrez donc d'abord une fois votre fenêtre de métier."))
 
 entry("ads-preview", "Les gens liront",
       "Montre l'annonce exactement comme elle sera postée.",
@@ -711,7 +711,7 @@ entry("ench-orders", "Les commandes d'enchantement",
       ("does", "<p>L'étape suivante est d'ouvrir un échange, parce que le client doit poser l'objet dans la fenêtre d'échange. Quand l'échange s'ouvre, l'addon affiche une ligne qui dit quoi lancer. Vous lancez l'enchantement vous-même. Quand l'échange se termine, les enchantements lancés pendant celui-ci sont marqués comme faits, et un sort différent de celui du ticket clôt quand même une ligne d'enchantement ouverte, sous son vrai nom.</p>"
                "<p>L'onglet Enchantement liste les " + ui("Commandes d'enchantement en cours") + " de tous les clients. Dans la fenêtre de discussion d'un client, " + ui("+ Enchant.") + " ouvre une liste, avec recherche, des enchantements que vous connaissez ; un clic en ajoute un à sa commande, et la liste reste ouverte pour en ajouter plusieurs.</p>"),
       ("where", "L'onglet " + ui("Enchantement") + ", vue " + ui("Commandes et livre") + "."),
-      ("limits", "L'enchantement lui-même n'est jamais lancé pour vous. Le lancer depuis les boutons à côté de la fenêtre d'échange n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
+      ("limits", "L'enchantement lui-même n'est jamais lancé pour vous."))
 
 entry("ench-mats", "Le calcul des composants et « Demander les compos »",
       "Calcule ce qu'il faut pour une commande, ce que le client a remis, et ce qui manque encore.",
@@ -754,7 +754,7 @@ entry("ench-booklink", "Votre livre d'Enchantement en lien dans l'annonce",
       ("ex", chat("<span class=\"c-me\">[Commerce] Vous : <code>Vends [Enchantement] (vos compos, pourboire bienvenu) ! /w moi ce qu'il vous faut</code></span>")),
       ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Lier mon livre d'Enchantement dans mon annonce") + "."),
       ("default", "Activé."),
-      ("limits", "Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple. Savoir si le canal Commerce l'affiche comme un lien n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
+      ("limits", "Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple."))
 
 entry("ench-browse", "Parcourir vos enchantements par chuchotement (!ench)",
       "Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.",
@@ -1096,8 +1096,6 @@ o.append('''<section class="docs-section" aria-labelledby="wip">
   <ul>
     <li>Transformer un groupe plein en raid pour continuer à inviter.</li>
     <li>L'ouverture de coffres et le service « venir à vous » par parchemin pour les mages.</li>
-    <li>Lancer un enchantement depuis les boutons à côté de la fenêtre d'échange.</li>
-    <li>Les liens cliquables de sorts et d'enchantements dans les annonces : le canal Commerce les affiche-t-il comme des liens ?</li>
     <li>Le repère de carte dans la ligne « me trouver ».</li>
   </ul>
   </div>

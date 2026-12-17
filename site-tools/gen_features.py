@@ -507,7 +507,7 @@ entry("ads-items", "Adverts for single items",
       ("ex", "<p>A blacksmith keeps one advert per weapon, each active, and they take turns with the general advert:</p>" +
              chat("<span class=\"c-me\">[Trade] You: <code>Selling [Thorium Greatsword] - PST</code></span>")),
       ("where", "The " + ui("Adverts") + " tab, step " + ui("3. Links in it") + "."),
-      ("limits", "The recipe list comes from the Professions and Enchanting modules, so open your profession window once first. Whether Trade chat shows the links as clickable is <a href=\"#wip\">not yet tried in the game</a>."))
+      ("limits", "The recipe list comes from the Professions and Enchanting modules, so open your profession window once first."))
 
 entry("ads-preview", "People will read",
       "Shows the advert exactly as it will be posted.",
@@ -709,7 +709,7 @@ entry("ench-orders", "Enchant orders",
       ("does", "<p>The next step is to open a trade, because the customer must put the item in the trade window. When the trade opens, the addon prints one line saying what to cast. You cast the enchant yourself. When the trade completes, the enchants cast during it are marked done, and a cast that differs from the one on the ticket still closes one open enchant line under its real name.</p>"
                "<p>The Enchanting tab lists " + ui("Enchant orders now") + " across all customers. In a customer's chat window, " + ui("+ Enchant") + " opens a searchable list of the enchants you know; a click adds one to their order, and it stays open so several can be added.</p>"),
       ("where", "The " + ui("Enchanting") + " tab, view " + ui("Orders and book") + "."),
-      ("limits", "The enchant itself is never cast for you. Casting from the buttons beside the trade window is <a href=\"#wip\">not yet tried in the game</a>."))
+      ("limits", "The enchant itself is never cast for you."))
 
 entry("ench-mats", "Material maths and \"Ask for mats\"",
       "Works out what an order needs, what the customer has handed over, and what is still missing.",
@@ -752,7 +752,7 @@ entry("ench-booklink", "Your Enchanting book as a link in the advert",
       ("ex", chat("<span class=\"c-me\">[Trade] You: <code>WTS [Enchanting] (your mats, tips welcome)! /w me what you need</code></span>")),
       ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Link my Enchanting book in my advert") + "."),
       ("default", "On."),
-      ("limits", "Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is <a href=\"#wip\">not yet tried in the game</a>."))
+      ("limits", "Open your book once so the link is saved; without a saved link the advert uses the plain word."))
 
 entry("ench-browse", "Browsing your enchants by whisper (!ench)",
       "Lets customers search what you sell with a whisper, without ordering anything.",
@@ -1042,8 +1042,6 @@ o.append('''<section class="docs-section" aria-labelledby="wip">
   <ul>
     <li>Turning a full group into a raid to keep inviting.</li>
     <li>Lockbox opening and the "come to you" scroll service for mages.</li>
-    <li>Casting an enchant from the buttons beside the trade window.</li>
-    <li>Clickable spell and enchant links in adverts: whether Trade chat shows them as links.</li>
     <li>The map pin in the "find me" line.</li>
   </ul>
   </div>

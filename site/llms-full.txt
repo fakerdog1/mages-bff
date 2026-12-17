@@ -926,7 +926,7 @@ Puts the link of one thing you make into an advert: a sword, a bag, an enchant.
 - **Example:** A blacksmith keeps one advert per weapon, each active, and they take turns with the general advert:
     > [Trade] You: Selling [Thorium Greatsword] - PST
 - **Where to change it:** The "Adverts" tab, step "3. Links in it".
-- **Limits:** The recipe list comes from the Professions and Enchanting modules, so open your profession window once first. Whether Trade chat shows the links as clickable is not yet tried in the game.
+- **Limits:** The recipe list comes from the Professions and Enchanting modules, so open your profession window once first.
 
 #### People will read
 
@@ -1155,7 +1155,7 @@ Tracks the enchants each customer is waiting for.
 - **What the addon does:** The next step is to open a trade, because the customer must put the item in the trade window. When the trade opens, the addon prints one line saying what to cast. You cast the enchant yourself. When the trade completes, the enchants cast during it are marked done, and a cast that differs from the one on the ticket still closes one open enchant line under its real name.
   The Enchanting tab lists "Enchant orders now" across all customers. In a customer's chat window, "+ Enchant" opens a searchable list of the enchants you know; a click adds one to their order, and it stays open so several can be added.
 - **Where to change it:** The "Enchanting" tab, view "Orders and book".
-- **Limits:** The enchant itself is never cast for you. Casting from the buttons beside the trade window is not yet tried in the game.
+- **Limits:** The enchant itself is never cast for you.
 
 #### Material maths and "Ask for mats"
 
@@ -1203,7 +1203,7 @@ Lets customers click a link in your advert to browse every enchant you know.
 - **Example:** > [Trade] You: WTS [Enchanting] (your mats, tips welcome)! /w me what you need
 - **Where to change it:** Enchanting tab > "Prices and options" > "Link my Enchanting book in my advert".
 - **Default:** On.
-- **Limits:** Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is not yet tried in the game.
+- **Limits:** Open your book once so the link is saved; without a saved link the advert uses the plain word.
 
 #### Browsing your enchants by whisper (!ench)
 
@@ -1438,8 +1438,6 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 
 - Turning a full group into a raid to keep inviting. 
 - Lockbox opening and the "come to you" scroll service for mages. 
-- Casting an enchant from the buttons beside the trade window. 
-- Clickable spell and enchant links in adverts: whether Trade chat shows them as links. 
 - The map pin in the "find me" line.
 
 ## What changed, newest first
