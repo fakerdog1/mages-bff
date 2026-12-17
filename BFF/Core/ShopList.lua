@@ -21,11 +21,16 @@ function SL.Payload(items, spells)
 	return "L1;" .. table.concat(sp, ",") .. ";" .. table.concat(parts, ",")
 end
 
-function SL.Send(name, items, spells)
-	if type(name) ~= "string" or name == "" or ns.Secret(name) then return false end
-	local text = SL.Payload(items, spells)
-	if not text then return false end
+-- The list and the private enchanting book use the same channel, with distinct message types.
+function SL.SendPayload(name, text)
+	if ns.Secret(name) or type(name) ~= "string" or name == "" then return false end
+	if type(text) ~= "string" or #text > 255 or #text == 0 then return false end
 	local send = (C_ChatInfo and C_ChatInfo.SendAddonMessage) or SendAddonMessage
 	if not send then return false end
-	return pcall(send, SL.PREFIX, text, "WHISPER", name) and true or false
+	local ok, result = pcall(send, SL.PREFIX, text, "WHISPER", name)
+	return ok and (result == nil or result == true or result == 0)
+end
+
+function SL.Send(name, items, spells)
+	return SL.SendPayload(name, SL.Payload(items, spells))
 end

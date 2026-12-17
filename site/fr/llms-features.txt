@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.7.4: les fonctions en détail
+﻿# Mage's BFF 0.8.0: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -307,7 +307,7 @@ Une petite fenêtre par client avec sa conversation, sa commande et les boutons 
 - **Quand cela se produit:** Vous cliquez sur "Discussion" sur une ligne du Comptoir, une fenêtre de nouvelle demande ou une fiche client. Quand "Depuis les conversations" est choisi, une fenêtre s'ouvre aussi d'elle-même quand un client est invité ou vous chuchote.
 - **Ce que fait l'addon:** Chaque client a une fenêtre séparée. Toutes forment un seul bloc, l'une sous l'autre, du côté droit de l'écran. Faites glisser n'importe laquelle : tout le bloc va où vous le déposez, et y reste.
   Les fenêtres **vertes** sont les clients de votre groupe, les **violettes** n'y sont pas (encore). Les vertes viennent toujours en premier, et dans chaque couleur le même service reste ensemble. Rien ne bouge tant que la souris est sur les fenêtres, que vous écrivez ou que vous êtes en combat.
-  Une fenêtre s'ouvre **petite** : le nom et où en est la commande, l'étape suivante en un grand bouton, "Échanger", ce que veut le client et la dernière chose qu'il a dite. "Écarter" dans son coin retire la commande de votre liste et ferme la fenêtre, aussi pour quelqu'un de votre groupe ; rien n'est dit au client, et Maj-clic n'affiche plus jamais ce joueur. Le X ferme seulement la fenêtre. Environ cinq tiennent l'une sous l'autre. Le bouton dans le coin la rend **grande**. Les clients pour qui il n'y a plus de place ont une ligne chacun sous les fenêtres ; un clic sur une ligne l'ouvre.
+  Une fenêtre s'ouvre **petite** : le nom et où en est la commande, l'étape suivante en un grand bouton, "Échanger", ce que veut le client et la dernière chose qu'il a dite. "Écarter" dans son coin retire la commande de votre liste et ferme la fenêtre, aussi pour quelqu'un de votre groupe ; rien n'est dit au client, et Maj-clic n'affiche plus jamais ce joueur. Le X ferme seulement la fenêtre, même en combat. Environ cinq tiennent l'une sous l'autre. Le bouton dans le coin la rend **grande**. Les clients pour qui il n'y a plus de place ont une ligne chacun sous les fenêtres ; un clic sur une ligne l'ouvre.
   Une grande fenêtre montre :
   - le nom, et « à servir » pour le prochain servi ;
   - où en est sa commande, et ce qu'il doit ou a payé ;
@@ -317,7 +317,7 @@ Une petite fenêtre par client avec sa conversation, sa commande et les boutons 
   - une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;
   - deux onglets, "Discussion" et "Composants". Composants liste ce qu'il apporte et ce qui vient de vos sacs, avec ce qui est arrivé, ce qui manque et le prix à l'hôtel des ventes quand Auctionator est installé. "Auctionator" cherche le tout à l'hôtel des ventes ou, loin de celui-ci, l'enregistre comme liste de courses et lance la recherche à la prochaine ouverture de l'hôtel des ventes. "Envoyer au client" lui envoie la liste. L'onglet est là pour chaque client ;
   - ses visites et son total d'après sa fiche ;
-  - vos réponses rapides, et un champ pour écrire. La petite liste devant le champ dit où cela part, "Chuchoter" ou "Groupe", et le change pour ce client. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord ; clic droit pour un autre), et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;
+  - vos réponses rapides, et un champ pour écrire. La petite liste devant le champ dit où cela part, "Chuchoter" ou "Groupe", et le change pour ce client. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord). Un clic droit sur l'icône d'un livre envoie une rubrique du livre (Brassards, Plastron, Potions...) en liens de recettes, ou le livre entier d'un autre métier ; ouvrez une fois chaque fenêtre de métier pour enregistrer ses rubriques, et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;
   - deux petits boutons pour "Fenêtres de discussion plus petites" et "Fenêtres de discussion plus grandes", et un coin à faire glisser pour une fenêtre plus large ou plus haute (clic droit pour la taille habituelle).
   Une fenêtre se ferme quand son client, après avoir été dans votre groupe, le quitte, quand vous écartez sa demande, et quand il n'est jamais venu et que la demande a expiré. Elle ne se ferme pas pendant que vous lui écrivez, et une conversation que vous avez ouverte vous-même avec quelqu'un qui ne demandait rien reste. La conversation peut être rouverte depuis sa fiche.
   Les conversations sont gardées d'une session à l'autre : demain, vous voyez encore ce qu'un client a commandé aujourd'hui.
@@ -865,6 +865,22 @@ Permet aux clients de cliquer sur un lien de votre annonce pour parcourir tous l
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Lier mon livre d'Enchantement dans mon annonce".
 - **Par défaut:** Activé.
 - **Limites:** Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple. Savoir si le canal Commerce l'affiche comme un lien n'est pas encore essayé en jeu.
+
+#### Parcourir vos enchantements par chuchotement (!ench)
+
+Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.
+- **Quand cela se produit:** Quelqu'un vous chuchote une ligne qui commence par `!`, comme `!ench` ou `!bottes`.
+- **Ce que fait l'addon:** Une seule réponse privée par recherche, parmi les enchantements que vous connaissez et vendez (avec "N'annoncer que ce que je peux lancer maintenant", seulement ceux que vous pouvez lancer maintenant) :
+  - `!ench` : les pièces que vous enchantez, avec des exemples ;
+  - `!plastron`, `!bottes` : les enchantements de cette pièce, groupés par caractéristique ;
+  - `!bottes agi` : tous les rangs de cette caractéristique sur cette pièce ; `!agi` : l'agilité sur toutes les pièces ;
+  - `!bottes agi 7`, `!croisé` : le lien de la recette, avec ses composants quand ils tiennent dans la ligne ;
+  - `!compos bottes agi 7` : les composants pour un lancer ;
+  - `!populaire` : jusqu'à cinq enchantements que les clients vous demandent le plus.
+  Une longue réponse se termine par la commande de la page suivante, comme `!arme p2`. L'anglais marche aussi : `!ench`, `!boots`, `!mats crusader`, `!popular`. Une recherche ne crée jamais de commande, n'invite jamais et n'est pas comptée dans le panneau Marché. Votre offre et `{book}` reçoivent « (chuchotez !ench) » quand il y a la place. Les clients qui utilisent Shopper's BFF reçoivent aussi une fenêtre pour chercher dans votre livre, avec les prix et les composants.
+- **Où le régler:** Onglet Enchantement > "Prix et options" > "Parcourir mes enchants avec !ench". En dessous, "Tester les réponses privées" et "Toutes les pièces" affichent les réponses dans votre propre discussion, et "Mon livre" ouvre votre livre dans Shopper's BFF ; `/bff enchtest` et `/bff test !plastron` font de même. Rien n'est envoyé.
+- **Par défaut:** Désactivé.
+- **Limites:** Répond seulement quand la boutique est ouverte, que vous vendez des enchantements, que les chuchotements sont écoutés et que les réponses automatiques sont permises ; jamais quand vous êtes absent ni à un joueur bloqué. Au plus une réponse par seconde et par client, la même recherche pas avant 5 secondes, et 12 réponses en 10 secondes en tout.
 
 #### La liste de courses
 

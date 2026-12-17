@@ -19,7 +19,7 @@ local function now() return (time and time()) or 0 end
 X.now = now
 
 -- Per character: BFFProfCharDB.
---   profs[profID] = { name = , read = , recipes = { [recipeID or "n:Name"] = { name, desc, reagents = { { id, count,
+--   profs[profID] = { name = , read = , recipes = { [recipeID or "n:Name"] = { name, section, link, desc, reagents = { { id, count,
 --     name } }, item = itemID made, makes = how many, learned = false when only listed, cdLen = seconds } } }
 --   per recipe key ("171:17573"): off, fee, price, way ("theirs" | "mine" | "stock"), done, asked
 --   missed[key] = { n, label }, shelf[itemID] = { price, sold }, cost[itemID] = copper typed by the user,
@@ -100,8 +100,8 @@ local function build()
 			local info = X.profInfo(pid, p.name)
 			for rid, r in pairs(p.recipes) do
 				if type(r) == "table" and type(r.name) == "string" then
-					local e = { key = pid .. ":" .. tostring(rid), prof = pid, service = info.service, name = r.name, desc = r.desc,
-						id = type(rid) == "number" and rid or nil, item = r.item, makes = math.max(1, tonumber(r.makes) or 1),
+					local e = { key = pid .. ":" .. tostring(rid), prof = pid, service = info.service, name = r.name, desc = r.desc, section = r.section,
+						id = type(rid) == "number" and rid or nil, item = r.item, link = r.link, makes = math.max(1, tonumber(r.makes) or 1),
 						reagents = type(r.reagents) == "table" and r.reagents or {}, learned = r.learned ~= false, cdLen = r.cdLen }
 					if e.learned then
 						book[#book + 1] = e
@@ -356,8 +356,8 @@ local function modernDescription(C, id)
 	return type(text) == "string" and text ~= "" and text or nil
 end
 -- One recipe in full through the modern API.
-local function modernRecipe(C, id, name)
-	local r = { id = id, name = name, desc = modernDescription(C, id) }
+local function modernRecipe(C, id, name, section)
+	local r = { id = id, name = name, desc = modernDescription(C, id), section = section }
 	local schematic
 	r.reagents, schematic = modernReagents(C, id)
 	r.item = idFromLink(call(C.GetRecipeItemLink, id), "item") or (schematic and schematic.outputItemID)
@@ -372,9 +372,12 @@ local function modernRecipe(C, id, name)
 end
 -- Every recipe of the old list API.
 local function listRecipes(found)
+	local section
 	for i = 1, tonumber((call(GetNumTradeSkills))) or 0 do
 		local name, kind = call(GetTradeSkillInfo, i)
-		if type(name) == "string" and kind ~= "header" and kind ~= "subheader" then
+		if kind == "header" or kind == "subheader" then
+			section = type(name) == "string" and name ~= "" and name or nil
+		elseif type(name) == "string" then
 			local reagents = {}
 			for j = 1, tonumber((call(GetTradeSkillNumReagents, i))) or 0 do
 				local rname, _, count = call(GetTradeSkillReagentInfo, i, j)
@@ -383,7 +386,7 @@ local function listRecipes(found)
 			end
 			local link = call(GetTradeSkillRecipeLink, i)
 			local desc = call(GetTradeSkillDescription, i)
-			found[#found + 1] = { id = idFromLink(link, "enchant") or idFromLink(link, "spell"), name = name, reagents = reagents,
+			found[#found + 1] = { id = idFromLink(link, "enchant") or idFromLink(link, "spell"), name = name, link = link, reagents = reagents, section = section,
 				desc = type(desc) == "string" and desc ~= "" and desc or nil, item = idFromLink(call(GetTradeSkillItemLink, i), "item"),
 				makes = tonumber((call(GetTradeSkillNumMade, i))) or 1, cd = tonumber((call(GetTradeSkillCooldown, i))) }
 		end
@@ -403,11 +406,13 @@ local function store(pid, p, r, learned)
 	if type(old) == "table" then -- data that came back empty (not loaded yet) does not wipe good data
 		if (not r.reagents or #r.reagents == 0) and type(old.reagents) == "table" then r.reagents = old.reagents end
 		r.desc, r.item = r.desc or old.desc, r.item or old.item
+		r.section = r.section or old.section
 		if old.learned ~= false and not r.notOurs then learned = true end
 	end
+	local link = learned and BFF.Mats.ReadRecipeLink(r.id, r.link, old and old.name == r.name and old.link) or nil
 	local cdLen = math.max(tonumber(old and old.cdLen) or 0, tonumber(r.cd) or 0)
 	p.recipes[key] = { name = r.name, desc = r.desc, reagents = r.reagents or {}, item = r.item, makes = (r.makes or 1) > 1 and r.makes or nil,
-		cdLen = cdLen > 0 and cdLen or nil }
+		cdLen = cdLen > 0 and cdLen or nil, section = r.section, link = link }
 	if not learned then p.recipes[key].learned = false end
 	if learned and r.cd and r.cd > 0 then
 		X.setCooldown({ key = pid .. ":" .. tostring(key), name = r.name, prof = pid }, now() + r.cd)
@@ -420,7 +425,7 @@ function X.Scan()
 	local pid, pname = X.openProf()
 	if not pid then return 0 end
 	local C = C_TradeSkillUI
-	local found, unlearned = {}, {}
+	local found, unlearned, sections = {}, {}, {}
 	local ids = C and call(C.GetAllRecipeIDs)
 	if type(ids) == "table" and #ids > 0 then
 		for _, id in ipairs(ids) do
@@ -429,7 +434,7 @@ function X.Scan()
 			if type(info) == "table" and type(info.name) == "string" then
 				-- ours only when the game says so in so many words; its plain "not learned" also takes back
 				-- a recipe that was saved as ours by mistake
-				if info.learned == true then found[#found + 1] = modernRecipe(C, id, info.name)
+				if info.learned == true then found[#found + 1] = modernRecipe(C, id, info.name, BFF.Mats.BookHeading(info, sections))
 				else unlearned[#unlearned + 1] = { id = id, name = info.name, notOurs = info.learned == false } end
 			end
 		end
@@ -448,8 +453,11 @@ function X.Scan()
 	local n = 0
 	for _, r in pairs(p.recipes) do if r.learned == false then n = n + 1 end end
 	for _, r in ipairs(unlearned) do
-		if n >= X.MAX_UNLEARNED then break end
-		if not p.recipes[r.id] then
+		local old = p.recipes[r.id]
+		if old and r.notOurs and old.learned ~= false then
+			old.learned = false
+			n = n + 1
+		elseif not old and n < X.MAX_UNLEARNED then
 			r.desc = modernDescription(C, r.id)
 			r.item = idFromLink(call(C.GetRecipeItemLink, r.id), "item")
 			store(pid, p, r, false)
@@ -502,7 +510,8 @@ function X.Learned(id)
 			local p = profTable(pid, (X.db().profs[pid] and X.db().profs[pid].name) or lname or X.profTitle(pid))
 			local old = p.recipes[id]
 			if not (old and old.learned ~= false) then
-				local r = C and modernRecipe(C, id, name) or { id = id, name = name }
+				local section = C and BFF.Mats.BookHeading(call(C.GetRecipeInfo, id), {})
+				local r = C and modernRecipe(C, id, name, section) or { id = id, name = name }
 				store(pid, p, r, true)
 				p.recipes[id].learned = nil
 				book = nil
@@ -542,7 +551,5 @@ function X.missing(e, crafts, extra)
 end
 -- The chat link of a recipe or of what it makes.
 function X.link(e)
-	local link = e.id and (call(C_TradeSkillUI and C_TradeSkillUI.GetRecipeLink, e.id) or call(C_Spell and C_Spell.GetSpellLink, e.id) or call(GetSpellLink, e.id))
-	if type(link) ~= "string" and e.item then link = select(2, call(GetItemInfo, e.item)) end
-	return type(link) == "string" and link or ("[" .. e.name .. "]")
+	return BFF.Mats.RecipeLink(e.id, e.link) or BFF.Mats.ItemLink(e.item) or ("[" .. e.name .. "]")
 end

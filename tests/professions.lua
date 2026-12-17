@@ -329,8 +329,11 @@ ok("first: a trade for the materials", a.kind, "trade")
 ok("mats: all to bring", BFF.Mats.AskLine(anna, "en"), "mats to bring: 60x Gromsblood 20x Stonescale Oil 2x Black Lotus 2x Crystal Vial")
 do
 	local sends = module.chatSends("Anna", anna)
-	ok("chat: the book icon (off: no link kept yet) and the materials icon", sends and (#sends .. " " .. tostring(sends[1].off) .. " " .. tostring(sends[2].off)), "2 true false")
+	ok("chat: a book without a whole-book link still offers sections", #sends == 2 and not sends[1].off and type(sends[1].menu), "function")
+	ok("chat: the materials icon is still available", sends[2].off, false)
 	local n = #sentChat
+	sends[1].run()
+	ok("no link saved: left-click sends nothing to the customer", #sentChat, n)
 	sends[2].run()
 	ok("chat: the materials go to her in party chat", sentChat[n + 1] and (sentChat[n + 1].kind .. " " .. sentChat[n + 1].text),
 		"PARTY mats to bring: 60x Gromsblood 20x Stonescale Oil 2x Black Lotus 2x Crystal Vial")
@@ -663,5 +666,194 @@ for _, r in ipairs({
 end
 soft = false
 if failed > 0 then error(failed .. " real-request checks failed") end
+
+step("Right-click a book in a conversation")
+do
+	local fr = locale == "frFR"
+	local C, chat = C_TradeSkillUI, BFF.ChatWindows
+	local function button(w, id)
+		for _, b in ipairs(w.sends) do if b.shown and b.send.id == id then return b end end
+		error("missing send icon: " .. id)
+	end
+	local function click(b, which) b.scripts.OnClick(b, which or "LeftButton") end
+	local function choose(text)
+		assert(BFFMenu:IsShown())
+		for _, row in ipairs(frames) do
+			if row.shown and row.pick and row.tick and row.text.text == text then click(row) return end
+		end
+		error("missing menu row: " .. text)
+	end
+	local function link(id)
+		return "|cffffd000|Henchant:" .. id .. "|h[Enchanting: " .. BFFEnchantCharDB.recipes[id].name .. "]|h|r"
+	end
+	-- A saved book, no order, no open profession window. Include an unticked recipe and several ranks.
+	window, party = nil, {}
+	BFFEnchantCharDB = { recipes = {
+		[7418] = { name = "Enchant Bracer - Inferior Stamina" }, [7457] = { name = "Enchant Bracer - Minor Stamina" },
+		[7766] = { name = "Enchant Bracer - Minor Spirit" }, [7779] = { name = "Enchant Bracer - Minor Agility" },
+		[7782] = { name = "Enchant Bracer - Minor Strength" }, [20010] = { name = "Enchant Bracer - Superior Strength" },
+		[7420] = { name = "Enchant Chest - Inferior Stamina" },
+	}, others = { [13939] = { name = "Enchant Bracer - Greater Strength" } }, off = { ["bracer:strength:superior"] = true } }
+	local lookups = 0
+	C.GetRecipeLink = function(id) lookups = lookups + 1 return link(id) end
+	chat.Reset()
+	BFF.db.ui.chatWindows, BFF.db.ui.chatLarge = "separate", false
+	chat.Add("Nia-Market")
+	local w = chat.Windows()[1]
+	ok("small chat", w.small, true)
+	local book = button(w, "enchBook")
+	ok("choice arrow", book.more.shown, true)
+	local n = #sentChat
+	local menu = book.send.menu
+	book.send.menu = nil -- older module, before it offered sections
+	click(book, "RightButton")
+	ok("a missing menu never sends the whole book", #sentChat, n)
+	book.send.menu = function() return {} end
+	click(book, "RightButton")
+	ok("an empty menu never sends the whole book", #sentChat, n)
+	book.send.menu = menu
+	click(book, "RightButton")
+	ok("opening the book menu sends nothing", #sentChat, n)
+	ok("opening the menu needs no links", lookups, 0)
+	choose((fr and "Brassards" or "Bracers") .. " (6)")
+	ok("the menu closes when picked", BFFMenu:IsShown(), false)
+	ok("only the chosen slot is looked up", lookups, 6)
+	ok("only the first line goes at once", #sentChat, n + 1)
+	for i = 1, 5 do advance(0.61) end
+	local parts = {}
+	for i = n + 1, #sentChat do
+		local msg = sentChat[i]
+		ok("whisper to this customer", msg.kind .. " " .. msg.target, "WHISPER Nia-Market")
+		ok("fits in a chat line", #msg.text <= 255, true)
+		parts[#parts + 1] = msg.text
+	end
+	ok("long section uses more than one line", #parts > 1, true)
+	local complete = table.concat(parts, " ")
+	for _, id in ipairs({ 7418, 7457, 7766, 7779, 7782, 20010 }) do
+		ok("whole bracer link " .. id, complete:find(link(id), 1, true) ~= nil, true)
+	end
+	ok("nothing duplicated or from other sections", select(2, complete:gsub("|Henchant:", "")), 6)
+	join("Nia")
+	chat.Open("Nia-Market")
+	w = chat.Windows()[1]
+	ok("large chat", w.small, false)
+	book = button(w, "enchBook")
+	BFFEnchantCharDB.bookLink = "|Htrade:333:300:300|h[Enchanting]|h"
+	click(book, "RightButton")
+	choose((fr and "Plastron" or "Chest") .. " (1)")
+	ok("party receives just the chest link", sentChat[#sentChat].kind .. " " .. sentChat[#sentChat].text, "PARTY " .. link(7420))
+	advance(1)
+	click(book)
+	ok("left-click still sends the book", sentChat[#sentChat].text:find(BFFEnchantCharDB.bookLink, 1, true) ~= nil, true)
+	ok("the whole book follows the default party channel", sentChat[#sentChat].kind, "PARTY")
+	advance(1)
+	BFF.Chats.SetRoute("Nia-Market", "w")
+	n = #sentChat
+	click(book)
+	ok("the book follows the whisper choice even in a group", sentChat[n + 1].kind, "WHISPER")
+	ok("only the chosen customer receives the book", sentChat[n + 1].target, "Nia-Market")
+	ok("the whisper contains the original book link", sentChat[n + 1].text:find(BFFEnchantCharDB.bookLink, 1, true) ~= nil, true)
+	advance(1)
+	ok("no duplicate party message", #sentChat, n + 1)
+	click(book, "RightButton")
+	choose((fr and "Plastron" or "Chest") .. " (1)")
+	ok("whisper chosen for a group member", sentChat[#sentChat].kind, "WHISPER")
+	advance(1)
+	leave("Nia")
+	chat.Reset()
+	BFF.db.ui.chatWindows = "tabs"
+	chat.Open("Ona-Market")
+	n = #sentChat
+	click(button(BFFChat, "enchBook"), "RightButton")
+	ok("right-click in tabbed chat sends nothing", #sentChat, n)
+	choose((fr and "Plastron" or "Chest") .. " (1)")
+	ok("tabbed chat sends the selected recipes to this customer", sentChat[n + 1].target .. " " .. sentChat[n + 1].text, "Ona-Market " .. link(7420))
+	advance(1)
+	chat.Reset()
+	BFF.db.ui.chatWindows = "separate"
+
+	-- Fresh and old-style books, with and without a cached whole-book link.
+	BFFProfCharDB = {}
+	X.forget()
+	local bagsTitle = fr and "Sacs" or "Bags"
+	local info, asked = C.GetRecipeInfo, 0
+	C.GetRecipeInfo = function(id)
+		local r = info(id)
+		if r and (id == 18405 or id == 18445) then r.categoryID = 55 end
+		return r
+	end
+	C.GetCategoryInfo = function(id) asked = asked + 1 return { name = bagsTitle } end
+	C.GetRecipeLink = nil
+	open(197, "Tailoring", TAILORING)
+	ok("one lookup per heading", asked, 1)
+	C.GetCategoryInfo = function() error("data not loaded yet") end
+	X.Scan()
+	ok("a missing heading does not erase a saved one", X.recipe("197:18405").section, bagsTitle)
+	window = nil
+	C.GetRecipeLink = function(id) return "|Henchant:" .. id .. "|h[" .. X.recipe("197:" .. id).name .. "]|h" end
+	chat.Open("Nova-Market")
+	local prof = button(chat.Windows()[1], "profBook")
+	click(prof, "RightButton")
+	choose(bagsTitle .. " (2)")
+	ok("both bag recipes without a whole book", sentChat[#sentChat].text, C.GetRecipeLink(18445) .. " " .. C.GetRecipeLink(18405))
+	advance(1)
+	TAILORING[18405].learned = false
+	open(197, "Tailoring", TAILORING)
+	ok("a recipe no longer learned is removed from the section", X.recipe("197:18405"), nil)
+	local function whole(pid) return "|Htrade:" .. pid .. "|h[book]|h" end
+	C.GetTradeSkillListLink = function() return whole(window.id) end
+	open(197, "Tailoring", TAILORING)
+	open(171, "Alchemy", ALCHEMY)
+	local t = { name = "Nova-Market", key = "nova", lines = { { module = "professions", service = "tailoring" } } }
+	prof = module.chatSends(t.name, t)[1]
+	prof.run()
+	ok("left-click chooses the ordered profession", sentChat[#sentChat].text:find(whole(197), 1, true) ~= nil, true)
+	advance(1)
+	local menu = prof.menu()
+	ok("the order's book still comes first", menu[1].text, L["%s (whole book)"]:format(X.profTitle(197)))
+	menu[2].pick()
+	ok("can still send the other whole book", sentChat[#sentChat].text:find(whole(171), 1, true) ~= nil, true)
+	advance(1)
+	local choices = {}
+	for _, row in ipairs(menu) do choices[row.text] = row end
+	choices[X.profTitle(197) .. " - " .. bagsTitle .. " (1)"].pick()
+	ok("profession section excludes an unlearned recipe", sentChat[#sentChat].text, C.GetRecipeLink(18445))
+	advance(1)
+	window = nil
+	GetTradeSkillLine = function() return "Cooking" end
+	GetNumTradeSkills = function() return 4 end
+	GetTradeSkillInfo = function(i)
+		return ({ "Meals", "Roast", "Soups", "Onion Soup" })[i], ({ "header", "easy", "subheader", "easy" })[i]
+	end
+	GetTradeSkillRecipeLink = function(i) return "|Hspell:" .. i .. "|h[food]|h" end
+	X.Scan()
+	ok("old list header", X.recipe("185:2").section, "Meals")
+	ok("old list subheader", X.recipe("185:4").section, "Soups")
+	local soup = GetTradeSkillRecipeLink(4)
+	GetNumTradeSkills, GetTradeSkillInfo, GetTradeSkillRecipeLink = nil, nil, nil
+	C.GetRecipeLink = nil
+	for _, row in ipairs(module.chatSends(t.name, t)[1].menu()) do
+		if row.text == X.profTitle(185) .. " - Soups (1)" then row.pick() end
+	end
+	ok("the old list's link is usable with the window shut", sentChat[#sentChat].text, soup)
+	advance(1)
+
+	-- A long list of sections fits on several pages. Navigate both ways through the real menu.
+	BFFProfCharDB = { profs = { [171] = { name = "Alchemy", recipes = {} } } }
+	for i = 1, 21 do
+		BFFProfCharDB.profs[171].recipes[i] = { name = "Test " .. i, section = ("Section %02d"):format(i) }
+	end
+	X.forget()
+	chat.Reset()
+	chat.Open("Ona-Market")
+	n = #sentChat
+	click(button(chat.Windows()[1], "profBook"), "RightButton")
+	choose("|cffffd100" .. L["Next page"] .. " >|r")
+	choose("|cffffd100< " .. L["Previous page"] .. "|r")
+	choose("|cffffd100" .. L["Next page"] .. " >|r")
+	ok("paging sends nothing", #sentChat, n)
+	choose("Section 21 (1)")
+	ok("the last section reaches the right customer", sentChat[n + 1].target .. " " .. sentChat[n + 1].text, "Ona-Market [Test 21]")
+end
 
 print(("\nprofessions (%s): all %d checks passed"):format(locale, checks))

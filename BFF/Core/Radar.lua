@@ -144,6 +144,14 @@ end
 
 local function hear(text, sender, source, direct)
 	if ns.IsMe(sender) then return end
+	-- Browse commands are questions even when replies are off or throttled. Keep them out of
+	-- order matching, demand counts and follow-ups to an existing ticket.
+	if type(text) == "string" and text:find("^%s*!") then
+		for _, id in ipairs(ns.moduleOrder) do
+			local browse = ns.modules[id].browse
+			if browse and browse(text, sender, direct and source == L["Whisper"]) then return end
+		end
+	end
 	local key = ns.KeyOf(sender)
 	local q = ns.Desk.Queue and ns.queue
 	local had = q and key and q:find(key) or nil

@@ -15,6 +15,9 @@ local Ch = ns.Chats
 ns.AddStrings("frFR", {
 	["(to the group)"] = "(à tout le groupe)", ["in public"] = "en public",
 	["Send the recipe"] = "Envoyer la recette",
+	["Previous page"] = "Page précédente", ["Next page"] = "Page suivante",
+	["No book sections available. Check that the BFF modules are up to date and open your profession window once."] =
+		"Aucune rubrique disponible. Vérifiez que les modules BFF sont à jour et ouvrez une fois votre fenêtre de métier.",
 	["Sends the recipe link to %s: in party chat when they are in your group, whispered otherwise."] =
 		"Envoie le lien de la recette à %s : dans le groupe s'il est dans votre groupe, en chuchotement sinon.",
 	["is next"] = "à servir", ["done"] = "fait", ["to do"] = "à faire", ["Owes %s"] = "Doit %s", ["paid %s"] = "payé %s", ["Paid %s"] = "Payé %s",
@@ -92,6 +95,7 @@ local wins = {}  -- the separate windows, by slot
 local talks = {} -- { key, name, short, seq, win or card }
 local applyLook
 local function separate() return ns.db.ui.chatWindows ~= "tabs" end
+local function fighting() return InCombatLockdown and InCombatLockdown() and true or false end
 local function byTurn() return ns.db.ui.chatOrder == "turn" end
 -- in your group / not in your group: the window behind, its edge, and the strip with their name
 local IN  = { bg = { 0.04, 0.10, 0.06 }, edge = { 0.35, 0.85, 0.45 }, head = { 0.20, 0.75, 0.35, 0.26 } }
@@ -286,6 +290,20 @@ local function drawTitle(f, t, width)
 	f.title:SetText(number .. f.short .. (pos == 1 and (" |cff40e659" .. L["is next"] .. "|r") or ""))
 	-- no room for "is next" beside a long name: the name stays whole and its green "1." says it instead
 	if pos == 1 and f.title.IsTruncated and f.title:IsTruncated() then f.title:SetText("|cff40e659" .. pos .. ".|r " .. f.short) end
+end
+-- Several professions can have more sections than fit on screen. Paging never sends a chat line.
+local SEND_PAGE = 16
+local function openSendMenu(anchor, options, first)
+	if #options <= SEND_PAGE then return ns.UI.OpenMenu(anchor, options, true) end
+	local page = {}
+	if first > 1 then
+		page[1] = { text = "|cffffd100< " .. L["Previous page"] .. "|r", pick = function() openSendMenu(anchor, options, first - SEND_PAGE) end }
+	end
+	for i = first, math.min(first + SEND_PAGE - 1, #options) do page[#page + 1] = options[i] end
+	if first + SEND_PAGE <= #options then
+		page[#page + 1] = { text = "|cffffd100" .. L["Next page"] .. " >|r", pick = function() openSendMenu(anchor, options, first + SEND_PAGE) end }
+	end
+	ns.UI.OpenMenu(anchor, page, true)
 end
 -- The send icons (a module names them with chatSends: the enchanter's book, the materials of their order), rightmost
 -- first: at the end of the typing line in a large window, beside "Dismiss" in a small one. Returns how many show.
@@ -657,9 +675,12 @@ local function shape(f, small)
 end
 
 local views -- the conversations in their order, below
+local function hideTabs()
+	if frame and frame:IsShown() and not fighting() then frame:Hide() end
+end
 local function showTalk(i)
 	local t = talks[i]
-	if not t then frame:Hide() return end
+	if not t then return hideTabs() end
 	-- the names along the top stand in the same order as separate windows would (not while the mouse is on them)
 	if not (frame.IsMouseOver and frame:IsMouseOver() == true and frame.key == t.key and frame:IsShown()) then
 		local list = views()
@@ -807,10 +828,19 @@ local function build(name, compact)
 			ns.db.ui.chat = at
 		end
 	end)
-	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+	-- The spell buttons protect their whole window. Only the player's click on the X may hide
+	-- it in combat. The ordinary handler then forgets this window, leaving the order alone.
+	local close = CreateFrame("Button", nil, f, "SecureFrameTemplate,UIPanelCloseButton")
+	f.close = close
 	close:SetPoint("TOPRIGHT", 0, 0)
+	close:SetScript("OnClick", function()
+		if compact and f.key then Chat.Close(f.key)
+		elseif f:IsShown() and not fighting() then f:Hide() end
+	end)
+	if SecureHandlerWrapScript then
+		SecureHandlerWrapScript(close, "OnClick", close, [[ self:GetParent():Hide(true) ]])
+	end
 	if compact then
-		close:SetScript("OnClick", function() if f.key then Chat.Close(f.key) else f:Hide() end end)
 		tooltip(close, function()
 			GameTooltip:SetText(L["Close this window"])
 			GameTooltip:AddLine(L["Their order stays on your list. Dismiss takes it off."], 1, 1, 1, true)
@@ -1120,13 +1150,19 @@ local function build(name, compact)
 		b:SetScript("OnClick", function(self, button)
 			local s = self.send
 			if not s or s.off then return end
-			if button == "RightButton" and s.menu then
-				local ok, options = pcall(s.menu)
-				if ok and type(options) == "table" and #options > 0 then
-					GameTooltip:Hide()
-					ns.UI.OpenMenu(self, options, true)
+			if button == "RightButton" then
+				if s.menu then
+					local ok, options = pcall(s.menu)
+					if ok and type(options) == "table" and #options > 0 then
+						GameTooltip:Hide()
+						return openSendMenu(self, options, 1)
+					end
 				end
-				return
+				-- An older profession module may still offer only a whole book. Never send it by mistake.
+				if s.id == "enchBook" or s.id == "profBook" then
+					return ns.Print(L["No book sections available. Check that the BFF modules are up to date and open your profession window once."])
+				end
+				if s.menu then return end
 			end
 			if s.run then pcall(s.run) end
 		end)
@@ -1288,7 +1324,6 @@ local function newTalk(key, name)
 	talks[#talks + 1] = t
 	return t
 end
-local function fighting() return InCombatLockdown and InCombatLockdown() and true or false end
 
 -- ---- The order of the conversations
 -- People in your group come first, the others after them. Within each, the same service stands together (always in the
@@ -1417,9 +1452,12 @@ end
 local function closeTalk(key)
 	local t, i = talkOf(key)
 	if not t then return end
-	if t.win and fighting() then t.closing = true return end -- the game refuses it now: when the fight is over
+	if t.win and t.win:IsShown() and fighting() then t.closing = true return end -- automatic close, without a click
 	table.remove(talks, i)
-	if t.win then t.win.key = nil t.win:Hide() end
+	if t.win then
+		t.win.key = nil
+		if t.win:IsShown() then t.win:Hide() end
+	end
 	if t.card then t.card.key = nil t.card:Hide() end
 	if ns.Auction and ns.Auction.Drop then ns.Auction.Drop(key) end -- their shopping list goes with the window
 	layout(true)
@@ -1699,6 +1737,7 @@ end
 -- Every conversation on screen, redrawn (the order moved on, a line arrived).
 local function paintAll()
 	if separate() then return layout() end
+	if #talks == 0 then return hideTabs() end
 	if frame and frame:IsShown() and frame.key then
 		for i, t in ipairs(talks) do
 			if t.key == frame.key then showTalk(i) break end
@@ -1746,7 +1785,8 @@ function Chat.Add(name)
 	if not key then return end
 	-- nothing pops up in the middle of a fight unless you asked for it (Settings > Look); it opens when the fight ends
 	if fighting() and not ns.db.ui.chatCombat then
-		held[key] = name
+		-- An update to an already open chat must not reopen it after the player clicks X.
+		if not (talkOf(key) and (separate() or (frame and frame:IsShown()))) then held[key] = name end
 		return
 	end
 	if separate() then
@@ -1809,7 +1849,7 @@ local function closeGone()
 	end
 	if separate() then return layout() end
 	if not removed or not frame then return end
-	if #talks == 0 then frame:Hide() return end
+	if #talks == 0 then return hideTabs() end
 	for i, t in ipairs(talks) do
 		if t.key == current then showTalk(i) return end
 	end
@@ -1857,6 +1897,8 @@ function Chat.Open(name)
 		if t.win and t.win.Raise then t.win:Raise() end
 		return
 	end
+	-- The tabbed window also contains spell buttons. After X, wait to show or reposition it.
+	if fighting() then held[key] = name return end
 	if not frame then frame = build("BFFChat", false) end
 	local t, had = talkOf(key)
 	if had then table.remove(talks, had) end

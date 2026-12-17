@@ -44,14 +44,15 @@ BFF.AddStrings("frFR", {
 	["Sends one line naming only the materials still missing: in party chat when they are in your group, else in a whisper."] = "Envoie une ligne citant seulement les compos qui manquent encore : en discussion de groupe si le client est dans votre groupe, sinon en chuchotement.",
 	["Puts the link of your whole Enchanting book in the chat line, so a customer can browse it."] = "Met le lien de tout votre livre d'Enchantement dans la ligne de discussion, pour que le client le parcoure.",
 	["all received"] = "tout reçu", ["missing"] = "il manque",
-	["Weapon"] = "Arme", ["Two-handed weapon"] = "Arme à deux mains", ["Chest"] = "Plastron", ["Bracer"] = "Brassards",
+	["Weapon"] = "Arme", ["Two-handed weapon"] = "Arme à deux mains", ["Chest"] = "Plastron", ["Bracers"] = "Brassards",
 	["Gloves"] = "Gants", ["Boots"] = "Bottes", ["Cloak"] = "Cape", ["Shield"] = "Bouclier",
 	["which piece?"] = "quelle pièce ?", ["Off-hand"] = "Main gauche", ["Necklace"] = "Collier",
 })
 
 local ICON = "Interface\\Icons\\Trade_Engraving"
-local SLOT_TITLE = { weapon = "Weapon", ["2h"] = "Two-handed weapon", chest = "Chest", bracer = "Bracer", gloves = "Gloves",
+local SLOT_TITLE = { weapon = "Weapon", ["2h"] = "Two-handed weapon", chest = "Chest", bracer = "Bracers", gloves = "Gloves",
 	boots = "Boots", cloak = "Cloak", shield = "Shield", offhand = "Off-hand", neck = "Necklace" }
+function E.SlotTitle(r) return L[SLOT_TITLE[r.slot] or "Other"] end
 
 -- A game call that may not exist in this client, or may throw: nil then.
 local function results(ok, ...)
@@ -65,7 +66,8 @@ end
 
 -- ---------------------------------------------------------------------------------------------
 -- The recipes this character knows, kept per character so requests are matched with the book closed.
---   BFFEnchantCharDB.recipes[id or "n:Name"] = { name = , desc = , reagents = { { id = , count = , name = } } }
+--   BFFEnchantCharDB.recipes[id or "n:Name"] = { name, link, desc, reagents = { { id, count, name } } }
+--   bookExtras holds the other headings (rods, oils, etc.) for sharing only, never for order matching.
 local checked -- the saved table that was looked over last: asked for many times per chat line
 local function db()
 	local d = BFFEnchantCharDB
@@ -78,7 +80,7 @@ local function db()
 	-- asked (times requested); missed[key] = { n = , label = } for requests not in the book
 	-- opt (the module's own switches), want[key] = enchants to gather materials for, matPrice[itemID] = a typed
 	-- price per reagent (at most 80, see E.SetPrice)
-	for _, k in ipairs({ "off", "fee", "price", "done", "asked", "missed", "opt", "want", "matPrice" }) do
+	for _, k in ipairs({ "off", "fee", "price", "done", "asked", "missed", "opt", "want", "matPrice", "bookExtras" }) do
 		if type(BFFEnchantCharDB[k]) ~= "table" then BFFEnchantCharDB[k] = {} end
 	end
 	checked = BFFEnchantCharDB
@@ -124,6 +126,7 @@ function E.known()
 			local e = readOnce(id, r.name, r.desc)
 			if e and not byKey[e.key] then
 				e.id = type(id) == "number" and id or nil
+				e.link = r.link
 				e.reagents = type(r.reagents) == "table" and r.reagents or {}
 				known[#known + 1] = e
 				byKey[e.key] = e
@@ -264,10 +267,13 @@ end
 -- Every recipe in an old-style list (the trade skill window or the Craft window of the first game versions).
 local function listRecipes(api, found)
 	local n = tonumber(call(api.count)) or 0
+	local section
 	for i = 1, n do
 		local name, a, b = call(api.info, i)
 		local kind = api.kindThird and b or a
-		if type(name) == "string" and kind ~= "header" and kind ~= "subheader" then
+		if kind == "header" or kind == "subheader" then
+			section = type(name) == "string" and name ~= "" and name or nil
+		elseif type(name) == "string" then
 			local reagents = {}
 			for j = 1, tonumber(call(api.numReagents, i)) or 0 do
 				local rname, _, count = call(api.reagent, i, j)
@@ -278,7 +284,8 @@ local function listRecipes(api, found)
 			local id = idFromLink(link, "enchant") or idFromLink(link, "spell")
 			local desc = call(api.desc, i)
 			if (type(desc) ~= "string" or desc == "") and id then desc = call(GetSpellDescription, id) end
-			found[#found + 1] = { id = id, name = name, reagents = reagents, desc = type(desc) == "string" and desc ~= "" and desc or nil }
+			found[#found + 1] = { id = id, name = name, link = link, section = section, reagents = reagents,
+				desc = type(desc) == "string" and desc ~= "" and desc or nil }
 		end
 	end
 end
@@ -307,6 +314,7 @@ function E.Scan()
 	local open = enchantingOpen()
 	if open == false then return 0 end
 	local found, changed, dropped = {}, false, nil
+	local extras, headings, removed = db().bookExtras, {}, {}
 	local C = C_TradeSkillUI
 	local ids = C and call(C.GetAllRecipeIDs)
 	if type(ids) == "table" and #ids > 0 then
@@ -315,12 +323,14 @@ function E.Scan()
 			if BFF.NoteDifficulty then BFF.NoteDifficulty(id, info) end
 			-- ours only when the game says so in so many words: a recipe it says nothing about is not known
 			if type(info) == "table" and type(info.name) == "string" and info.learned == true then
-				found[#found + 1] = { id = id, name = info.name, lazy = true }
+				found[#found + 1] = { id = id, name = info.name, info = info }
 			elseif type(info) == "table" and type(info.name) == "string" then
 				-- in our saved book all the same (read wrongly once, or unlearned since): taken out again
 				if info.learned == false and db().recipes[id] then
 					dropped = dropped or {}
 					dropped[#dropped + 1] = id
+				elseif info.learned == false and extras[id] then
+					removed[#removed + 1] = id
 				end
 				-- not learned yet: kept as "exists in this game", so a request for it is named exactly. Its
 				-- description is asked for once: there are 600+ of them, every time the book opens.
@@ -344,6 +354,10 @@ function E.Scan()
 	-- the window changed hands while we were reading: none of it is kept
 	if swapping or someoneElses() then return 0 end
 	-- (only with learned recipes in the same list: a list with none of ours is not our book)
+	if open and #found > 0 then
+		for _, id in ipairs(removed) do extras[id] = nil end
+		if E.BookLinkNow then db().bookLink = E.BookLinkNow() or db().bookLink end
+	end
 	if dropped and #found > 0 then
 		for _, id in ipairs(dropped) do db().recipes[id] = nil end
 		changed = true
@@ -352,23 +366,31 @@ function E.Scan()
 	end
 	local saved, read = db().recipes, 0
 	for _, r in ipairs(found) do
-		if r.lazy then r.desc = modernDescription(C, r.id) end
+		if r.info then r.desc = modernDescription(C, r.id) end
 		-- only what is an enchant on an item: rods, wands and oils are not a service
 		local key = r.id or ("n:" .. r.name)
 		if readOnce(key, r.name, r.desc) then
-			if r.lazy then r.reagents = modernReagents(C, r.id) end
+			extras[key] = nil
+			if r.info then r.reagents = modernReagents(C, r.id) end
 			local old = saved[key]
 			-- a reagent list or a description that came back empty (data not loaded yet) does not wipe a good one
 			if type(old) == "table" then
 				if #r.reagents == 0 and type(old.reagents) == "table" then r.reagents = old.reagents end
 				r.desc = r.desc or old.desc
 			end
+			r.link = BFF.Mats.ReadRecipeLink(r.id, r.link, type(old) == "table" and old.name == r.name and old.link)
 			-- the same as what we have: left as it is, and nothing is read again
-			if not (type(old) == "table" and old.name == r.name and old.desc == r.desc and sameReagents(old.reagents, r.reagents)) then
-				saved[key] = { name = r.name, desc = r.desc, reagents = r.reagents }
+			if not (type(old) == "table" and old.name == r.name and old.link == r.link and old.desc == r.desc and sameReagents(old.reagents, r.reagents)) then
+				saved[key] = { name = r.name, link = r.link, desc = r.desc, reagents = r.reagents }
 				changed = true
 			end
 			read = read + 1
+		elseif open and not saved[key] then
+			-- Only a confirmed Enchanting window may contribute recipes outside the equipment slots.
+			local old = extras[key] or {}
+			extras[key] = { id = r.id, name = r.name, section = r.section or BFF.Mats.BookHeading(r.info, headings) or old.section,
+				link = BFF.Mats.ReadRecipeLink(r.id, r.link, old.name == r.name and old.link) }
+			db().others[key] = nil
 		end
 	end
 	if dropped then
@@ -378,8 +400,6 @@ function E.Scan()
 	if read > 0 then
 		local before = known and #known or -1
 		db().read = (time and time()) or 0
-		-- the link of the whole book, kept for "Link my book" with the window closed
-		if open == true and E.BookLinkNow then db().bookLink = E.BookLinkNow() or db().bookLink end
 		-- the book as it was: the list stands (rebuilding it and redrawing for nothing was a freeze)
 		if changed then
 			forget()
@@ -420,6 +440,7 @@ local function learned(id)
 		if e and not db().recipes[id] then
 			db().recipes[id] = { name = name, desc = desc, reagents = {} }
 			db().others[id] = nil
+			db().bookExtras[id] = nil
 			forget()
 			local label = E.describe(e.key, BFF.Lang())
 			BFF.Print(L["New enchant added to what you sell: %s."]:format(label))
@@ -429,11 +450,9 @@ local function learned(id)
 end
 E.Learned = learned
 
--- The chat link of a recipe, as the game makes it.
 local function recipeLink(id)
-	if not id then return nil end
-	local link = call(C_TradeSkillUI and C_TradeSkillUI.GetRecipeLink, id) or call(C_Spell and C_Spell.GetSpellLink, id) or call(GetSpellLink, id)
-	return type(link) == "string" and link or nil
+	local recipe = id and db().recipes[id]
+	return BFF.Mats.RecipeLink(id, recipe and recipe.link)
 end
 E.Link = recipeLink
 -- How many times the enchant can be cast with what is in the bags; nil when the reagents are not known.
@@ -520,6 +539,7 @@ local SHORT_STAT = {
 		health = "pv", defense = "déf", mana = "mana", armor = "armure", damage = "dégâts", healing = "soins",
 		spellpower = "puissance des sorts", speed = "vitesse", allres = "résist" },
 }
+E.SHORT_STAT = SHORT_STAT
 local function closest(line, lang)
 	if not (line and line.service == E.SERVICE and line.item) or recipeOf(line.item) then return nil end
 	local slot, effect, tier = E.split(line.item)
@@ -722,7 +742,8 @@ local function offer(lang)
 	-- the advert names the book as a clickable link (the one saved the last time the book was open), so a customer
 	-- can browse every enchant; without a saved link it is the plain word
 	local book = E.opt("linkBook") ~= false and E.BookLink and E.BookLink() or nil
-	return (book or (lang == "fr" and "enchantements" or "enchants")) .. " (" .. BFF.Pricing.phrase(price(), lang) .. ")"
+	local text = (book or (lang == "fr" and "enchantements" or "enchants")) .. " (" .. BFF.Pricing.phrase(price(), lang) .. ")"
+	return text .. (E.Browse and E.Browse.Hint(lang, book, BFF.Text.MAX_CHAT - #text) or "")
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -735,6 +756,10 @@ local function priceOf(line)
 	if customerBrings(line) then
 		local fee = db().fee[key]
 		if fee and fee > 0 then return { mode = "mats_fee", amount = fee } end
+		-- The customer chose the first of two offers. The seller's usual materials fee no longer applies.
+		if line.mats == "customer" and E.opt("twoOffers") and price().mode == "own_mats" then
+			return { mode = "mats_tip" }
+		end
 	else
 		local own = db().price[key]
 		if own and own > 0 then return { mode = "fixed", amount = own } end
@@ -1222,7 +1247,7 @@ end
 -- One recipe as the picker gets it. `lang` defaults to the interface language.
 local function entry(r, lang)
 	local label = say(r.key, lang or BFF.Lang())
-	return { key = r.key, name = r.name, slot = r.slot, slotTitle = L[SLOT_TITLE[r.slot] or r.slot],
+	return { key = r.key, name = r.name, slot = r.slot, slotTitle = E.SlotTitle(r),
 		label = label:sub(1, 1):upper() .. label:sub(2), icon = spellIcon(r.id), id = r.id, reagents = r.reagents or {},
 		description = r.desc, effect = r.effect, tier = r.tier, amount = r.amount, percent = r.percent or false }
 end
@@ -1252,7 +1277,7 @@ BFF.RegisterModule({
 	id = E.MODULE,
 	title = L["Enchanting"],
 	-- active for a character that has a read recipe book, or that knows Enchanting and has yet to open it
-	usable = function() return #E.known() > 0 or knowsEnchanting() end,
+	usable = function() return #E.known() > 0 or next(db().bookExtras) ~= nil or knowsEnchanting() end,
 	services = {
 		{ id = E.SERVICE, title = L["Enchants"], icon = ICON, price = { mode = E.DEFAULT_PRICE.mode }, modes = MODES, unclear = true, many = true, guesses = true },
 	},
@@ -1365,6 +1390,7 @@ BFF.RegisterModule({
 		end
 		local out = { enchant = l and say(l.item, lang) or nil, enchants = tostring(#E.known()), featured = table.concat(names, " "),
 			book = (E.BookLink and E.BookLink()) or "" } -- {book}: the link of the whole Enchanting book
+		if E.Browse then out.bookHint = E.Browse.Hint(lang, out.book ~= "") end
 		-- {wish}, {pieces}: "superior stamina" and "chest or bracer", when they did not say for which piece
 		for _, x in ipairs(t and enchantLines(t) or {}) do
 			if not x.item and x.half then

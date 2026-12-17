@@ -9,9 +9,10 @@ local MODULE = X.module
 
 BFF.AddStrings("frFR", {
 	["Send my %s book"] = "Envoyer mon livre de %s",
-	["One click: the link of your whole %s book goes to this customer, so they can browse it."] = "Un clic : le lien de tout votre livre de %s part vers ce client, pour qu'il le parcoure.",
+	["Left-click to send your whole %s book."] = "Faites un clic gauche pour envoyer tout votre livre de %s.",
 	["Open your %s window once so BFF can keep the link of the book."] = "Ouvrez une fois votre fenêtre de %s pour que BFF garde le lien du livre.",
-	["Right-click: the book of another profession."] = "Clic droit : le livre d'un autre métier.",
+	["Right-click to send a whole book or all the recipes in one section."] = "Faites un clic droit pour envoyer un livre entier ou toutes les recettes d'une rubrique.",
+	["%s (whole book)"] = "%s (livre entier)",
 	["%s book sent to %s."] = "Livre de %s envoyé à %s.",
 })
 
@@ -112,6 +113,14 @@ local function sendBook(pid, name, t)
 end
 X.SendBook = sendBook
 
+-- Older saved books have no headings until their next scan. Use the same kind words the matcher
+-- understands (potion, bag, etc.) when the game hasn't supplied a section.
+local function sectionOf(e)
+	if e.section then return e.section end
+	local kind = X.prep(e).cats[1]
+	return kind and kind:gsub("^%l", string.upper) or L["Other"]
+end
+
 function MODULE.chatSends(name, t)
 	local profs = X.myProfs()
 	if #profs == 0 then return nil end
@@ -127,22 +136,35 @@ function MODULE.chatSends(name, t)
 	local linked = {}
 	for _, pid in ipairs(order) do if bookLink(pid) then linked[#linked + 1] = pid end end
 	local first = linked[1] or order[1]
-	local title = X.profTitle(first)
-	local menu
-	if #linked > 1 then
-		menu = function()
-			local out = {}
-			for _, pid in ipairs(linked) do out[#out + 1] = { text = X.profTitle(pid), pick = function() sendBook(pid, name, t) end } end
-			return out
+	local function titleOf(pid) return X.profTitle(pid, X.db().profs[pid].name) end
+	local title = titleOf(first)
+	local function menu()
+		local out = {}
+		-- Keep the existing choice of whole books. A profession without a book link still has sections.
+		if #order > 1 then
+			for _, pid in ipairs(linked) do
+				out[#out + 1] = { text = L["%s (whole book)"]:format(titleOf(pid)), pick = function() sendBook(pid, name, t) end }
+			end
 		end
+		for _, pid in ipairs(order) do
+			local sections = BFF.Mats.BookMenu(name, t, X.own(pid), sectionOf)
+			table.sort(sections, function(a, b) return a.text < b.text end)
+			local prefix = #order > 1 and (titleOf(pid) .. " - ") or ""
+			for _, option in ipairs(sections) do
+				option.text = prefix .. option.text
+				out[#out + 1] = option
+			end
+		end
+		return out
 	end
+	local tip = #linked > 0 and L["Left-click to send your whole %s book."]:format(title)
+		or L["Open your %s window once so BFF can keep the link of the book."]:format(title)
 	local icon = X.profInfo(first).icon or "Interface\\Icons\\INV_Misc_Book_09"
 	return {
-		{ id = "profBook", icon = icon, title = L["Send my %s book"]:format(title), off = #linked == 0,
-			tip = #linked > 0 and L["One click: the link of your whole %s book goes to this customer, so they can browse it."]:format(title)
-				or L["Open your %s window once so BFF can keep the link of the book."]:format(title),
-			menu = menu, menuTip = L["Right-click: the book of another profession."],
-			run = function() if #linked > 0 then sendBook(first, name, t) end end },
+		{ id = "profBook", icon = icon, title = L["Send my %s book"]:format(title), tip = tip,
+			menu = menu, menuTip = #order > 1 and #linked > 0 and L["Right-click to send a whole book or all the recipes in one section."]
+				or L["Right-click to send all the recipes in one section."],
+			run = function() if #linked > 0 then sendBook(first, name, t) else BFF.Print(tip) end end },
 		BFF.Mats.SendIcon(name, t),
 	}
 end

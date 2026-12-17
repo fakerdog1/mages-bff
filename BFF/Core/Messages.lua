@@ -148,7 +148,14 @@ function ns.Fill(template, vars)
 	end)
 	-- a token that came out empty can leave " ." or "()" behind
 	s = s:gsub("%(%s*%)", ""):gsub("%s+([%.,])", "%1"):gsub("^%s*[%.,]%s*", ""):gsub("%s%s+", " ")
-	return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+	s = s:gsub("^%s+", ""):gsub("%s+$", "")
+	-- Keep {book} itself a single, intact link. Add the fallback once, after filling
+	-- the whole message, even when both {offer} and {book} appear in a template.
+	if vars and vars.bookHint and vars.bookHint ~= "" and tostring(template):find("{book}", 1, true)
+		and not s:lower():find("!ench", 1, true) and #s + #vars.bookHint <= ns.Text.MAX_CHAT then
+		s = (s .. vars.bookHint):gsub("^%s+", "")
+	end
+	return s
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -159,8 +166,8 @@ ns.sent = {} -- the last lines we sent, newest first (for the log and the tests)
 local function sendNow(item)
 	table.insert(ns.sent, 1, item)
 	while #ns.sent > 40 do table.remove(ns.sent) end
-	if not SendChatMessage then return end
-	pcall(SendChatMessage, item.text, item.kind, nil, item.target)
+	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	if send then pcall(send, item.text, item.kind, nil, item.target) end
 end
 local function pump()
 	local item = table.remove(outbox, 1)

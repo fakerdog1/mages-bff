@@ -22,6 +22,7 @@ ns.AddStrings("frFR", {
 	["One click: the materials for what they ordered go to this customer, as item links. Only what is still missing when part of it arrived."] = "Un clic : les compos de ce qu'il a commandé partent vers ce client, en liens d'objets. Seulement ce qui manque encore si une partie est arrivée.",
 	["Nothing to send yet: nothing they ordered takes materials."] = "Rien à envoyer pour l'instant : rien de ce qu'il a commandé ne demande de compos.",
 	["Right-click: the materials of one order only."] = "Clic droit : les compos d'une seule commande.",
+	["Right-click to send all the recipes in one section."] = "Faites un clic droit pour envoyer toutes les recettes d'une rubrique.",
 	["All of it (%d)"] = "Tout (%d)",
 	["Not sent: nothing is missing for %s."] = "Rien envoyé : il ne manque rien pour %s.",
 	["Asked %s for: %s"] = "Demandé à %s : %s",
@@ -598,10 +599,11 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Telling the customer. Party chat when they are in the group (the one-whisper rule), a whisper otherwise; the
 -- same list goes to their Shopper's BFF when they run it.
-function M.Tell(t, text)
+-- A manual send from a conversation can pass its channel choice from Chats.Route.
+function M.Tell(t, text, via)
 	local name = t.name or t.short or t.key
 	if ns.Sign then text = ns.Sign("mats", text, name, t.lang) end
-	if ns.Group and ns.Group.UnitFor and t.key and ns.Group.UnitFor(t.key) then
+	if via == "p" or (via ~= "w" and ns.Group and ns.Group.UnitFor and t.key and ns.Group.UnitFor(t.key)) then
 		ns.GroupSay(text, name)
 		return "party"
 	end
@@ -724,6 +726,63 @@ function M.ChatOf(t, line)
 	local how = M.Tell(t, text)
 	M.SendList(t, list, spells)
 	return text, how
+end
+
+-- Save the heading while the right profession is open. A book can contain hundreds of recipes but only
+-- a handful of headings, so look each one up once per scan.
+function M.BookHeading(info, headings)
+	if type(info) ~= "table" then return nil end
+	if type(info.categoryName) == "string" and info.categoryName ~= "" then return info.categoryName end
+	local id = info.categoryID
+	if not id or id == 0 then return nil end
+	if headings[id] == nil then
+		local category = call(C_TradeSkillUI and C_TradeSkillUI.GetCategoryInfo, id)
+		local name = type(category) == "table" and category.name
+		headings[id] = type(name) == "string" and name ~= "" and name or false
+	end
+	return headings[id] or nil
+end
+
+-- Recipe links in a conversation. Keep the game's own links when reading the book: the same lookup
+-- can return nothing once the window is closed. Never substitute a trade (whole-book) link.
+local function validLink(link)
+	if type(link) ~= "string" or (ns.Secret and ns.Secret(link)) or link:find("|Htrade:", 1, true) then return nil end
+	return link:find("|H.-|h.-|h") and link or nil
+end
+function M.ReadRecipeLink(id, link, saved)
+	return validLink(link) or validLink(saved) or (id and validLink(call(C_TradeSkillUI and C_TradeSkillUI.GetRecipeLink, id)))
+end
+function M.RecipeLink(id, saved)
+	local link = M.ReadRecipeLink(id, saved)
+	if link or not id then return link end
+	return validLink(call(C_Spell and C_Spell.GetSpellLink, id)) or validLink(call(GetSpellLink, id))
+end
+
+local function sendSection(name, t, recipes)
+	local links = {}
+	for i, r in ipairs(recipes) do
+		links[i] = M.RecipeLink(r.id, r.link) or M.ItemLink(r.item) or ("[" .. r.name .. "]")
+	end
+	-- Follow the conversation's channel choice. Both routes use the paced queue, which splits between links.
+	local via = ns.Chats and ns.Chats.Route(name)
+	return M.Tell(t or { name = name, key = ns.KeyOf(name) }, table.concat(links, " "), via)
+end
+
+-- A module passes this character's learned recipes in book order. Build the groups only on right-click.
+function M.BookMenu(name, t, recipes, sectionOf)
+	local groups, options = {}, {}
+	for _, recipe in ipairs(recipes) do
+		local title = sectionOf(recipe) or L["Other"]
+		local group = groups[title]
+		if not group then
+			group = {}
+			groups[title] = group
+			options[#options + 1] = { text = title, pick = function() return sendSection(name, t, group) end }
+		end
+		group[#group + 1] = recipe
+	end
+	for _, o in ipairs(options) do o.text = o.text .. " (" .. #groups[o.text] .. ")" end
+	return options
 end
 
 -- The materials icon at the end of a conversation window's typing line (a module puts it in its chatSends; the

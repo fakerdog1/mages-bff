@@ -8,13 +8,20 @@ local Pr = BFF.Pricing
 
 BFF.AddStrings("frFR", {
 	["Send my Enchanting book"] = "Envoyer mon livre d'Enchantement",
-	["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."] = "Un clic : le lien de tout votre livre d'Enchantement part vers ce client, pour qu'il le parcoure.",
+	["Left-click to send your whole Enchanting book."] = "Faites un clic gauche pour envoyer tout votre livre d'Enchantement.",
 	["Not cast: you are missing %s."] = "Pas lancé : il vous manque %s.",
 	["Told %s what is missing: %s"] = "Dit à %s ce qu'il manque : %s",
 	["Needs"] = "Il faut", ["received"] = "reçu", ["in the trade window"] = "dans la fenêtre d'échange",
 	["Customer is told:"] = "On dit au client :", ["Order cost (your materials):"] = "Coût de la commande (vos compos) :",
 	["Open your Enchanting book once more so BFF can link it."] = "Ouvrez encore une fois votre livre d'Enchantement pour que BFF puisse le lier.",
 	["Book sent to %s."] = "Livre envoyé à %s.",
+	["Send only the Shopper's BFF book"] = "Envoyer seulement le livre de Shopper's BFF",
+	["No Shopper's BFF book could be sent. Check your available enchants and try again."] =
+		"Impossible d'envoyer le livre de Shopper's BFF. Vérifiez vos enchantements disponibles et réessayez.",
+	["Left-click for the game link and a private copy for Shopper's BFF."] =
+		"Clic gauche pour le lien du jeu et une copie privée pour Shopper's BFF.",
+	["Right-click to send a section or just the private book."] =
+		"Clic droit pour envoyer une section ou seulement le livre privé.",
 })
 
 -- ---------------------------------------------------------------------------------------------
@@ -157,23 +164,43 @@ E.AskMats = function(t) return Mats.Ask(t) end
 
 -- ---------------------------------------------------------------------------------------------
 -- The send icons of a conversation window (the core draws them at the end of the typing line): the book, and the
--- materials of what this customer ordered (the core's, shared with the other professions). Party chat when they
--- are in the group, a whisper otherwise.
+-- materials of what this customer ordered (the core's, shared with the other professions). The book
+-- follows the channel selected in this conversation, just like sending one section.
 function E.ChatBook(name, t)
 	if type(name) ~= "string" or name == "" then return nil end
 	local text = E.BookText((t and t.lang) or BFF.Lang())
-	if t then return text, Mats.Tell(t, text) end
-	return text, Mats.Tell({ name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text)
+	local via = BFF.Chats and BFF.Chats.Route and BFF.Chats.Route(name)
+	local how = Mats.Tell(t or { name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text, via)
+	if E.ShareBook then E.ShareBook(name) end
+	return text, how
 end
 E.ChatMatsLine = function(t) return Mats.ChatLine(t) end
 E.ChatMats = function(_, t) return Mats.Chat(t) end
 E.ChatMatsLineOf = function(t, line) return Mats.ChatLineOf(t, line) end
 E.ChatMatsOf = function(_, t, line) return Mats.ChatOf(t, line) end
+local function bookMenu(name, t)
+	local list = {}
+	for _, r in pairs(db().bookExtras) do list[#list + 1] = r end
+	table.sort(list, function(a, b) return a.name < b.name end)
+	local recipes = {}
+	for _, r in ipairs(E.known()) do recipes[#recipes + 1] = r end
+	for _, r in ipairs(list) do recipes[#recipes + 1] = r end
+	local options = Mats.BookMenu(name, t, recipes, function(r) return r.section or E.SlotTitle(r) end)
+	if E.ShareBook and #E.known() > 0 then
+		options[#options + 1] = { text = L["Send only the Shopper's BFF book"], pick = function()
+			if E.ShareBook(name) then BFF.Print(L["Book sent to %s."]:format(BFF.FirstName(name) or name))
+			else BFF.Print(L["No Shopper's BFF book could be sent. Check your available enchants and try again."]) end
+		end }
+	end
+	return options
+end
 function E.ChatSends(name, t)
-	if #E.known() == 0 then return nil end
+	if #E.known() == 0 and not next(db().bookExtras) then return nil end
 	return {
 		{ id = "enchBook", icon = "Interface\\Icons\\INV_Misc_Book_11", title = L["Send my Enchanting book"],
-			tip = L["One click: the link of your whole Enchanting book goes to this customer, so they can browse it."],
+			tip = L["Left-click for the game link and a private copy for Shopper's BFF."],
+			menuTip = L["Right-click to send a section or just the private book."],
+			menu = function() return bookMenu(name, t) end,
 			run = function() E.ChatBook(name, t) end },
 		Mats.SendIcon(name, t),
 	}
@@ -211,16 +238,13 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- Two offers at once: "your mats, tips welcome. my mats: 4g 50s". For an enchant whose material cost is known,
 -- when the customer has not said who brings the materials and the option is on.
--- Returns their-materials price cfg and our-materials copper for one line, or nil.
-local function twoWays(line)
+-- Price each choice as the Desk will when they order, including customer and location adjustments.
+function E.twoWays(line, t)
 	if not (line and line.item) or line.mats then return nil end
-	local recipe = recipeOf(line.item)
-	local cost = recipe and E.Cost(recipe)
-	local p = E.price()
-	if not cost or p.mode == "free" then return nil end
-	local fee, own = db().fee[line.item], db().price[line.item]
-	local theirs = (fee and fee > 0 and { mode = "mats_fee", amount = fee }) or (p.mode == "mats_fee" and p) or { mode = "mats_tip" }
-	local mine = (own and own > 0 and own) or (cost + (p.mode == "own_mats" and tonumber(p.amount) or tonumber(E.opt("ownFee")) or 0))
+	if E.price().mode == "free" or not E.Cost(recipeOf(line.item)) then return nil end
+	local theirs = BFF.Desk.PriceOf(E.line(line.item, "customer"), t)
+	local mine = BFF.Desk.PriceOf(E.line(line.item, "seller"), t)
+	if not Pr.customerMats(theirs) or mine.mode ~= "fixed" then return nil end
 	return theirs, mine
 end
 -- The sentence for the open enchants of a ticket (or for `lines`), or nil when a cost is missing or the option is off.
@@ -231,12 +255,12 @@ function E.bothWays(t, lang, lines)
 	if #lines == 0 then return nil end
 	local fees, mine = 0, 0
 	for _, l in ipairs(lines) do
-		local theirs, own = twoWays(l)
+		local theirs, own = E.twoWays(l, t)
 		if not theirs then return nil end
 		fees = fees + (theirs.mode == "mats_fee" and Pr.required(theirs, 1) or 0)
-		mine = mine + own
+		mine = mine + Pr.required(own, 1)
 	end
-	local theirs = fees > 0 and { mode = "mats_fee", amount = fees } or { mode = "mats_tip" }
+	local theirs = fees > 0 and { mode = "mats_fee", amount = fees, placed = true } or { mode = "mats_tip" }
 	return Pr.phrase(theirs, lang) .. ". " .. (lang == "fr" and "mes compos" or "my mats") .. ": " .. Pr.money(mine, lang)
 end
 -- The open, servable enchant lines of a ticket.
@@ -341,9 +365,13 @@ end
 -- "Link my book": into the chat line being typed (or a new one).
 function E.LinkBook()
 	local link = E.BookLink()
-	if not link then
+	if not link and E.Browse and E.Browse.Enabled() and #E.known() > 0 then
+		link = E.BookText(BFF.Lang())
+	elseif not link then
 		BFF.Print(L["Open your Enchanting book once more so BFF can link it."])
 		return false
+	elseif E.Browse then
+		link = link .. E.Browse.Hint(BFF.Lang(), true, BFF.Text.MAX_CHAT - #link)
 	end
 	if ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow() and ChatEdit_InsertLink then ChatEdit_InsertLink(link)
 	elseif ChatFrame_OpenChat then ChatFrame_OpenChat(link)
@@ -354,18 +382,25 @@ end
 -- have none) the starred enchants go as links instead.
 function E.BookText(lang)
 	local link = E.BookLink()
-	if link then return (lang == "fr" and "mes enchantements : " or "my enchants: ") .. link end
-	local names = {}
-	for _, r in ipairs(E.Featured()) do
-		if #names < 4 then names[#names + 1] = E.Link(r.id) or ("[" .. r.name .. "]") end
+	if link then
+		local text = (lang == "fr" and "mes enchantements : " or "my enchants: ") .. link
+		return text .. (E.Browse and E.Browse.Hint(lang, true, BFF.Text.MAX_CHAT - #text) or "")
 	end
-	local head = lang == "fr" and ("je fais " .. #E.known() .. " enchantements") or ("I do " .. #E.known() .. " enchants")
-	return head .. (#names > 0 and (": " .. table.concat(names, " ")) or "")
+	local text = lang == "fr" and ("je fais " .. #E.known() .. " enchantements") or ("I do " .. #E.known() .. " enchants")
+	local hint = E.Browse and E.Browse.Hint(lang) or ""
+	local n = 0
+	for _, r in ipairs(E.Featured()) do
+		local with = text .. (n == 0 and ": " or " ") .. (E.Link(r.id) or ("[" .. r.name .. "]"))
+		if #with + #hint <= BFF.Text.MAX_CHAT then text, n = with, n + 1 end
+		if n == 4 then break end
+	end
+	return text .. hint
 end
 function E.SendBook(name)
 	if type(name) ~= "string" or name == "" then return nil end
 	local text = E.BookText(BFF.Lang())
 	BFF.Whisper(name, text)
+	if E.ShareBook then E.ShareBook(name) end
 	BFF.Print(L["Book sent to %s."]:format(BFF.FirstName(name) or name))
 	return text
 end

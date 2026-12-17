@@ -251,7 +251,7 @@ entry("chats-windows", "Chat windows",
       ("when", "You click " + ui("Chat") + " on a Desk row, a pop-up or a customer card. With " + ui("From chats") + " chosen, a window also opens on its own when a customer is invited or whispers you."),
       ("does", "<p>Each customer gets a separate window. All of them stand in one block, one under the other, on the right side of the screen. Drag any of them and the whole block goes where you drop it, and stays there.</p>"
                "<p><b>Green</b> windows are customers in your group, <b>purple</b> ones are not in it (yet). The green ones always come first, and within each colour the same service stands together. Nothing moves while your mouse is on the windows, while you type, or during a fight.</p>"
-               "<p>A window starts <b>small</b>: their name and where their order stands, the next step as one big button, " + ui("Open trade") + ", what they want, and the last thing they said. " + ui("Dismiss") + " in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window. About five of them fit under each other. The button in the corner makes it <b>large</b>. Customers there is no room for are one line each under the windows; a click on a line opens it.</p>"
+               "<p>A window starts <b>small</b>: their name and where their order stands, the next step as one big button, " + ui("Open trade") + ", what they want, and the last thing they said. " + ui("Dismiss") + " in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window, also during a fight. About five of them fit under each other. The button in the corner makes it <b>large</b>. Customers there is no room for are one line each under the windows; a click on a line opens it.</p>"
                "<p>A large window shows:</p><ul>"
                "<li>their name, and \"is next\" for the one served next;</li>"
                "<li>where their order stands, and what they owe or have paid;</li>"
@@ -261,7 +261,7 @@ entry("chats-windows", "Chat windows",
                "<li>one row per thing they want, marked \"next\" or \"to do\". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a \"?\" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;</li>"
                "<li>two tabs, " + ui("Chat") + " and " + ui("Materials") + ". Materials lists what they bring and what comes from your bags, with what has arrived, what is missing and the auction price when Auctionator is installed. " + ui("Auctionator") + " searches the auction house for all of it, or, away from the auction house, saves it as a shopping list and searches when you next open the auction house. " + ui("Send to customer") + " sends them the list. The tab is there for every customer;</li>"
                "<li>their visits and total from their card;</li>"
-               "<li>your quick replies, and a box to type in. The small list before the box says where it goes, " + ui("Whisper") + " or " + ui("Party") + ", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first; right-click for another), and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);</li>"
+               "<li>your quick replies, and a box to type in. The small list before the box says where it goes, " + ui("Whisper") + " or " + ui("Party") + ", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first). Right-click a book icon to send one section of the book (Bracers, Chest, Potions...) as recipe links, or another profession's whole book; open each profession window once so its sections are saved, and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);</li>"
                "<li>two small buttons for " + ui("Smaller chat windows") + " and " + ui("Larger chat windows") + ", and a corner to drag for a wider or taller window (right-click it for the usual size).</li></ul>"
                "<p>A window closes when its customer, having been in your group, leaves it, when you dismiss their request, and when they never came and the request ran out. It does not close while you are typing to them, and a conversation you opened yourself with someone who asked for nothing stays. The conversation can be opened again from their card.</p>"
                "<p>Conversations are kept between sessions, so tomorrow you still see what a customer ordered today.</p>"),
@@ -754,6 +754,21 @@ entry("ench-booklink", "Your Enchanting book as a link in the advert",
       ("default", "On."),
       ("limits", "Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is <a href=\"#wip\">not yet tried in the game</a>."))
 
+entry("ench-browse", "Browsing your enchants by whisper (!ench)",
+      "Lets customers search what you sell with a whisper, without ordering anything.",
+      ("when", "Someone whispers you a line that starts with <code>!</code>, such as <code>!ench</code> or <code>!boots</code>."),
+      ("does", "<p>One private answer per search, from the enchants you know and sell (with " + ui("Advertise only what I can cast now") + ", only those you can cast now):</p><ul>"
+               "<li><code>!ench</code>: the slots you have, with examples;</li>"
+               "<li><code>!chest</code>, <code>!boots</code>: that slot's enchants, grouped by stat;</li>"
+               "<li><code>!boots agi</code>: every rank of that stat on that piece; <code>!agi</code>: agility on every slot;</li>"
+               "<li><code>!boots agi 7</code>, <code>!crusader</code>: the recipe link, with its materials when they fit in the line;</li>"
+               "<li><code>!mats boots agi 7</code>: the materials for one cast;</li>"
+               "<li><code>!popular</code>: up to five enchants customers asked you for most.</li></ul>"
+               "<p>A long answer ends with the command for the next page, such as <code>!weapon p2</code>. French works too: <code>!enchantements</code>, <code>!bottes</code>, <code>!compos croisé</code>, <code>!populaire</code>. A search never places an order, never invites and is not counted in the Market panel. Your offer and <code>{book}</code> get \"(whisper !ench)\" when there is room. Customers who run <a href=\"index.html#shopper\">Shopper's BFF</a> also get a window to search your book, with prices and materials.</p>"),
+      ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Let customers browse with !ench") + ". Below it, " + ui("Preview whisper replies") + " and " + ui("Preview all slots") + " show the answers in your own chat, and " + ui("My book") + " opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent."),
+      ("default", "Off."),
+      ("limits", "Answers only while the shop is open, you sell enchants, whispers are listened to and automatic replies are allowed; never while you are away or to a blocked player. At most one answer a second per customer, the same search not again within 5 seconds, and 12 answers in 10 seconds in all."))
+
 entry("ench-shopping", "Shopping list",
       "Works out what to buy for the enchants you want materials for.",
       ("does", "Under " + ui("Enchants I want materials for") + " you set how many casts of each enchant you want. The right side lists what that makes you buy: needed, in bags, to buy, and the cost when prices are known. " + ui("Search all at the auction house") + " searches for the materials: through Auctionator when it is loaded, otherwise the first name goes into the browse box. " + ui("Cast on my gear") + " shows a button for that enchant in the middle of the screen: click it, then the item on your character or in your bags."),
@@ -975,7 +990,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.7.4: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.8.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

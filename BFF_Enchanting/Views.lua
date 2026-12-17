@@ -25,6 +25,18 @@ BFF.AddStrings("frFR", {
 	["Only invite on their own for starred enchants"] = "N'inviter automatiquement que pour les enchantements étoilés",
 	["A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it."] = "Une demande en canal public pour un enchantement sans étoile reste listée sur le Comptoir ; personne n'est invité tant que vous ne l'acceptez pas.",
 	["Advertise only what I can cast now"] = "N'annoncer que ce que je peux lancer maintenant",
+	["Let customers browse with !ench"] = "Parcourir mes enchants avec !ench",
+	["Preview whisper replies"] = "Tester les réponses privées",
+	["Preview all slots"] = "Toutes les pièces",
+	["My book"] = "Mon livre",
+	["Show every slot and every page of your current whisper menu in your own chat. Nothing is sent."] =
+		"Affiche toutes les pièces et toutes les pages du menu dans votre discussion. Aucun message envoyé.",
+	["Open your full scanned book in Shopper's BFF with prices and materials. Orders are disabled."] =
+		"Affiche tout votre livre dans Shopper's BFF avec les prix et les composants. Les commandes sont désactivées.",
+	["Show six sample replies in your own chat. Nothing is sent. Try /bff test !boots to preview just one."] =
+		"Affiche six exemples dans votre discussion. Aucun message envoyé. Essayez /bff test !bottes pour une seule réponse.",
+	["Adds !ench to your offer. Answer private searches like !boots, !agi, !mats crusader and !popular while the shop can reply. Browsing never places an order."] =
+		"Ajoute !ench à votre offre. Répond aux recherches privées comme !bottes, !agi, !compos croisé et !populaire quand la boutique peut répondre. Ces recherches ne créent aucune commande.",
 	["Link my Enchanting book in my advert"] = "Lier mon livre d'Enchantement dans mon annonce",
 	["The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text."] = "L'annonce affiche [Enchantement] en lien cliquable pour parcourir votre livre, à la place du mot « enchantements ». Ouvrez votre livre une fois pour enregistrer le lien. {book} place ce même lien n'importe où dans un texte.",
 	["Your advert and {featured} name enchants only while your bags hold their materials."] = "Votre annonce et {featured} ne citent des enchantements que tant que vos sacs contiennent leurs compos.",
@@ -223,6 +235,8 @@ local OPTIONS = {
 		"A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it." },
 	{ "linkBook", "Link my Enchanting book in my advert",
 		"The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text." },
+	{ "browse", "Let customers browse with !ench",
+		"Adds !ench to your offer. Answer private searches like !boots, !agi, !mats crusader and !popular while the shop can reply. Browsing never places an order." },
 	{ "castNow", "Advertise only what I can cast now", "Your advert and {featured} name enchants only while your bags hold their materials." },
 	{ "twoOffers", "Quote both ways: their materials, or mine",
 		"When the cost of the materials is known and the customer has not said who brings them: \"your mats, tips welcome. my mats: 4g 50s\"." },
@@ -269,6 +283,23 @@ local function buildPrices(v)
 	p.fee:SetPoint("TOPLEFT", p.feeLabel, "BOTTOMLEFT", 0, -5)
 	p.fee:Tip(L["My fee on top of my materials:"],
 		L["Added to the cost of the materials when a customer wants yours and the general rule is not \"My materials + my fee\"."])
+	if E.Browse then
+		local preview = button(right, 206, L["Preview whisper replies"], L["Preview whisper replies"],
+			L["Show six sample replies in your own chat. Nothing is sent. Try /bff test !boots to preview just one."])
+		preview:SetPoint("TOPLEFT", p.fee, "BOTTOMLEFT", 0, -14)
+		preview:SetScript("OnClick", function() E.Browse.Preview() end)
+		local all = button(right, 122, L["Preview all slots"], L["Preview all slots"],
+			L["Show every slot and every page of your current whisper menu in your own chat. Nothing is sent."])
+		all:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -6)
+		all:SetScript("OnClick", function() E.Browse.Preview("all") end)
+		local shopper = SlashCmdList and SlashCmdList.BFFSHOPPER
+		if shopper then
+			local book = button(right, 80, L["My book"], L["My book"],
+				L["Open your full scanned book in Shopper's BFF with prices and materials. Orders are disabled."])
+			book:SetPoint("LEFT", all, "RIGHT", 4, 0)
+			book:SetScript("OnClick", function() shopper("booktest") end)
+		end
+	end
 end
 local function priceRow(child, i)
 	local row = UI.Row(child, ROW_H, i)

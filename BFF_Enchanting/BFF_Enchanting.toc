@@ -13,5 +13,7 @@ Data.lua
 Words.lua
 Module.lua
 Mats.lua
+Browse.lua
+Book.lua
 Views.lua
 Bar.lua

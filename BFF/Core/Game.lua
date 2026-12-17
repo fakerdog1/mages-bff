@@ -460,7 +460,12 @@ SlashCmdList["BFF"] = function(input)
 		if ns.Switch.Ask then ns.Switch.Ask() end
 		return
 	end
-	if cmd == "test" and rest ~= "" then
+	local preview = ns.Enchanting and ns.Enchanting.PreviewBrowse
+	if cmd == "enchtest" then
+		if not preview then ns.Print(L["Enable BFF: Enchanting to preview enchant replies."])
+		elseif not preview(rest) then ns.Print(L["Use /bff enchtest for six replies, /bff enchtest all for every slot or /bff test !chest for one."]) end
+	elseif cmd == "test" and rest ~= "" then
+		if preview and rest:sub(1, 1) == "!" and preview(rest) then return end
 		ns.Print(ns.Radar.Explain(rest, false))
 		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
 	elseif cmd == "nettest" then
@@ -491,6 +496,7 @@ SlashCmdList["BFF"] = function(input)
 		if rest ~= "" and ns.UI.SettingsSection then ns.UI.SettingsSection(rest:lower()) end
 	elseif cmd == "help" then
 		ns.Print(L["Type /bff to open the window, /bff test <message> to see how a chat line is read."])
+		if preview then ns.Print(L["Use /bff enchtest for six replies, /bff enchtest all for every slot or /bff test !chest for one."]) end
 		ns.Print(L["Also: /bff log (what the addon did), /bff setup (the first questions again), /bff settings."])
 	else
 		ns.ToggleWindow()
@@ -505,6 +511,9 @@ function BFF_OnAddonCompartmentClick()
 end
 
 ns.AddStrings("frFR", {
+	["Enable BFF: Enchanting to preview enchant replies."] = "Activez BFF: Enchanting pour tester les réponses d'enchantement.",
+	["Use /bff enchtest for six replies, /bff enchtest all for every slot or /bff test !chest for one."] =
+		"Essayez /bff enchtest pour six réponses, /bff enchtest tout pour toutes les pièces ou /bff test !plastron pour une seule.",
 	["Type /reload to finish."] = "Tapez /reload pour terminer.",
 	["Also: /bff log (what the addon did), /bff setup (the first questions again), /bff settings."] = "Aussi : /bff log (ce que l'addon a fait), /bff setup (les premières questions à nouveau), /bff settings.",
 })

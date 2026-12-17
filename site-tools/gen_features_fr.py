@@ -253,7 +253,7 @@ entry("chats-windows", "Les fenêtres de discussion",
       ("when", "Vous cliquez sur " + ui("Discussion") + " sur une ligne du Comptoir, une fenêtre de nouvelle demande ou une fiche client. Quand " + ui("Depuis les conversations") + " est choisi, une fenêtre s'ouvre aussi d'elle-même quand un client est invité ou vous chuchote."),
       ("does", "<p>Chaque client a une fenêtre séparée. Toutes forment un seul bloc, l'une sous l'autre, du côté droit de l'écran. Faites glisser n'importe laquelle : tout le bloc va où vous le déposez, et y reste.</p>"
                "<p>Les fenêtres <b>vertes</b> sont les clients de votre groupe, les <b>violettes</b> n'y sont pas (encore). Les vertes viennent toujours en premier, et dans chaque couleur le même service reste ensemble. Rien ne bouge tant que la souris est sur les fenêtres, que vous écrivez ou que vous êtes en combat.</p>"
-               "<p>Une fenêtre s'ouvre <b>petite</b> : le nom et où en est la commande, l'étape suivante en un grand bouton, " + ui("Échanger") + ", ce que veut le client et la dernière chose qu'il a dite. " + ui("Écarter") + " dans son coin retire la commande de votre liste et ferme la fenêtre, aussi pour quelqu'un de votre groupe ; rien n'est dit au client, et Maj-clic n'affiche plus jamais ce joueur. Le X ferme seulement la fenêtre. Environ cinq tiennent l'une sous l'autre. Le bouton dans le coin la rend <b>grande</b>. Les clients pour qui il n'y a plus de place ont une ligne chacun sous les fenêtres ; un clic sur une ligne l'ouvre.</p>"
+               "<p>Une fenêtre s'ouvre <b>petite</b> : le nom et où en est la commande, l'étape suivante en un grand bouton, " + ui("Échanger") + ", ce que veut le client et la dernière chose qu'il a dite. " + ui("Écarter") + " dans son coin retire la commande de votre liste et ferme la fenêtre, aussi pour quelqu'un de votre groupe ; rien n'est dit au client, et Maj-clic n'affiche plus jamais ce joueur. Le X ferme seulement la fenêtre, même en combat. Environ cinq tiennent l'une sous l'autre. Le bouton dans le coin la rend <b>grande</b>. Les clients pour qui il n'y a plus de place ont une ligne chacun sous les fenêtres ; un clic sur une ligne l'ouvre.</p>"
                "<p>Une grande fenêtre montre :</p><ul>"
                "<li>le nom, et « à servir » pour le prochain servi ;</li>"
                "<li>où en est sa commande, et ce qu'il doit ou a payé ;</li>"
@@ -263,7 +263,7 @@ entry("chats-windows", "Les fenêtres de discussion",
                "<li>une ligne par chose voulue, marquée « suivante » ou « à faire ». Cliquer sur une ligne fait cette chose maintenant, quoi que la file aurait fait en premier. La croix la retire de la commande. Une ligne avec un « ? » est une supposition : la coche l'accepte, la croix l'écarte. L'icône de bulle sur une ligne d'enchantement ou de fabrication envoie au client le lien de la recette ;</li>"
                "<li>deux onglets, " + ui("Discussion") + " et " + ui("Composants") + ". Composants liste ce qu'il apporte et ce qui vient de vos sacs, avec ce qui est arrivé, ce qui manque et le prix à l'hôtel des ventes quand Auctionator est installé. " + ui("Auctionator") + " cherche le tout à l'hôtel des ventes ou, loin de celui-ci, l'enregistre comme liste de courses et lance la recherche à la prochaine ouverture de l'hôtel des ventes. " + ui("Envoyer au client") + " lui envoie la liste. L'onglet est là pour chaque client ;</li>"
                "<li>ses visites et son total d'après sa fiche ;</li>"
-               "<li>vos réponses rapides, et un champ pour écrire. La petite liste devant le champ dit où cela part, " + ui("Chuchoter") + " ou " + ui("Groupe") + ", et le change pour ce client. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord ; clic droit pour un autre), et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;</li>"
+               "<li>vos réponses rapides, et un champ pour écrire. La petite liste devant le champ dit où cela part, " + ui("Chuchoter") + " ou " + ui("Groupe") + ", et le change pour ce client. À son bout droit, de petites icônes d'envoi : le lien de votre livre d'Enchantement, le lien de votre livre de métier (le métier de sa commande d'abord). Un clic droit sur l'icône d'un livre envoie une rubrique du livre (Brassards, Plastron, Potions...) en liens de recettes, ou le livre entier d'un autre métier ; ouvrez une fois chaque fenêtre de métier pour enregistrer ses rubriques, et les composants de sa commande en liens d'objets, seulement ce qui manque encore si une partie est arrivée (clic droit pour une seule commande parmi plusieurs) ;</li>"
                "<li>deux petits boutons pour " + ui("Fenêtres de discussion plus petites") + " et " + ui("Fenêtres de discussion plus grandes") + ", et un coin à faire glisser pour une fenêtre plus large ou plus haute (clic droit pour la taille habituelle).</li></ul>"
                "<p>Une fenêtre se ferme quand son client, après avoir été dans votre groupe, le quitte, quand vous écartez sa demande, et quand il n'est jamais venu et que la demande a expiré. Elle ne se ferme pas pendant que vous lui écrivez, et une conversation que vous avez ouverte vous-même avec quelqu'un qui ne demandait rien reste. La conversation peut être rouverte depuis sa fiche.</p>"
                "<p>Les conversations sont gardées d'une session à l'autre : demain, vous voyez encore ce qu'un client a commandé aujourd'hui.</p>"),
@@ -756,6 +756,21 @@ entry("ench-booklink", "Votre livre d'Enchantement en lien dans l'annonce",
       ("default", "Activé."),
       ("limits", "Ouvrez votre livre une fois pour que le lien soit enregistré ; sans lien enregistré, l'annonce utilise le mot simple. Savoir si le canal Commerce l'affiche comme un lien n'est <a href=\"#wip\">pas encore essayé en jeu</a>."))
 
+entry("ench-browse", "Parcourir vos enchantements par chuchotement (!ench)",
+      "Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.",
+      ("when", "Quelqu'un vous chuchote une ligne qui commence par <code>!</code>, comme <code>!ench</code> ou <code>!bottes</code>."),
+      ("does", "<p>Une seule réponse privée par recherche, parmi les enchantements que vous connaissez et vendez (avec " + ui("N'annoncer que ce que je peux lancer maintenant") + ", seulement ceux que vous pouvez lancer maintenant) :</p><ul>"
+               "<li><code>!ench</code> : les pièces que vous enchantez, avec des exemples ;</li>"
+               "<li><code>!plastron</code>, <code>!bottes</code> : les enchantements de cette pièce, groupés par caractéristique ;</li>"
+               "<li><code>!bottes agi</code> : tous les rangs de cette caractéristique sur cette pièce ; <code>!agi</code> : l'agilité sur toutes les pièces ;</li>"
+               "<li><code>!bottes agi 7</code>, <code>!croisé</code> : le lien de la recette, avec ses composants quand ils tiennent dans la ligne ;</li>"
+               "<li><code>!compos bottes agi 7</code> : les composants pour un lancer ;</li>"
+               "<li><code>!populaire</code> : jusqu'à cinq enchantements que les clients vous demandent le plus.</li></ul>"
+               "<p>Une longue réponse se termine par la commande de la page suivante, comme <code>!arme p2</code>. L'anglais marche aussi : <code>!ench</code>, <code>!boots</code>, <code>!mats crusader</code>, <code>!popular</code>. Une recherche ne crée jamais de commande, n'invite jamais et n'est pas comptée dans le panneau Marché. Votre offre et <code>{book}</code> reçoivent « (chuchotez !ench) » quand il y a la place. Les clients qui utilisent <a href=\"index.html#shopper\">Shopper's BFF</a> reçoivent aussi une fenêtre pour chercher dans votre livre, avec les prix et les composants.</p>"),
+      ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Parcourir mes enchants avec !ench") + ". En dessous, " + ui("Tester les réponses privées") + " et " + ui("Toutes les pièces") + " affichent les réponses dans votre propre discussion, et " + ui("Mon livre") + " ouvre votre livre dans Shopper's BFF ; <code>/bff enchtest</code> et <code>/bff test !plastron</code> font de même. Rien n'est envoyé."),
+      ("default", "Désactivé."),
+      ("limits", "Répond seulement quand la boutique est ouverte, que vous vendez des enchantements, que les chuchotements sont écoutés et que les réponses automatiques sont permises ; jamais quand vous êtes absent ni à un joueur bloqué. Au plus une réponse par seconde et par client, la même recherche pas avant 5 secondes, et 12 réponses en 10 secondes en tout."))
+
 entry("ench-shopping", "La liste de courses",
       "Calcule quoi acheter pour les enchantements pour lesquels vous voulez des composants.",
       ("does", "Sous " + ui("Enchantements pour lesquels je veux des compos") + ", vous fixez combien de lancers de chaque enchantement vous voulez. Le côté droit liste ce que cela vous fait acheter : nécessaire, dans les sacs, à acheter, et le coût quand les prix sont connus. " + ui("Tout chercher à l'hôtel des ventes") + " cherche les composants : par Auctionator quand il est chargé, sinon le premier nom va dans le champ de recherche. " + ui("Lancer sur mon équipement") + " affiche un bouton pour cet enchantement au milieu de l'écran : cliquez dessus, puis sur l'objet sur votre personnage ou dans vos sacs."),
@@ -1015,7 +1030,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.7.4, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.8.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1028,7 +1043,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.7.4 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.8.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

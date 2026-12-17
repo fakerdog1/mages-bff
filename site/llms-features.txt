@@ -1,4 +1,4 @@
-# Mage's BFF 0.7.4: features in detail
+# Mage's BFF 0.8.0: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -307,7 +307,7 @@ A small window per customer with their conversation, their order and the buttons
 - **When it happens:** You click "Chat" on a Desk row, a pop-up or a customer card. With "From chats" chosen, a window also opens on its own when a customer is invited or whispers you.
 - **What the addon does:** Each customer gets a separate window. All of them stand in one block, one under the other, on the right side of the screen. Drag any of them and the whole block goes where you drop it, and stays there.
   **Green** windows are customers in your group, **purple** ones are not in it (yet). The green ones always come first, and within each colour the same service stands together. Nothing moves while your mouse is on the windows, while you type, or during a fight.
-  A window starts **small**: their name and where their order stands, the next step as one big button, "Open trade", what they want, and the last thing they said. "Dismiss" in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window. About five of them fit under each other. The button in the corner makes it **large**. Customers there is no room for are one line each under the windows; a click on a line opens it.
+  A window starts **small**: their name and where their order stands, the next step as one big button, "Open trade", what they want, and the last thing they said. "Dismiss" in its corner takes the order off your list and closes the window, also for someone in your group; nothing is said to them, and shift-click never shows that player again. The X only closes the window, also during a fight. About five of them fit under each other. The button in the corner makes it **large**. Customers there is no room for are one line each under the windows; a click on a line opens it.
   A large window shows:
   - their name, and "is next" for the one served next;
   - where their order stands, and what they owe or have paid;
@@ -317,7 +317,7 @@ A small window per customer with their conversation, their order and the buttons
   - one row per thing they want, marked "next" or "to do". Clicking a row does that thing now, whatever the queue would have done first. The cross takes it off the order. A row with a "?" is a guess: the tick accepts it, the cross dismisses it. The speech-bubble icon on an enchant or craft row sends that recipe's link to the customer;
   - two tabs, "Chat" and "Materials". Materials lists what they bring and what comes from your bags, with what has arrived, what is missing and the auction price when Auctionator is installed. "Auctionator" searches the auction house for all of it, or, away from the auction house, saves it as a shopping list and searches when you next open the auction house. "Send to customer" sends them the list. The tab is there for every customer;
   - their visits and total from their card;
-  - your quick replies, and a box to type in. The small list before the box says where it goes, "Whisper" or "Party", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first; right-click for another), and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);
+  - your quick replies, and a box to type in. The small list before the box says where it goes, "Whisper" or "Party", and changes it for this customer. At its right end, small send icons: the link of your Enchanting book, the link of your profession book (the profession of their order first). Right-click a book icon to send one section of the book (Bracers, Chest, Potions...) as recipe links, or another profession's whole book; open each profession window once so its sections are saved, and the materials of their order as item links, only what is still missing once part arrived (right-click for one order of several);
   - two small buttons for "Smaller chat windows" and "Larger chat windows", and a corner to drag for a wider or taller window (right-click it for the usual size).
   A window closes when its customer, having been in your group, leaves it, when you dismiss their request, and when they never came and the request ran out. It does not close while you are typing to them, and a conversation you opened yourself with someone who asked for nothing stays. The conversation can be opened again from their card.
   Conversations are kept between sessions, so tomorrow you still see what a customer ordered today.
@@ -865,6 +865,22 @@ Lets customers click a link in your advert to browse every enchant you know.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Link my Enchanting book in my advert".
 - **Default:** On.
 - **Limits:** Open your book once so the link is saved; without a saved link the advert uses the plain word. Whether Trade chat shows it as a link is not yet tried in the game.
+
+#### Browsing your enchants by whisper (!ench)
+
+Lets customers search what you sell with a whisper, without ordering anything.
+- **When it happens:** Someone whispers you a line that starts with `!`, such as `!ench` or `!boots`.
+- **What the addon does:** One private answer per search, from the enchants you know and sell (with "Advertise only what I can cast now", only those you can cast now):
+  - `!ench`: the slots you have, with examples;
+  - `!chest`, `!boots`: that slot's enchants, grouped by stat;
+  - `!boots agi`: every rank of that stat on that piece; `!agi`: agility on every slot;
+  - `!boots agi 7`, `!crusader`: the recipe link, with its materials when they fit in the line;
+  - `!mats boots agi 7`: the materials for one cast;
+  - `!popular`: up to five enchants customers asked you for most.
+  A long answer ends with the command for the next page, such as `!weapon p2`. French works too: `!enchantements`, `!bottes`, `!compos croise`, `!populaire`. A search never places an order, never invites and is not counted in the Market panel. Your offer and `{book}` get "(whisper !ench)" when there is room. Customers who run Shopper's BFF also get a window to search your book, with prices and materials.
+- **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.
+- **Default:** Off.
+- **Limits:** Answers only while the shop is open, you sell enchants, whispers are listened to and automatic replies are allowed; never while you are away or to a blocked player. At most one answer a second per customer, the same search not again within 5 seconds, and 12 answers in 10 seconds in all.
 
 #### Shopping list
 

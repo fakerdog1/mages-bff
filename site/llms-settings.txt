@@ -1,13 +1,13 @@
-# Mage's BFF 0.7.4: settings, tabs and commands
+# Mage's BFF 0.8.0: settings, tabs and commands
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
 ## In short
 
-- Version 0.7.4, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.8.0, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.7.4.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.8.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -203,9 +203,12 @@ Settings tab, section by section, with the default of a new install. "More optio
 - "Search all at the auction house": Open the auction house to search for these.
 - "Only invite on their own for starred enchants": A request in public chat for an enchant without a star is still listed on the Desk; nobody is invited until you accept it.
 - "Link my Enchanting book in my advert": The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text.
+- "Let customers browse with !ench": Adds !ench to your offer. Answer private searches like !boots, !agi, !mats crusader and !popular while the shop can reply. Browsing never places an order.
 - "Advertise only what I can cast now": Your advert and {featured} name enchants only while your bags hold their materials.
 - "Quote both ways: their materials, or mine": When the cost of the materials is known and the customer has not said who brings them: "your mats, tips welcome. my mats: 4g 50s".
 - "My fee on top of my materials": Added to the cost of the materials when a customer wants yours and the general rule is not "My materials + my fee".
+- "Preview whisper replies": Show six sample replies in your own chat. Nothing is sent. Try /bff test !boots to preview just one.
+- "Preview all slots": Show every slot and every page of your current whisper menu in your own chat. Nothing is sent.
 - "Ask for mats": Sends one line naming only the materials still missing: in party chat when they are in your group, else in a whisper.
 - "Link my book": Puts the link of your whole Enchanting book in the chat line, so a customer can browse it.
 - "Search": Search like a customer would: 4% speed, crus, 15 agi.

@@ -532,6 +532,7 @@ core.db = { prices = prices, sell = {} }
 core.Print = function(msg) printed[#printed + 1] = msg end
 core.Desk = {
 	Price = function(service) return prices[service] or { mode = "tips" } end,
+	PriceOf = function(line) return core.modules[line.module].priceOf(line) or E.price() end,
 	Sells = function(service) return core.db.sell[service] ~= false end,
 	Open = function(t)
 		local out = {}
@@ -562,6 +563,7 @@ C_TradeSkillUI = {
 }
 GetItemCount = function(id) return bags[id] or 0 end
 IsPlayerSpell = function() return false end
+load("BFF/Core/Mats.lua", "BFF", core)
 load("BFF_Enchanting/Module.lua", "BFF_Enchanting", E)
 local mod = core.modules.enchanting
 eq("module registered", mod ~= nil and mod.id, "enchanting")
@@ -783,7 +785,6 @@ local function parsed(msg, opts)
 end
 
 -- ---- the module's sums
-load("BFF/Core/Mats.lua", "BFF", core) -- the materials engine the module hands its sums to
 for _, f in ipairs({ "Mats", "Views", "Bar" }) do load("BFF_Enchanting/" .. f .. ".lua", "BFF_Enchanting", E) end
 local said = {}
 core.Whisper = function(name, text) said[#said + 1] = "w:" .. name .. ":" .. text end
@@ -1317,6 +1318,42 @@ do
 	clock = 300
 	eq("missing: no customer, only printed", select(2, E.SayMissing(crus, nil)), "print")
 	GetItemInfo, GetTime, bags, grouped.eve = nil, nil, {}, nil
+end
+
+-- A recipe can be linked while scanning and still be unavailable by the time a customer asks.
+do
+	local C, reads, learned = C_TradeSkillUI, 0, true
+	open, BFFEnchantCharDB = { professionID = 333 }, {}
+	C.GetRecipeInfo = function(id)
+		return { name = RECIPES[id].name, learned = id ~= 20051 or learned, categoryName = id == 20051 and "Rods" or nil }
+	end
+	local function recipe(id) return "|Henchant:" .. id .. "|h[" .. RECIPES[id].name .. "]|h" end
+	C.GetRecipeLink = function(id) reads = reads + 1 return recipe(id) end
+	E.Scan()
+	E.Scan()
+	eq("sections: recipe links kept without repeated lookups", reads, 4)
+	eq("sections: rods stay out of enchant orders", #E.known(), 3)
+	open = nil
+	C.GetRecipeLink = function() error("book is closed") end
+	local choices = {}
+	for _, row in ipairs(E.ChatSends("Jo")[1].menu()) do choices[row.text] = row.pick end
+	choices["Bracers (1)"]()
+	eq("sections: the cached link with the book closed", said[#said], "w:Jo:" .. recipe(20010))
+	choices["Rods (1)"]()
+	eq("sections: the learned rod still has a link", said[#said], "w:Jo:" .. recipe(20051))
+	open, learned = { professionID = 333 }, false
+	E.Scan()
+	eq("sections: no heading left for the unlearned rod", #E.ChatSends("Jo")[1].menu(), 3)
+	BFFEnchantCharDB = { recipes = { [20010] = { name = RECIPES[20010].name } } }
+	C.GetRecipeLink = function() return "|Htrade:333|h[Enchanting]|h" end
+	GetSpellLink = function(id) return "|Hspell:" .. id .. "|h[Strength]|h" end
+	local pick = E.ChatSends("Jo")[1].menu()[1].pick
+	pick()
+	eq("sections: a whole-book link is rejected in favour of a spell", said[#said], "w:Jo:" .. GetSpellLink(20010))
+	GetSpellLink = nil
+	C.GetRecipeLink = function() return "" end
+	pick()
+	eq("sections: missing link still names the learned recipe", said[#said], "w:Jo:[Enchant Bracer - Superior Strength]")
 end
 
 print(("%d passed, %d failed"):format(passed, failed))

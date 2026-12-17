@@ -15,6 +15,7 @@ local function build()
 	catcher:Hide()
 	menu = CreateFrame("Frame", "BFFMenu", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 	menu:SetFrameStrata("FULLSCREEN_DIALOG")
+	menu:SetClampedToScreen(true)
 	if menu.SetBackdrop then
 		menu:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
 			edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })

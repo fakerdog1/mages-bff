@@ -34,7 +34,35 @@ local function widget()
 		return nil
 	end })
 end
-function CreateFrame(kind, name) local f = widget() frames[#frames + 1] = f if name then _G[name] = f end return f end
+function CreateFrame(kind, name, parent, template)
+	local f = widget()
+	frames[#frames + 1] = f
+	if name then _G[name] = f end
+	if template and template:find("SecureFrameTemplate", 1, true) then f.secureParent = parent end
+	if name and (name == "BFFChat" or name:match("^BFFChatWin%d+$")) then
+		for _, method in ipairs({ "Hide", "Show", "ClearAllPoints", "SetPoint" }) do
+			local original = f[method]
+			f[method] = function(...)
+				assert(not InCombatLockdown(), "ordinary " .. method .. " on a protected chat in combat")
+				return original(...)
+			end
+		end
+	end
+	return f
+end
+-- Only the restricted click snippet can hide the parent during combat. Run the actual snippet
+-- with a stand-in frame handle, then run the ordinary click handler under lockdown as usual.
+function SecureHandlerWrapScript(button, script, header, body)
+	assert(not InCombatLockdown() and button.secureParent and header == button)
+	local run = setfenv(assert(loadstring(body)), {
+		self = { GetParent = function() return { Hide = function() button.secureParent.shown = false end } end },
+	})
+	local click = button.scripts[script]
+	button.scripts[script] = function(...)
+		run()
+		click(...)
+	end
+end
 UIParent, UISpecialFrames, SlashCmdList = widget(), {}, {}
 UIParent.GetWidth, UIParent.GetHeight = function() return 1600 end, function() return 900 end
 Minimap = widget()
@@ -2555,6 +2583,46 @@ do
 		end
 	end
 	check("sixteen conversations: all somewhere, none on top of another", (#W.Windows() + #W.Cards()) .. tostring(twice) .. tostring(off), "16falsefalse")
+	W.Reset()
+	step("Closing a customer chat during combat")
+	local function closeX(f) f.close.scripts.OnClick(f.close, "LeftButton") end
+	W.Add("Esme-Market")
+	W.Open("Drew-Market")
+	local small, large, order = win("esme"), win("drew"), ticket("Drew")
+	check("both sizes, with a customer order", small.small and not large.small and order ~= nil, true)
+	fight = true
+	W.Add("Drew-Market") W.Add("Esme-Market") W.Add("Ivy-Market")
+	closeX(small)
+	check("small X closes only that conversation immediately", names(W.Windows()), "drew")
+	closeX(large)
+	check("large X closes immediately, new arrival waits", #W.Windows() + #W.Cards(), 0)
+	check("X keeps the order", ticket("Drew"), order)
+	BFF.Signal("DESK_CHANGED")
+	fight = false
+	fire("PLAYER_REGEN_ENABLED") advance(1)
+	check("only the new chat opens at the end of combat", names(W.Windows()), "ivy")
+	closeX(win("ivy"))
+	W.Open("Drew-Market")
+	check("order can be reopened in a reused window", names(W.Windows()), "drew")
+	W.Reset()
+	db.ui.chatWindows = "tabs"
+	W.Open("Drew-Market") W.Open("Esme-Market")
+	fight = true
+	W.Add("Drew-Market")
+	closeX(BFFChat)
+	check("the tabbed window closes immediately", BFFChat:IsShown(), false)
+	fight = false
+	fire("PLAYER_REGEN_ENABLED")
+	check("old tab updates do not bring it back", BFFChat:IsShown(), false)
+	W.Open("Drew-Market")
+	check("can reopen the window with the other tab intact", BFFChat:IsShown() and BFFChat.tabs[2].shown, true)
+	fight, db.ui.chatCombat = true, true
+	closeX(BFFChat)
+	W.Add("Ivy-Market")
+	check("a closed protected window stays hidden even with combat updates enabled", BFFChat:IsShown(), false)
+	fight, db.ui.chatCombat = false, nil
+	fire("PLAYER_REGEN_ENABLED")
+	check("a new customer still gets their tab when combat ends", BFFChat:IsShown() and BFFChat.key, Ch.Key("Ivy-Market"))
 	W.Reset()
 	for _, t in ipairs({ unpack(BFF.queue.tickets) }) do D.Dismiss(t) end
 	while party[1] do leave(party[1]) end

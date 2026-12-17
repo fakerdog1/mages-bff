@@ -10,8 +10,11 @@ for line in io.lines("tests/smoke.lua") do
 end
 src = table.concat(src, "\n")
 -- frames remember what kind they are and where they hang
+-- (the stand-in may already take a parent and a template; the line break before "frames" is kept)
+local hooked
 src = src:gsub("function CreateFrame%(kind, name%)", "function CreateFrame(kind, name, parent)", 1)
-	:gsub("local f = widget%(%) frames", "local f = widget() f._kind, f._parent, f._n = kind, parent, #frames frames", 1)
+src, hooked = src:gsub("local f = widget%(%)(%s+)frames", "local f = widget() f._kind, f._parent, f._n = kind, parent, #frames%1frames", 1)
+assert(hooked == 1, "dump_guide: CreateFrame in tests/smoke.lua changed shape, update the two lines above")
 local quiet = print
 print = function() end
 arg = { [0] = "tests/smoke.lua", locale }
