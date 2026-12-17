@@ -340,10 +340,17 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
 .prose ul { padding-left: 1.2rem; }
 .prose a { color: var(--cyan); overflow-wrap: anywhere; }
 
-/* Five header links on a phone: tighter, so they stay on one line */
-@media (max-width: 30rem) {
-  .site-nav ul { gap: 0; }
-  .site-nav a { padding-inline: 0.5rem; font-size: 0.88rem; }
+/* On phones keep the language switch beside the brand and the five navigation links together. */
+@media (max-width: 39rem) {
+  .site-header .wrap { position: relative; }
+  .site-nav .lang { position: absolute; top: .65rem; right: 1.5rem; }
+  .site-nav { width: 100%; }
+  .site-nav ul { gap: 0; justify-content: space-between; }
+  .site-nav a { padding-inline: .4rem; font-size: .9rem; }
+}
+@media (max-width: 23rem) {
+  .site-nav a { padding-inline: .18rem; font-size: .82rem; }
+  .site-nav .lang a { padding-inline: .45rem; }
 }
 
 /* "Also on CurseForge and Wago", under the download buttons */

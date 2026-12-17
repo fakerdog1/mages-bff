@@ -162,6 +162,18 @@ eq("healing weapon", read("LF enchanter +55 healing weapon"), "Weapon - Healing 
 eq("healing gloves", read("LF enchanter +35 healing gloves"), "Gloves - Healing Power (en)")
 eq("agi 2h", read("LF enchanter +25 agi 2h"), "2H Weapon - Agility (en)")
 eq("agi weapon", read("LF enchanter +15 agi weapon"), "Weapon - Agility (en)")
+do
+	local msg = "i search for enchant, clok agility +5, +25 agy weapon and agy +10 gloves, do you have ??"
+	local complete = { "Enchant Cloak - Agility", "Enchant Weapon - Agility", "Enchant 2H Weapon - Agility", "Enchant Gloves - Greater Agility" }
+	local expected = "Cloak - Agility + ~2H Weapon - Agility + Gloves - Greater Agility (en)"
+	eq("all three agility enchants in chat", read(msg, { enchants = E.recipes(complete) }), expected)
+	eq("all three agility enchants in a whisper", whisper(msg, false, complete), expected)
+	local partial = { "Enchant Cloak - Lesser Agility", "Enchant Boots - Agility", "Enchant Gloves - Greater Agility" }
+	eq("missing ranks keep their requested pieces", whisper(msg, false, partial),
+		"!cloak:agility: + ~!2h:agility: + Gloves - Greater Agility (en)")
+	eq("clok and agy by themselves", whisper("clok agy +5", false, complete), "Cloak - Agility (en)")
+	eq("agy does not turn an item purchase into an enchant", read("WTB boots of agy"), "-")
+end
 eq("named, with slot", read("LF ench crusader on my 2h sword"), "Weapon - Crusader (en)")
 eq("lifesteal", read("anyone do lifestealing? got mats"), "Weapon - Lifestealing [my] (en)")
 eq("icy chill", read("WTB icy chill enchant"), "Weapon - Icy Chill (en)")

@@ -5,7 +5,7 @@
 --   from any seller: a whisper or group line with item links and amounts: "4x[Large Brilliant Shard]",
 --     "[Righteous Orb] x2", "2 [Righteous Orb]". A line with no amount at all is not a list: people link items
 --     for many reasons.
--- One list per seller: a newer list from them replaces the older one ("still missing: ..." after a trade).
+-- Incoming lists replace the seller's previous message. Keep the buyer's own cart separate.
 local ADDON, S = ...
 S.PREFIX = "BFFShop"
 local MAX_LISTS, MAX_ITEMS, MAX_COUNT, KEEP = 5, 12, 999, 24 * 3600
@@ -93,20 +93,35 @@ end
 local function sameItems(a, b)
 	local function sig(list)
 		local p = {}
-		for _, it in ipairs(list or {}) do p[#p + 1] = it.id .. ":" .. it.count end
+		for _, it in ipairs(list or {}) do p[#p + 1] = it.id .. ":" .. it.count .. ":" .. (it.bring or it.count) end
 		table.sort(p)
 		return table.concat(p, ",")
 	end
 	return sig(a) == sig(b)
 end
 
+-- A seller can send the materials again after checkout. If they match the buyer's share,
+-- keep the complete receipt instead of putting a shortened list of recipes in front of it.
+local function matchesReceipt(list, from, items, spells)
+	if not (list and list.ordered and list.cart and not list.incomplete and spells and #spells > 0) then return false end
+	if not S.Cart or list.owner ~= S.Cart.Owner(from) or time() - list.at > 1800 then return false end
+	local ids, needed = {}, {}
+	for _, v in ipairs(list.cart) do ids[v.id] = true end
+	for _, id in ipairs(spells) do if not ids[id] then return false end end
+	for _, it in ipairs(list.items) do
+		if it.bring > 0 then needed[#needed + 1] = { id = it.id, count = it.bring } end
+	end
+	return sameItems(needed, items)
+end
+
 -- A list from this seller. Returns the list and whether it is new (false when it only repeats the one they just
 -- sent: BFF sends the chat line and the hidden message together).
 function S.Add(from, items, spells, src)
 	local lists, key = S.Lists(), keyOf(from)
+	if src == "bff" and matchesReceipt(lists[1], from, items, spells) then return lists[1], false end
 	local old
 	for i, l in ipairs(lists) do
-		if l.key == key then old = table.remove(lists, i) break end
+		if not l.cart and l.key == key then old = table.remove(lists, i) break end
 	end
 	local list = { key = key, from = S.Short(from), items = items, spells = spells or {}, src = src, at = time and time() or 0, got = {} }
 	local same = old ~= nil and sameItems(old.items, items)
@@ -122,6 +137,26 @@ function S.Add(from, items, spells, src)
 	table.insert(lists, 1, list)
 	while #lists > MAX_LISTS do table.remove(lists) end
 	return list, not same
+end
+
+-- Save the full set of recipes, independently of short, partial material messages from a seller.
+-- Cart totals can exceed the old 12-material / 4-recipe chat payload.
+function S.SaveCart(owner, sender, entries, items, ordered)
+	local lists, old = S.Lists()
+	for i, l in ipairs(lists) do
+		if l.owner == owner and l.cart and not l.ordered then old = table.remove(lists, i) break end
+	end
+	if #entries == 0 then return end
+	local list = { key = keyOf(sender), from = S.Short(sender), owner = owner, src = "cart", ordered = ordered,
+		items = items, spells = {}, cart = {}, at = time(), got = {} }
+	for i, v in ipairs(entries) do
+		list.spells[i] = v.id
+		list.cart[i] = { id = v.id, n = v.n, role = v.role, default = v.default, name = v.name, items = v.items, quote = v.quote }
+	end
+	if old and sameItems(old.items, items) then list.got = old.got or {} end
+	table.insert(lists, 1, list)
+	while #lists > MAX_LISTS do table.remove(lists) end
+	return list
 end
 function S.Remove(list)
 	for i, l in ipairs(S.Lists()) do
@@ -163,7 +198,7 @@ end
 function S.State(list, it)
 	local have = S.Have(it.id)
 	list.got = list.got or {}
-	if have >= it.count then list.got[it.id] = true end
+	if have >= (it.bring or it.count) then list.got[it.id] = true end
 	return have, list.got[it.id] == true
 end
 function S.Left(list)
@@ -177,9 +212,13 @@ end
 -- What the list is for: the names of the recipes BFF named, or nil.
 function S.Title(list)
 	local names = {}
-	for _, id in ipairs(list.spells or {}) do
+	for i, id in ipairs(list.spells or {}) do
 		local name = (C_Spell and C_Spell.GetSpellName and call(C_Spell.GetSpellName, id)) or call(GetSpellInfo, id)
+		if list.cart then
+			local v = list.cart[i]
+			name = (v.n > 1 and v.n .. "x " or "") .. (v.name or name or ("#" .. id))
+		end
 		if type(name) == "string" and name ~= "" then names[#names + 1] = name end
 	end
-	return #names > 0 and table.concat(names, ", ") or nil
+	return #names > 0 and table.concat(names, list.cart and "\n" or ", ") or nil
 end

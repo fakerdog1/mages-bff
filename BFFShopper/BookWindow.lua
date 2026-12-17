@@ -1,8 +1,9 @@
--- Slot filters, a searchable list and one selected recipe. The window opens only by local link or slash command.
+-- Search, recipe details and cart review share a window so switching views preserves the buyer's place.
 local ADDON, S = ...
-local B, L = S.Book, S.L
-local W, H, ROWS = 768, 468, 9
+local B, L, C = S.Book, S.L, S.Cart
+local W, H, ROWS = 768, 496, 9
 local win, book, slot, page, results, selected, choice, failed
+local reviewing, materialPage = false, 1
 local function label(parent, font, x, y, width, height, align)
 	local l = parent:CreateFontString(nil, "OVERLAY", font)
 	l:SetPoint("TOPLEFT", x, -y)
@@ -50,8 +51,9 @@ local function filter()
 	B.Refresh()
 end
 local function selectRow(r, retry)
-	if not r then return end
-	selected, choice, failed = r, 1, nil
+	if not r or book.refreshing then return end
+	local v = C.Entry(book, r)
+	selected, choice, failed = r, v and C.Supplied(v) and 2 or 1, nil
 	B.Request(book, r, retry)
 	B.Refresh()
 end
@@ -59,6 +61,142 @@ local function moveBook(step)
 	for i, b in ipairs(B.recent) do
 		if b == book and B.recent[i + step] then B.Open(B.recent[i + step].handle) return end
 	end
+end
+
+local function viewCart(open)
+	reviewing, materialPage = open, 1
+	win.search:ClearFocus()
+	if open and not book.demo and #book.cart > 0 and C.Stale(book) then C.Refresh(book) end
+	B.Refresh()
+end
+
+local function buildCart(f)
+	local p = CreateFrame("Frame", nil, f)
+	f.cartView = p
+	p:SetPoint("TOPLEFT", 0, -46)
+	p:SetPoint("BOTTOMRIGHT")
+	p.heading = label(p, "GameFontNormal", 17, 5, 270, 20)
+	label(p, "GameFontNormalSmall", 426, 5, 158, 20):SetText(L["Materials"])
+	for i, title in ipairs({ L["Total"], L["Bring"], L["Bags"] }) do
+		label(p, "GameFontNormalSmall", 584 + (i - 1) * 55, 5, 55, 20, "CENTER"):SetText(title)
+	end
+	p.lines, p.items = {}, {}
+	for i = 1, C.LIMIT do
+		local y = 31 + (i - 1) * 26
+		local b = row(p, 14, y, 397, 24)
+		b.icon = icon(b, 20, 2, 2)
+		b.name = label(b, "GameFontHighlightSmall", 28, 2, 197, 20)
+		b.price = label(b, "GameFontNormalSmall", 226, 2, 65, 20, "RIGHT")
+		b.less = button(b, "-", 295, 0, 24, function() C.Adjust(book, b.entry, -1) end)
+		b.count = label(b, "GameFontHighlight", 319, 2, 24, 20, "CENTER")
+		b.more = button(b, "+", 343, 0, 24, function() C.Adjust(book, b.entry, 1) end)
+		b.remove = button(b, "X", 371, 0, 24, function() C.Adjust(book, b.entry, -b.entry.n) end)
+		b:SetScript("OnEnter", function(self)
+			if not self.entry then return end
+			GameTooltip:SetOwner(self, "ANCHOR_TOP")
+			GameTooltip:SetText(self.entry.name)
+			if self.entry.quote then GameTooltip:AddLine(B.Price(self.entry.quote), 1, 0.82, 0) end
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		p.lines[i] = b
+		local m = row(p, 421, y, 331, 24)
+		m.icon = icon(m, 20, 2, 2)
+		m.name = label(m, "GameFontHighlightSmall", 27, 2, 136, 20)
+		m.total = label(m, "GameFontHighlightSmall", 163, 2, 55, 20, "CENTER")
+		m.bring = label(m, "GameFontHighlightSmall", 218, 2, 55, 20, "CENTER")
+		m.bags = label(m, "GameFontHighlightSmall", 273, 2, 55, 20, "CENTER")
+		m:SetScript("OnEnter", function(self)
+			if not self.item then return end
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. self.item.id)
+		end)
+		m:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		m:SetScript("OnClick", function(self) if self.item and S.AtAH() then S.Search(self.item) end end)
+		p.items[i] = m
+	end
+	p.empty = label(p, "GameFontHighlight", 120, 132, 528, 58, "CENTER")
+	p.empty:SetText(L["Your cart is empty. Select an enchant and click Add to cart."])
+	p.total = label(p, "GameFontNormal", 17, 347, 389, 24)
+	p.prev = button(p, "<", 421, 347, 27, function() materialPage = materialPage - 1 B.Refresh() end)
+	p.page = label(p, "GameFontHighlightSmall", 453, 349, 266, 20, "CENTER")
+	p.next = button(p, ">", 725, 347, 27, function() materialPage = materialPage + 1 B.Refresh() end)
+	p.status = label(p, "GameFontHighlight", 17, 372, 732, 32)
+	p.back = button(p, L["Keep browsing"], 14, 408, 133, function() viewCart(false) end)
+	p.clear = button(p, L["Clear cart"], 151, 408, 110, function() C.Clear(book) end)
+	p.refresh = button(p, L["Refresh prices"], 265, 408, 135, function() C.Refresh(book) end)
+	p.list = button(p, L["Shopping list"], 421, 408, 145, function() if book.list then S.Open(book.list) end end)
+	p.checkout = button(p, L["Checkout"], 570, 408, 182, function() C.Checkout(book) end)
+end
+
+local function drawCart()
+	local p = win.cartView
+	local receipt = book.receipt
+	local entries = receipt and receipt.cart or book.cart
+	local view = { cart = entries }
+	local items, total, incomplete, cost, tips = C.Totals(view)
+	local count = C.Count(view)
+	local editable = not receipt and B.Valid(book) and not book.ordering and not book.refreshing
+	p.empty:SetShown(count == 0)
+	p.heading:SetText((receipt and L["Ordered"] or L["Selected enchants"]) .. " (" .. count .. ")")
+	for i, b in ipairs(p.lines) do
+		local v = entries[i]
+		b.entry = v
+		if v then
+			local texture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
+			local ok, id = pcall(texture, v.id)
+			b.icon:SetTexture(ok and id or "Interface\\Icons\\Trade_Engraving")
+			b.name:SetText((v.name:gsub("^Enchant ", ""):gsub("^Enchantement ", "")))
+			b.price:SetText(not v.quote and "?" or (C.Supplied(v) and L["Seller"] or L["My mats"]))
+			b.count:SetText(v.n)
+			b.less:SetEnabled(editable)
+			b.more:SetEnabled(editable and count < C.LIMIT)
+			b.remove:SetEnabled(editable)
+		end
+		b:SetShown(v ~= nil)
+	end
+	local pages = math.max(1, math.ceil(#items / #p.items))
+	materialPage = math.min(pages, math.max(1, materialPage))
+	for i, m in ipairs(p.items) do
+		local it = items[(materialPage - 1) * #p.items + i]
+		m.item = it
+		if it then
+			local have = S.Have(it.id)
+			m.icon:SetTexture(S.ItemIcon(it))
+			m.name:SetText(S.ItemName(it) or ("#" .. it.id))
+			m.total:SetText(it.count)
+			m.bring:SetText(it.bring)
+			m.bags:SetText(have)
+			if have >= it.bring then m.bags:SetTextColor(0.25, 0.9, 0.35) else m.bags:SetTextColor(1, 0.82, 0) end
+		end
+		m:SetShown(it ~= nil)
+	end
+	p.prev:SetShown(pages > 1)
+	p.next:SetShown(pages > 1)
+	p.prev:SetEnabled(materialPage > 1)
+	p.next:SetEnabled(materialPage < pages)
+	p.page:SetText(pages > 1 and (materialPage .. " / " .. pages) or "")
+	local stale = not receipt and C.Stale(book)
+	local amount = cost and L["Material cost + %s"]:format(B.Money(total)) or B.Money(total)
+	if not cost and total == 0 then amount = tips and L["Tips welcome"] or L["Free"] end
+	p.total:SetText(count > 0 and (L["Total"] .. "   " .. (stale and "—" or amount)) or "")
+	local status
+	if receipt then status = L["Order received. Your shopping list is saved."]
+	elseif not B.Valid(book) then status = L["Book expired. Ask for a new copy."]
+	elseif book.demo then status = L["Preview only. Orders are disabled."]
+	elseif book.ordering then status = L["Waiting for the seller to confirm your order..."]
+	elseif book.saving then status = L["Saving cart..."]
+	elseif book.refreshing then status = L["Checking price and materials..."]
+	elseif book.cartError then status = book.cartError
+	elseif count == 0 then status = ""
+	elseif stale or not C.Ready(book) then status = L["Refresh the price before ordering."]
+	else status = L["Checkout whispers the seller for one group invite."] end
+	if incomplete then status = L["Some materials are unknown."] .. " " .. status end
+	p.status:SetText(status)
+	p.clear:SetEnabled(editable and count > 0)
+	p.list:SetEnabled(book.list ~= nil and count > 0)
+	p.refresh:SetEnabled(editable and not book.demo and not book.saving and (count > 0 or book.cartError ~= nil))
+	p.checkout:SetEnabled(C.Ready(book))
 end
 
 local function build()
@@ -78,27 +216,34 @@ local function build()
 	f:SetScript("OnDragStart", function(self) self:StartMoving() end)
 	f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
 	f:EnableMouseWheel(true)
-	f:SetScript("OnMouseWheel", function(_, delta) setPage(page + (delta > 0 and -1 or 1)) end)
+	f:SetScript("OnMouseWheel", function(_, delta)
+		local step = delta > 0 and -1 or 1
+		if reviewing then materialPage = materialPage + step B.Refresh() else setPage(page + step) end
+	end)
 	if UISpecialFrames then table.insert(UISpecialFrames, "BFFShopperBookFrame") end
 	local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
 	close:SetPoint("TOPRIGHT", 0, 0)
 	icon(f, 28, 16, 13):SetTexture("Interface\\Icons\\INV_Misc_Book_11")
-	f.title = label(f, "GameFontNormalLarge", 54, 16, 534, 20)
+	f.title = label(f, "GameFontNormalLarge", 54, 16, 402, 20)
 	f.prev = button(f, "<", 614, 14, 24, function() moveBook(-1) end)
 	f.counter = label(f, "GameFontHighlightSmall", 639, 16, 58, 18, "CENTER")
 	f.next = button(f, ">", 699, 14, 24, function() moveBook(1) end)
 
+	f.cart = button(f, L["Cart"], 463, 14, 132, function() viewCart(not reviewing) end)
+	local panel = CreateFrame("Frame", nil, f)
+	panel:SetAllPoints()
+	f.browse = panel
 	-- Each slot with an offer gets one button, in the same order as the enchanter's own book.
-	label(f, "GameFontNormal", 18, 59, 120, 18):SetText(L["Equipment"])
+	label(panel, "GameFontNormal", 18, 59, 120, 18):SetText(L["Equipment"])
 	f.slots = {}
 	for i = 1, #S.BookSlots + 2 do
-		local b = row(f, 14, 88 + (i - 1) * 28, 128, 26)
+		local b = row(panel, 14, 88 + (i - 1) * 28, 128, 26)
 		b.name = label(b, "GameFontHighlightSmall", 6, 4, 90, 18)
 		b.count = label(b, "GameFontNormalSmall", 97, 4, 25, 18, "RIGHT")
 		b:SetScript("OnClick", function(self) slot = self.slot filter() end)
 		f.slots[i] = b
 	end
-	f.search = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+	f.search = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
 	f.search:SetPoint("TOPLEFT", 162, -56)
 	f.search:SetSize(250, 24)
 	f.search:SetMaxLetters(60)
@@ -108,12 +253,12 @@ local function build()
 	f.search:SetScript("OnTextChanged", filter)
 	f.placeholder = label(f.search, "GameFontDisableSmall", 6, 3, 238, 18)
 	f.placeholder:SetText(L["Search by name or stat, e.g. 7 agi"])
-	f.clear = button(f, "X", 422, 55, 24, function() f.search:SetText("") end)
-	f.empty = label(f, "GameFontDisable", 159, 115, 284, 54, "CENTER")
+	f.clear = button(panel, "X", 422, 55, 24, function() f.search:SetText("") end)
+	f.empty = label(panel, "GameFontDisable", 159, 115, 284, 54, "CENTER")
 	f.empty:SetText(L["No enchants match this search."])
 	f.rows = {}
 	for i = 1, ROWS do
-		local b = row(f, 154, 88 + (i - 1) * 36, 292, 34)
+		local b = row(panel, 154, 88 + (i - 1) * 36, 292, 34)
 		b.icon = icon(b, 26, 4, 4)
 		b.name = label(b, "GameFontHighlight", 37, 1, 249, 16)
 		b.effect = label(b, "GameFontNormalSmall", 37, 17, 249, 15)
@@ -126,26 +271,26 @@ local function build()
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 		f.rows[i] = b
 	end
-	f.back = button(f, "<", 154, 425, 30, function() setPage(page - 1) end)
-	f.page = label(f, "GameFontHighlightSmall", 187, 427, 226, 20, "CENTER")
-	f.more = button(f, ">", 416, 425, 30, function() setPage(page + 1) end)
+	f.back = button(panel, "<", 154, 425, 30, function() setPage(page - 1) end)
+	f.page = label(panel, "GameFontHighlightSmall", 187, 427, 226, 20, "CENTER")
+	f.more = button(panel, ">", 416, 425, 30, function() setPage(page + 1) end)
 
-	f.recipe = label(f, "GameFontNormal", 462, 51, 290, 40)
-	f.status = label(f, "GameFontHighlightSmall", 462, 90, 290, 28)
+	f.recipe = label(panel, "GameFontNormal", 462, 51, 290, 40)
+	f.status = label(panel, "GameFontHighlightSmall", 462, 90, 290, 28)
 	f.quotes = {}
 	for i = 1, 2 do
-		local b = row(f, 462, 121 + (i - 1) * 24, 290, 22)
+		local b = row(panel, 462, 121 + (i - 1) * 24, 290, 22)
 		b.text = label(b, "GameFontHighlightSmall", 6, 2, 278, 18)
 		b.which = i
 		b:SetScript("OnClick", function(self) choice = self.which B.Refresh() end)
 		f.quotes[i] = b
 	end
-	f.materials = label(f, "GameFontNormalSmall", 464, 171, 224, 18)
-	f.bags = label(f, "GameFontNormalSmall", 681, 171, 69, 18, "RIGHT")
+	f.materials = label(panel, "GameFontNormalSmall", 464, 171, 224, 18)
+	f.bags = label(panel, "GameFontNormalSmall", 681, 171, 69, 18, "RIGHT")
 	f.bags:SetText(L["In bags"])
 	f.items = {}
 	for i = 1, 12 do
-		local b = row(f, 462, 191 + (i - 1) * 19, 290, 18)
+		local b = row(panel, 462, 191 + (i - 1) * 19, 290, 18)
 		b.icon = icon(b, 16, 1, 1)
 		b.name = label(b, "GameFontHighlightSmall", 23, 0, 194, 18)
 		b.count = label(b, "GameFontHighlightSmall", 219, 0, 66, 18, "RIGHT")
@@ -157,19 +302,17 @@ local function build()
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 		f.items[i] = b
 	end
-	f.retry = button(f, L["Refresh"], 462, 425, 80, function() selectRow(selected, true) end)
-	f.list = button(f, L["Make list"], 545, 425, 84, function()
-		if not (selected and selected.detail and #selected.detail.items > 0) then return end
-		local copy = {}
-		for i, it in ipairs(selected.detail.items) do copy[i] = { id = it.id, count = it.count } end
-		local list = S.Add(book.sender, copy, { selected.id }, book.demo and "test" or "book")
-		f:Hide()
-		S.Open(list)
+	f.retry = button(panel, L["Refresh"], 462, 425, 78, function() selectRow(selected, true) end)
+	f.list = button(panel, L["Add to cart"], 543, 425, 111, function()
+		C.Add(book, selected, choice)
 	end)
-	f.order = button(f, L["Whisper order"], 632, 425, 120, function()
+	f.order = button(panel, L["Order now"], 657, 425, 95, function()
 		failed = not B.Order(book, selected, choice)
 		B.Refresh()
 	end)
+	f.review = button(panel, L["View cart"], 657, 425, 95, function() viewCart(true) end)
+	f.hint = label(panel, "GameFontHighlightSmall", 16, 460, 736, 21, "CENTER")
+	buildCart(f)
 	f:Hide()
 	return f
 end
@@ -207,7 +350,8 @@ local function drawRows()
 		if r then
 			tint(b, selected == r)
 			b.name:SetText((r.name:gsub("^Enchant ", ""):gsub("^Enchantement ", "")))
-			b.effect:SetText(r.effect)
+			local inCart = C.Entry(book, r)
+			b.effect:SetText((inCart and ("|cff70e6be" .. L["Cart"] .. " x" .. inCart.n .. "|r   ") or "") .. r.effect)
 			local texture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
 			local ok, id = pcall(texture, r.id)
 			b.icon:SetTexture(ok and id or "Interface\\Icons\\Trade_Engraving")
@@ -258,13 +402,22 @@ local function drawDetails()
 		b:SetShown(it ~= nil)
 	end
 	win.retry:SetEnabled(valid and not book.demo and selected ~= nil and not selected.pending)
-	win.list:SetEnabled(haveItems and true or false)
-	win.order:SetEnabled(valid and not book.demo and d ~= nil and not stale and not sent and selected.fallback ~= nil)
+	local count = C.Count(book)
+	win.list:SetEnabled(valid and d ~= nil and not stale and not selected.pending and not book.refreshing
+		and not book.ordering and count < C.LIMIT)
+	local quick = count == 0
+	win.order:SetShown(quick)
+	win.review:SetShown(not quick)
+	if count >= C.LIMIT then win.hint:SetText(L["Cart full. Review your selection to remove an enchant."])
+	elseif count > 0 then win.hint:SetText(L["%d in cart. Keep browsing or review your enchants and materials."]:format(count))
+	elseif book.receipt then win.hint:SetText(L["Order received. Your shopping list is saved."])
+	else win.hint:SetText(L["Add enchants to your cart to see all the materials together."]) end
+	win.order:SetEnabled(quick and valid and not book.demo and d ~= nil and not stale and not sent and selected.fallback ~= nil)
 end
 
 function B.IsOpen() return win ~= nil and win:IsShown() end
 function B.RefreshItems()
-	if B.IsOpen() and selected and selected.detail then drawDetails() end
+	if B.IsOpen() then B.Refresh() end
 end
 function B.Refresh()
 	if not (B.IsOpen() and book and results) then return end
@@ -279,14 +432,29 @@ function B.Refresh()
 		win.next:SetEnabled(at < #B.recent)
 		win.counter:SetText(at .. " / " .. #B.recent)
 	end
+	win.cart:SetText(reviewing and L["Back to book"] or (L["Cart"] .. " (" .. C.Count(book) .. ")"))
+	win.browse:SetShown(not reviewing)
+	win.cartView:SetShown(reviewing)
+	if reviewing then drawCart() return end
 	drawSlots()
 	drawRows()
 	drawDetails()
 end
 
 function B.Show(b)
+	if not C then
+		if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(L["Restart WoW to finish updating Shopper's BFF."]) end
+		return
+	end
 	win = win or build()
-	book, slot = b, nil
+	book, slot, reviewing, materialPage = b, nil, false, 1
+	if not b.all then B.Search(b) end
+	C.Attach(b)
+	if b.pendingCart then
+		local data = b.pendingCart
+		b.pendingCart, b.pendingRev = nil, nil
+		C.Receive(data, b.sender)
+	end
 	win.title:SetText(L["Enchanting book"] .. "   |cffffffff" .. b.sender .. "|r")
 	win.search:SetText("")
 	win.search:ClearFocus()
@@ -294,4 +462,15 @@ function B.Show(b)
 	win:Show()
 	B.Refresh()
 	if b.demo then selectRow(b.sample and b.byID[20034] or b.all[1]) end
+end
+
+-- A buyer returning from the auction house may have browsed several sellers since making this list.
+-- Return to the right book even if it is no longer the newest one.
+function B.OpenCart(list)
+	if not C or not list or list.ordered then return false end
+	local target = list.preview and book and book.list == list and book or C.BookForList(list)
+	if not target then return false end
+	if book ~= target then B.Show(target) else win:Show() end
+	viewCart(true)
+	return true
 end

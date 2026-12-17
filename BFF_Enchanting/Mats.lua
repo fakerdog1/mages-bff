@@ -278,6 +278,7 @@ function E.MoreTokens(out, lang, t)
 	local both = t and E.bothWays(t, lang)
 	out.bothways = both or ""
 	if both and #E.OpenOrdersOf(t) == #BFF.Desk.Open(t) then out.price = both end
+	if t and t.cart and E.Cart then E.Cart.Quote(out, t, lang) end
 end
 
 -- ---------------------------------------------------------------------------------------------

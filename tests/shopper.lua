@@ -95,7 +95,7 @@ check("listens for BFF's messages", _G.registered, "BFFShop")
 step("Every English line has its French")
 do
 	local src = ""
-	for _, f in ipairs({ "Window", "Main", "Bridges", "Lists", "Book", "BookWindow" }) do src = src .. io.open("BFFShopper/" .. f .. ".lua"):read("*a") end
+	for _, f in ipairs({ "Window", "Main", "Bridges", "Lists", "Book", "Cart", "BookWindow" }) do src = src .. io.open("BFFShopper/" .. f .. ".lua"):read("*a") end
 	local missing = {}
 	for key in src:gmatch('L%["(.-)"%]') do
 		key = key:gsub('\\"', '"')

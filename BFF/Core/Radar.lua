@@ -144,8 +144,8 @@ end
 
 local function hear(text, sender, source, direct)
 	if ns.IsMe(sender) then return end
-	-- Browse commands are questions even when replies are off or throttled. Keep them out of
-	-- order matching, demand counts and follow-ups to an existing ticket.
+	-- Search and cart commands never go through free-text matching. The module submits an
+	-- explicit checkout as one exact request, including every cast.
 	if type(text) == "string" and text:find("^%s*!") then
 		for _, id in ipairs(ns.moduleOrder) do
 			local browse = ns.modules[id].browse

@@ -2245,6 +2245,8 @@ do
 	-- another seller's copy of the addon reads such a line as no order
 	for _, text in ipairs({ "thank you! (via Mage's BFF addon)", "merci ! (via l'addon Mage's BFF)", "hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)", "hey Anna, which enchant do you need? - your mats, tips welcome (via Mage's BFF addon)", "salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu (via l'addon Mage's BFF)", "Anna, your order is ready (via Mage's BFF addon)", "mats for Crusader: 4x Large Brilliant Shard 2x Righteous Orb (via Mage's BFF addon)",
 		"hey Anna, inviting you for a portal to Stormwind - tips welcome", "hey Anna, which enchant do you need? - your mats, tips welcome", "salut Anna, je t'invite pour un portail pour Hurlevent - pourboire bienvenu",
+		"hey Anna, which enchant do you need? - your mats, tips welcome (whisper !ench)",
+		"LFW [Enchanting] (Book won't open? Whisper !ench) - RECOVERY + FIERY + REVELATION + INSIGHT - your mats - tips welcome - SW, IF, DARNA",
 		"sorry Anna, can't do weapon Crusader: I don't have it", "sorry Anna, I don't have +8 strength - the closest I have is Enchant Bracer - Greater Strength (+7 str), want that one?" }) do
 		for _, direct in ipairs({ true, false }) do
 			local r = BFF.Radar.Read(text, direct)
@@ -2273,12 +2275,12 @@ do
 	check("a real whisper of 12 Dec", say("hey, can you do supewrior impact? your mats", "Zob"), "sorry Zob, can't do superior impact: I don't have it")
 	check("said once", say("superior impact?", "Zob"), "")
 	-- "which enchant do you need?": every answer to it gets one from us
-	check("asked which", say("LF enchanter", "Zoa", trade), "hey Zoa, which enchant do you need? - your mats, tips welcome")
+	check("asked which", say("LF enchanter", "Zoa", trade), "hey Zoa, which enchant do you need? - your mats, tips welcome (whisper !ench)")
 	check("one we lack: told so", say("demonslaying", "Zoa"), "sorry Zoa, can't do weapon Demonslaying: I don't have it")
 	check("the next one we lack too", say("ok lifestealing?", "Zoa"), "sorry Zoa, can't do weapon Lifestealing: I don't have it")
 	check("and one we have: invited", say("crusader then", "Zoa"):find("(invited)", 1, true) ~= nil, true)
 	-- which piece
-	check("asked which", say("LF enchanter", "Zoe", trade), "hey Zoe, which enchant do you need? - your mats, tips welcome")
+	check("asked which", say("LF enchanter", "Zoe", trade), "hey Zoe, which enchant do you need? - your mats, tips welcome (whisper !ench)")
 	check("a stat several pieces carry: which piece, not invited yet", say("greater strength", "Zoe"), "hey Zoe, greater strength for which piece? I have it for bracer - your mats, tips welcome")
 	local got = say("bracers pls, im at if", "Zoe")
 	check("the piece alone is the answer", tostring(ticket("Zoe").lines[1].item) .. " " .. #ticket("Zoe").lines .. " " .. tostring(got:find("(invited)", 1, true) ~= nil), "bracer:strength:greater 1 true")

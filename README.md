@@ -42,15 +42,20 @@ Open Enchanting once to scan your recipes. You can try the buyer's view on your 
 
 Try `/bff test !chest` to see the chest menu, `/bff test !chest int` to see all intellect ranks,
 or `/bff test !chest int 8` for +8 intellect and its materials. Each command works on its own.
+For a private cart demo, try `/bff test !add chest 8 int 1`, `/bff test !add fiery 2`,
+`/bff test !cart`, `/bff test !mats` and `/bff test !checkout`. Reset it with `/bff test !clear`.
 Previews send nothing, create no orders and leave request counts unchanged.
 
-To answer other players, go to **Enchanting → Prices and options** and tick
-**Let customers browse with !ench**. This option is off by default. Keep the shop open, sell enchants, listen for
-whispers and allow automatic replies. When there's room, the offer, shared book and messages using
+Whisper browsing is on by default from 0.8.1. Characters that turned it off keep that choice.
+To turn it off, clear **Enchanting → Prices and options → Let customers browse with !ench**.
+Replies require an open shop, Enchants for sale, whisper listening and automatic replies.
+When there's room, the offer, shared book and messages using
 `{book}` remind buyers to whisper `!ench` if the book won't open.
 The seller stays silent when AFK, in show-only mode or when the customer is blocked.
 
-Buyers need no addon for these commands. Each search gives at most one private reply.
+Buyers need no addon for these commands. `!ench` sends two private replies. The first
+shows the seller's slots and how to search. The second explains how to build a cart and request
+an invitation. Other searches return a single reply.
 
 | Whisper | What you get |
 |---|---|
@@ -65,8 +70,33 @@ Buyers need no addon for these commands. Each search gives at most one private r
 Click a game recipe link to inspect it. You can also spell out the stat or put the bonus first.
 `!chest intellect +8` and `!chest 8 int` both work.
 Use the next command printed on a long result, such as `!weapon p2`. French examples include
-`!enchantements`, `!bottes`, `!compos croisé` and `!populaire`. To order, whisper a request without
-the exclamation mark. Browsing leaves the order queue, invites and request counts alone.
+`!enchantements`, `!bottes`, `!compos croisé` and `!populaire`. Buyers can still whisper an ordinary
+request to order directly.
+
+## Building an enchanting cart by whisper
+
+With Mage's BFF 0.9.0, buyers can save enchants while they browse. No buyer addon is required.
+See the [buyer guide](site/ench.html) for a worked example and a material calculator.
+
+Use `!add <ench> <amount>` and `!remove <ench> <amount>`. The final number counts casts.
+For example, `!add chest 8 int 2` saves two +8 Intellect chest enchants. Copy the exact name from
+the recipe reply. The cart accepts exact names only. A complete recipe without an amount adds one.
+
+| Whisper | What happens |
+|---|---|
+| `!chest int 8` then `!add` | Adds the exact recipe just viewed |
+| `!add boots 5 agi 1` or `!add fiery 2` | Adds a named enchant once or twice. An incomplete rank gets suggestions |
+| `!cart` | Shows the chosen enchants and quantities, plus materials if they fit |
+| `!mats` | Adds up every material across the cart. Follow the next-page prompt for a long list |
+| `!remove fiery 1` or `!remove fiery 2` | Removes one or two casts |
+| `!clear` | Empties the cart |
+| `!checkout` | Sends the entire cart to the Desk as one order, using the seller's usual invitation settings |
+
+French commands include `!ajouter`, `!panier`, `!compos`, `!retirer`, `!vider` and `!commander`.
+Each buyer has a separate cart for up to 12 casts. The seller keeps it in memory for 30 minutes
+after the last activity. Browsing and editing leave the queue, invites and request counts alone.
+If a recipe becomes unavailable, a quoted price changes or the seller runs short of materials,
+the buyer can revise the cart without placing a partial order.
 
 ## Browsing with Shopper's BFF
 
@@ -76,8 +106,9 @@ game's profession link won't open. Type `/shopper book` to reopen the latest boo
 the top to switch among up to five recent sellers.
 
 On the enchanter, `/shopper booktest` shows every learned equipment enchant from the current scan.
-It marks hidden recipes, shows prices before customer discounts and disables orders. Reopen the preview
-after a new scan or price change. Characters without a BFF scan see a small sample instead.
+It marks hidden recipes and shows prices before customer discounts. Try adding enchants and opening
+the shopping list. The preview disables orders and keeps your real shopping lists separate.
+Reopen the preview after a new scan or price change. Characters without a BFF scan see a small sample.
 
 Sellers can share manually even with automatic searches off. Left-click the enchanting book in a customer
 chat, or use **BFF: send my book** on a player. The usual link goes out and that customer gets the private
@@ -85,11 +116,22 @@ Shopper copy. For only the private copy, right-click the chat book and pick **Se
 That option is invisible to buyers without Shopper. The searchable book and whisper menu include only
 learned equipment enchants enabled for sale and respect **Advertise only what I can cast now**.
 
-Selecting a recipe privately requests the seller's latest price and materials. **Make list** saves the
-ingredients as your shopping list for that seller. Choose whose materials to use when both prices are
-shown. **Whisper order** sends the seller a normal order whisper. Check the price again after one minute.
-Books last 15 minutes in the current session. If the seller goes offline, changes an offer or the game
-blocks a message, retry or ask for a fresh book.
+With Shopper's BFF 0.3.0 and an enchanter running Mage's BFF 0.9.0 with browsing enabled, the book
+and whisper commands share a cart.
+
+1. Select an enchant to check the price and materials. If both prices appear, choose who supplies the
+   materials. **Add to cart** keeps your slot, search and page open. For a single enchant, **Order now**
+   sends a direct request while the cart is empty.
+2. Open **View cart** to adjust quantities or remove enchants. The list shows the combined materials,
+   how many you need to bring and what is in your bags. **Keep browsing** takes you back to your search.
+3. **Shopping list** shows all selected enchants and their materials. Auctionator and TSM searches
+   include only materials you still need to buy. Reopen it with `/shopper` and choose **View cart** to
+   return to that seller.
+4. **Checkout** whispers `!checkout` once the seller confirms the cart. The shopping list stays available
+   after the order. Shopper keeps the five most recent lists for up to 24 hours.
+
+Books last 15 minutes in the current session. Prices need a refresh after one minute. If the book
+expires, whisper `!ench` again, reopen the cart and check the prices before ordering.
 
 ## Closing a customer chat in combat
 

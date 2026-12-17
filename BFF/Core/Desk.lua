@@ -471,6 +471,8 @@ local function merge(t, req)
 	-- Not so for a service people order several of (many = true: enchants, crafted items): "crusader" and then
 	-- "boots speed too" are two orders. There a new wish replaces only our guess for the same slot.
 	local asked, openOld = {}, {}
+	-- A cart can contain several casts of the same enchant. Match each existing line at most once.
+	local used = req.cart and {}
 	for _, new in ipairs(req.lines) do asked[new.service] = (asked[new.service] or 0) + 1 end
 	for _, old in ipairs(t.lines) do
 		if not old.done then openOld[old.service] = (openOld[old.service] or 0) + 1 end
@@ -498,14 +500,16 @@ local function merge(t, req)
 		end
 		if not found then
 		for _, old in ipairs(t.lines) do
-			if old.service == new.service and not old.done then
+			if old.service == new.service and not old.done and not (used and used[old]) then
 				if (old.item == nil or old.item == new.item or new.item == nil) and not another(old, new) then found = old break end
 			end
 		end
 		if found and found ~= true then
 			take(found, new)
+			if used then used[found] = true end
 		elseif not found then
 			t.lines[#t.lines + 1] = new
+			if used then used[new] = true end
 		end
 		end
 	end
@@ -1177,6 +1181,7 @@ function D.Handle(sender, req, source, direct, text)
 
 	hear(key, req.lines, t ~= nil)
 	if t then
+		if req.cart then t.cart = true end
 		merge(t, req)
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)
@@ -1204,7 +1209,7 @@ function D.Handle(sender, req, source, direct, text)
 	else
 		t = q:add({ key = key, name = sender, short = ns.FirstName(sender), lines = req.lines, lang = lang, level = req.level,
 			source = source, direct = direct, text = text, at = date and date("%H:%M") or "", seen = now(), paid = 0,
-			weak = D.WeakOf(req), referredBy = req.referredBy, matsAsked = req.askMats,
+			weak = D.WeakOf(req), referredBy = req.referredBy, matsAsked = req.askMats, cart = req.cart,
 			heard = (not direct) and source or nil, heardAt = time and time() or nil }, now())
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)

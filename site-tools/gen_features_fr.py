@@ -759,17 +759,26 @@ entry("ench-booklink", "Votre livre d'Enchantement en lien dans l'annonce",
 entry("ench-browse", "Parcourir vos enchantements par chuchotement (!ench)",
       "Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.",
       ("when", "Quelqu'un vous chuchote une ligne qui commence par <code>!</code>, comme <code>!ench</code> ou <code>!bottes</code>."),
-      ("does", "<p>Une seule réponse privée par recherche, parmi les enchantements que vous connaissez et vendez (avec " + ui("N'annoncer que ce que je peux lancer maintenant") + ", seulement ceux que vous pouvez lancer maintenant) :</p><ul>"
-               "<li><code>!ench</code> : les pièces que vous enchantez, avec des exemples ;</li>"
-               "<li><code>!plastron</code>, <code>!bottes</code> : les enchantements de cette pièce, groupés par caractéristique ;</li>"
-               "<li><code>!bottes agi</code> : tous les rangs de cette caractéristique sur cette pièce ; <code>!agi</code> : l'agilité sur toutes les pièces ;</li>"
-               "<li><code>!bottes agi 7</code>, <code>!croisé</code> : le lien de la recette, avec ses composants quand ils tiennent dans la ligne ;</li>"
-               "<li><code>!compos bottes agi 7</code> : les composants pour un lancer ;</li>"
-               "<li><code>!populaire</code> : jusqu'à cinq enchantements que les clients vous demandent le plus.</li></ul>"
-               "<p>Une longue réponse se termine par la commande de la page suivante, comme <code>!arme p2</code>. L'anglais marche aussi : <code>!ench</code>, <code>!boots</code>, <code>!mats crusader</code>, <code>!popular</code>. Une recherche ne crée jamais de commande, n'invite jamais et n'est pas comptée dans le panneau Marché. Votre offre et <code>{book}</code> reçoivent « (chuchotez !ench) » quand il y a la place. Les clients qui utilisent <a href=\"index.html#shopper\">Shopper's BFF</a> reçoivent aussi une fenêtre pour chercher dans votre livre, avec les prix et les composants.</p>"),
+      ("does", "<p><code>!ench</code> envoie deux chuchotements. Le premier indique les pièces disponibles et comment parcourir le livre. Le second montre comment ajouter des enchantements et demander une invitation. Les exemples viennent de votre livre. Les autres recherches reçoivent une seule réponse privée.</p>"
+               "<ul><li><code>!plastron</code> ou <code>!bottes</code> regroupe les enchantements par caractéristique.</li>"
+               "<li><code>!plastron intel</code> donne les rangs disponibles. <code>!agi</code> cherche l'agilité sur toutes les pièces.</li>"
+               "<li><code>!plastron intel 8</code> affiche la recette et comment l'ajouter. <code>!compos plastron intel 8</code> affiche les composants pour une fois.</li>"
+               "<li><code>!populaire</code> affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple <code>!arme p2</code>.</li></ul>"
+               "<p>Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage " + ui("N'annoncer que ce que je peux lancer maintenant") + " s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et <code>{book}</code> indiquent <code>!ench</code> si la place le permet.</p>"),
       ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Parcourir mes enchants avec !ench") + ". En dessous, " + ui("Tester les réponses privées") + " et " + ui("Toutes les pièces") + " affichent les réponses dans votre propre discussion, et " + ui("Mon livre") + " ouvre votre livre dans Shopper's BFF ; <code>/bff enchtest</code> et <code>/bff test !plastron</code> font de même. Rien n'est envoyé."),
-      ("default", "Désactivé."),
-      ("limits", "Répond seulement quand la boutique est ouverte, que vous vendez des enchantements, que les chuchotements sont écoutés et que les réponses automatiques sont permises ; jamais quand vous êtes absent ni à un joueur bloqué. Au plus une réponse par seconde et par client, la même recherche pas avant 5 secondes, et 12 réponses en 10 secondes en tout."))
+      ("default", "Activé."),
+      ("limits", "La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total."))
+
+entry("ench-cart", "Un panier d'enchantements par client",
+      "Les clients peuvent garder leurs choix pendant la recherche et demander une seule invitation quand ils sont prêts.",
+      ("when", "Le client chuchote une commande du panier quand " + ui("Parcourir mes enchants avec !ench") + " est activé."),
+      ("does", "<p>Utilisez <code>!ajouter &lt;enchant&gt; &lt;quantité&gt;</code> avec le nom exact indiqué. Dans <code>!ajouter plastron 8 intel 2</code>, le bonus est de +8 intelligence et la quantité est de deux. Après une recette précise, <code>!ajouter</code> suffit pour en garder une. <a href=\"ench.html\">Guide des commandes et panier interactif</a>.</p>"
+               "<ul><li><code>!panier</code> affiche les enchantements et les quantités. <code>!compos</code> additionne tous les composants.</li>"
+               "<li><code>!retirer arme flamboyante 1</code> retire un exemplaire. <code>!vider</code> vide le panier.</li>"
+               "<li><code>!commander</code> regroupe le panier en une commande au comptoir et respecte vos réglages d'invitation. Modifier le panier ne déclenche aucune invitation.</li></ul>"
+               "<p>Avec Shopper's BFF 0.3.0, " + ui("Ajouter") + " laisse le livre ouvert. " + ui("Voir panier") + " permet de modifier les quantités et de voir tous les composants, ceux à fournir et ceux en sac. " + ui("Passer commande") + " envoie le même chuchotement. La liste de courses complète reste disponible avec <code>/shopper</code> après la commande.</p>"),
+      ("where", "Le client peut tout faire par chuchotement sans installer d'addon. Le livre de Shopper's BFF utilise le même panier."),
+      ("limits", "Le panier contient jusqu'à 12 enchantements. Le vendeur le garde pendant 30 minutes après la dernière action. Si les prix changent ou si le vendeur manque de composants, le client peut modifier son panier avant de commander."))
 
 entry("ench-shopping", "La liste de courses",
       "Calcule quoi acheter pour les enchantements pour lesquels vous voulez des composants.",
@@ -1011,6 +1020,7 @@ HEAD = '''<!DOCTYPE html>
       <ul>
         <li><a href="../fr/index.html">Accueil</a></li>
         <li><a href="../fr/features.html" aria-current="page">Fonctions</a></li>
+        <li><a href="ench.html" title="Acheter des enchantements">!ench</a></li>
         <li><a href="../fr/feedback.html">Retours</a></li>
         <li class="lang"><a href="../features.html" lang="en" hreflang="en" title="English version of this page">English</a></li>
       </ul>
@@ -1030,7 +1040,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.8.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.9.0, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1043,7 +1053,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.8.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.9.0 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

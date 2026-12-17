@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.8.0, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.9.0, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.8.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.9.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -131,7 +131,7 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 
 - **Modifier mes annonces (une par activité)**. Bouton: "Ouvrir les annonces". Exemple : une annonce pour les portails et une pour l'enchantement, chacune avec son canal ; décochez-en une pour ne plus l'envoyer.
 - **Mon annonce part dans**. Choix: "Commerce", "Général", "Dire", "Crier". Par défaut: "Commerce". Exemple : Commerce en ville ; Dire près d'une pierre de rencontre. Elle n'est envoyée que par votre propre clic.
-- Ils lisent: Vends des portails pour Hurlevent / Forgefer (pourboire bienvenu), eau & nourriture (pourboire bienvenu); enchantements (vos compos, pourboire bienvenu) - /w moi
+- Ils lisent: Vends des portails pour Hurlevent / Forgefer (pourboire bienvenu), eau & nourriture (pourboire bienvenu); enchantements (vos compos, pourboire bienvenu) (chuchotez !ench) - /w moi
 - Le texte de vos annonces s'écrit dans les onglets Annonces et Messages.
 
 ### Automatisation
@@ -214,11 +214,11 @@ Onglet Réglages, section par section, avec la valeur d'une nouvelle installatio
 - "Tout chercher à l'hôtel des ventes": Ouvrez l'hôtel des ventes pour chercher ces objets.
 - "N'inviter automatiquement que pour les enchantements étoilés": Une demande en canal public pour un enchantement sans étoile reste listée sur le Comptoir ; personne n'est invité tant que vous ne l'acceptez pas.
 - "Lier mon livre d'Enchantement dans mon annonce": L'annonce affiche [Enchantement] en lien cliquable pour parcourir votre livre, à la place du mot « enchantements ». Ouvrez votre livre une fois pour enregistrer le lien. {book} place ce même lien n'importe où dans un texte.
-- "Parcourir mes enchants avec !ench": Ajoute !ench à votre offre. Répond aux recherches privées comme !bottes, !agi, !compos croisé et !populaire quand la boutique peut répondre. Ces recherches ne créent aucune commande.
+- "Parcourir mes enchants avec !ench": Ajoute !ench à votre offre. Deux réponses privées expliquent la recherche et le panier. Les clients utilisent !ajouter pour garder un enchantement, !compos pour le total et !commander pour demander une invitation.
 - "N'annoncer que ce que je peux lancer maintenant": Votre annonce et {featured} ne citent des enchantements que tant que vos sacs contiennent leurs compos.
 - "Donner les deux prix : leurs compos, ou les miens": Quand le coût des compos est connu et que le client n'a pas dit qui les apporte : « vos compos, pourboire bienvenu. mes compos : 4po 50pa ».
 - "Mon tarif en plus de mes compos": Ajouté au coût des compos quand un client veut les vôtres et que la règle générale n'est pas « Mes compos + mon tarif ».
-- "Tester les réponses privées": Affiche six exemples dans votre discussion. Aucun message envoyé. Essayez /bff test !bottes pour une seule réponse.
+- "Tester les réponses privées": Affiche les deux messages de !ench et cinq recherches dans votre discussion. Rien n'est envoyé. Essayez /bff test !bottes pour une seule recherche.
 - "Toutes les pièces": Affiche toutes les pièces et toutes les pages du menu dans votre discussion. Aucun message envoyé.
 - "Demander les compos": Envoie une ligne citant seulement les compos qui manquent encore : en discussion de groupe si le client est dans votre groupe, sinon en chuchotement.
 - "Lier mon livre": Met le lien de tout votre livre d'Enchantement dans la ligne de discussion, pour que le client le parcoure.
@@ -1211,17 +1211,27 @@ Permet aux clients de cliquer sur un lien de votre annonce pour parcourir tous l
 
 Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.
 - **Quand cela se produit:** Quelqu'un vous chuchote une ligne qui commence par `!`, comme `!ench` ou `!bottes`.
-- **Ce que fait l'addon:** Une seule réponse privée par recherche, parmi les enchantements que vous connaissez et vendez (avec "N'annoncer que ce que je peux lancer maintenant", seulement ceux que vous pouvez lancer maintenant) :
-  - `!ench` : les pièces que vous enchantez, avec des exemples ;
-  - `!plastron`, `!bottes` : les enchantements de cette pièce, groupés par caractéristique ;
-  - `!bottes agi` : tous les rangs de cette caractéristique sur cette pièce ; `!agi` : l'agilité sur toutes les pièces ;
-  - `!bottes agi 7`, `!croisé` : le lien de la recette, avec ses composants quand ils tiennent dans la ligne ;
-  - `!compos bottes agi 7` : les composants pour un lancer ;
-  - `!populaire` : jusqu'à cinq enchantements que les clients vous demandent le plus.
-  Une longue réponse se termine par la commande de la page suivante, comme `!arme p2`. L'anglais marche aussi : `!ench`, `!boots`, `!mats crusader`, `!popular`. Une recherche ne crée jamais de commande, n'invite jamais et n'est pas comptée dans le panneau Marché. Votre offre et `{book}` reçoivent « (chuchotez !ench) » quand il y a la place. Les clients qui utilisent Shopper's BFF reçoivent aussi une fenêtre pour chercher dans votre livre, avec les prix et les composants.
+- **Ce que fait l'addon:** `!ench` envoie deux chuchotements. Le premier indique les pièces disponibles et comment parcourir le livre. Le second montre comment ajouter des enchantements et demander une invitation. Les exemples viennent de votre livre. Les autres recherches reçoivent une seule réponse privée.
+  - `!plastron` ou `!bottes` regroupe les enchantements par caractéristique.
+  - `!plastron intel` donne les rangs disponibles. `!agi` cherche l'agilité sur toutes les pièces.
+  - `!plastron intel 8` affiche la recette et comment l'ajouter. `!compos plastron intel 8` affiche les composants pour une fois.
+  - `!populaire` affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple `!arme p2`.
+  Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage "N'annoncer que ce que je peux lancer maintenant" s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et `{book}` indiquent `!ench` si la place le permet.
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Parcourir mes enchants avec !ench". En dessous, "Tester les réponses privées" et "Toutes les pièces" affichent les réponses dans votre propre discussion, et "Mon livre" ouvre votre livre dans Shopper's BFF ; `/bff enchtest` et `/bff test !plastron` font de même. Rien n'est envoyé.
-- **Par défaut:** Désactivé.
-- **Limites:** Répond seulement quand la boutique est ouverte, que vous vendez des enchantements, que les chuchotements sont écoutés et que les réponses automatiques sont permises ; jamais quand vous êtes absent ni à un joueur bloqué. Au plus une réponse par seconde et par client, la même recherche pas avant 5 secondes, et 12 réponses en 10 secondes en tout.
+- **Par défaut:** Activé.
+- **Limites:** La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total.
+
+#### Un panier d'enchantements par client
+
+Les clients peuvent garder leurs choix pendant la recherche et demander une seule invitation quand ils sont prêts.
+- **Quand cela se produit:** Le client chuchote une commande du panier quand "Parcourir mes enchants avec !ench" est activé.
+- **Ce que fait l'addon:** Utilisez `!ajouter <enchant> <quantité>` avec le nom exact indiqué. Dans `!ajouter plastron 8 intel 2`, le bonus est de +8 intelligence et la quantité est de deux. Après une recette précise, `!ajouter` suffit pour en garder une. Guide des commandes et panier interactif.
+  - `!panier` affiche les enchantements et les quantités. `!compos` additionne tous les composants.
+  - `!retirer arme flamboyante 1` retire un exemplaire. `!vider` vide le panier.
+  - `!commander` regroupe le panier en une commande au comptoir et respecte vos réglages d'invitation. Modifier le panier ne déclenche aucune invitation.
+  Avec Shopper's BFF 0.3.0, "Ajouter" laisse le livre ouvert. "Voir panier" permet de modifier les quantités et de voir tous les composants, ceux à fournir et ceux en sac. "Passer commande" envoie le même chuchotement. La liste de courses complète reste disponible avec `/shopper` après la commande.
+- **Où le régler:** Le client peut tout faire par chuchotement sans installer d'addon. Le livre de Shopper's BFF utilise le même panier.
+- **Limites:** Le panier contient jusqu'à 12 enchantements. Le vendeur le garde pendant 30 minutes après la dernière action. Si les prix changent ou si le vendeur manque de composants, le client peut modifier son panier avant de commander.
 
 #### La liste de courses
 
@@ -1424,7 +1434,7 @@ Toutes les commandes qu'ajoute l'addon.
 
 ## Pour les acheteurs : Shopper's BFF
 
-Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bff.com/downloads/shoppers-bff-0.2.0.zip (seulement sur le site). Quand un enchanteur ou un artisan envoie à un acheteur les composants de sa commande, il en fait une liste de courses : chaque composant et combien il en reste à acheter, sacs compris. Un clic crée une liste Auctionator ; les utilisateurs de TSM ont une ligne à coller. Les vendeurs qui ont Mage's BFF envoient la liste exacte ; des autres, il lit des lignes comme `2x[Strange Dust]`. Depuis la 0.2.0, chuchoter `!ench` à un enchanteur dont Mage's BFF a la recherche activée (ou recevoir son livre) ouvre une fenêtre où chercher ses enchantements avec les prix et les composants : Créer liste en fait une liste de courses, Commander passe la commande. Il ne dit rien dans le chat sauf si on clique sur ce bouton. `/shopper` remontre la liste, `/shopper livre` le dernier livre d'enchantement. Installation : copiez le seul dossier, BFFShopper, dans Interface/AddOns et redémarrez le jeu.
+Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bff.com/downloads/shoppers-bff-0.3.0.zip (seulement sur le site). Quand un enchanteur ou un artisan envoie à un acheteur les composants de sa commande, il en fait une liste de courses : chaque composant et combien il en reste à acheter, sacs compris. Un clic crée une liste Auctionator ; les utilisateurs de TSM ont une ligne à coller. Les vendeurs qui ont Mage's BFF envoient la liste exacte ; des autres, il lit des lignes comme `2x[Strange Dust]`. Chuchotez `!ench` à un enchanteur qui utilise Mage's BFF 0.9.0 avec la recherche activée. Deux réponses expliquent la recherche et le panier. Utilisez `!ajouter <enchant> <quantité>` avec le nom exact, par exemple `!ajouter arme flamboyante 2`. Guide sur https://wow-bff.com/fr/ench.html. Cliquez sur Voir les enchantements pour consulter les prix, puis sur Ajouter pour continuer vos achats. Voir panier affiche les enchantements choisis, les quantités, le total des composants et ce que vous devez apporter. Passer commande chuchote `!commander` pour demander une seule invitation pour toute la commande. La liste reste disponible après la commande. `/shopper` remontre la liste, `/shopper livre` le dernier livre d'enchantement. Installation : copiez le seul dossier, BFFShopper, dans Interface/AddOns et redémarrez le jeu.
 
 ## Construit, pas encore essayé dans le vrai jeu
 
@@ -1436,9 +1446,18 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 
 ## Ce qui a changé, du plus récent au plus ancien
 
+**0.9.0**
+- La discussion et les recherches dans le livre reconnaissent « agy » pour agilité et « clok » pour cape. Chaque bonus reste associé à la bonne pièce dans une demande de plusieurs enchantements d'agilité.
+- !ench envoie deux chuchotements pour expliquer la recherche et le panier. Essayez !plastron intel 8, puis !ajouter et !ajouter arme flamboyante 2 pour deux exemplaires. Tapez !panier pour voir les enchantements et !compos pour le total des composants.
+- !commander regroupe le panier en une commande et respecte vos réglages d'invitation. La recherche et les changements du panier ne déclenchent aucune invitation.
+- Shopper's BFF 0.3.0 laisse le livre ouvert pendant les ajouts au panier. Les clients peuvent modifier les quantités, passer commande et garder une liste de courses pour toute la commande.
+
+**0.8.1**
+- La recherche par !ench est désormais activée par défaut quand vous vendez des enchantements. Pour la désactiver, décochez « Parcourir mes enchants avec !ench » dans Enchantement > Prix et options. Si vous l'avez déjà désactivée, elle le reste.
+
 **0.8.0**
-- Vos clients peuvent parcourir vos enchantements par chuchotement : !ench liste vos pièces, !bottes ou !agi resserre la recherche, !bottes agi 7 donne la recette et ses compos, !populaire vos cinq plus demandés. Inactif tant que vous ne cochez pas Enchantement > Prix et options > « Parcourir mes enchants avec !ench ». Une recherche ne crée jamais de commande et ne compte jamais comme une demande.
-- Essayez d'abord sur vous-même : « Tester les réponses privées » et « Toutes les pièces » au même endroit, ou /bff enchtest. Rien n'est envoyé.
+- Vos clients peuvent parcourir vos enchantements par chuchotement : !ench liste vos pièces, !bottes ou !agi resserre la recherche, !bottes agi 7 donne la recette et ses compos, !populaire vos cinq plus demandés. Une recherche ne crée jamais de commande et ne compte jamais comme une demande.
+- Essayez d'abord sur vous-même : « Tester les réponses privées » et « Toutes les pièces » dans Enchantement > Prix et options, ou /bff enchtest. Rien n'est envoyé.
 - L'icône du livre dans une fenêtre de discussion : un clic droit envoie une rubrique de votre livre (Brassards, Plastron...) en liens de recettes ; un clic gauche envoie toujours le livre entier. Pour tous les métiers. Ouvrez une fois chaque fenêtre de métier après la mise à jour pour enregistrer ses rubriques.
 - Les clients qui utilisent Shopper's BFF 0.2.0 reçoivent une copie de votre livre où chercher, avec les prix et les compos, quand vous envoyez votre livre d'Enchantement ou qu'ils vous chuchotent !ench.
 - Le X d'une fenêtre de discussion la ferme aussi en combat. La commande reste sur votre liste.

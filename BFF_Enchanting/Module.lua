@@ -93,8 +93,8 @@ BFF.Listen("READY", function()
 	if db().opt.townFilter == false and BFF.db.otherCity == nil then BFF.db.otherCity = "any" end
 	db().opt.townFilter = nil
 end)
--- The module's own switches. Only the link to the book is on from the start.
-local OPT_DEFAULT = { linkBook = true }
+-- Apply defaults only when the character has no saved choice.
+local OPT_DEFAULT = { linkBook = true, browse = true }
 function E.opt(k)
 	local v = db().opt[k]
 	if v == nil then return OPT_DEFAULT[k] end

@@ -1,5 +1,5 @@
 -- Events: lists arriving (BFF's hidden message, item links with amounts in whispers and group chat), the bags
--- filling up, the auction house opening. Only a click on the book's order button sends a chat message.
+-- filling up, the auction house opening. Only Order now and Checkout send chat messages.
 local ADDON, S = ...
 local L = S.L
 local pendingOpen -- a list that arrived during a fight: shown when it ends

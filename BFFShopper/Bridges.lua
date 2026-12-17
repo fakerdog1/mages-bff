@@ -23,7 +23,7 @@ local function toBuy(list)
 		if not done then
 			local name = S.ItemName(it)
 			if not name then return nil, "names" end
-			out[#out + 1] = { it = it, name = name, left = math.max(1, it.count - have) }
+			out[#out + 1] = { it = it, name = name, left = math.max(1, (it.bring or it.count) - have) }
 		end
 	end
 	return out

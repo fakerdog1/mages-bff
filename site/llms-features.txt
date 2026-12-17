@@ -1,4 +1,4 @@
-# Mage's BFF 0.8.0: features in detail
+# Mage's BFF 0.9.0: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -870,17 +870,27 @@ Lets customers click a link in your advert to browse every enchant you know.
 
 Lets customers search what you sell with a whisper, without ordering anything.
 - **When it happens:** Someone whispers you a line that starts with `!`, such as `!ench` or `!boots`.
-- **What the addon does:** One private answer per search, from the enchants you know and sell (with "Advertise only what I can cast now", only those you can cast now):
-  - `!ench`: the slots you have, with examples;
-  - `!chest`, `!boots`: that slot's enchants, grouped by stat;
-  - `!boots agi`: every rank of that stat on that piece; `!agi`: agility on every slot;
-  - `!boots agi 7`, `!crusader`: the recipe link, with its materials when they fit in the line;
-  - `!mats boots agi 7`: the materials for one cast;
-  - `!popular`: up to five enchants customers asked you for most.
-  A long answer ends with the command for the next page, such as `!weapon p2`. French works too: `!enchantements`, `!bottes`, `!compos croise`, `!populaire`. A search never places an order, never invites and is not counted in the Market panel. Your offer and `{book}` get "(whisper !ench)" when there is room. Customers who run Shopper's BFF also get a window to search your book, with prices and materials.
+- **What the addon does:** `!ench` sends two whispers. The first lists your slots and explains how to search. The second shows how to add enchants and ask for an invite. Examples come from your book. Other searches get one private answer.
+  - `!chest` or `!boots` groups enchants by stat.
+  - `!chest int` shows the available ranks. `!agi` finds agility across slots.
+  - `!chest int 8` shows the recipe and how to add it. `!mats chest int 8` shows materials for one cast.
+  - `!popular` lists up to five favorites. For a long answer, follow the next command shown, such as `!weapon p2`.
+  Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.
-- **Default:** Off.
-- **Limits:** Answers only while the shop is open, you sell enchants, whispers are listened to and automatic replies are allowed; never while you are away or to a blocked player. At most one answer a second per customer, the same search not again within 5 seconds, and 12 answers in 10 seconds in all.
+- **Default:** On.
+- **Limits:** Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall.
+
+#### An enchanting cart for each buyer
+
+Buyers can save enchants while they browse and ask for one group invitation when they are ready.
+- **When it happens:** The buyer whispers a cart command while "Let customers browse with !ench" is active.
+- **What the addon does:** Use `!add <ench> <amount>` with the exact name shown. In `!add chest 8 int 2`, the bonus is +8 Intellect and the quantity is two. After an exact recipe, `!add` saves one. See the command guide and interactive cart.
+  - `!cart` shows the enchants and quantities. `!mats` adds up all their materials.
+  - `!remove fiery 1` removes one cast. `!clear` empties the cart.
+  - `!checkout` sends everything to your Desk as one order and uses your usual invitation settings. Editing the cart never invites anyone.
+  With Shopper's BFF 0.3.0, "Add to cart" keeps the book open. "View cart" lets buyers adjust quantities and see all the materials, what they must bring and what they have in their bags. "Checkout" sends the same whisper. The combined shopping list stays available with `/shopper` after checkout.
+- **Where to change it:** Whispers work without a buyer addon. The book in Shopper's BFF shares the same cart.
+- **Limits:** Up to 12 casts per cart. The seller's cart expires after 30 minutes of inactivity. If prices change or the seller runs out of materials, the buyer can update the cart before ordering.
 
 #### Shopping list
 

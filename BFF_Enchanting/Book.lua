@@ -73,8 +73,14 @@ function E.ShareBook(name, list, automatic)
 		end
 	end
 	if total >= MAX_SESSIONS then sessions[oldest] = nil end
-	sessions[key] = { token = token, ids = ids, expires = now + LIFE, auto = automatic, nextAt = 0 }
+	sessions[key] = { token = token, ids = ids, expires = now + LIFE, auto = automatic, nextAt = 0, rev = 0, quotes = {} }
+	if E.Cart and B.Enabled() then E.Cart.Attach(name, sessions[key]) end
 	return true
+end
+
+function E.BookSession(name)
+	local s = sessions[B.FullName(name)]
+	if s and GetTime() < s.expires then return s end
 end
 
 -- Numeric prices only. A fee on top of unknown material cost stays a fee, never a fixed total.
@@ -102,6 +108,9 @@ local function items(r)
 	end
 	return table.concat(out, ",")
 end
+function E.BookQuote(r, name)
+	return prices(r, name) .. ";" .. items(r)
+end
 
 -- /shopper booktest on the enchanter. Use the same book and detail formats, but include
 -- every learned enchant, quote without customer discounts, and never open a sharing session.
@@ -120,7 +129,9 @@ end
 
 local function receive(prefix, text, channel, sender)
 	if BFF.Secret(channel) or BFF.Secret(sender) or channel ~= "WHISPER" or prefix ~= SL.PREFIX then return end
-	if type(text) ~= "string" or #text > 32 or type(sender) ~= "string" then return end
+	if BFF.Secret(text) or type(text) ~= "string" or #text > 255 or type(sender) ~= "string" then return end
+	if text:sub(1, 3) == "C1;" and E.Cart then E.Cart.Receive(text, sender) return end
+	if #text > 32 then return end
 	local token, id = text:match("^D1;(%d+);(%d+)$")
 	if not token then return end
 	id = tonumber(id)
@@ -134,7 +145,8 @@ local function receive(prefix, text, channel, sender)
 		SL.SendPayload(sender, "X1" .. ref)
 		return
 	end
-	SL.SendPayload(sender, "R1" .. ref .. ";" .. prices(r, sender) .. ";" .. items(r))
+	local quote = E.BookQuote(r, sender)
+	if SL.SendPayload(sender, "R1" .. ref .. ";" .. quote) then s.quotes[id] = quote end
 end
 
 BFF.Listen("READY", function()

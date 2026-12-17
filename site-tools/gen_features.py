@@ -757,17 +757,26 @@ entry("ench-booklink", "Your Enchanting book as a link in the advert",
 entry("ench-browse", "Browsing your enchants by whisper (!ench)",
       "Lets customers search what you sell with a whisper, without ordering anything.",
       ("when", "Someone whispers you a line that starts with <code>!</code>, such as <code>!ench</code> or <code>!boots</code>."),
-      ("does", "<p>One private answer per search, from the enchants you know and sell (with " + ui("Advertise only what I can cast now") + ", only those you can cast now):</p><ul>"
-               "<li><code>!ench</code>: the slots you have, with examples;</li>"
-               "<li><code>!chest</code>, <code>!boots</code>: that slot's enchants, grouped by stat;</li>"
-               "<li><code>!boots agi</code>: every rank of that stat on that piece; <code>!agi</code>: agility on every slot;</li>"
-               "<li><code>!boots agi 7</code>, <code>!crusader</code>: the recipe link, with its materials when they fit in the line;</li>"
-               "<li><code>!mats boots agi 7</code>: the materials for one cast;</li>"
-               "<li><code>!popular</code>: up to five enchants customers asked you for most.</li></ul>"
-               "<p>A long answer ends with the command for the next page, such as <code>!weapon p2</code>. French works too: <code>!enchantements</code>, <code>!bottes</code>, <code>!compos croisé</code>, <code>!populaire</code>. A search never places an order, never invites and is not counted in the Market panel. Your offer and <code>{book}</code> get \"(whisper !ench)\" when there is room. Customers who run <a href=\"index.html#shopper\">Shopper's BFF</a> also get a window to search your book, with prices and materials.</p>"),
+      ("does", "<p><code>!ench</code> sends two whispers. The first lists your slots and explains how to search. The second shows how to add enchants and ask for an invite. Examples come from your book. Other searches get one private answer.</p>"
+               "<ul><li><code>!chest</code> or <code>!boots</code> groups enchants by stat.</li>"
+               "<li><code>!chest int</code> shows the available ranks. <code>!agi</code> finds agility across slots.</li>"
+               "<li><code>!chest int 8</code> shows the recipe and how to add it. <code>!mats chest int 8</code> shows materials for one cast.</li>"
+               "<li><code>!popular</code> lists up to five favorites. For a long answer, follow the next command shown, such as <code>!weapon p2</code>.</li></ul>"
+               "<p>Only learned enchants for sale appear. " + ui("Advertise only what I can cast now") + " applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room.</p>"),
       ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Let customers browse with !ench") + ". Below it, " + ui("Preview whisper replies") + " and " + ui("Preview all slots") + " show the answers in your own chat, and " + ui("My book") + " opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent."),
-      ("default", "Off."),
-      ("limits", "Answers only while the shop is open, you sell enchants, whispers are listened to and automatic replies are allowed; never while you are away or to a blocked player. At most one answer a second per customer, the same search not again within 5 seconds, and 12 answers in 10 seconds in all."))
+      ("default", "On."),
+      ("limits", "Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall."))
+
+entry("ench-cart", "An enchanting cart for each buyer",
+      "Buyers can save enchants while they browse and ask for one group invitation when they are ready.",
+      ("when", "The buyer whispers a cart command while " + ui("Let customers browse with !ench") + " is active."),
+      ("does", "<p>Use <code>!add &lt;ench&gt; &lt;amount&gt;</code> with the exact name shown. In <code>!add chest 8 int 2</code>, the bonus is +8 Intellect and the quantity is two. After an exact recipe, <code>!add</code> saves one. See the <a href=\"ench.html\">command guide and interactive cart</a>.</p>"
+               "<ul><li><code>!cart</code> shows the enchants and quantities. <code>!mats</code> adds up all their materials.</li>"
+               "<li><code>!remove fiery 1</code> removes one cast. <code>!clear</code> empties the cart.</li>"
+               "<li><code>!checkout</code> sends everything to your Desk as one order and uses your usual invitation settings. Editing the cart never invites anyone.</li></ul>"
+               "<p>With Shopper's BFF 0.3.0, " + ui("Add to cart") + " keeps the book open. " + ui("View cart") + " lets buyers adjust quantities and see all the materials, what they must bring and what they have in their bags. " + ui("Checkout") + " sends the same whisper. The combined shopping list stays available with <code>/shopper</code> after checkout.</p>"),
+      ("where", "Whispers work without a buyer addon. The book in Shopper's BFF shares the same cart."),
+      ("limits", "Up to 12 casts per cart. The seller's cart expires after 30 minutes of inactivity. If prices change or the seller runs out of materials, the buyer can update the cart before ordering."))
 
 entry("ench-shopping", "Shopping list",
       "Works out what to buy for the enchants you want materials for.",
@@ -990,7 +999,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.8.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.9.0: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

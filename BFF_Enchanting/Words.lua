@@ -67,7 +67,7 @@ local SLOTS = {
 	{ "bracer", { "bracer", "bracers", "bracelet", "bracelets", "bracres", "bracor", "bracors", "wrist", "wrists", "wristguard", "wristguards", "wristband", "wristbands", "wrist guards", "brassards", "brassard", "poignets",
 		"poignet" } },
 	{ "chest", { "chest", "chestpiece", "robe", "robes", "tunic", "breastplate", "torse", "plastron", "poitrine" } },
-	{ "cloak", { "cloak", "cloaks", "cloack", "cape", "capes" } },
+	{ "cloak", { "cloak", "cloaks", "cloack", "clok", "cape", "capes" } },
 	{ "boots", { "boots", "boot", "feet", "foot", "shoes", "bottes", "botte", "pieds" } },
 	{ "gloves", { "gloves", "glove", "hands", "gants", "gant", "mains" } },
 	{ "shield", { "shield", "shields", "sheild", "bouclier", "boucliers" } },
@@ -144,7 +144,7 @@ local EFFECTS = {
 	{ "stats", "all stats", "toutes caractéristiques", { "all stats", "stats", "stat", "toutes les caracteristiques",
 		"caracteristiques", "caracs", "carac", "toutes les stats" } },
 	{ "strength", "strength", "force", { "strength", "str", "stre", "strenght", "strengh", "force" } },
-	{ "agility", "agility", "agilité", { "agility", "agi", "agil", "agillity", "agilty", "agilite", "dex", "dexterity", "dexterite", "dext" } },
+	{ "agility", "agility", "agilité", { "agility", "agi", "agy", "agil", "agillity", "agilty", "agilite", "dex", "dexterity", "dexterite", "dext" } },
 	{ "stamina", "stamina", "endurance", { "stamina", "stam", "sta", "stamnia", "endurance", "endu" } },
 	{ "intellect", "intellect", "intelligence", { "intellect", "int", "intel", "intelect", "intellec", "intelligence" } },
 	{ "spirit", "spirit", "esprit", { "spirit", "spi", "spr", "spirt", "esprit" } },
@@ -931,7 +931,7 @@ end
 local ALONE = { "stealth", "threat", "subtlety", "riding skill", "stats", "all stats", "spell power", "spellpower", "healing power", "mana regeneration",
 	"mana regen", "natural power", "shadow power", "frost power", "fire power", "arcane power", "holy power", "fire resistance", "frost resistance",
 	"shadow resistance", "nature resistance", "impact", "striking", "deflection", "absorption", "critical strike",
-	"agility", "agi", "dex", "strength", "stamina", "camouflage", "puissance des sorts", "pouvoir de guerison" }
+	"agility", "agi", "agy", "dex", "strength", "stamina", "camouflage", "puissance des sorts", "pouvoir de guerison" }
 
 local AMOUNT_TALK = { "lot", "lots", "much", "enough", "more", "some", "beaucoup", "assez" } -- "do you have a lot of stamina"
 

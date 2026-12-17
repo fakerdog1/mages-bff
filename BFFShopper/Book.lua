@@ -1,5 +1,5 @@
--- Private enchanting books. Only an explicit row click asks for details. The order button is the
--- only path to a visible message. Nothing received from another addon supplies text for that message.
+-- Private enchanting books. Recipe selection and cart review request details privately.
+-- Only Order now and Checkout send visible whispers. The buyer's addon composes both locally.
 local ADDON, S = ...
 local L = S.L
 local B = { recent = {} }
@@ -148,11 +148,12 @@ local function prepare(book)
 	end)
 end
 
+local searchWords = { agy = "agility", clok = "cloak" }
 function B.Search(book, text, slot)
 	if not book.all then prepare(book) end
 	local terms, out = {}, {}
 	for part in words(text or ""):gmatch("%S+") do
-		terms[#terms + 1] = part:match("^%d+$") and (" " .. part .. " ") or part
+		terms[#terms + 1] = searchWords[part] or (part:match("^%d+$") and (" " .. part .. " ") or part)
 	end
 	for _, r in ipairs(book.all) do
 		local match = not slot or slot == r.slot
@@ -191,6 +192,7 @@ function B.Receive(text, sender, channel)
 	if S.Secret(channel) or channel ~= "WHISPER" or type(text) ~= "string" or #text > 255 then return end
 	if #sender > 100 or sender == "" or sender:find("[|%c]") then return end
 	if text:sub(1, 3) == "E1;" then return arrived(text, sender) end
+	if text:sub(1, 3) == "K1;" and S.Cart then return S.Cart.Receive(text, sender) end
 	local token, id, prices, items = text:match("^R1;(%d+);(%d+);([a-z_:%d,]+);([%d:,]*)$")
 	if not token then token, id = text:match("^X1;(%d+);(%d+)$") end
 	if not token then return end
@@ -205,6 +207,7 @@ function B.Receive(text, sender, channel)
 				after(PRICE_LIFE + 0.1, B.Refresh)
 			else row.error = L["This enchant is no longer available."] end
 			row.pending = nil
+			if S.Cart then S.Cart.Detail(b, row) end
 			B.Refresh()
 			return
 		end
@@ -220,6 +223,7 @@ function B.Request(book, row, refresh)
 	local function timeout()
 		if row.pending ~= pending then return end
 		row.pending, row.error = nil, L["No reply. Retry or ask the enchanter."]
+		if S.Cart then S.Cart.Detail(book, row) end
 		B.Refresh()
 	end
 	-- Coalesce rapid clicks so the last selection still gets a reply from a throttled seller.
@@ -246,6 +250,7 @@ local function money(copper)
 	end
 	return table.concat(parts, " ")
 end
+B.Money = money
 function B.Price(q)
 	local m, amount = q.mode, money(q.amount)
 	if m == "free" then return L["Free"] end

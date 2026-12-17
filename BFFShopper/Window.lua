@@ -2,8 +2,8 @@
 -- needed (a tick once there are enough), and under it the ways to the auction house. Several lists: arrows switch.
 local ADDON, S = ...
 local L = S.L
-local W, ROW_H, MAX_ROWS = 300, 22, 12
-local win
+local W, ROW_H, MAX_ROWS = 350, 22, 12
+local win, lastList, matPage, preview = nil, nil, 1, nil
 local onView = 1 -- which list is on view (1 = newest)
 
 local function button(parent, text, width, tipTitle, tipText)
@@ -27,6 +27,7 @@ local function say(text, r, g, b)
 end
 
 local function current()
+	if preview then return preview, 1 end
 	local lists = S.Lists()
 	onView = math.max(1, math.min(onView, #lists))
 	return lists[onView], #lists
@@ -78,6 +79,11 @@ local function build()
 	f.sub:SetPoint("TOPLEFT", 14, -32)
 	f.sub:SetWidth(W - 28)
 	f.sub:SetJustifyH("LEFT")
+	f.matBack = button(f, "<", 26, L["Materials"])
+	f.matNext = button(f, ">", 26, L["Materials"])
+	f.matPage = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	f.matBack:SetScript("OnClick", function() matPage = matPage - 1 S.Paint() end)
+	f.matNext:SetScript("OnClick", function() matPage = matPage + 1 S.Paint() end)
 
 	f.rows = {}
 	for i = 1, MAX_ROWS do
@@ -119,7 +125,10 @@ local function build()
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			if not pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. self.it.id) then GameTooltip:SetText(self.name:GetText() or "") end
 			GameTooltip:AddLine(" ")
-			GameTooltip:AddLine(L["In your bags: %d of %d"]:format(self.have or 0, self.it.count), 1, 1, 1)
+			GameTooltip:AddLine(L["In your bags: %d of %d"]:format(self.have or 0, self.it.bring or self.it.count), 1, 1, 1)
+			if self.it.bring and self.it.bring < self.it.count then
+				GameTooltip:AddLine(L["Seller provides %d of %d."]:format(self.it.count - self.it.bring, self.it.count), 1, 0.82, 0)
+			end
 			GameTooltip:AddLine(S.AtAH() and L["Click an item to search for it."] or L["At the auction house, click an item to search for it."], 0.4, 0.8, 1, true)
 			GameTooltip:AddLine(L["Shift-click: link it in chat."], 0.6, 0.6, 0.6)
 			GameTooltip:Show()
@@ -161,6 +170,13 @@ local function build()
 		say("")
 		S.Paint()
 	end)
+	f.cart = button(f, L["View cart"], W - 24, L["View cart"], L["Review these enchants and check out with this seller."])
+	f.cart:SetScript("OnClick", function()
+		local list = current()
+		if not (list and list.cart and S.Book and S.Book.OpenCart) then return end
+		if S.Book.OpenCart(list) then f:Hide()
+		else say(L["Whisper !ench to %s to reopen this cart."]:format(list.from)) S.Paint() end
+	end)
 	f.copy = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
 	f.copy:SetSize(W - 36, 20)
 	f.copy:SetAutoFocus(false)
@@ -191,6 +207,9 @@ end
 function S.Paint()
 	if not win or not win:IsShown() then return end
 	local list, total = current()
+	if list ~= lastList then lastList, matPage = list, 1 end
+	local pages = list and math.max(1, math.ceil(#list.items / MAX_ROWS)) or 1
+	matPage = math.max(1, math.min(matPage, pages))
 	win.prev:SetShown(total > 1)
 	win.next:SetShown(total > 1)
 	win.page:SetText(total > 1 and (onView .. "/" .. total) or "")
@@ -204,13 +223,19 @@ function S.Paint()
 		y = -76
 	else
 		local title = S.Title(list)
-		win.sub:SetText(title and L["From %s, for %s"]:format(list.from, title) or L["From %s"]:format(list.from))
+		if list.cart then
+			win.sub:SetText("|cffffd100" .. (list.ordered and L["Ordered"] or L["Cart"]) .. "   •   " .. list.from
+				.. "|r\n" .. (title or "") .. "\n|cffffd100" .. L["Materials"] .. "|r")
+		else
+			win.sub:SetText(title and L["From %s, for %s"]:format(list.from, title) or L["From %s"]:format(list.from))
+		end
 		if win.sub.GetStringHeight then
 			local h = tonumber(win.sub:GetStringHeight()) or 12
 			y = -36 - math.max(12, h)
 		end
-		for i, it in ipairs(list.items) do
-			if i > MAX_ROWS then break end
+		for i = 1, MAX_ROWS do
+			local it = list.items[(matPage - 1) * MAX_ROWS + i]
+			if not it then break end
 			shown = i
 			local row = win.rows[i]
 			local have, done = S.State(list, it)
@@ -221,7 +246,11 @@ function S.Paint()
 			if row.icon.SetDesaturated then row.icon:SetDesaturated(done) end
 			local name = S.ItemLink(it) or S.ItemName(it) or ("item " .. it.id)
 			row.name:SetText(done and ("|cff808080" .. (S.ItemName(it) or name) .. "|r") or name)
-			row.count:SetText(("%d / %d"):format(math.min(have, 999), it.count))
+			local amount = ("%d / %d"):format(math.min(have, 9999), it.bring or it.count)
+			if it.bring and it.bring < it.count then
+				amount = (it.bring > 0 and amount .. " + " or "") .. (it.count - it.bring) .. " " .. L["Seller"]
+			end
+			row.count:SetText(amount)
 			if done then row.count:SetTextColor(0.25, 0.9, 0.35) else row.count:SetTextColor(1, 0.82, 0) end
 			row.tick:SetShown(done)
 			row:Show()
@@ -229,15 +258,30 @@ function S.Paint()
 	end
 	for i = shown + 1, MAX_ROWS do win.rows[i]:Hide() win.rows[i].it = nil end
 	local bottom = y - shown * ROW_H - 4
+	win.matBack:SetShown(pages > 1)
+	win.matNext:SetShown(pages > 1)
+	win.matPage:SetText(pages > 1 and (matPage .. " / " .. pages) or "")
+	if pages > 1 then
+		win.matBack:ClearAllPoints()
+		win.matNext:ClearAllPoints()
+		win.matPage:ClearAllPoints()
+		win.matBack:SetPoint("TOPLEFT", 12, bottom)
+		win.matNext:SetPoint("TOPRIGHT", -12, bottom)
+		win.matPage:SetPoint("TOP", 0, bottom - 4)
+		win.matBack:SetEnabled(matPage > 1)
+		win.matNext:SetEnabled(matPage < pages)
+		bottom = bottom - 26
+	end
 	local left = list and S.Left(list) or 0
 	win.hint:ClearAllPoints()
 	win.hint:SetPoint("TOPLEFT", 14, bottom)
-	win.hint:SetText(not list and "" or (left == 0 and ("|cff40e659" .. L["Everything is in your bags."] .. "|r"))
+	win.hint:SetText(not list and "" or (list.incomplete and L["Some materials are unknown."])
+		or (left == 0 and ("|cff40e659" .. (list.cart and L["Nothing left to buy."] or L["Everything is in your bags."]) .. "|r"))
 		or (S.AtAH() and L["Click an item to search for it."] or L["At the auction house, click an item to search for it."]))
 	bottom = bottom - 16
-	win.auc:SetShown(list ~= nil and S.HasAuctionator())
-	win.tsm:SetShown(list ~= nil and S.HasTSM())
-	win.remove:SetShown(list ~= nil)
+	win.auc:SetShown(list ~= nil and not preview and S.HasAuctionator())
+	win.tsm:SetShown(list ~= nil and not preview and S.HasTSM())
+	win.remove:SetShown(list ~= nil and not preview)
 	local x = 12
 	for _, b in ipairs({ win.auc, win.tsm, win.remove }) do
 		if b:IsShown() then
@@ -246,7 +290,13 @@ function S.Paint()
 			x = x + (b:GetWidth() or 80) + 4
 		end
 	end
-	if list then bottom = bottom - 26 end
+	if win.auc:IsShown() or win.tsm:IsShown() or win.remove:IsShown() then bottom = bottom - 26 end
+	win.cart:SetShown(list and list.cart and not list.ordered or false)
+	if win.cart:IsShown() then
+		win.cart:ClearAllPoints()
+		win.cart:SetPoint("TOPLEFT", 12, bottom)
+		bottom = bottom - 26
+	end
 	win.copy:ClearAllPoints()
 	win.copy:SetPoint("TOPLEFT", 20, bottom)
 	if win.copy:IsShown() then bottom = bottom - 24 end
@@ -259,6 +309,7 @@ end
 -- Show this list (or the newest one).
 function S.Open(list)
 	win = win or build()
+	preview = list and list.preview and list or nil
 	onView = 1
 	if list then
 		for i, l in ipairs(S.Lists()) do
