@@ -14,6 +14,7 @@
   "shopper": {
     "name": "Shopper's BFF", "slug": "shoppers-bff", "toc": "BFFShopper/BFFShopper.toc",
     "folders": ["BFFShopper"], "channel": "beta",
+    "stores": {"curseforge": "1884281"},
     "baseline": ["0.3.0", "7744f004706e22a0b8673d56d4782cc75cbaae9d"]
   }
 }
