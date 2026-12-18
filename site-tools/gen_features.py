@@ -552,6 +552,13 @@ entry("ads-market", "The market panel",
       ("where", "The " + ui("Market") + " button on the Desk, " + ui("Demand by hour") + " at the bottom of the Adverts tab, or <code>/bffmarket</code>."),
       ("limits", "<p>Your numbers are the requests your own addon heard while you were logged in, with the shop open or closed, kept for 30 days. A request for a service you switched off is counted too, once per person and thing in ten minutes.</p><p>What other sellers report from other zones is kept as well, apart from yours and never added to them: it shows as thin blue lines over the hourly bars, each at its own scale. Two sellers in one city hear the same chat, so the highest count is kept, not the sum. Other sellers' adverts are kept for the session only.</p>"))
 
+entry("ads-materials", "Material deals and stock targets",
+      "Find Trade sellers for shortages and buyers for spare materials, even with the shop closed.",
+      ("where", ui("Market") + " &gt; " + ui("Material deals") + " or <code>/bff mats</code>. Enable Trade in Settings &gt; Listening."),
+      ("does", "Under " + ui("Stock targets") + ", shift-click an item or enter its ID and the amount to keep. Zero removes a target. BFF sets aside customer materials and supplies for accepted orders, then keeps the larger of your target and enchanting shopping list. " + ui("Trade matches") + " shows single-item WTB and WTS posts. " + ui("Whisper") + " opens an empty whisper. Turn on " + ui("Match alerts") + " for local notices."),
+      ("ex", "With 50 Illusion Dust, 5 held for a customer, 10 needed for orders and a target of 20, you can spare 15. For <code>WTB 100 Illusion Dust 40s each</code>, BFF compares the price for those 15."),
+      ("limits", "Up to 80 offers in memory for 15 minutes. " + ui("Better than AH") + " requires an explicit unit price and a better deal than Auctionator’s last scan, before fees. Check the price and quantity with the player. The assistant never sends messages or trades."))
+
 entry("ads-network", "Sellers helping sellers",
       "Copies of the addon pass on requests they cannot serve, and share what is being asked for.",
       ("when", "Someone whispers you for a thing you cannot do, for example a portal you have not learned, and another seller with the addon is in your zone with the shop open and able to do it. When they name it only after your addon asked which one (\"LF enchanter\", then \"demonslaying\"), they are not passed on by themselves, because they may take the closest one you offer: they are listed under Activity, with a button to pass them on."),

@@ -37,6 +37,7 @@ Core\Data.lua
 Core\Books.lua
 Core\Where.lua
 Core\Radar.lua
+Core\Sourcing.lua
 Core\Desk.lua
 Core\Trade.lua
 Core\Guards.lua
@@ -56,6 +57,7 @@ UI\Tooltip.lua
 UI\Messages.lua
 UI\Adverts.lua
 UI\Demand.lua
+UI\Sourcing.lua
 UI\Settings.lua
 UI\Log.lua
 UI\News.lua

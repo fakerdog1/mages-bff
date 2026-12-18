@@ -170,6 +170,25 @@ Click **X** to close an open chat immediately, even in combat. The order stays o
 In tabbed mode, **X** hides the whole window and keeps your tabs. By default, new customer
 chats wait until the fight ends.
 
+## Finding materials in Trade
+
+In either seller edition, open **Market → Material deals** or type `/bff mats`. Trade listening must
+be enabled. The assistant works while the shop is closed. **Watch Trade** pauses or resumes it.
+It keeps up to 80 recent offers in memory for 15 minutes. Only your settings and stock targets
+are saved by this feature. **Whisper** opens an empty whisper to the other player.
+
+Under **Stock targets**, shift-click an item or enter its ID and set how many to keep. Set zero
+to remove a manual target. BFF excludes materials held for customers, covers accepted orders
+using your supplies and keeps the larger of your target and your enchanting shopping list.
+For example, with 50 in bags, 5 held for customers, 10 due for orders and a target of 20,
+you can spare 15. Open **Trade matches** to see potential buyers or sellers.
+
+Single-item offers work best. Use an item link or the name of a material in your bags or stock
+list. For example, `WTB 100 Illusion Dust 40s each`. **Better than AH** requires an explicit
+unit price and a better price than Auctionator’s last scan, before fees. The estimated difference
+uses the smaller of the posted quantity and your need or surplus. Confirm prices and quantities
+with the player. **Match alerts** are optional local notifications and follow the same filter.
+
 ## Checking for missed requests
 
 Use `/bff audit on` to sample the public chat BFF listens to in every zone. The audit follows
@@ -195,6 +214,7 @@ Offline checks run with Lua 5.1 against a stand-in for the game:
 
     lua5.1 tests/smoke.lua [frFR]
     lua5.1 tests/radar.lua [frFR]
+    lua5.1 tests/sourcing.lua [frFR]
     lua5.1 tests/run.lua
     lua5.1 tests/public.lua
     lua5.1 tests/enchanting.lua

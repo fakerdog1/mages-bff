@@ -220,7 +220,7 @@ def stamp(root, selected):
 def test(root, selected):
     suites = ["shopper", "enchantbook"]
     if set(selected) != {"shopper"}:
-        suites.extend(["smoke", "professions", "customers", "magebar", "magesupply", "radar", "shell"])
+        suites.extend(["smoke", "professions", "customers", "magebar", "magesupply", "radar", "sourcing", "shell"])
     for name in suites:
         for locale in ("enUS", "frFR"):
             out = run("lua5.1", f"tests/{name}.lua", locale, cwd=root)

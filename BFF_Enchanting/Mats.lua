@@ -291,11 +291,12 @@ function E.Want(key, n)
 end
 -- What to buy: { { id, name, need, have, buy, price, cost } } for the wanted enchants, the total to pay (nil when
 -- a price is missing) and how many casts are wanted. A want for an enchant no longer in the book is dropped.
-function E.Shopping()
+local function wantedMaterials(prune)
 	local at, list, wanted = {}, {}, 0
 	for key, n in pairs(db().want) do
 		local recipe = recipeOf(key)
-		if not recipe then db().want[key] = nil
+		if not recipe then
+			if prune then db().want[key] = nil end
 		else
 			wanted = wanted + n
 			for _, r in ipairs(recipe.reagents or {}) do
@@ -308,6 +309,10 @@ function E.Shopping()
 			end
 		end
 	end
+	return list, wanted
+end
+function E.Shopping()
+	local list, wanted = wantedMaterials(true)
 	local total = 0
 	for _, m in ipairs(list) do
 		m.have = m.id and E.itemCount(m.id) or 0
@@ -446,5 +451,6 @@ local mod = BFF.modules[E.MODULE]
 if mod then
 	mod.partial, mod.bothWays, mod.OrderMats, mod.AskMats, mod.AskLine = E.partial, E.bothWays, E.OrderMats, E.AskMats, E.AskLine
 	mod.chatSends = E.ChatSends
+	mod.stockTargets = function() return wantedMaterials(false) end
 	mod.SendBook, mod.LinkBook, mod.Shopping, mod.Cost = E.SendBook, E.LinkBook, E.Shopping, E.Cost
 end

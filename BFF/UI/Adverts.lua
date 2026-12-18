@@ -134,6 +134,7 @@ function B.AddItem(link)
 	return true
 end
 local function takeLink(link)
+	if ns.SourcingPanel and ns.SourcingPanel.TakeLink(link) then return end
 	if type(link) ~= "string" or not (page.frame and page.frame:IsVisible()) then return end
 	local now = GetTime and GetTime() or 0
 	if page.linkWas == link and now - (page.linkAt or -1) < 0.2 then return end

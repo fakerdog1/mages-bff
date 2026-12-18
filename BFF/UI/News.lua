@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.5", {
+		"Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
+		"Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
+		"Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
+	} },
 	{ "0.9.4", {
 		"Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
 		"Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
@@ -337,6 +342,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed."] = "Ouvrez Marché > Offres de composants ou tapez /bff mats pour trouver des acheteurs pour vos surplus et des vendeurs pour vos manques, même boutique fermée.",
+	["Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan."] = "Fixez un stock souhaité en tenant compte de votre liste d’achats d’enchantement et des composants des clients. Activez les alertes locales ou filtrez les prix plus intéressants que le dernier relevé Auctionator.",
+	["Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades."] = "Les offres restent locales pendant 15 minutes. Chuchoter ouvre une discussion à remplir. L’assistant n’envoie ni annonce, ni invitation, ni échange.",
 	["Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF."] = "Mode facultatif. /bff audit stream active le journal local de WoW, y compris les messages privés. /bff audit off arrête l’enregistrement lancé par BFF.",
 	["Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming."] = "Tapez /bff audit pour voir le nombre de messages publics par canal. BFF affiche le total tous les 500 messages et ne garde que les compteurs dans ce mode.",
 	["A separate local collector can archive public messages and check them for requests. The usual /bff audit on sample still works on its own."] = "Un outil local séparé peut archiver les messages publics et y rechercher les demandes. La commande habituelle /bff audit on fonctionne toujours seule.",

@@ -9,9 +9,9 @@ if not BFF then
 			account = "BFFEnchanterDB", character = "BFFEnchanterCharDB",
 			action = "BFFEnchanterActionButton",
 			changes = {
-				"Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
-				"Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
-				"A separate local collector can archive public messages and check them for requests. The usual /bff audit on sample still works on its own.",
+				"Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
+				"Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
+				"Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
 			},
 		},
 	}

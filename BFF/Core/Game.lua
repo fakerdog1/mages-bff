@@ -472,6 +472,8 @@ SlashCmdList["BFF"] = function(input)
 		if preview and rest:sub(1, 1) == "!" and preview(rest) then return end
 		ns.Print(ns.Radar.Explain(rest, false))
 		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
+	elseif cmd == "mats" then
+		ns.SourcingPanel.Toggle()
 	elseif cmd == "audit" then
 		ns.Radar.Audit(rest:lower())
 	elseif cmd == "nettest" then
