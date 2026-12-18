@@ -49,7 +49,9 @@ Previews send nothing, create no orders and leave request counts unchanged.
 Whisper browsing is on by default from 0.8.1. Characters that turned it off keep that choice.
 To turn it off, clear **Enchanting → Prices and options → Let customers browse with !ench**.
 Replies require an open shop, Enchants for sale, whisper listening and automatic replies.
-When there's room, the offer, shared book and messages using
+While replies are active, sharing your whole Enchanting book from a customer chat or the player
+menu puts `Whisper !ench` first. Very long links go on a separate line.
+When there's room, the offer and messages using
 `{book}` remind buyers to whisper `!ench` if the book won't open.
 The seller stays silent when AFK, in show-only mode or when the customer is blocked.
 

@@ -14,10 +14,10 @@ Pour un lecteur qui coupe les longs fichiers, le même texte existe aussi en fic
 
 ## En bref
 
-- Version 0.9.0, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
+- Version 0.9.1, bêta. Gratuit, licence MIT, pas de version payante, ni publicité ni appel aux dons dans le jeu.
 - Fonctionne sur les clients français et anglais, et lit les demandes dans les deux langues.
 - Site : https://wow-bff.com/fr/ - page des fonctions avec images : https://wow-bff.com/fr/features.html
-- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.9.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Téléchargement : https://wow-bff.com/downloads/mages-bff-0.9.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Aide et idées : Discord https://discord.gg/5tMBJrMn4V, ou le formulaire https://wow-bff.com/fr/feedback.html
 - Code source : https://github.com/fakerdog1/mages-bff
 - La suite compte quatre addons : BFF (le cœur : comptoir, file, discussions, clients, recettes, annonces, entraide, réglages), BFF_Mage, BFF_Enchanting et BFF_Professions. Les trois derniers ajoutent ce qu'ils savent vendre ; chacun n'est actif que sur un personnage qui peut s'en servir. Il n'est pas nécessaire d'être mage.
@@ -525,7 +525,7 @@ Active ou désactive chaque chose que vous vendez sans rien changer d'autre.
 
 Vous signale une nouvelle demande quand la fenêtre est fermée.
 - **Quand cela se produit:** Une nouvelle demande arrive.
-- **Ce que fait l'addon:** Joue le son que vous avez choisi : l'un des vingt sons du jeu, entendu dès que vous le choisissez, ou aucun. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
+- **Ce que fait l'addon:** Joue le son que vous avez choisi : l'un des vingt sons du jeu, entendu dès que vous le choisissez, ou aucun. Aucun son quand l'addon a déjà répondu à la demande à votre place, par un « je ne peux pas » ou l'enchantement le plus proche que vous avez. Si la fenêtre principale est fermée, affiche une petite carte avec qui c'est, ce qu'il a écrit, ce qui a été compris, et trois boutons : "Inviter", "Discussion", "Écarter". La carte disparaît d'elle-même après 12 secondes.
 - **Où le régler:** Réglages > Général : "Son à chaque nouvelle demande" et "Fenêtre pour les nouvelles demandes".
 - **Par défaut:** Les deux activés.
 
@@ -1216,7 +1216,7 @@ Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien
   - `!plastron intel` donne les rangs disponibles. `!agi` cherche l'agilité sur toutes les pièces.
   - `!plastron intel 8` affiche la recette et comment l'ajouter. `!compos plastron intel 8` affiche les composants pour une fois.
   - `!populaire` affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple `!arme p2`.
-  Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage "N'annoncer que ce que je peux lancer maintenant" s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et `{book}` indiquent `!ench` si la place le permet.
+  Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage "N'annoncer que ce que je peux lancer maintenant" s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et `{book}` indiquent `!ench` si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec "BFF : envoyer mon livre", `Chuchotez !ench` vient en premier ; un lien de livre très long suit sur sa propre ligne.
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Parcourir mes enchants avec !ench". En dessous, "Tester les réponses privées" et "Toutes les pièces" affichent les réponses dans votre propre discussion, et "Mon livre" ouvre votre livre dans Shopper's BFF ; `/bff enchtest` et `/bff test !plastron` font de même. Rien n'est envoyé.
 - **Par défaut:** Activé.
 - **Limites:** La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total.
@@ -1443,6 +1443,11 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.9.1**
+- Quand vous partagez votre livre d'Enchantement depuis une fenêtre de discussion ou avec « BFF : envoyer mon livre », le message commence par « Chuchotez !ench pour parcourir le livre ou cliquez sur [livre] » si la recherche par chuchotement est activée. Un lien de livre très long part sur sa propre ligne juste après.
+- Les annonces d'autres enchanteurs comme « Free [Enchanting] tips what you want » ne sont plus lues comme des demandes. Un acheteur qui demande un enchantement gratuit ou propose un pourboire l'est toujours.
+- Plus de son pour une demande à laquelle l'addon a déjà répondu à votre place, par un « désolé, je ne peux pas » ou l'enchantement le plus proche que vous avez. Une demande qui a besoin de vous sonne toujours, même quand cette réponse automatique est désactivée.
 
 **0.9.0**
 - La discussion et les recherches dans le livre reconnaissent « agy » pour agilité et « clok » pour cape. Chaque bonus reste associé à la bonne pièce dans une demande de plusieurs enchantements d'agilité.

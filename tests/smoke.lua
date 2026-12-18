@@ -592,6 +592,17 @@ check("minimap button built", BFFMinimapButton ~= nil, true)
 
 step("Enchanting: asked by effect, picked from the list, traded")
 check("module on", BFF.Enchanting ~= nil and BFF.Enchanting.usable(), true)
+do
+	local n, replies = #invites, #sentChat
+	local book = "|cffffd000|Htrade:Player-6940-0ABCDEF0:7411:333|h[Enchanting]|h|r"
+	local recipe = "|cffffd000|Henchant:20034|h[Enchant Weapon - Crusader]|h|r"
+	for _, link in ipairs({ book, recipe }) do
+		trade("Free " .. link .. " tips what you want", "Rival")
+		check("the enchanter advertising in Trade stays off the Desk", ticket("Rival"), nil)
+	end
+	check("no invitation to the advertiser", #invites, n)
+	check("no whisper to the advertiser", #sentChat, replies)
+end
 trade("LF enchanter 4% speed boots", "Edda")
 local ed = ticket("Edda")
 check("read by effect", ed and ed.lines[1] and ed.lines[1].item, "boots:speed:+4")
@@ -1391,6 +1402,8 @@ do
 	advance(400)
 	db.ui.chatWindows, db.ui.style = "separate", "chat"
 	BFF.ChatWindows.Reset()
+	local sounds, oldSound = 0, PlaySound
+	PlaySound = function() sounds = sounds + 1 end
 	local function lastTo(who)
 		for i = #sentChat, 1, -1 do
 			if sentChat[i].kind == "WHISPER" and tostring(sentChat[i].target):find(who, 1, true) then return sentChat[i].text end
@@ -1398,6 +1411,7 @@ do
 	end
 	-- an enchant we do not have, a near one we do: "want +9 str on bracers", we know +7
 	whisper("want +9 str on bracers", "Zara")
+	check("no sound for an automatic alternative", sounds, 0)
 	local z = ticket("Zara")
 	check("read without the word enchant", z and z.lines[1] and z.lines[1].item, "bracer:strength:superior")
 	-- the answer is in the customer's language (they wrote English), whatever the client's
@@ -1413,6 +1427,7 @@ do
 	BFF.ChatWindows.Reset()
 	-- nothing near: the plain answer, and a no is not a yes
 	whisper("need +4 stats on chest", "Yann")
+	check("no sound for a plain refusal", sounds, 0)
 	local y = ticket("Yann")
 	check("nothing near: the plain answer", lastTo("Yann"), "sorry Yann, can't do chest +4 all stats: I don't have it")
 	-- a French customer gets it in French
@@ -1426,6 +1441,7 @@ do
 	check("no suggestion kept", y and y.suggest, nil)
 	-- a portal we cannot open: the same, no window; their reply opens it
 	whisper("port to darnassus pls", "Xena")
+	check("no sound for an unavailable portal", sounds, 0)
 	check("a portal we cannot do: no window", #BFF.ChatWindows.Windows(), 0)
 	whisper("ah ok thx anyway", "Xena")
 	check("their reply opens it", #BFF.ChatWindows.Windows(), 1)
@@ -1434,6 +1450,26 @@ do
 	whisper("no, only +9", "Wade")
 	check("no is not yes", ticket("Wade").lines[1].item, "bracer:strength:superior")
 	BFF.Desk.Dismiss(ticket("Yann")) BFF.Desk.Dismiss(ticket("Xena")) BFF.Desk.Dismiss(ticket("Wade"))
+	local auto = db.auto
+	db.auto = 1
+	whisper("need +4 stats on chest", "Nell")
+	check("a whisper left for the seller still chimes", sounds, 1)
+	BFF.Desk.Dismiss(ticket("Nell"))
+	db.auto = auto
+	whisper("want +7 str on bracers", "Tess")
+	check("a request we can serve still chimes", sounds, 2)
+	BFF.Desk.Dismiss(ticket("Tess"))
+	local wasOff = db.msgOff.cannot
+	db.msgOff.cannot = true
+	whisper("need +4 stats on chest", "Lena")
+	check("muting the refusal message keeps the alert", sounds, 3)
+	BFF.Desk.Dismiss(ticket("Lena"))
+	db.msgOff.cannot = wasOff
+	whisper("want +7 str on bracers and +4 stats on chest", "Rosa")
+	check("part of the order is available", #BFF.Desk.Open(ticket("Rosa")), 1)
+	check("a partial order still chimes", sounds, 4)
+	BFF.Desk.Dismiss(ticket("Rosa"))
+	PlaySound = oldSound
 	db.ui.style, db.ui.chatWindows = "desk", "tabs"
 	BFF.ChatWindows.Reset()
 end

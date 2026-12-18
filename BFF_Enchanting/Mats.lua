@@ -379,23 +379,33 @@ function E.LinkBook()
 	else BFF.Print(link) end
 	return true
 end
--- "BFF: send my book" on a player: one whisper, sent by the user's click. Without a book link (this client may
--- have none) the starred enchants go as links instead.
+-- Manual shares from a conversation or the player menu. Keep the command visible
+-- even if the link needs its own line (the chat queue keeps links intact).
 function E.BookText(lang)
-	local link = E.BookLink()
+	local link, count = E.BookLink(), #E.known()
+	local fr = lang == "fr"
+	local browse = E.Browse and E.Browse.Enabled() and count > 0
 	if link then
-		local text = (lang == "fr" and "mes enchantements : " or "my enchants: ") .. link
-		return text .. (E.Browse and E.Browse.Hint(lang, true, BFF.Text.MAX_CHAT - #text) or "")
+		local room = BFF.Text.MAX_CHAT - #link
+		if browse then
+			local prompt = fr and "Chuchotez !ench pour parcourir le livre ou cliquez sur " or "Whisper !ench to browse or click "
+			if #prompt > room then prompt = fr and "Chuchotez !ench " or "Whisper !ench " end
+			return prompt .. link
+		end
+		local prefix = fr and "mes enchantements : " or "my enchants: "
+		return #prefix <= room and prefix .. link or link
 	end
-	local text = lang == "fr" and ("je fais " .. #E.known() .. " enchantements") or ("I do " .. #E.known() .. " enchants")
-	local hint = E.Browse and E.Browse.Hint(lang) or ""
+	local text = fr and ("je fais " .. count .. " enchantements") or ("I do " .. count .. " enchants")
+	if browse then
+		text = fr and ("Chuchotez !ench pour voir mes " .. count .. " enchantements") or ("Whisper !ench to browse my " .. count .. " enchants")
+	end
 	local n = 0
 	for _, r in ipairs(E.Featured()) do
 		local with = text .. (n == 0 and ": " or " ") .. (E.Link(r.id) or ("[" .. r.name .. "]"))
-		if #with + #hint <= BFF.Text.MAX_CHAT then text, n = with, n + 1 end
+		if #with <= BFF.Text.MAX_CHAT then text, n = with, n + 1 end
 		if n == 4 then break end
 	end
-	return text .. hint
+	return text
 end
 function E.SendBook(name)
 	if type(name) ~= "string" or name == "" then return nil end

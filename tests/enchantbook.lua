@@ -239,7 +239,7 @@ do
 	local link = "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r"
 	d.bookLink = link
 	local hint = "Book won't open? Whisper !ench"
-	has(E.BookText("en"), hint)
+	eq(E.BookText("en"), "Whisper !ench to browse or click " .. link, "manual share leads with the command")
 	has(bff.Enchanting.offer("en"), hint)
 	local vars = bff.Enchanting.tokens("en")
 	eq(vars.book, link, "raw link unchanged")
@@ -266,6 +266,8 @@ do
 	eq(bff.Fill("{book}", bff.Enchanting.tokens("en")), link, "disabled template stays raw")
 	eq(E.BookText("en"):find("!ench"), nil, "disabled manual book")
 	d.opt.browse, d.bookLink = true, nil
+	has(E.BookText("en"), "Whisper !ench to browse my ")
+	has(E.BookText("fr"), "Chuchotez !ench pour voir mes ")
 	E.LinkBook()
 	has(inserted, "!ench")
 	has(bff.Fill("{book}", bff.Enchanting.tokens("en")), "!ench")

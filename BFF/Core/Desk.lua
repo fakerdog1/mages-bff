@@ -1214,10 +1214,7 @@ function D.Handle(sender, req, source, direct, text)
 		ns.Where.Read(t, text, req.lines, req.near)
 		ns.Where.Glance(t)
 		inviteFirst(t)
-		-- asked in public for something we cannot do: listed, but no sound (a city is full of those)
-		-- a closed shop is silent unless the seller asked to be told (Settings > Listening)
-		-- (nor for someone who left our group and repeats what they had asked for)
-		if (direct or (#D.Open(t) > 0 and not D.LeftUs(t))) and (ns.db.open or ns.db.ui.closedAlerts == true) then ns.Chime() end
+		local alert = (direct or (#D.Open(t) > 0 and not D.LeftUs(t))) and (ns.db.open or ns.db.ui.closedAlerts == true)
 		ns.Signal("NEW_REQUEST", t)
 		if D.Auto() >= 2 and mayAct(t) then
 			-- mid-order and they whispered: the optional "finishing an order, two minutes" is their one whisper
@@ -1233,6 +1230,9 @@ function D.Handle(sender, req, source, direct, text)
 		elseif D.Auto() >= 2 then
 			tellFar(t)
 		end
+		-- Wait for sayCannot: an automatic refusal or alternative needs no attention.
+		-- If the reply was switched off, the seller still needs to hear the request.
+		if alert and not (t.quiet and t.whispered) then ns.Chime() end
 	end
 	-- asked in a channel and ours by now: their conversation shows the message it started from
 	if t.heard and ns.Chats and ns.Chats.Asked then ns.Chats.Asked(t) end

@@ -1,12 +1,12 @@
 ﻿# Mage's BFF
 
-> Une suite d'addons gratuite pour les vendeurs de WoW Forever (World of Warcraft, interface 16001) : lit les demandes de portails, nourriture, eau, enchantements et fabrications dans le chat, invite les clients, tient la file, les fiches clients et les comptes. Français et anglais. Version 0.9.0.
+> Une suite d'addons gratuite pour les vendeurs de WoW Forever (World of Warcraft, interface 16001) : lit les demandes de portails, nourriture, eau, enchantements et fabrications dans le chat, invite les clients, tient la file, les fiches clients et les comptes. Français et anglais. Version 0.9.1.
 
 Le guide complet est un seul fichier texte : les onglets, chaque réglage et sa valeur par défaut, chaque message et chaque fonction.
 
 ## Guide
 
-- [Guide complet en texte brut](https://wow-bff.com/fr/llms-full.txt) : tout l'addon dans un fichier (environ 206 Ko)
+- [Guide complet en texte brut](https://wow-bff.com/fr/llms-full.txt) : tout l'addon dans un fichier (environ 207 Ko)
 - [Réglages, onglets et commandes](https://wow-bff.com/fr/llms-settings.txt) : chaque réglage avec ses choix et sa valeur par défaut
 - [Messages et questions courantes](https://wow-bff.com/fr/llms-messages.txt) : chaque message, pourquoi quelqu'un n'a pas été invité
 - [Les fonctions en détail](https://wow-bff.com/fr/llms-features.txt)

@@ -1079,6 +1079,10 @@ function E.match(ctx, lines)
 			or alone or asksForPiece() or bareOrder()
 		if not ok then return end
 	else
+		-- "Free [Enchanting] tips what you want": "want" belongs to the seller's pitch.
+		-- A buyer can still ask for a free enchant or offer a tip.
+		if t:find("^ free ") and (t:find(" tips? what ") or t:find(" tips? whatever ")
+			or t:find(" tips? appreciated ") or t:find(" tips? welcome ")) then return end
 		if T.hasAny(t, SELL) then return end
 		-- no asking word: only a short line that names the enchant ("ench chest +4 stats")
 		if not ctx.asks and not (ench and wish.effect and T.wordCount(t) <= 8) then return end

@@ -14,10 +14,10 @@ For a reader that cuts off long files, the same text is also there in shorter on
 
 ## In short
 
-- Version 0.9.0, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.9.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.9.0.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.9.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -523,7 +523,7 @@ Turns each thing you sell on or off without changing anything else.
 
 Tells you about a new request when the window is closed.
 - **When it happens:** A new request arrives.
-- **What the addon does:** Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
+- **What the addon does:** Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. No sound when the addon has already answered the request for you with a "can't do" or the closest enchant you have. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
 - **Where to change it:** Settings > General: "Sound on a new request" and "Pop up new requests".
 - **Default:** Both on.
 
@@ -1214,7 +1214,7 @@ Lets customers search what you sell with a whisper, without ordering anything.
   - `!chest int` shows the available ranks. `!agi` finds agility across slots.
   - `!chest int 8` shows the recipe and how to add it. `!mats chest int 8` shows materials for one cast.
   - `!popular` lists up to five favorites. For a long answer, follow the next command shown, such as `!weapon p2`.
-  Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room.
+  Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room. Sharing your whole book from a conversation or with "BFF: send my book" puts `Whisper !ench` first; a very long book link follows on its own line.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.
 - **Default:** On.
 - **Limits:** Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall.
@@ -1441,6 +1441,11 @@ A separate small addon for customers, not for sellers: https://wow-bff.com/downl
 - The map pin in the "find me" line.
 
 ## What changed, newest first
+
+**0.9.1**
+- Sharing your Enchanting book from a conversation window or with 'BFF: send my book' now starts with 'Whisper !ench to browse or click [book]' when whisper browsing is on. A very long book link goes on its own line right after.
+- Adverts from other enchanters such as 'Free [Enchanting] tips what you want' are no longer read as requests. A buyer asking for a free enchant or offering a tip still is.
+- No sound for a request the addon already answered for you, with a 'sorry, can't do' or the closest enchant you have. A request that needs you still chimes, also when that automatic reply is switched off.
 
 **0.9.0**
 - Chat and book searches understand 'agy' for Agility and 'clok' for cloak. A request for several Agility enchants now keeps each bonus with its piece of gear.

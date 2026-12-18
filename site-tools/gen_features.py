@@ -154,7 +154,7 @@ entry("desk-services", "A switch and a price per service",
 entry("desk-alert", "Sound and pop-up for a new request",
       "Tells you about a new request when the window is closed.",
       ("when", "A new request arrives."),
-      ("does", "Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: " + ui("Invite") + ", " + ui("Chat") + ", " + ui("Dismiss") + ". The card goes away on its own after 12 seconds."),
+      ("does", "Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. No sound when the addon has already answered the request for you with a \"can't do\" or the closest enchant you have. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: " + ui("Invite") + ", " + ui("Chat") + ", " + ui("Dismiss") + ". The card goes away on its own after 12 seconds."),
       ("where", "Settings &gt; General: " + ui("Sound on a new request") + " and " + ui("Pop up new requests") + "."),
       ("default", "Both on."))
 
@@ -762,7 +762,7 @@ entry("ench-browse", "Browsing your enchants by whisper (!ench)",
                "<li><code>!chest int</code> shows the available ranks. <code>!agi</code> finds agility across slots.</li>"
                "<li><code>!chest int 8</code> shows the recipe and how to add it. <code>!mats chest int 8</code> shows materials for one cast.</li>"
                "<li><code>!popular</code> lists up to five favorites. For a long answer, follow the next command shown, such as <code>!weapon p2</code>.</li></ul>"
-               "<p>Only learned enchants for sale appear. " + ui("Advertise only what I can cast now") + " applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room.</p>"),
+               "<p>Only learned enchants for sale appear. " + ui("Advertise only what I can cast now") + " applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room. Sharing your whole book from a conversation or with " + ui("BFF: send my book") + " puts <code>Whisper !ench</code> first; a very long book link follows on its own line.</p>"),
       ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Let customers browse with !ench") + ". Below it, " + ui("Preview whisper replies") + " and " + ui("Preview all slots") + " show the answers in your own chat, and " + ui("My book") + " opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent."),
       ("default", "On."),
       ("limits", "Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall."))
@@ -999,7 +999,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.9.0: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.9.1: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

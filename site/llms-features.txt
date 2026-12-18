@@ -1,4 +1,4 @@
-# Mage's BFF 0.9.0: features in detail
+# Mage's BFF 0.9.1: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -184,7 +184,7 @@ Turns each thing you sell on or off without changing anything else.
 
 Tells you about a new request when the window is closed.
 - **When it happens:** A new request arrives.
-- **What the addon does:** Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
+- **What the addon does:** Plays the sound you chose: one of twenty of the game's own, heard as you pick it, or none. No sound when the addon has already answered the request for you with a "can't do" or the closest enchant you have. If the main window is closed, shows a small card with who it is, what they wrote, what was understood, and three buttons: "Invite", "Chat", "Dismiss". The card goes away on its own after 12 seconds.
 - **Where to change it:** Settings > General: "Sound on a new request" and "Pop up new requests".
 - **Default:** Both on.
 
@@ -875,7 +875,7 @@ Lets customers search what you sell with a whisper, without ordering anything.
   - `!chest int` shows the available ranks. `!agi` finds agility across slots.
   - `!chest int 8` shows the recipe and how to add it. `!mats chest int 8` shows materials for one cast.
   - `!popular` lists up to five favorites. For a long answer, follow the next command shown, such as `!weapon p2`.
-  Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room.
+  Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room. Sharing your whole book from a conversation or with "BFF: send my book" puts `Whisper !ench` first; a very long book link follows on its own line.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.
 - **Default:** On.
 - **Limits:** Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall.

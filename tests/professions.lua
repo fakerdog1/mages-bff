@@ -667,7 +667,7 @@ end
 soft = false
 if failed > 0 then error(failed .. " real-request checks failed") end
 
-step("Right-click a book in a conversation")
+step("Share a book or one section in a conversation")
 do
 	local fr = locale == "frFR"
 	local C, chat = C_TradeSkillUI, BFF.ChatWindows
@@ -702,6 +702,13 @@ do
 	local w = chat.Windows()[1]
 	ok("small chat", w.small, true)
 	local book = button(w, "enchBook")
+	local prompt = fr and "Chuchotez !ench" or "Whisper !ench"
+	local function checkBook(text)
+		ok("the command comes before the book", text:sub(1, #prompt), prompt)
+		ok("only one command", select(2, text:gsub("!ench", "")), 1)
+		ok("the original book link stays whole", text:find(BFFEnchantCharDB.bookLink, 1, true) ~= nil, true)
+		ok("book fits one line", #text <= 255, true)
+	end
 	ok("choice arrow", book.more.shown, true)
 	local n = #sentChat
 	local menu = book.send.menu
@@ -744,7 +751,7 @@ do
 	ok("party receives just the chest link", sentChat[#sentChat].kind .. " " .. sentChat[#sentChat].text, "PARTY " .. link(7420))
 	advance(1)
 	click(book)
-	ok("left-click still sends the book", sentChat[#sentChat].text:find(BFFEnchantCharDB.bookLink, 1, true) ~= nil, true)
+	checkBook(sentChat[#sentChat].text)
 	ok("the whole book follows the default party channel", sentChat[#sentChat].kind, "PARTY")
 	advance(1)
 	BFF.Chats.SetRoute("Nia-Market", "w")
@@ -752,9 +759,32 @@ do
 	click(book)
 	ok("the book follows the whisper choice even in a group", sentChat[n + 1].kind, "WHISPER")
 	ok("only the chosen customer receives the book", sentChat[n + 1].target, "Nia-Market")
-	ok("the whisper contains the original book link", sentChat[n + 1].text:find(BFFEnchantCharDB.bookLink, 1, true) ~= nil, true)
+	checkBook(sentChat[n + 1].text)
 	advance(1)
 	ok("no duplicate party message", #sentChat, n + 1)
+	local original = BFFEnchantCharDB.bookLink
+	local function longLink(bytes)
+		return (original:gsub("333", string.rep("3", 3 + bytes - #original)))
+	end
+	BFFEnchantCharDB.bookLink = longLink(238)
+	click(book)
+	checkBook(sentChat[#sentChat].text)
+	advance(1)
+	BFFEnchantCharDB.bookLink = longLink(255)
+	n = #sentChat
+	click(book)
+	advance(1)
+	ok("command still sent for a full-length link", sentChat[n + 1].text, prompt)
+	ok("full-length link stays intact", sentChat[n + 2].text, BFFEnchantCharDB.bookLink)
+	ok("the link follows the same whisper route", sentChat[n + 2].target, "Nia-Market")
+	advance(1)
+	BFFEnchantCharDB.bookLink = original
+	BFFEnchantCharDB.opt.browse = false
+	click(book)
+	ok("no command when browsing is off", sentChat[#sentChat].text:find("!ench"), nil)
+	ok("can still send the link", sentChat[#sentChat].text:find(original, 1, true) ~= nil, true)
+	BFFEnchantCharDB.opt.browse = nil
+	advance(1)
 	click(book, "RightButton")
 	choose((fr and "Plastron" or "Chest") .. " (1)")
 	ok("whisper chosen for a group member", sentChat[#sentChat].kind, "WHISPER")

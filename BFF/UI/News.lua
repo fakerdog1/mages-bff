@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.1", {
+		"Sharing your Enchanting book from a conversation window or with 'BFF: send my book' now starts with 'Whisper !ench to browse or click [book]' when whisper browsing is on. A very long book link goes on its own line right after.",
+		"Adverts from other enchanters such as 'Free [Enchanting] tips what you want' are no longer read as requests. A buyer asking for a free enchant or offering a tip still is.",
+		"No sound for a request the addon already answered for you, with a 'sorry, can't do' or the closest enchant you have. A request that needs you still chimes, also when that automatic reply is switched off.",
+	} },
 	{ "0.9.0", {
 		"Chat and book searches understand 'agy' for Agility and 'clok' for cloak. A request for several Agility enchants now keeps each bonus with its piece of gear.",
 		"!ench sends two whispers explaining how to browse and build a cart. Try !chest int 8 followed by !add, then !add fiery 2 for two casts. Use !cart for the enchants and !mats for the combined materials.",
@@ -315,6 +320,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Sharing your Enchanting book from a conversation window or with 'BFF: send my book' now starts with 'Whisper !ench to browse or click [book]' when whisper browsing is on. A very long book link goes on its own line right after."] = "Quand vous partagez votre livre d'Enchantement depuis une fenêtre de discussion ou avec « BFF : envoyer mon livre », le message commence par « Chuchotez !ench pour parcourir le livre ou cliquez sur [livre] » si la recherche par chuchotement est activée. Un lien de livre très long part sur sa propre ligne juste après.",
+	["Adverts from other enchanters such as 'Free [Enchanting] tips what you want' are no longer read as requests. A buyer asking for a free enchant or offering a tip still is."] = "Les annonces d'autres enchanteurs comme « Free [Enchanting] tips what you want » ne sont plus lues comme des demandes. Un acheteur qui demande un enchantement gratuit ou propose un pourboire l'est toujours.",
+	["No sound for a request the addon already answered for you, with a 'sorry, can't do' or the closest enchant you have. A request that needs you still chimes, also when that automatic reply is switched off."] = "Plus de son pour une demande à laquelle l'addon a déjà répondu à votre place, par un « désolé, je ne peux pas » ou l'enchantement le plus proche que vous avez. Une demande qui a besoin de vous sonne toujours, même quand cette réponse automatique est désactivée.",
 	["Chat and book searches understand 'agy' for Agility and 'clok' for cloak. A request for several Agility enchants now keeps each bonus with its piece of gear."] = "La discussion et les recherches dans le livre reconnaissent « agy » pour agilité et « clok » pour cape. Chaque bonus reste associé à la bonne pièce dans une demande de plusieurs enchantements d'agilité.",
 	["!ench sends two whispers explaining how to browse and build a cart. Try !chest int 8 followed by !add, then !add fiery 2 for two casts. Use !cart for the enchants and !mats for the combined materials."] = "!ench envoie deux chuchotements pour expliquer la recherche et le panier. Essayez !plastron intel 8, puis !ajouter et !ajouter arme flamboyante 2 pour deux exemplaires. Tapez !panier pour voir les enchantements et !compos pour le total des composants.",
 	["!checkout puts the whole cart on one order and uses your usual invite settings. Browsing and editing the cart never invite anyone."] = "!commander regroupe le panier en une commande et respecte vos réglages d'invitation. La recherche et les changements du panier ne déclenchent aucune invitation.",

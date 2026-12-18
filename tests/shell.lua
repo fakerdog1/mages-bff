@@ -396,7 +396,7 @@ do -- the whole setup travels: per-service approach, pauses, presets
 end
 check("not ours", select(2, Sh.Import("hello")), "prefix")
 check("newer version", select(2, Sh.Import("BFF3:abcd:0000")), "version")
-check("newer version: says which one", select(3, Sh.Import("BFF3:abcd:0000:0.9.0")), "0.9.0")
+check("newer version: says which one", select(3, Sh.Import("BFF3:abcd:0000:0.9.1")), "0.9.1")
 check("the version at the end may be missing", Sh.Import((text:gsub(":[%d%.]+$", ""))), true)
 check("cut short", select(2, Sh.Import(text:sub(1, #text - 30))), "damaged")
 check("one letter changed", select(2, Sh.Import((text:gsub("^(BFF2:....).", "%1" .. (text:sub(10, 10) == "A" and "B" or "A"))))), "damaged")
@@ -638,13 +638,13 @@ click(BFFNews.ok)
 BFFNews.scripts.OnHide(BFFNews)
 check("version remembered", db.seenVersion, "0.2.0")
 check("not due again", N.Due(), false)
-tocVersion = "0.9.0"
+tocVersion = "0.9.1"
 check("due after an update", N.Due(), true)
 N.Open()
 BFFNews.never.checked = true
 click(BFFNews.never)
 click(BFFNews.ok)
-tocVersion = "0.9.0"
+tocVersion = "0.9.1"
 check("do not show again", N.Due(), false)
 
 step("Money is typed in gold, silver and copper")
