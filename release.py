@@ -16,7 +16,7 @@ from releases.build import OUT, PRODUCTS, ROOT, digest, git, hashes, run
 
 
 def explain(products):
-    for key, p in PRODUCTS.items():
+    for key in PRODUCTS:
         if key not in products:
             print(key, "skipped")
             continue
@@ -27,64 +27,33 @@ def explain(products):
             print("  -", note)
 
 
-def recovery(site):
-    # Recover only a site already committed on main. Verify every previously built
-    # archive against its original tracked sources before offering to deploy it.
-    for name in git("ls-tree", "-r", "--name-only", "HEAD", "site").splitlines():
-        target = site.parent / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(subprocess.check_output(["git", "show", "HEAD:" + name], cwd=ROOT))
-    for key, p in PRODUCTS.items():
-        version, ref = build.last_release(key, p)
-        if not version:
-            continue
-        if ref != p.get("baseline", [None, None])[1]:
-            raise RuntimeError("Resume the tagged release by its build ID instead of restoring the legacy site.")
-        archive = ROOT / "site/downloads" / (p["slug"] + "-" + version + ".zip")
-        folders = p["folders"]
-        expected = set(git("ls-tree", "-r", "--name-only", ref, "--", *folders).splitlines())
-        expected.add(folders[0] + "/LICENSE")
-        if "BFF" in folders:
-            expected.add("BFF/CREDITS.md")
-        with zipfile.ZipFile(archive) as z:
-            if len(z.namelist()) != len(expected) or set(z.namelist()) != expected:
-                raise RuntimeError(f"Wrong package contents in {archive.name}")
-            for name in expected:
-                source = Path(name).name if name.endswith(("/LICENSE", "/CREDITS.md")) else name
-                if z.read(name) != subprocess.check_output(["git", "show", ref + ":" + source], cwd=ROOT):
-                    raise RuntimeError(f"{archive.name} differs from {ref} in {name}")
-        shutil.copyfile(archive, site / "downloads" / archive.name)
-
-
 def prepare(products, site_only=False):
     if not products and not site_only:
         print("No selected addon changes.")
         return
     head = git("rev-parse", "HEAD")
-    dirty = bool(git("status", "--porcelain")) and not site_only
+    dirty = bool(git("status", "--porcelain"))
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         work = Path(tmp) / "work"
         folder = Path(tmp) / "review"
         downloads = folder / "site/downloads"
         downloads.mkdir(parents=True)
-        if site_only:
-            recovery(folder / "site")
-        else:
-            build.snapshot(work)
+        build.snapshot(work)
+        if products:
             build.stamp(work, products)
             for key, info in products.items():
                 build.package(work, key, downloads / info["archive"])
                 notes = "\n".join("- " + n for n in info["notes"]) + "\n"
                 (folder / (key + ".md")).write_text(notes)
             build.test(work, products)
-            versions = {k: products[k]["version"] if k in products else build.last_release(k, p)[0]
-                        for k, p in PRODUCTS.items()}
-            build.website(work, versions)
-            shutil.copytree(work / "site", folder / "site", dirs_exist_ok=True)
-        if head != git("rev-parse", "HEAD") or (not dirty and not site_only and git("status", "--porcelain")):
+        versions = {k: products[k]["version"] if k in products else build.last_release(k, p)[0]
+                    for k, p in PRODUCTS.items()}
+        build.website(work, versions)
+        shutil.copytree(work / "site", folder / "site", dirs_exist_ok=True)
+        if head != git("rev-parse", "HEAD") or (not dirty and git("status", "--porcelain")):
             raise RuntimeError("Source changed during preparation")
-        manifest = dict(products=products, head=head, dirty=dirty, files=hashes(folder))
+        manifest = dict(products=products, versions=versions, head=head, dirty=dirty, files=hashes(folder))
         publish.save(folder / "manifest.json", manifest)
         code = digest((folder / "manifest.json").read_bytes())[:16]
         dest = OUT / code
@@ -122,7 +91,7 @@ def main():
     sub = parser.add_subparsers(dest="action")
     for action in ("plan", "prepare"):
         sub.add_parser(action).add_argument("--only", choices=PRODUCTS, action="append", default=[])
-    sub.add_parser("prepare-site", help="Recover the existing 0.9.1 website from committed files")
+    sub.add_parser("prepare-site", help="Rebuild the website using current release tags without uploading any addons")
     for action in ("check", "publish", "resolve", "backfill"):
         cmd = sub.add_parser(action)
         cmd.add_argument("id")
@@ -143,7 +112,10 @@ def main():
         return
     folder, manifest = load(args.id)
     if args.action == "check":
-        explain(manifest["products"])
+        if manifest["products"]:
+            explain(manifest["products"])
+        else:
+            print("Website only", manifest["versions"])
         remote = publish.website_check(folder)
         for name in hashes(folder / "site/downloads"):
             print(name, "already deployed" if "downloads/" + name in remote else "pending website upload")

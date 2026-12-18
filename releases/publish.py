@@ -4,7 +4,6 @@ import json
 import os
 import re
 import secrets
-from pathlib import Path
 
 from .build import ROOT, OUT, git, run, digest, hashes
 
@@ -158,25 +157,29 @@ def publish(folder, manifest):
         raise RuntimeError("Publish from the prepared main revision")
     if git("remote", "get-url", "--push", "origin") not in (f"git@github.com:{REPO}.git", f"https://github.com/{REPO}.git"):
         raise RuntimeError("Unexpected GitHub remote")
-    if manifest["products"] and (manifest["dirty"] or git("status", "--porcelain")):
+    if manifest["dirty"] or git("status", "--porcelain"):
         raise RuntimeError("Preview only. Commit the reviewed source and prepare again before publishing.")
     remote = git("ls-remote", "origin", "refs/heads/main").split()[0]
     git("merge-base", "--is-ancestor", remote, head)
-    if not manifest["products"] and remote != head:
-        raise RuntimeError("Website recovery requires the current origin/main snapshot")
     website_check(folder)
     run(*SSH, "sudo -n rsync --version")
-    if manifest["products"]:
-        run("gh", "repo", "view", REPO, "--json", "viewerPermission")
-        git("fetch", "origin", "--tags", "--no-recurse-submodules")
-        from .build import PRODUCTS, last_release
-        for key, info in manifest["products"].items():
-            current, ref = last_release(key, PRODUCTS[key])
-            if current != info["previous"] and not (current == info["version"] and git("rev-parse", ref) == head):
-                raise RuntimeError("Release baseline changed. Prepare again.")
-            for store in info["stores"]:
-                token(store)
-        git("push", "origin", "HEAD:refs/heads/main")
+    permission = json.loads(run("gh", "repo", "view", REPO, "--json", "viewerPermission"))
+    if permission["viewerPermission"] not in ("WRITE", "MAINTAIN", "ADMIN"):
+        raise RuntimeError("The GitHub CLI account cannot publish to this repository")
+    git("fetch", "origin", "--tags", "--no-recurse-submodules")
+    from .build import PRODUCTS, last_release
+    for key, product in PRODUCTS.items():
+        current, ref = last_release(key, product)
+        info = manifest["products"].get(key)
+        if not info:
+            if current != manifest["versions"][key]:
+                raise RuntimeError("Website release links changed. Prepare again.")
+            continue
+        if current != info["previous"] and not (current == info["version"] and git("rev-parse", ref) == head):
+            raise RuntimeError("Release baseline changed. Prepare again.")
+        for store in info["stores"]:
+            token(store)
+    git("push", "origin", "HEAD:refs/heads/main")
     for key, info in manifest["products"].items():
         for store in info["stores"]:
             deliver(key, info, store, folder)

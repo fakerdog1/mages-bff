@@ -24,3 +24,7 @@ Use `X-Curse-Project-ID` and `X-Wago-ID` on the product TOC. A missing ID leaves
 ## Environment
 
 Use Python 3.10 or later on Linux, Lua 5.1, Git, gh, rsync and SSH. Local credentials come from `CURSEFORGE_TOKEN` and `WAGO_TOKEN` or the existing ignored .secrets files. The deploy target is the static wow-bff.com site configured in publish.py. Run `python3 tests/test_release.py` for offline tests. Set `BFF_AUDIT_BOOK` to the path to your own trusted BFF_Enchanting.lua saved variables to run the matcher audit with an actual book. It otherwise uses the test fixture.
+
+## Website updates
+
+For website-only changes, fetch the release tags and run `python3 release.py prepare-site`. It regenerates both languages with the latest published download links. Check and publish the resulting ID in the usual way. The deploy verifies that every linked ZIP exists and skips store uploads and GitHub release creation. The main branch still gets the reviewed website commit.
