@@ -1,4 +1,4 @@
--- Blacksmithing words. Item IDs are those of the original game (1.12). Item IDs checked against Wowhead Classic on 2026-12-07 (all rows confirmed).
+-- Blacksmithing words. Classic item IDs checked against Wowhead Classic on 2026-12-07.
 local ADDON, X = ...
 X.AddPack({
 	prof = 164,
@@ -18,6 +18,7 @@ X.AddPack({
 	"arcanite reaper|12784|reaper|faucheuse d arcanite",
 	"arcanite champion|12790|champion d arcanite",
 	"titanic leggings|22385|titanic legs|jambieres titanesques",
+	"azerothium legplates|279265|cuissards en azerothium", -- Forever ItemSparse (crafted item, not plans)
 	"annihilator|12798|annihilateur",
 	"stronghold gauntlets|12639|stronghold|gantelets de la forteresse",
 	"invulnerable mail|12641|invulnerable mail",

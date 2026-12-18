@@ -20,7 +20,7 @@ M.DEST = {
 		aliases = { "ironforge", "iron forge", "ironforg", "irongforge", "forgefer", "forge fer" }, guarded = { "if", "ff" } },
 	DN = { name = "Darnassus", short = "Darn", faction = "Alliance", portal = 11419, teleport = 3565,
 		portalLevel = 50, teleportLevel = 30, map = 1457,
-		aliases = { "darnassus", "darnasus", "darnassuss", "darnas", "darna", "darn", "dn" } },
+		aliases = { "darnassus", "darnasus", "darnassuss", "darnas", "darnaz", "darna", "darn", "dn" } },
 	OG = { name = "Orgrimmar", short = "Org", faction = "Horde", portal = 11417, teleport = 3567,
 		portalLevel = 40, teleportLevel = 20, map = 1454,
 		aliases = { "orgrimmar", "orgrimar", "orgrimmer", "orgri", "ogri", "orgi", "org", "og" } },

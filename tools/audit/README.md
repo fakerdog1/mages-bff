@@ -18,6 +18,6 @@ Every five seconds the reader checks for complete lines. WoW controls when it fl
 
 The collector recognizes English and French labels for Trade, General, Say, Yell, LookingForGroup and selected other public channels. Text logs lack reliable zone IDs, player versus NPC flags, instance status and in-game listening settings. Channel names and NPC speech can be ambiguous.
 
-Offline results use the repository's parser and bundled profession vocabulary with all services enabled. Recipe coverage depends on the available vocabulary. Results describe possible requests, independent of the character's skills, learned recipes, city, settings and live availability. A match count alone does not measure accuracy. Use the ordinary `/bff audit on` for the live addon's exact decisions.
+Offline results use the repository's parser and bundled profession vocabulary with all services enabled. The replay assumes customers bring materials for profession crafts. Public bids for finished goods alone can still match in game when the shop supplies the materials or sells from stock. Recipe coverage depends on the available vocabulary. Results describe possible requests, independent of the character's skills, learned recipes, city, settings and live availability. A match count alone does not measure accuracy. Use the ordinary `/bff audit on` for the live addon's exact decisions.
 
 Run `python3 tests/test_collect.py` and `lua5.1 tests/radar.lua` to check the collector and addon with synthetic data.

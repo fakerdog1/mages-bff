@@ -2,12 +2,16 @@
   "mage/0.9.5": [
     "Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
     "Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
-    "Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades."
+    "Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
+    "BFF recognizes more spellings of Fiery Weapon and short chest enchant requests like +4 stats.",
+    "BFF recognizes more Darnassus portal requests, mixed English and French lockbox requests and Azerothium Legplates crafts. It filters out more portal ads and market chatter.",
+    "If customers must bring materials, BFF skips public offers to buy the finished item alone. Shops that supply the item still see those buyers."
   ],
   "enchanter/0.1.0-beta.4": [
     "Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
     "Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
-    "Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades."
+    "Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
+    "BFF recognizes more spellings of Fiery Weapon and short chest enchant requests like +4 stats."
   ],
   "mage/0.9.4": [
     "Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",

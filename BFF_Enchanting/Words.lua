@@ -10,8 +10,9 @@ local ENCH_WORDS = { "enchant", "enchants", "enchanter", "enchanters", "enchantm
 	"enchat", "enchnat", "enchnt", "encahnt", "enchan", "enchanet", "enchantr", "enchnater", "encahnter", "enchanterr",
 	"enchantor", "enchanteur", "enchanteurs", "enchanteuse", "enchantement", "enchantements", "enchante" }
 -- Enchants known by their own name: one of these is enough without an enchanting word ("WTB crusader").
-local STRONG = { "crusader", "crusder", "cruasder", "crusdaer", "crusadr", "crusador", "fiery weapon", "fiery", "firy", "feiry", "fairy weapon", "lifestealing", "lifesteal",
-	"life stealing", "life steal", "icy chill", "demonslaying",
+local STRONG = { "crusader", "crusder", "cruasder", "crusdaer", "crusadr", "crusador",
+	"fiery weapon", "fiery", "firey", "fierry", "firery", "fiey weapon", "firy", "feiry", "fairy weapon",
+	"lifestealing", "lifesteal", "life stealing", "life steal", "icy chill", "demonslaying",
 	"beastslayer", "beastslaying", "unholy weapon", "winter s might", "arme flamboyante", "frisson glacial",
 	"tueur de demons",
 	-- WoW Forever's own ("need insight pls"). Not "wisdom" (a paladin blessing) nor "récupération" (an everyday word).
@@ -110,7 +111,7 @@ local EFFECTS = {
 		"puissance naturelle", "degats de nature" } },
 	{ "crusader", "Crusader", "Croisé", { "crusader", "crusaders", "crus", "crusder", "cruasder", "crusdaer", "crusadr", "crusador", "crusade",
 		"croise" }, weapon = true },
-	{ "fiery", "Fiery Weapon", "Arme flamboyante", { "fiery weapon", "fiery", "firey", "fierry", "firery", "firy", "feiry", "fairy weapon", "fairy", "arme flamboyante", "flamboyante" }, weapon = true },
+	{ "fiery", "Fiery Weapon", "Arme flamboyante", { "fiery weapon", "fiery", "firey", "fierry", "firery", "fiey weapon", "firy", "feiry", "fairy weapon", "fairy", "arme flamboyante", "flamboyante" }, weapon = true },
 	{ "lifesteal", "Lifestealing", "Vol de vie", { "lifestealing", "lifesteal", "lifesteel", "life stealing", "life steal", "vol de vie" }, weapon = true },
 	{ "icy", "Icy Chill", "Frisson glacial", { "icy chill", "icy", "frisson glacial", "glacial" }, weapon = true },
 	{ "demonslaying", "Demonslaying", "Tueur de démons", { "demonslaying", "demon slaying", "demonslayer", "demon slayer",
@@ -964,8 +965,14 @@ end
 local function statOrder(ctx, t)
 	if ctx.direct or ctx.rejected or not ctx.asks or ctx.n > 7 or not t:find("%d") then return end
 	if ctx.raw:find("|Hitem:", 1, true) or ctx.raw:find("[", 1, true) then return end
-	if not (t:find("^ lf ") or t:find("^ need ") or t:find("^ cherche ") or t:find("^ recherche ")) then return end
+	local bonus = ctx.raw:find("%+%s*%d")
+	if not (t:find("^ lf ") or t:find("^ need ") or t:find("^ cherche ") or t:find("^ recherche ")
+		or (bonus and t:find("^ wtb "))) then return end
 	local wish, rest = E.read(t)
+	-- A signed all-stats bonus only goes on chest. Don't infer a slot for individual stats.
+	if not wish.slot and bonus and wish.effect == "stats" and (t:find("[ %d]stats? ") or t:find("[ %d]statr ")) then
+		wish.slot = "chest"
+	end
 	if not (wish.slot and wish.effect and wish.amount) or wish.tier then return end
 	rest = rest:gsub("^ %a+ ", " "):gsub(" pls $", " "):gsub(" svp $", " ")
 	if not rest:match("^ %d+ $") then return end

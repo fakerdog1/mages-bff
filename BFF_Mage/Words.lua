@@ -283,7 +283,11 @@ function M.match(ctx, lines)
 	if not direct and ctx.rejected and not askingSeller(ctx.t) then return end
 	local t, raw = P.plain(ctx, CITY)
 	t = P.plain({ t = t, raw = raw }, STUFF)
-	if not direct and T.hasAny(t, NOT_MAGE) then return end
+	if not direct then
+		if T.hasAny(t, NOT_MAGE) then return end
+		-- An open portal announcement can contain both "inv" and "want".
+		if t:find(" my portals? ") and (t:find(" is up ") or t:find(" is open ") or t:find(" if you want in ")) then return end
+	end
 	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
 	local water = T.hasAny(t, WATER_WORDS) ~= nil

@@ -38,8 +38,12 @@ local HARD_REJECT = { "wts", "wtt", "selling", "offering", "lfm", "lf1m", "lf2m"
 	"soigneur", "heal" }
 local BUFFS = { "buff", "buffs", "kings", "motw" }
 local CRAFT_TALK = { "i can cook", "where can i cook", "how do i cook", "herbs to give", "giving away",
-	"what s the point", "what is the point", "drop alchemy", "delete alchemy" }
+	"what s the point", "what is the point", "drop alchemy", "delete alchemy", "market crash", "market crashed", "market is crashing" }
 local CRAFT_VERBS = { "craft", "crafter", "make", "makes", "fabriquer", "crafteur", "artisan", "crafte" }
+local BUY = { "wtb", "buy", "buying", "achete", "achat" }
+local CRAFT_SERVICE = { "crafted", "crafting", "made", "attach", "apply", "transmute", "transmut", "xmute", "transmutation",
+	"smelt", "smelting", "cd", "cooldown", "fabrication", "fabrique", "fondre",
+	"mat", "mats", "materials", "comp", "comps", "compo", "compos", "composants" }
 local MATS_MINE = { "my mats", "my own mats", "have mats", "have the mats", "got mats", "got the mats", "own mats",
 	"with mats", "i have the materials", "have all the mats", "have all mats", "got all the mats", "got all mats",
 	"provide mats", "provide the mats", "bring mats", "bring the mats", "mats provided", "mats + tip", "mats+tip", "mats plus tip",
@@ -384,7 +388,8 @@ function X.read(raw, book, opts)
 end
 
 -- The parser matcher. ctx.opts.profBook = the recipes (ours and our other characters'), ctx.opts.profServices =
--- { [service] = true } for the professions this character has.
+-- { [service] = true } for the professions this character has. Optional profHow(line) selects the shop's
+-- materials policy for each recipe. With no shop policy, return all potential product matches.
 local function ownWord(w)
 	local one = " " .. w .. " "
 	if T.hasAny(one, CRAFT_VERBS) or T.hasAny(one, ASKER) then return true end
@@ -424,6 +429,11 @@ function X.match(ctx, lines)
 		if not (ctx.known or ctx.asks or anyCrafter or T.hasAny(t, CRAFT_VERBS) or (sure and not ctx.talk and ctx.n <= 6)) then return end
 	end
 	local mats, at = X.mats(t), {}
+	-- A public bid for the product alone is useful only to shops supplying it.
+	-- Keep explicit craft requests, cooldowns and private orders in every mode.
+	local how = ctx.opts.profHow
+	local purchase = how and not ctx.direct and not mats and not anyCrafter and T.hasAny(t, BUY)
+		and not T.hasAny(t, CRAFT_VERBS) and not T.hasAny(t, CRAFT_SERVICE)
 	for _, w in ipairs(wishes) do
 		local line
 		if w.e then
@@ -434,7 +444,7 @@ function X.match(ctx, lines)
 			line = { service = w.nick.service, item = w.nick.prof .. ":?" .. w.nick.n, qty = w.qty, module = X.MODULE,
 				mats = mats, label = w.nick.n }
 		end
-		if line then
+		if line and not (purchase and how(line) == "theirs") then
 			if at[line.item] then at[line.item].qty = math.min(X.MAX_QTY, at[line.item].qty + line.qty)
 			else at[line.item] = line lines[#lines + 1] = line end
 		end

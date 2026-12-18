@@ -176,7 +176,7 @@ local MODULE = {
 	services = X.services,
 	-- every profession, for a community's "what we cover"; cooking, first aid and smelting are not missed when nobody has them
 	catalogue = BFF.ProfessionCatalogue,
-	parseOpts = function() return { profBook = X.book(), profServices = X.has or {} } end,
+	parseOpts = function() return { profBook = X.book(), profServices = X.has or {}, profHow = X.how } end,
 	verdict = verdict,
 	priceOf = priceOf,
 	needsAnswer = function(line) return line.module == X.MODULE and line.item == nil and "whatCraft" or false end,

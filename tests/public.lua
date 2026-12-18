@@ -78,8 +78,20 @@ expect("engineering/Thorium Grenade", { "LF engineer for thorium grenades" })
 expect("firstaid/Heavy Runecloth Bandage", { "WTB Heavy Runecloth Bandage" })
 expect("smelting/Smelt Thorium", { "LF someone to smelt thorium" })
 
+-- Short buyer wording and mixed-language requests.
+expect("enchant/weapon:fiery:", { "LF firey pls", "WTB fiey weapon please", "WTB firey, how much?" })
+expect("enchant/chest:stats:greater", { "LF +4 statr pls", "need +4stats", "WTB +4 all stats" })
+expect("enchant/chest:stats:", { "WTB +3 all stats chest pls" })
+expect("portal/DN", { "Need a port to Darnaz please", "LF mage TP Darnaz" })
+expect("lockbox", { "LF a rogue pour open 3 coffres", "Need someone to open 1 coffre", "Qui peut ouvrir 4 coffres ?" })
+expect("blacksmithing/164:?azerothium legplates", { "LF crafter for Azerothium Legplates", "cherche forgeron cuissards en azerothium" })
+
 -- Advertisers, buff requests, item sales and unrelated conversation.
 expect("", {
+	"LF +8 agi on head", "WTB +8 agi on head please", "LF +4 agi", "LF +9 stats", "LF +4 stats ring",
+	"LF +4 stats recipe", "WTB firey war axe", "WTS firey", "WTB 7 stamina boots",
+	"My portal to IF is up for 20 seconds, /w me if you want in", "My portal to SW is open, anyone want in?",
+	"Herb market crash, rip any alchemist", "Need a rogue for the raid", "WTB 2 coffres", "WTS open 2 coffres",
 	"free mage water if anyone need", "Free food if anyone needs it", "lf buffs vs water",
 	"Anyone want free [Mithril Spurs] fitted come see me", "anyone need free mage water?",
 	"FREE [Enchantement: Ench. de gants (Force)] Tips what you want", "LFW [Enchanting] Crusader, Fiery",

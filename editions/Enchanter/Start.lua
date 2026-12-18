@@ -12,6 +12,7 @@ if not BFF then
 				"Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
 				"Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
 				"Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
+				"BFF recognizes more spellings of Fiery Weapon and short chest enchant requests like +4 stats.",
 			},
 		},
 	}

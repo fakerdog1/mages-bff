@@ -63,7 +63,7 @@ local STUCK_PHRASES = { "no hearthstone", "no hearth", "no hs", "hs on cd", "hs 
 	"coince a", "bloque a" }
 local STUCK_WORDS = { "stuck", "coince", "coincee", "bloque", "bloquee" }
 local MAGE_HINTS = { "mage", "mages", "port", "portal", "portail", "tp", "teleport" }
-P.AddFrenchHints({ "coffre", "coffret", "crocheter", "crochetage", "coince", "coincee", "bloque", "bloquee", "pierre" })
+P.AddFrenchHints({ "coffre", "coffres", "coffret", "crocheter", "crochetage", "coince", "coincee", "bloque", "bloquee", "pierre" })
 
 -- "LF lockpick", "can you open my lockbox?", "crocheter coffre svp" -> a lockbox line.
 -- "stuck in Gadgetzan, no hs" (to us), "any mage? stuck at Booty Bay" -> a come-to-you line.
@@ -76,7 +76,9 @@ function M.matchScrolls(ctx, lines)
 		local rest, removed = t:gsub(" for tips? ", " ", 1)
 		if removed == 0 or T.hasAny(rest, P.words.reject) then return end
 	end
-	if T.hasAny(t, BOX_WORDS) and (direct or ctx.asks) and not (direct and ctx.rejected) then
+	-- Mixed English/French requests can put a count between the verb and the box.
+	local openBox = t:find(" coffre", 1, true) and (t:find(" open %d* ?coffres? ") or t:find(" ouvrir %d* ?coffres? "))
+	if (openBox or T.hasAny(t, BOX_WORDS)) and (direct or ctx.asks) and not (direct and ctx.rejected) then
 		lines[#lines + 1] = { service = "lockbox", module = "mage" }
 	end
 	local stuck = T.hasAny(t, STUCK_PHRASES) or T.hasAny(t, STUCK_WORDS)

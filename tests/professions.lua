@@ -316,6 +316,28 @@ soft = false
 if failed > 0 then error(failed .. " matching checks failed") end
 step("Their materials: trade check, craft queue, hand-over")
 trade("WTB 2 flask of the titans", "Anna")
+ok("a finished item buyer needs a shop supplying the product", ticket("Anna"), nil)
+do
+	local function matches(text, direct)
+		local opts = module.parseOpts()
+		opts.direct = direct
+		local req = BFF.Parser.parse(text, opts)
+		return req and req.lines[1] and req.lines[1].item
+	end
+	local flask = "171:17635"
+	ok("finished flask, customer supplies materials", matches("WTB [Flask of the Titans]"), nil)
+	ok("linked flask, customer supplies materials", matches("buying |Hitem:13510|h[Flask of the Titans]|h"), nil)
+	ok("direct order still works", matches("WTB Flask of the Titans", true), flask)
+	ok("request with fee", matches("WTB Flask of the Titans for mats + fee"), flask)
+	ok("shorthand for materials", matches("WTB Flask of the Titans, I have mat"), flask)
+	ok("ask for an alchemist", matches("WTB Flask of the Titans, LF alchemist"), flask)
+	for _, way in ipairs({ "stock", "mine" }) do
+		BFFProfCharDB.way[flask] = way
+		ok("finished flask, shop supplies it: " .. way, matches("WTB Flask of the Titans"), flask)
+	end
+	BFFProfCharDB.way[flask] = nil
+end
+trade("WTB 2 flask of the titans crafted", "Anna")
 local anna = ticket("Anna")
 ok("a lead", anna ~= nil and #anna.lines, 1)
 ok("their materials by default", X.how(anna.lines[1]), "theirs")
@@ -382,7 +404,7 @@ ok("flasks left the bags", GetItemCount(13510), 0)
 leave("Anna")
 
 step("The materials for more than they ordered: more on the order")
-trade("WTB flask of the titans", "Bea")
+trade("WTB flask of the titans, my mats", "Bea")
 local bea = ticket("Bea")
 BFF.Desk.Accept(bea, true)
 join("Bea")
@@ -512,7 +534,7 @@ tradePartner, tradeItems = nil, {}
 for slot, b in pairs(bags) do if b.locked then bags[slot] = nil end end
 
 step("Asked for, not in the book; a recipe learned")
-trade("WTB lionheart helm", "Dan")
+trade("WTB lionheart helm craft", "Dan")
 ok("counted with the alt's name", BFFProfCharDB.missed["164:16729"].alt, "Alto")
 window.book[17638].learned = nil
 local spellInfo = GetSpellInfo

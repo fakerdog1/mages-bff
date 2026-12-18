@@ -8,7 +8,8 @@ local core = loadFiles("BFF", "Core/NS Core/Text Core/Parser Locales/Words Core/
 loadFiles("BFF_Mage", "Data Words Availability Scrolls")
 local ench = loadFiles("BFF_Enchanting", "Data Words")
 local prof = loadFiles("BFF_Professions", "Data Words Packs/Alchemy Packs/Tailoring Packs/Blacksmithing Packs/Leatherworking Packs/Engineering Packs/Cooking")
-local opt = { enchants = ench.CATALOG, profBook = {}, profServices = {} }
+-- No saved shop settings here. Score requests for a craft with customer materials.
+local opt = { enchants = ench.CATALOG, profBook = {}, profServices = {}, profHow = function() return "theirs" end }
 for id, p in pairs(prof.PROFS) do opt.profServices[p.service] = id end
 -- Use the bundled recipes regardless of the character's profession or learned spells.
 local function recipe(service, name, item)
