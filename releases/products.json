@@ -8,7 +8,8 @@
   "enchanter": {
     "name": "Enchanter's BFF", "slug": "enchanters-bff", "toc": "editions/Enchanter/BFFEnchanter.toc",
     "folders": ["BFF", "BFF_Enchanting"],
-    "builder": "editions/build.py", "channel": "beta"
+    "builder": "editions/build.py", "channel": "beta",
+    "stores": {"curseforge": "1884062"}
   },
   "shopper": {
     "name": "Shopper's BFF", "slug": "shoppers-bff", "toc": "BFFShopper/BFFShopper.toc",
