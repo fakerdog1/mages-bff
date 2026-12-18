@@ -40,6 +40,16 @@ class Selection(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.root, text=True).strip()
 
+    def test_private_paths(self):
+        path = self.root / "example.lua"
+        for value in ["C:" + "\\" + "Users" + r"\Example\file", "/" + "home/example/file", "/" + "mnt/c/game",
+                      "WTF" + "/Account/example", "123456" + "#1"]:
+            path.write_text(value)
+            with self.assertRaisesRegex(ValueError, "example.lua"):
+                build.check_private_paths()
+        path.write_text('os.getenv("BFF_AUDIT_BOOK")')
+        build.check_private_paths()
+
     def test_routing(self):
         self.assertEqual(build.plan(), {})
         for folder, expected in {
@@ -112,6 +122,14 @@ class Delivery(unittest.TestCase):
         mock = patch.object(publish, "OUT", self.root)
         mock.start()
         self.addCleanup(mock.stop)
+
+    @patch.dict("os.environ", {"BFF_WEBSITE_HOST": "example-site", "BFF_WEBSITE_ROOT": "/srv/example"})
+    def test_local_target(self):
+        self.assertEqual(publish.website_target(), ("example-site", "/srv/example"))
+        for key, value in [("HOST", "-option"), ("ROOT", "/"), ("ROOT", "/srv/../test"), ("ROOT", "/srv/a b")]:
+            with patch.dict("os.environ", {"BFF_WEBSITE_" + key: value}):
+                with self.assertRaises(ValueError):
+                    publish.website_target()
 
     @patch.object(publish, "upload", return_value="42")
     def test_retry(self, upload):

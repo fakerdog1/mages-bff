@@ -119,6 +119,21 @@ def plan(only=()):
     return result
 
 
+# Scan the whole proposed source tree, including tests and scripts pushed alongside
+# releases. Report only file names so the values never appear in build logs.
+PRIVATE_PATH = re.compile(rb"(?i)(?:[a-z]:/+users/|/(?:home|users)/[^/\s]+/|/mnt/[a-z]/|wtf/+account/|\b[0-9]{6,}#[0-9]+\b)")
+
+
+def check_private_paths():
+    for name in git("ls-files", "-z", "--cached", "--others", "--exclude-standard").split("\0"):
+        path = ROOT / name
+        if not path.is_file() or path.is_symlink():
+            continue
+        data = path.read_bytes()
+        if b"\0" not in data and PRIVATE_PATH.search(data.replace(b"\\", b"/")):
+            raise ValueError(f"Possible personal path or WoW account identifier in {name}")
+
+
 def snapshot(dest):
     # Never copy .git, local credentials, past downloads or arbitrary untracked files.
     roots = ["site", "site-tools", "tests", "editions", "LICENSE", "CREDITS.md"]

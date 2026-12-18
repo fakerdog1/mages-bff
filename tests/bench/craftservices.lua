@@ -1,7 +1,7 @@
 local when, ns = ...
 if when == "before" then
 	-- the same recipe book as BFF reads, in the shape Craft Services saves it
-	dofile(assert(os.getenv("BFF_AUDIT_BOOK"), "Set BFF_AUDIT_BOOK to a trusted local recipe book"))
+	dofile("tests/bench/book.lua")
 	local recipes, n = {}, 0
 	for id, r in pairs(BFFEnchantCharDB.recipes) do
 		if type(r) == "table" and r.name and r.name:find("^Enchant ") then recipes[id] = { id = id, name = r.name, reagents = {}, enchant = true, desc = r.desc } n = n + 1 end

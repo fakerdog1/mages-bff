@@ -4,3 +4,12 @@ site/downloads/*.zip
 *-token.txt
 .release/
 __pycache__/
+
+# Local audit captures and WoW account data
+WoWChatLog*.txt
+public.sqlite3*
+public.jsonl
+BFF-publicAudit-*
+BFF-Audit*/
+SavedVariables/
+WTF/

@@ -5,7 +5,7 @@
 local ns = {}
 assert(loadfile("BFF_Enchanting/Data.lua"))("BFF_Enchanting", ns)
 local keepDB, keepChar = BFFEnchantDB, BFFEnchantCharDB -- this file is also read inside a running game: its saved book stays as it is
-dofile(assert(os.getenv("BFF_AUDIT_BOOK"), "Set BFF_AUDIT_BOOK to a trusted local recipe book"))
+dofile("tests/bench/book.lua")
 local mine = {}
 for _, r in pairs(BFFEnchantCharDB.recipes) do if type(r) == "table" and r.name and r.name:find("^Enchant ") then mine[r.name] = true end end
 BFFEnchantDB, BFFEnchantCharDB = keepDB, keepChar

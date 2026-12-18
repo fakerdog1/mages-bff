@@ -31,6 +31,7 @@ def prepare(products, site_only=False):
     if not products and not site_only:
         print("No selected addon changes.")
         return
+    build.check_private_paths()
     head = git("rev-parse", "HEAD")
     dirty = bool(git("status", "--porcelain"))
     OUT.mkdir(exist_ok=True)
@@ -119,7 +120,7 @@ def main():
         remote = publish.website_check(folder)
         for name in hashes(folder / "site/downloads"):
             print(name, "already deployed" if "downloads/" + name in remote else "pending website upload")
-        run(*publish.SSH, "sudo -n rsync --version")
+        publish.check_rsync()
         print("GitHub", run("gh", "repo", "view", publish.REPO, "--json", "viewerPermission"))
         for info in manifest["products"].values():
             for store in info["stores"]:

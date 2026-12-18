@@ -23,7 +23,7 @@ Use `X-Curse-Project-ID` and `X-Wago-ID` on the product TOC. A missing ID leaves
 
 ## Environment
 
-Use Python 3.10 or later on Linux, Lua 5.1, Git, gh, rsync and SSH. Local credentials come from `CURSEFORGE_TOKEN` and `WAGO_TOKEN` or the existing ignored .secrets files. The deploy target is the static wow-bff.com site configured in publish.py. Run `python3 tests/test_release.py` for offline tests. Set `BFF_AUDIT_BOOK` to the path to your own trusted BFF_Enchanting.lua saved variables to run the matcher audit with an actual book. It otherwise uses the test fixture.
+Use Python 3.10 or later on Linux, Lua 5.1, Git, gh, rsync and SSH. Local credentials come from `CURSEFORGE_TOKEN` and `WAGO_TOKEN` or the existing ignored .secrets files. Set the deployment SSH alias and absolute directory with `BFF_WEBSITE_HOST` and `BFF_WEBSITE_ROOT` or the ignored `.secrets/website-host.txt` and `.secrets/website-root.txt` files. Run `python3 tests/test_release.py` for offline tests. Set `BFF_AUDIT_BOOK` to the path to your own trusted BFF_Enchanting.lua saved variables to run the matcher audit with an actual book. The audit and benchmarks default to synthetic books. The Enchanting4Ever benchmark can also read a trusted settings file specified by `BFF_BENCH_E4E`.
 
 ## Public chat regression tests
 

@@ -1,9 +1,10 @@
 local when = ...
 if when == "before" then
-	if os.getenv("BFF_BENCH_E4E") then dofile(os.getenv("BFF_BENCH_E4E")) end
+	local settings = os.getenv("BFF_BENCH_E4E")
+	if settings then dofile(settings) end
 	Enchanting4EverDB = Enchanting4EverDB or {}
 	-- the same recipe book as BFF reads (the one scanned last): both addons know the very same enchants
-	dofile(assert(os.getenv("BFF_AUDIT_BOOK"), "Set BFF_AUDIT_BOOK to a trusted local recipe book"))
+	dofile("tests/bench/book.lua")
 	local recipes = {}
 	for id, r in pairs(BFFEnchantCharDB.recipes) do
 		if type(r) == "table" and r.name and r.name:find("^Enchant ") then recipes[id] = { name = r.name, reagents = {} } end

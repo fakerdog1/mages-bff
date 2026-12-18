@@ -8,9 +8,25 @@ import secrets
 from .build import ROOT, OUT, git, run, digest, hashes
 
 REPO = "fakerdog1/mages-bff"
-HOST = os.getenv("BFF_WEBSITE_HOST", "")
-WEB = os.getenv("BFF_WEBSITE_ROOT", "")
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", HOST]
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+
+
+def website_target():
+    def setting(key):
+        path = ROOT / ".secrets" / ("website-" + key + ".txt")
+        return os.getenv("BFF_WEBSITE_" + key.upper()) or (path.read_text().strip() if path.exists() else "")
+
+    host, web = setting("host"), setting("root")
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", host):
+        raise ValueError("Set the website SSH alias in BFF_WEBSITE_HOST or .secrets/website-host.txt")
+    if not re.fullmatch(r"(/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)+", web):
+        raise ValueError("Set an absolute deploy path in BFF_WEBSITE_ROOT or .secrets/website-root.txt")
+    return host, web
+
+
+def check_rsync():
+    host, _ = website_target()
+    run(*SSH, host, "sudo -n rsync --version")
 
 
 def token(store):
@@ -92,8 +108,8 @@ def deliver(key, info, store, folder):
 
 
 def remote_hashes():
-    if not HOST or not WEB: raise ValueError("Configure local website settings")
-    text = run(*SSH, f"cd {WEB} && find downloads -maxdepth 1 -type f -name '*.zip' -exec sha256sum {{}} +")
+    host, web = website_target()
+    text = run(*SSH, host, f"cd {web} && find downloads -maxdepth 1 -type f -name '*.zip' -exec sha256sum {{}} +")
     return {name: checksum for checksum, name in (line.split(None, 1) for line in text.splitlines())}
 
 
@@ -115,20 +131,21 @@ def website_check(folder):
 def deploy(folder):
     # Upload and verify the downloads before switching the links. No --delete, so
     # historical downloads and server-managed endpoints remain untouched.
+    host, web = website_target()
     site = folder / "site"
     remote = website_check(folder)
     sync = ["rsync", "-rc", "--delay-updates", "--chmod=D755,F644", "--rsync-path=sudo -n rsync",
-            "-e", " ".join(SSH[:-1])]
+            "-e", " ".join(SSH)]
     for name, checksum in hashes(site / "downloads").items():
         if remote.get("downloads/" + name) != checksum:
-            run(*sync, "--ignore-existing", site / "downloads" / name, HOST + ":" + WEB + "/downloads/")
+            run(*sync, "--ignore-existing", site / "downloads" / name, host + ":" + web + "/downloads/")
     uploaded = remote_hashes()
     for name, checksum in hashes(site / "downloads").items():
         if uploaded.get("downloads/" + name) != checksum:
             raise RuntimeError(f"Website ZIP verification failed for {name}")
-    run(*sync, "--exclude=/downloads/", str(site) + "/", HOST + ":" + WEB + "/")
+    run(*sync, "--exclude=/downloads/", str(site) + "/", host + ":" + web + "/")
     lines = "\n".join(f"{h}  {name}" for name, h in hashes(site).items()) + "\n"
-    run(*SSH, f"cd {WEB} && sha256sum --quiet -c -", input=lines)
+    run(*SSH, host, f"cd {web} && sha256sum --quiet -c -", input=lines)
     print("Verified website and downloads on server")
 
 
@@ -162,7 +179,7 @@ def publish(folder, manifest):
     remote = git("ls-remote", "origin", "refs/heads/main").split()[0]
     git("merge-base", "--is-ancestor", remote, head)
     website_check(folder)
-    run(*SSH, "sudo -n rsync --version")
+    check_rsync()
     permission = json.loads(run("gh", "repo", "view", REPO, "--json", "viewerPermission"))
     if permission["viewerPermission"] not in ("WRITE", "MAINTAIN", "ADMIN"):
         raise RuntimeError("The GitHub CLI account cannot publish to this repository")
