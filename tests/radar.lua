@@ -697,6 +697,65 @@ do
 	eq("audit notice stays dismissed", BFFAuditNotice:IsShown(), false)
 	eq("audit capped across restarts", #rows, 5000)
 	eq("audit last entry processed", rows[5000].result, "sure")
+	-- Streaming must not retain rows, even with a full older sample.
+	local active, writes = false, 0
+	LoggingChat = function(enable)
+		if enable ~= nil then active, writes = enable, writes + 1 end
+		return active or nil
+	end
+	command("audit stream")
+	command("audit stream")
+	eq("stream enables native log once", { active, writes }, { true, 1 })
+	command("audit")
+	eq("stream status warns about private chat", printed[#printed], BFF.L["WoW chat logging is on, including private chat. The local collector must run separately. /bff audit off to stop."])
+	local function streamTotal(count)
+		return BFF.L["Stream heard %d public messages this session. Check the collector for saved counts."]:format(count)
+	end
+	eq("stream starts at zero", printed[#printed - 2], streamTotal(0))
+	channel("new", 2, "Trade")
+	channel("same", 1, "General")
+	channel("same", 1, "General")
+	channel("private", 0, "Trade - Friends")
+	channel("self", 1, "General", "Testmagus-Market")
+	fire("CHAT_MSG_WHISPER", "hi", "Watcher")
+	fire("CHAT_MSG_SAY", "test", "Watcher")
+	fire("CHAT_MSG_YELL", "test", "Watcher")
+	db.listen.general = false
+	channel("muted", 1, "General")
+	db.listen.general = true
+	command("audit stream")
+	eq("repeating stream retains counts", printed[#printed - 2], streamTotal(5))
+	eq("stream per-channel counts", printed[#printed - 1], BFF.L["Trade"] .. " 1  ·  " .. BFF.L["General"] .. " 2  ·  " .. BFF.L["Say"] .. " 1  ·  " .. BFF.L["Yell"] .. " 1  ·  " .. BFF.L["LookingForGroup"] .. " 0  ·  " .. BFF.L["Other channels"] .. " 0")
+	active = false
+	channel("after external stop", 2, "Trade")
+	command("audit")
+	eq("external stop pauses counts", printed[#printed - 2], streamTotal(5))
+	active = true
+	eq("stream preserves existing full sample", #BFFCharDB.publicAudit, 5000)
+	command("audit off")
+	eq("stream turns off owned log", { active, writes }, { false, 2 })
+	active = true
+	command("audit stream")
+	command("audit off")
+	eq("does not disable existing logging", { active, writes }, { true, 2 })
+	active = false
+	command("audit clear")
+	command("audit on")
+	channel("old", 2, "Trade")
+	command("audit stream")
+	eq("stream restart begins a new count", printed[#printed - 2], streamTotal(0))
+	for i = 1, 500 do channel("new", 2, "Trade") end
+	eq("stream reports milestone automatically", printed[#printed], streamTotal(500))
+	command("audit")
+	eq("stream on-demand count", printed[#printed - 2], streamTotal(500))
+	eq("stream suspends ordinary sampling", #BFFCharDB.publicAudit, 1)
+	command("audit on")
+	eq("switching back stops native log", active, false)
+	LoggingChat = function() error("unavailable") end
+	command("audit stream")
+	channel("still sampling", 2, "Trade")
+	eq("failed stream keeps current mode", #BFFCharDB.publicAudit, 2)
+	LoggingChat = nil
 	BFF.Print = oldPrint
 	command("audit clear")
 	channel("after clear", 2, "Trade")

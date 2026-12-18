@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.4", {
+		"Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
+		"Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
+		"A separate local collector can archive public messages and check them for requests. The usual /bff audit on sample still works on its own.",
+	} },
 	{ "0.9.3", {
 		"BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
 		"BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",
@@ -332,6 +337,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF."] = "Mode facultatif. /bff audit stream active le journal local de WoW, y compris les messages privés. /bff audit off arrête l’enregistrement lancé par BFF.",
+	["Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming."] = "Tapez /bff audit pour voir le nombre de messages publics par canal. BFF affiche le total tous les 500 messages et ne garde que les compteurs dans ce mode.",
+	["A separate local collector can archive public messages and check them for requests. The usual /bff audit on sample still works on its own."] = "Un outil local séparé peut archiver les messages publics et y rechercher les demandes. La commande habituelle /bff audit on fonctionne toujours seule.",
 	["BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe."] = "BFF reconnaît les demandes courtes comme « cherche +5 agi collier » et « cherche bottes +7 endu » quand l’emplacement et le bonus correspondent à une formule.",
 	["BFF ignores more free offers, Arcanum purchases and requests to disenchant items."] = "BFF ignore davantage d’offres gratuites, d’achats d’arcanums et de demandes de désenchantement.",
 	["BFF recognizes more portal and lockbox requests, including buyers who offer a tip for opening a box."] = "BFF reconnaît davantage de demandes de portail ou de crochetage, y compris celles des clients qui proposent un pourboire pour ouvrir un coffre.",

@@ -9,8 +9,9 @@ if not BFF then
 			account = "BFFEnchanterDB", character = "BFFEnchanterCharDB",
 			action = "BFFEnchanterActionButton",
 			changes = {
-				"BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
-				"BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",
+				"Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
+				"Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
+				"A separate local collector can archive public messages and check them for requests. The usual /bff audit on sample still works on its own.",
 			},
 		},
 	}

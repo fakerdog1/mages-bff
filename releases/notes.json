@@ -1,4 +1,14 @@
 {
+  "mage/0.9.4": [
+    "Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
+    "Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
+    "The [optional local collector](https://github.com/fakerdog1/mages-bff/tree/main/tools/audit) archives supported public messages and checks them for requests offline. It runs separately from the addon. Keep WoW's raw chat log private."
+  ],
+  "enchanter/0.1.0-beta.3": [
+    "Optional audit mode. /bff audit stream turns on WoW's local chat log, including private messages. Use /bff audit off to stop logging started by BFF.",
+    "Use /bff audit for live public message counts by channel. BFF reports the total every 500 messages and keeps only counters while streaming.",
+    "The [optional local collector](https://github.com/fakerdog1/mages-bff/tree/main/tools/audit) archives supported public messages and checks them for requests offline. It runs separately from the addon. Keep WoW's raw chat log private."
+  ],
   "mage/0.9.3": [
     "BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
     "BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",

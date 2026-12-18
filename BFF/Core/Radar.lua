@@ -14,6 +14,11 @@ ns.AddStrings("frFR", {
 	["Public chat audit cleared. /reload to save."] = "Journal public effacé. /reload pour enregistrer.",
 	["Audit complete (%d/%d). /reload to save."] = "Journal complet (%d/%d). /reload pour enregistrer.",
 	["Public chat audit %s (%d/%d). /bff audit on, off, clear"] = "Journal public %s (%d/%d). /bff audit on, off, clear",
+	["Stream heard %d public messages this session. Check the collector for saved counts."] = "Flux : %d messages publics entendus pendant cette session. Consultez le collecteur pour le nombre enregistré.",
+	["WoW chat logging is on, including private chat. The local collector must run separately. /bff audit off to stop."] = "WoW enregistre aussi les conversations privées. Lancez le collecteur local séparément. /bff audit off pour arrêter.",
+	["WoW chat logging was already on. Use /chatlog to stop it."] = "Le journal de WoW était déjà actif. Tapez /chatlog pour l'arrêter.",
+	["WoW chat logging is off."] = "Le journal de WoW est désactivé.",
+	["Could not verify WoW chat logging. Check /chatlog."] = "Impossible de vérifier le journal de WoW. Vérifiez /chatlog.",
 	["(not sure)"] = "(pas sûr)",
 })
 local R = {}
@@ -163,19 +168,23 @@ local function auditStarted()
 	if #names == 0 then return L["Audit on. Enable public channels in Settings > Listening to start recording."] end
 	return L["Recording %s. /reload to stop and save."]:format(table.concat(names, " · "))
 end
-local function breakdown(rows)
-	local counts, parts = {}, {}
-	for _, row in ipairs(rows) do
-		local key = row.channel or "other"
-		counts[key] = (counts[key] or 0) + 1
-	end
+local function printCounts(counts, recording)
+	local parts = {}
 	for _, source in ipairs(sources) do
 		local n = counts[source[1]]
-		if n or (auditing and ns.db.listen[source[3] or source[1]]) then
+		if n or (recording and ns.db.listen[source[3] or source[1]]) then
 			parts[#parts + 1] = L[source[2]] .. " " .. (n or 0)
 		end
 	end
 	if #parts > 0 then ns.Print(table.concat(parts, "  ·  ")) end
+end
+local function breakdown(rows)
+	local counts = {}
+	for _, row in ipairs(rows) do
+		local key = row.channel or "other"
+		counts[key] = (counts[key] or 0) + 1
+	end
+	printCounts(counts, auditing)
 end
 local function auditFull()
 	local reached = auditing
@@ -187,8 +196,61 @@ local function auditFull()
 		ns.Signal("AUDIT_NOTICE", message)
 	end
 end
+-- Streaming is session-only. WoW owns the raw log. The external collector reads it
+-- independently, so never claim that a file has been archived or turn off another logger.
+local streaming, startedHere
+local function streamCount()
+	ns.Print(L["Stream heard %d public messages this session. Check the collector for saved counts."]:format(streaming.total))
+end
+local function logging()
+	if type(LoggingChat) ~= "function" then return nil end
+	local ok, active = pcall(LoggingChat)
+	if ok then return not not active end
+end
+local function streamStatus()
+	streamCount()
+	printCounts(streaming, true)
+	local active = logging()
+	if active == nil then ns.Print(L["Could not verify WoW chat logging. Check /chatlog."])
+	elseif not active then ns.Print(L["WoW chat logging is off."])
+	elseif startedHere then ns.Print(L["WoW chat logging is on, including private chat. The local collector must run separately. /bff audit off to stop."])
+	else ns.Print(L["WoW chat logging was already on. Use /chatlog to stop it."]) end
+end
+local function stopStream()
+	if startedHere then pcall(LoggingChat, false) end
+	if startedHere and logging() ~= false then
+		ns.Print(L["Could not verify WoW chat logging. Check /chatlog."])
+		return false
+	end
+	if streaming then streamStatus() end
+	streaming, startedHere = nil, nil
+	return true
+end
+ns.On("PLAYER_LOGOUT", function()
+	if startedHere then pcall(LoggingChat, false) end
+end)
+
 function R.Audit(cmd)
 	local rows = ns.char.publicAudit
+	if cmd == "stream" then
+		local active = logging()
+		if active == false and pcall(LoggingChat, true) then
+			active = logging()
+			startedHere = active
+		end
+		if not active then
+			ns.Print(L["Could not verify WoW chat logging. Check /chatlog."])
+			return
+		end
+		streaming, auditing = streaming or { total = 0 }, false
+		ns.Signal("AUDIT_NOTICE")
+		streamStatus()
+		return
+	elseif streaming then
+		if cmd ~= "on" and cmd ~= "off" and cmd ~= "clear" then return streamStatus() end
+		if not stopStream() then return end
+		if cmd == "off" then return end
+	end
 	if cmd == "on" then
 		if rows and #rows >= AUDIT_LIMIT then return auditFull() end
 		ns.char.publicAudit, auditing = rows or {}, true
@@ -238,6 +300,13 @@ end
 
 local function hear(text, sender, source, direct, channel)
 	if ns.IsMe(sender) then return end
+	-- Only counters survive this event. They measure the enabled radar sources,
+	-- independently of the external reader and WoW's buffered log.
+	if streaming and channel and type(text) == "string" and logging() then
+		streaming.total = streaming.total + 1
+		streaming[channel] = (streaming[channel] or 0) + 1
+		if streaming.total % 500 == 0 then streamCount() end
+	end
 	local row = auditing and channel and capture(text, channel)
 	-- Search and cart commands never go through free-text matching. The module submits an
 	-- explicit checkout as one exact request, including every cast.
@@ -333,7 +402,7 @@ ns.Listen("READY", function()
 		local name = (baseName and baseName ~= "") and baseName or channelName
 		local kind = channelKind(name)
 		if not listen[kind] then return end
-		addLead(text, sender, tostring(name), false, auditing and publicSource(zoneChannelID))
+		addLead(text, sender, tostring(name), false, (auditing or streaming) and publicSource(zoneChannelID))
 	end)
 	-- Inside a dungeon, raid or battleground the group is not a queue of customers: "sw" there is a boss or a plan.
 	-- What is said nearby or in the group makes no new request; only someone already on the Desk is still heard.
