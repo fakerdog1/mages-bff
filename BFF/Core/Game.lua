@@ -244,14 +244,16 @@ end
 
 ns.On("ADDON_LOADED", function(name)
 	if name ~= ADDON then return end
-	BFFDB = type(BFFDB) == "table" and BFFDB or {}
-	BFFCharDB = type(BFFCharDB) == "table" and BFFCharDB or {}
+	local db, char = _G[ns.accountKey], _G[ns.characterKey]
+	if type(db) ~= "table" then db = {} end
+	if type(char) ~= "table" then char = {} end
+	_G[ns.accountKey], _G[ns.characterKey] = db, char
 	-- 0.3.2: collecting from everyone before a shared portal is now off unless ticked (customers are scattered
 	-- across the city, and waiting for all of them holds the portal up). A setup saved before that is switched once.
-	if BFFDB.collectFirst ~= nil and not BFFDB.collectV2 then BFFDB.collectFirst = false end
-	BFFDB.collectV2 = true
-	fill(BFFDB, ns.DEFAULTS)
-	ns.db, ns.char = BFFDB, BFFCharDB
+	if db.collectFirst ~= nil and not db.collectV2 then db.collectFirst = false end
+	db.collectV2 = true
+	fill(db, ns.DEFAULTS)
+	ns.db, ns.char = db, char
 	ns.ApplyLanguage()
 	ns.UseCharacter() -- when the character's name is not known yet, PLAYER_LOGIN does it
 	ns.Switch.Decide()
@@ -279,7 +281,7 @@ function ns.Switch.Decide()
 	if not c then ns.off = true return false end
 	if c.on == nil and ns.me and not ns.newChar and ns.db and ns.db.setupDone then
 		local ok, _, class = pcall(UnitClass, "player")
-		if ok and class == "MAGE" then c.on = true end
+		if not ns.edition and ok and class == "MAGE" then c.on = true end
 	end
 	ns.off = c.on ~= true
 	return not ns.off
@@ -374,9 +376,11 @@ function ns.IsMe(name)
 	return key == me or key:sub(1, #me + 1) == me .. " " or key:sub(1, #me + 1) == me .. "-"
 end
 
-BINDING_HEADER_BFF = "BFF"
-_G["BINDING_NAME_CLICK BFFActionButton:LeftButton"] = L["Do the next thing (portal, conjure, trade)"]
-BINDING_NAME_BFF_TOGGLE = L["Open or close the window"]
+if not ns.edition then
+	BINDING_HEADER_BFF = "BFF"
+	_G["BINDING_NAME_CLICK BFFActionButton:LeftButton"] = L["Do the next thing (portal, conjure, trade)"]
+	BINDING_NAME_BFF_TOGGLE = L["Open or close the window"]
+end
 
 -- Slash commands.
 SLASH_BFF1 = "/bff"
@@ -468,6 +472,8 @@ SlashCmdList["BFF"] = function(input)
 		if preview and rest:sub(1, 1) == "!" and preview(rest) then return end
 		ns.Print(ns.Radar.Explain(rest, false))
 		ns.Print(L["Whisper"] .. ": " .. ns.Radar.Explain(rest, true))
+	elseif cmd == "audit" then
+		ns.Radar.Audit(rest:lower())
 	elseif cmd == "nettest" then
 		netTest()
 	elseif cmd == "open" or cmd == "on" then

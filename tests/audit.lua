@@ -1,5 +1,5 @@
 -- Matcher sweep before a release with matcher changes: every catalogue enchant whispered several ways (EN + FR),
--- read against the real scanned book in the game's SavedVariables. Must print "sure but WRONG 0". Run: lua5.1 tests/audit.lua
+-- read against a test book or a local BFF_AUDIT_BOOK scan. Must print "sure but WRONG 0". Run: lua5.1 tests/audit.lua
 -- Offline tests for BFF_Enchanting. Run from the project folder:  lua5.1 tests/enchanting.lua
 -- Part 1: the pure matching (Data.lua, Words.lua).  Part 2: Module.lua against a few stand-ins for the game.
 local function load(path, name, ns)
@@ -78,10 +78,14 @@ local function read(msg, opts)
 end
 local function whisper(msg, known_, book) return read(msg, { direct = true, known = known_, enchants = book and E.recipes(book) }) end
 
-dofile(assert(os.getenv("BFF_AUDIT_BOOK"), "Set BFF_AUDIT_BOOK to a trusted local recipe book"))
-local names = {}
-for _, r in pairs(BFFEnchantCharDB.recipes) do if r.name and r.name:find("^Enchant ") then names[#names + 1] = r.name end end
-local book = E.recipes(names)
+-- CI uses the fixture above. A local scan can be supplied for an additional sweep.
+local book = known
+if os.getenv("BFF_AUDIT_BOOK") then
+	dofile(os.getenv("BFF_AUDIT_BOOK"))
+	local names = {}
+	for _, r in pairs(BFFEnchantCharDB.recipes) do if r.name and r.name:find("^Enchant ") then names[#names + 1] = r.name end end
+	book = E.recipes(names)
+end
 local bookBy = {}
 for _, r in ipairs(book) do bookBy[r.key] = r end
 local all = {}
@@ -154,3 +158,4 @@ end
 print(("book %d recipes, catalogue %d, enchants used %d"):format(#book, #cat, n))
 print(("sure and right %d, sure but WRONG %d, guesses %d, nothing %d"):format(stats.sure, stats.wrong, stats.guess, stats.none))
 for i = 1, math.min(40, #wrongs) do print("  WRONG " .. wrongs[i]) end
+assert(stats.wrong == 0, "Incorrect high-confidence enchant matches")

@@ -759,10 +759,10 @@ entry("ench-booklink", "Votre livre d'Enchantement en lien dans l'annonce",
 entry("ench-browse", "Parcourir vos enchantements par chuchotement (!ench)",
       "Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.",
       ("when", "Quelqu'un vous chuchote une ligne qui commence par <code>!</code>, comme <code>!ench</code> ou <code>!bottes</code>."),
-      ("does", "<p><code>!ench</code> envoie deux chuchotements. Le premier indique les pièces disponibles et comment parcourir le livre. Le second montre comment ajouter des enchantements et demander une invitation. Les exemples viennent de votre livre. Les autres recherches reçoivent une seule réponse privée.</p>"
+      ("does", "<p><code>!ench</code> envoie un seul menu avec les pièces disponibles. <code>!aide</code> donne un exemple tiré de votre livre et explique comment commander.</p>"
                "<ul><li><code>!plastron</code> ou <code>!bottes</code> regroupe les enchantements par caractéristique.</li>"
                "<li><code>!plastron intel</code> donne les rangs disponibles. <code>!agi</code> cherche l'agilité sur toutes les pièces.</li>"
-               "<li><code>!plastron intel 8</code> affiche la recette et comment l'ajouter. <code>!compos plastron intel 8</code> affiche les composants pour une fois.</li>"
+               "<li><code>!plastron intel 8</code> affiche la recette et les liens des composants disponibles. Tapez <code>!ajouter</code> pour la mettre au panier ou <code>!panier</code> pour voir vos choix. <code>!compos plastron intel 8</code> affiche les composants pour une fois.</li>"
                "<li><code>!populaire</code> affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple <code>!arme p2</code>.</li></ul>"
                "<p>Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage " + ui("N'annoncer que ce que je peux lancer maintenant") + " s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et <code>{book}</code> indiquent <code>!ench</code> si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec " + ui("BFF : envoyer mon livre") + ", <code>Chuchotez !ench</code> vient en premier ; un lien de livre très long suit sur sa propre ligne.</p>"),
       ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Parcourir mes enchants avec !ench") + ". En dessous, " + ui("Tester les réponses privées") + " et " + ui("Toutes les pièces") + " affichent les réponses dans votre propre discussion, et " + ui("Mon livre") + " ouvre votre livre dans Shopper's BFF ; <code>/bff enchtest</code> et <code>/bff test !plastron</code> font de même. Rien n'est envoyé."),
@@ -1040,7 +1040,7 @@ FOOT = '''<footer class="site-footer">
       </ul>
     </nav>
     <p>Mage's BFF est un addon créé par des fans. Il n'est ni affilié à Blizzard Entertainment, ni approuvé ou sponsorisé par Blizzard Entertainment. World of Warcraft et Blizzard Entertainment sont des marques commerciales ou déposées de Blizzard Entertainment, Inc.</p>
-    <p>Logiciel libre sous licence MIT. Version 0.9.1, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
+    <p>Logiciel libre sous licence MIT. Version 0.9.2, bêta. Les règles de détection des demandes, les listes d'alias de villes et les identifiants de sorts et d'objets classiques de BFF_Mage sont adaptés de l'addon Portal Forever (licence MIT). Les crédits complets se trouvent dans le fichier CREDITS.md du téléchargement.</p>
     <p>Ce site n'utilise ni cookies, ni traceurs, ni ressources externes.</p>
   </div>
 </footer>
@@ -1053,7 +1053,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
-  <p class="lead">Une référence pour la version 0.9.1 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <p class="lead">Une référence pour la version 0.9.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

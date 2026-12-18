@@ -33,10 +33,10 @@ BFF.AddStrings("frFR", {
 		"Affiche toutes les pièces et toutes les pages du menu dans votre discussion. Aucun message envoyé.",
 	["Open your full scanned book in Shopper's BFF with prices and materials. Orders are disabled."] =
 		"Affiche tout votre livre dans Shopper's BFF avec les prix et les composants. Les commandes sont désactivées.",
-	["Preview the two !ench messages and five searches in your own chat. Nothing is sent. Try /bff test !boots for one search."] =
-		"Affiche les deux messages de !ench et cinq recherches dans votre discussion. Rien n'est envoyé. Essayez /bff test !bottes pour une seule recherche.",
-	["Adds !ench to your offer. Two private replies explain browsing and the cart. Buyers use !add to save an enchant, !mats to total materials and !checkout to request one invite."] =
-		"Ajoute !ench à votre offre. Deux réponses privées expliquent la recherche et le panier. Les clients utilisent !ajouter pour garder un enchantement, !compos pour le total et !commander pour demander une invitation.",
+	["Preview the !ench menu and five searches in your own chat. Try /bff test !help for the buyer guide."] =
+		"Affiche le menu !ench et cinq recherches dans votre discussion. Essayez /bff test !aide pour voir le guide.",
+	["Adds !ench to your offer. Buyers get a short menu and can whisper !help for an example. Only !checkout places the cart order."] =
+		"Ajoute !ench à votre offre. Les clients reçoivent un menu court et peuvent chuchoter !aide pour voir un exemple. Seul !commander valide le panier.",
 	["Link my Enchanting book in my advert"] = "Lier mon livre d'Enchantement dans mon annonce",
 	["The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text."] = "L'annonce affiche [Enchantement] en lien cliquable pour parcourir votre livre, à la place du mot « enchantements ». Ouvrez votre livre une fois pour enregistrer le lien. {book} place ce même lien n'importe où dans un texte.",
 	["Your advert and {featured} name enchants only while your bags hold their materials."] = "Votre annonce et {featured} ne citent des enchantements que tant que vos sacs contiennent leurs compos.",
@@ -236,7 +236,7 @@ local OPTIONS = {
 	{ "linkBook", "Link my Enchanting book in my advert",
 		"The advert says [Enchanting] as a link customers can click to browse your book, in place of the word 'enchants'. Open your book once so the link is saved. {book} puts the same link anywhere in a text." },
 	{ "browse", "Let customers browse with !ench",
-		"Adds !ench to your offer. Two private replies explain browsing and the cart. Buyers use !add to save an enchant, !mats to total materials and !checkout to request one invite." },
+		"Adds !ench to your offer. Buyers get a short menu and can whisper !help for an example. Only !checkout places the cart order." },
 	{ "castNow", "Advertise only what I can cast now", "Your advert and {featured} name enchants only while your bags hold their materials." },
 	{ "twoOffers", "Quote both ways: their materials, or mine",
 		"When the cost of the materials is known and the customer has not said who brings them: \"your mats, tips welcome. my mats: 4g 50s\"." },
@@ -285,7 +285,7 @@ local function buildPrices(v)
 		L["Added to the cost of the materials when a customer wants yours and the general rule is not \"My materials + my fee\"."])
 	if E.Browse then
 		local preview = button(right, 206, L["Preview whisper replies"], L["Preview whisper replies"],
-			L["Preview the two !ench messages and five searches in your own chat. Nothing is sent. Try /bff test !boots for one search."])
+			L["Preview the !ench menu and five searches in your own chat. Try /bff test !help for the buyer guide."])
 		preview:SetPoint("TOPLEFT", p.fee, "BOTTOMLEFT", 0, -14)
 		preview:SetScript("OnClick", function() E.Browse.Preview() end)
 		local all = button(right, 122, L["Preview all slots"], L["Preview all slots"],

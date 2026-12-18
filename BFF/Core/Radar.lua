@@ -6,6 +6,14 @@ ns.AddStrings("frFR", {
 	["no longer needs it"] = "n'en a plus besoin",
 	["asks what you sell"] = "demande ce que vous vendez",
 	["asks where you are"] = "demande où vous êtes",
+	["Recording %s. /reload to stop and save."] = "Enregistrement de %s. /reload pour arrêter et enregistrer.",
+	["Audit on. Enable public channels in Settings > Listening to start recording."] = "Journal activé. Activez les canaux publics dans Réglages > Écoute pour commencer l'enregistrement.",
+	["LookingForGroup and other public channels"] = "RechercheDeGroupe et autres canaux publics",
+	["LookingForGroup"] = "RechercheDeGroupe",
+	["Public chat audit off. /reload to save."] = "Journal public désactivé. /reload pour enregistrer.",
+	["Public chat audit cleared. /reload to save."] = "Journal public effacé. /reload pour enregistrer.",
+	["Audit complete (%d/%d). /reload to save."] = "Journal complet (%d/%d). /reload pour enregistrer.",
+	["Public chat audit %s (%d/%d). /bff audit on, off, clear"] = "Journal public %s (%d/%d). /bff audit on, off, clear",
 	["(not sure)"] = "(pas sûr)",
 })
 local R = {}
@@ -142,14 +150,104 @@ function R.SetWords(kind, text)
 	R.LoadWords()
 end
 
-local function hear(text, sender, source, direct)
+-- /bff audit on records a bounded sample on this character. Only the rows survive a reload.
+local auditing, AUDIT_LIMIT = false, 5000
+local sources = { { "trade", "Trade" }, { "general", "General" }, { "say", "Say" }, { "yell", "Yell", "say" },
+	{ "lfg", "LookingForGroup", "other" }, { "other", "Other channels" } }
+local function auditStarted()
+	local listen, names = ns.db.listen, {}
+	if listen.trade then names[#names + 1] = L["Trade"] end
+	if listen.general then names[#names + 1] = L["General"] end
+	if listen.say then names[#names + 1] = L["Say and Yell"] end
+	if listen.other then names[#names + 1] = L["LookingForGroup and other public channels"] end
+	if #names == 0 then return L["Audit on. Enable public channels in Settings > Listening to start recording."] end
+	return L["Recording %s. /reload to stop and save."]:format(table.concat(names, " · "))
+end
+local function breakdown(rows)
+	local counts, parts = {}, {}
+	for _, row in ipairs(rows) do
+		local key = row.channel or "other"
+		counts[key] = (counts[key] or 0) + 1
+	end
+	for _, source in ipairs(sources) do
+		local n = counts[source[1]]
+		if n or (auditing and ns.db.listen[source[3] or source[1]]) then
+			parts[#parts + 1] = L[source[2]] .. " " .. (n or 0)
+		end
+	end
+	if #parts > 0 then ns.Print(table.concat(parts, "  ·  ")) end
+end
+local function auditFull()
+	local reached = auditing
+	auditing = false
+	local message = L["Audit complete (%d/%d). /reload to save."]:format(AUDIT_LIMIT, AUDIT_LIMIT)
+	ns.Print(message)
+	if reached then
+		breakdown(ns.char.publicAudit)
+		ns.Signal("AUDIT_NOTICE", message)
+	end
+end
+function R.Audit(cmd)
+	local rows = ns.char.publicAudit
+	if cmd == "on" then
+		if rows and #rows >= AUDIT_LIMIT then return auditFull() end
+		ns.char.publicAudit, auditing = rows or {}, true
+		ns.Print(auditStarted())
+	elseif cmd == "off" then
+		auditing = false
+		ns.Print(L["Public chat audit off. /reload to save."])
+	elseif cmd == "clear" then
+		ns.char.publicAudit, auditing = nil, false
+		ns.Signal("AUDIT_NOTICE")
+		ns.Print(L["Public chat audit cleared. /reload to save."])
+	else
+		ns.Print(L["Public chat audit %s (%d/%d). /bff audit on, off, clear"]:format(
+			auditing and "on" or "off", rows and #rows or 0, AUDIT_LIMIT))
+		if rows then breakdown(rows) end
+	end
+end
+
+-- Only built-in public channels have a positive zone channel ID. The local chat tab number
+-- and a name containing "trade" cannot tell us whether a custom channel is private.
+local publicChannels = { [1] = "general", [2] = "trade", [42] = "trade", [46] = "trade", [26] = "lfg" }
+local function publicSource(id)
+	if ns.Secret(id) or type(id) ~= "number" or id <= 0 then return end
+	return publicChannels[id] or "other"
+end
+local function capture(text, channel)
+	if type(text) ~= "string" then return end
+	-- Keep the visible item and recipe labels, never a sender field or the hidden link data.
+	local visible = text:gsub("|Hplayer:.-|h.-|h", "[player]"):gsub("|H.-|h(.-)|h", "%1")
+	local row = { channel = channel, text = visible:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""),
+		at = time and time(), result = "none" }
+	local rows = ns.char.publicAudit
+	rows[#rows + 1] = row
+	return row
+end
+
+-- Save what the live reader actually decided, before any invitation or queue rules.
+local function verdict(row, req)
+	if req and req.cancel then row.result = "cancel" return end
+	if not req and not R.unsold then return end
+	row.result = req and req.confidence or "unsold"
+	row.matches = {}
+	for i, line in ipairs(req and req.lines or R.unsold) do
+		row.matches[i] = { service = line.service, item = line.item, state = line.state }
+	end
+end
+
+local function hear(text, sender, source, direct, channel)
 	if ns.IsMe(sender) then return end
+	local row = auditing and channel and capture(text, channel)
 	-- Search and cart commands never go through free-text matching. The module submits an
 	-- explicit checkout as one exact request, including every cast.
 	if type(text) == "string" and text:find("^%s*!") then
 		for _, id in ipairs(ns.moduleOrder) do
 			local browse = ns.modules[id].browse
-			if browse and browse(text, sender, direct and source == L["Whisper"]) then return end
+			if browse and browse(text, sender, direct and source == L["Whisper"]) then
+				if row then row.result = "command" end
+				return
+			end
 		end
 	end
 	local key = ns.KeyOf(sender)
@@ -162,6 +260,7 @@ local function hear(text, sender, source, direct)
 	end
 	R.unsold = nil
 	local req = R.Read(text, direct, direct and had ~= nil, had ~= nil and had.stage == "lead", had)
+	if row then verdict(row, req) end
 	if R.unsold and ns.Demand and ns.Demand.Extra then ns.Demand.Extra(key, R.unsold) end
 	-- "ok" to what we offered in place of what they asked (the closest enchant we have): that is their order now
 	if direct and had and had.suggest and (not req or #req.lines == 0) and ns.Parser.agrees(text) and ns.Desk.TakeSuggestion then
@@ -205,6 +304,7 @@ local function addLead(...)
 	ns.heard = debugprofilestop and debugprofilestop() or nil -- how long until the invitation: in the log (/bff log)
 	hear(...)
 	ns.heard = nil
+	if auditing and #ns.char.publicAudit >= AUDIT_LIMIT then auditFull() end
 end
 R.AddLead = addLead
 
@@ -221,17 +321,19 @@ function R.ChannelKind(name) return channelKind(name) end
 function channelKind(name)
 	name = tostring(name or ""):lower()
 	if name:find("trade", 1, true) or name:find("commerce", 1, true) then return "trade" end
-	if name:find("general", 1, true) then return "general" end
+	if name:find("general", 1, true) or name:find("général", 1, true) then return "general" end
 	return "other"
 end
 
 ns.Listen("READY", function()
 	R.LoadWords()
 	local listen = ns.db.listen
-	ns.On("CHAT_MSG_CHANNEL", function(text, sender, _, channelName, _, _, _, _, baseName)
+	ns.On("CHAT_MSG_CHANNEL", function(text, sender, _, channelName, _, _, zoneChannelID, _, baseName)
+		if ns.Secret(channelName) or ns.Secret(baseName) then return end
 		local name = (baseName and baseName ~= "") and baseName or channelName
 		local kind = channelKind(name)
-		if listen[kind] then addLead(text, sender, tostring(name), false) end
+		if not listen[kind] then return end
+		addLead(text, sender, tostring(name), false, auditing and publicSource(zoneChannelID))
 	end)
 	-- Inside a dungeon, raid or battleground the group is not a queue of customers: "sw" there is a boss or a plan.
 	-- What is said nearby or in the group makes no new request; only someone already on the Desk is still heard.
@@ -239,11 +341,12 @@ ns.Listen("READY", function()
 		local key = ns.KeyOf(sender)
 		return ns.queue ~= nil and key ~= nil and ns.queue:find(key) ~= nil
 	end
-	local function near(text, sender, source)
-		if listen.say and not (R.InInstance() and not known(sender)) then addLead(text, sender, source, false) end
+	local function near(text, sender, source, channel)
+		if not listen.say or (R.InInstance() and not known(sender)) then return end
+		addLead(text, sender, source, false, channel)
 	end
-	ns.On("CHAT_MSG_SAY", function(text, sender) near(text, sender, L["Say"]) end)
-	ns.On("CHAT_MSG_YELL", function(text, sender) near(text, sender, L["Yell"]) end)
+	ns.On("CHAT_MSG_SAY", function(text, sender) near(text, sender, L["Say"], "say") end)
+	ns.On("CHAT_MSG_YELL", function(text, sender) near(text, sender, L["Yell"], "yell") end)
 	ns.On("CHAT_MSG_WHISPER", function(text, sender) if listen.whisper then addLead(text, sender, L["Whisper"], true) end end)
 	local function group(text, sender)
 		if listen.group and not (R.InInstance() and not known(sender)) then addLead(text, sender, L["Group"], true) end

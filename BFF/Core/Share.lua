@@ -235,7 +235,7 @@ function Sh.Read(text)
 	if clean.opts.kickDelay then clean.opts.kickDelay = math.max(5, math.min(600, math.floor(clean.opts.kickDelay))) end
 	if clean.opts.noShow then clean.opts.noShow = math.max(30, math.min(3600, math.floor(clean.opts.noShow))) end
 	local auto = tonumber(data.auto)
-	clean.auto = auto and math.max(1, math.min(3, math.floor(auto))) or nil
+	clean.auto = auto and math.max(1, math.min(ns.maxAutomation, math.floor(auto))) or nil
 	if type(data.ad) == "table" and CHANNELS[data.ad.channel] then clean.channel = data.ad.channel end
 	local HOW = { whisper = true, invite = true, nothing = true }
 	clean.approach, n = {}, 0
@@ -258,7 +258,7 @@ function Sh.Read(text)
 			local level = tonumber(p.auto)
 			if name ~= "" then
 				clean.presets[#clean.presets + 1] = { name = name, sell = flags(p.sell), bars = flags(p.bars, 10),
-					auto = level and math.max(1, math.min(3, math.floor(level))) or 2, channel = CHANNELS[p.channel] and p.channel or "trade" }
+					auto = level and math.max(1, math.min(ns.maxAutomation, math.floor(level))) or 2, channel = CHANNELS[p.channel] and p.channel or "trade" }
 			end
 		end
 	end
@@ -290,7 +290,7 @@ function Sh.Import(text)
 		for _, k in ipairs(Sh.FULL) do take(db, k, type(full.core) == "table" and full.core[k] or nil) end
 		db.ui = type(db.ui) == "table" and db.ui or {}
 		for _, k in ipairs(Sh.FULL_UI) do take(db.ui, k, type(full.ui) == "table" and full.ui[k] or nil) end
-		if type(full.mage) == "table" and (db.mage == nil or type(db.mage) == "table") then
+		if ns.modules.mage and type(full.mage) == "table" and (db.mage == nil or type(db.mage) == "table") then
 			db.mage = db.mage or {}
 			for k, v in pairs(full.mage) do take(db.mage, k, v) end
 		end

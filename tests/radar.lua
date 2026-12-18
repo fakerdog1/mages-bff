@@ -610,5 +610,98 @@ do
 	db.auto, db.open = auto, open
 end
 
+-- Public chat audit includes ignored chatter. It never uses the sender or loose channel-name matching as data.
+do
+	local function channel(text, id, name, who)
+		fire("CHAT_MSG_CHANNEL", text, who or "Watcher-Market", "", name, "", "", id, 5, name)
+	end
+	local command = SlashCmdList.BFF
+	channel("before", 2, "Trade")
+	eq("audit starts off", BFFCharDB.publicAudit, nil)
+	local printed = {}
+	local oldPrint = BFF.Print
+	BFF.Print = function(msg) printed[#printed + 1] = msg end
+	command("audit on")
+	local full = table.concat({ BFF.L["Trade"], BFF.L["General"], BFF.L["Say and Yell"],
+		BFF.L["LookingForGroup and other public channels"] }, " · ")
+	eq("audit names enabled sources", printed[1], BFF.L["Recording %s. /reload to stop and save."]:format(full))
+	printed = {}
+	local rows = BFFCharDB.publicAudit
+	local before = #sent
+	channel("|Hplayer:Somebody:1|h[Somebody]|h |cffff8000|Htrade:Player-1234:42|h[Enchanting]|h|r", 2, "Trade")
+	eq("audit visible text only", rows[1], { channel = "trade", text = "[player] [Enchanting]", result = "none" })
+	channel("good morning", 1, "Général")
+	fire("CHAT_MSG_SAY", "a", "Watcher")
+	fire("CHAT_MSG_YELL", "b", "Watcher")
+	eq("audit city channels", { rows[2].channel, rows[3].channel, rows[4].channel }, { "general", "say", "yell" })
+	command("audit")
+	eq("audit status counts", printed[2], BFF.L["Trade"] .. " 1  ·  " .. BFF.L["General"] .. " 1  ·  " .. BFF.L["Say"] .. " 1  ·  " .. BFF.L["Yell"] .. " 1  ·  " .. BFF.L["LookingForGroup"] .. " 0  ·  " .. BFF.L["Other channels"] .. " 0")
+	eq("audit sends nothing", #sent, before)
+	channel("private", 0, "Trade - Friends")
+	channel("private", nil, "Trade")
+	channel("mine", 2, "Trade", "Testmagus-Market")
+	for _, k in ipairs({ "WHISPER", "GUILD", "PARTY", "RAID" }) do fire("CHAT_MSG_" .. k, "private", "Watcher") end
+	issecretvalue = function(x) return x == "hidden" end
+	channel("hidden", 2, "Trade")
+	channel("secret sender", 2, "Trade", "hidden")
+	issecretvalue = nil
+	eq("audit excludes private, own and hidden messages", #rows, 4)
+	local zone = GetRealZoneText
+	GetRealZoneText = function() return "Westfall" end
+	channel("outdoors", 1, "General")
+	fire("CHAT_MSG_YELL", "outdoors", "Watcher")
+	fire("CHAT_MSG_SAY", "outdoors", "Watcher")
+	channel("lfg", 26, "LookingForGroup")
+	channel("local", 22, "LocalDefense")
+	eq("audit follows enabled public channels everywhere", { rows[5].channel, rows[6].channel, rows[7].channel,
+		rows[8].channel, rows[9].channel }, { "general", "yell", "say", "lfg", "other" })
+	GetRealZoneText = zone
+	IsInInstance = function() return true, "party" end
+	fire("CHAT_MSG_SAY", "inside", "Watcher")
+	IsInInstance = nil
+	db.listen.trade, db.listen.general, db.listen.say = false, false, false
+	command("audit on")
+	eq("audit omits disabled sources", printed[#printed], BFF.L["Recording %s. /reload to stop and save."]:format(BFF.L["LookingForGroup and other public channels"]))
+	channel("LF port SW", 2, "Commerce")
+	channel("muted", 1, "Général")
+	fire("CHAT_MSG_YELL", "muted", "Watcher")
+	fire("CHAT_MSG_SAY", "muted", "Watcher")
+	db.listen.other = false
+	command("audit on")
+	eq("audit warns when all sources are off", printed[#printed], BFF.L["Audit on. Enable public channels in Settings > Listening to start recording."])
+	channel("muted", 26, "LookingForGroup")
+	db.listen.trade, db.listen.general, db.listen.say, db.listen.other = true, true, true, true
+	eq("audit skips channels the radar ignores", #rows, 9)
+	channel("WTB portal to Stormwind", 2, "Trade", "Buyer-Market")
+	eq("audit records confidence", rows[10].result, "sure")
+	eq("audit knows destination and availability", rows[10].matches, { { service = "portal", item = "SW", state = "ready" } })
+	db.sell.portal = false
+	channel("WTB portal to Stormwind", 2, "Trade")
+	db.sell.portal = true
+	eq("audit disabled service", rows[11].result, "unsold")
+	channel("good morning", 2, "Trade")
+	eq("audit no stale disabled result", rows[12].result, "none")
+	command("audit off")
+	channel("after", 2, "Trade")
+	eq("audit off preserves sample", #rows, 12)
+	command("audit on")
+	for i = 13, 4999 do rows[i] = { channel = "trade" } end
+	eq("audit no early notice", BFFAuditNotice, nil)
+	fire("CHAT_MSG_YELL", "WTB portal to Stormwind", "Lastbuyer")
+	eq("audit visible notice at limit", BFFAuditNotice:IsShown(), true)
+	eq("audit notice gives count", BFFAuditNotice.text:GetText():find("5000/5000", 1, true) ~= nil, true)
+	eq("audit final breakdown", printed[#printed]:find(BFF.L["Yell"] .. " 3", 1, true) ~= nil, true)
+	BFFAuditNotice.scripts.OnClick(BFFAuditNotice)
+	command("audit on")
+	channel("too many", 2, "Trade")
+	eq("audit notice stays dismissed", BFFAuditNotice:IsShown(), false)
+	eq("audit capped across restarts", #rows, 5000)
+	eq("audit last entry processed", rows[5000].result, "sure")
+	BFF.Print = oldPrint
+	command("audit clear")
+	channel("after clear", 2, "Trade")
+	eq("audit cleared", BFFCharDB.publicAudit, nil)
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

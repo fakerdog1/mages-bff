@@ -7,19 +7,7 @@ X.MODULE = "professions"
 -- Enchanting has its own module (BFF_Enchanting): this engine never reads or matches it.
 X.SKIP = { [333] = true }
 
--- Skill line IDs are the game's own (the same numbers since the first version of the game).
--- service = the id the BFF core prices and switches on/off; a profession not listed here becomes "prof<ID>".
-X.PROFS = {
-	[171] = { service = "alchemy", en = "Alchemy", fr = "Alchimie", icon = "Interface\\Icons\\Trade_Alchemy" },
-	[197] = { service = "tailoring", en = "Tailoring", fr = "Couture", icon = "Interface\\Icons\\Trade_Tailoring" },
-	[164] = { service = "blacksmithing", en = "Blacksmithing", fr = "Forge", icon = "Interface\\Icons\\Trade_BlackSmithing" },
-	[165] = { service = "leatherworking", en = "Leatherworking", fr = "Travail du cuir", icon = "Interface\\Icons\\INV_Misc_ArmorKit_17" },
-	[202] = { service = "engineering", en = "Engineering", fr = "Ingénierie", icon = "Interface\\Icons\\Trade_Engineering" },
-	[185] = { service = "cooking", en = "Cooking", fr = "Cuisine", icon = "Interface\\Icons\\INV_Misc_Food_15" },
-	[129] = { service = "firstaid", en = "First Aid", fr = "Secourisme", icon = "Interface\\Icons\\Spell_Holy_SealOfSacrifice" },
-	[186] = { service = "smelting", en = "Mining", fr = "Minage", icon = "Interface\\Icons\\Trade_Mining" },
-}
-for id, p in pairs(X.PROFS) do p.id = id end
+X.PROFS = BFF.professions
 local GENERIC_ICON = "Interface\\Icons\\INV_Misc_Gear_01"
 
 function X.profInfo(id, name)

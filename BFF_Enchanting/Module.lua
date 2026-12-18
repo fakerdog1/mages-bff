@@ -70,21 +70,22 @@ end
 --   bookExtras holds the other headings (rods, oils, etc.) for sharing only, never for order matching.
 local checked -- the saved table that was looked over last: asked for many times per chat line
 local function db()
-	local d = BFFEnchantCharDB
+	local key = E.bookKey or "BFFEnchantCharDB"
+	local d = _G[key]
 	if d ~= nil and d == checked and d.recipes then return d end
-	if type(BFFEnchantCharDB) ~= "table" then BFFEnchantCharDB = {} end
-	if type(BFFEnchantCharDB.recipes) ~= "table" then BFFEnchantCharDB.recipes = {} end
-	if type(BFFEnchantCharDB.others) ~= "table" then BFFEnchantCharDB.others = {} end
-	if type(BFFEnchantCharDB.star) ~= "table" then BFFEnchantCharDB.star = {} end
+	if type(d) ~= "table" then d = {} _G[key] = d end
+	if type(d.recipes) ~= "table" then d.recipes = {} end
+	if type(d.others) ~= "table" then d.others = {} end
+	if type(d.star) ~= "table" then d.star = {} end
 	-- per enchant: off (not offered), fee (their mats), price (my mats), done (times cast for a customer),
 	-- asked (times requested); missed[key] = { n = , label = } for requests not in the book
 	-- opt (the module's own switches), want[key] = enchants to gather materials for, matPrice[itemID] = a typed
 	-- price per reagent (at most 80, see E.SetPrice)
 	for _, k in ipairs({ "off", "fee", "price", "done", "asked", "missed", "opt", "want", "matPrice", "bookExtras" }) do
-		if type(BFFEnchantCharDB[k]) ~= "table" then BFFEnchantCharDB[k] = {} end
+		if type(d[k]) ~= "table" then d[k] = {} end
 	end
-	checked = BFFEnchantCharDB
-	return BFFEnchantCharDB
+	checked = d
+	return d
 end
 
 E.db = db

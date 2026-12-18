@@ -2,3 +2,5 @@ reference/
 site/downloads/*.zip
 .secrets/
 *-token.txt
+.release/
+__pycache__/

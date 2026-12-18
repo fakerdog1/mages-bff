@@ -1,0 +1,18 @@
+{
+  "mage": {
+    "name": "Mage's BFF", "slug": "mages-bff", "toc": "BFF/BFF.toc",
+    "folders": ["BFF", "BFF_Mage", "BFF_Enchanting", "BFF_Professions"],
+    "channel": "beta",
+    "baseline": ["0.9.1", "fd2b72d27f08ebc5f728c72bbf348ba47e19454c"]
+  },
+  "enchanter": {
+    "name": "Enchanter's BFF", "slug": "enchanters-bff", "toc": "editions/Enchanter/BFFEnchanter.toc",
+    "folders": ["BFF", "BFF_Enchanting"],
+    "builder": "editions/build.py", "channel": "beta"
+  },
+  "shopper": {
+    "name": "Shopper's BFF", "slug": "shoppers-bff", "toc": "BFFShopper/BFFShopper.toc",
+    "folders": ["BFFShopper"], "channel": "beta",
+    "baseline": ["0.3.0", "7744f004706e22a0b8673d56d4782cc75cbaae9d"]
+  }
+}

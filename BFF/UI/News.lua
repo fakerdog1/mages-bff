@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.2", {
+		"Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart.",
+		"Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed.",
+		"Share a community and refer customers across Mage's BFF and Enchanter's BFF.",
+	} },
 	{ "0.9.1", {
 		"Sharing your Enchanting book from a conversation window or with 'BFF: send my book' now starts with 'Whisper !ench to browse or click [book]' when whisper browsing is on. A very long book link goes on its own line right after.",
 		"Adverts from other enchanters such as 'Free [Enchanting] tips what you want' are no longer read as requests. A buyer asking for a free enchant or offering a tip still is.",
@@ -235,6 +240,7 @@ function N.Version()
 	end
 	return ns.VERSION
 end
+if ns.edition then N.CHANGES = { { N.Version(), ns.edition.changes } } end
 -- True when this version has not been seen yet and the player did not ask to never see the window.
 function N.Due()
 	local db = ns.db
@@ -296,7 +302,7 @@ function N.Open()
 		for _, c in ipairs(v[2]) do lines[#lines + 1] = "  -  " .. L[c] end
 		lines[#lines + 1] = ""
 	end
-	frame.bffTitle:SetText(L["BFF %s: what's new"]:format(N.Version()))
+	frame.bffTitle:SetText(L["%s %s: what's new"]:format(ns.edition and ns.productName or "BFF", N.Version()))
 	frame.text:SetText(table.concat(lines, "\n"))
 	local h = frame.text.GetStringHeight and frame.text:GetStringHeight() or 0
 	if not h or h < 20 then h = #lines * 18 end
@@ -320,6 +326,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart."] = "Chuchotez !ench pour un menu plus court. Les réponses affichent les liens des composants et expliquent comment ajouter des enchantements et consulter le panier.",
+	["Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed."] = "Tapez /bff audit on pour examiner jusqu'à 5 000 messages publics, y compris les demandes manquées par BFF.",
+	["Share a community and refer customers across Mage's BFF and Enchanter's BFF."] = "Partagez une communauté et envoyez des clients entre Mage's BFF et Enchanter's BFF.",
 	["Sharing your Enchanting book from a conversation window or with 'BFF: send my book' now starts with 'Whisper !ench to browse or click [book]' when whisper browsing is on. A very long book link goes on its own line right after."] = "Quand vous partagez votre livre d'Enchantement depuis une fenêtre de discussion ou avec « BFF : envoyer mon livre », le message commence par « Chuchotez !ench pour parcourir le livre ou cliquez sur [livre] » si la recherche par chuchotement est activée. Un lien de livre très long part sur sa propre ligne juste après.",
 	["Adverts from other enchanters such as 'Free [Enchanting] tips what you want' are no longer read as requests. A buyer asking for a free enchant or offering a tip still is."] = "Les annonces d'autres enchanteurs comme « Free [Enchanting] tips what you want » ne sont plus lues comme des demandes. Un acheteur qui demande un enchantement gratuit ou propose un pourboire l'est toujours.",
 	["No sound for a request the addon already answered for you, with a 'sorry, can't do' or the closest enchant you have. A request that needs you still chimes, also when that automatic reply is switched off."] = "Plus de son pour une demande à laquelle l'addon a déjà répondu à votre place, par un « désolé, je ne peux pas » ou l'enchantement le plus proche que vous avez. Une demande qui a besoin de vous sonne toujours, même quand cette réponse automatique est désactivée.",
@@ -456,7 +465,7 @@ ns.AddStrings("frFR", {
 	["Inside a dungeon or raid, group chat no longer creates requests."] = "Dans un donjon ou un raid, le chat de groupe ne crée plus de demandes.",
 	["Do not show this again after updates"] = "Ne plus afficher après les mises à jour",
 	["Got it"] = "Compris",
-	["BFF %s: what's new"] = "BFF %s : les nouveautés",
+	["%s %s: what's new"] = "%s %s : les nouveautés",
 	["Each character has its own setup: what it sells, its prices and how much the addon does alone. Customers and earnings stay shared."] = "Chaque personnage a sa propre configuration : ce qu'il vend, ses prix et ce que l'addon fait seul. Les clients et les gains restent communs.",
 	["Settings are sorted in short sections, with a search box. A gear on a tab opens its section."] = "Les réglages sont rangés en sections courtes, avec une recherche. Un engrenage sur un onglet ouvre sa section.",
 	["Stations: save a setup such as 'Portal stand' and bring it back in one click."] = "Postes : enregistrez une configuration comme « Stand de portails » et retrouvez-la en un clic.",

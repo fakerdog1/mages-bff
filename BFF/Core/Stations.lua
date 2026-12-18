@@ -43,7 +43,7 @@ function St.Seed()
 	end
 	make(L["Portal stand"], 2, function(s) return s.id == "portal" end)
 	make(L["Enchant bench"], 2, function(s) return s.module == "enchanting" end)
-	make(L["Raid supply"], 3)
+	if ns.maxAutomation >= 3 then make(L["Raid supply"], 3) end
 end
 
 function St.List() return list() end
@@ -88,7 +88,7 @@ function St.Apply(name)
 	if not s then return false end
 	local db = ns.db
 	for id, on in pairs(s.sell or {}) do db.sell[id] = on and true or false end
-	if s.auto then db.auto = math.max(1, math.min(3, tonumber(s.auto) or 2)) end
+	if s.auto then db.auto = math.max(1, math.min(ns.maxAutomation, tonumber(s.auto) or 2)) end
 	db.ad.channel = s.channel or db.ad.channel
 	db.ad.key = (s.adKey and s.adKey ~= "ad") and s.adKey or nil
 	if s.adTurn then db.ad.turn = s.adTurn end
@@ -115,7 +115,7 @@ end
 function St.SetAuto(name, level)
 	local s = find(name)
 	if not s then return false end
-	s.auto = math.max(1, math.min(3, tonumber(level) or 2))
+	s.auto = math.max(1, math.min(ns.maxAutomation, tonumber(level) or 2))
 	if live(s) then ns.db.auto = s.auto ns.Signal("DESK_CHANGED") end
 	ns.Signal("STATIONS_CHANGED")
 	return true
@@ -170,7 +170,7 @@ function St.Summary(s)
 	end
 	local what = (#on == 0 and L["nothing on"]) or (all and #on > 2 and L["everything on"]) or table.concat(on, ", ")
 	local auto = tonumber(s and s.auto or db.auto) or 2
-	return what .. "  ·  " .. L[AUTO_NAME[math.max(1, math.min(3, auto))]]
+	return what .. "  ·  " .. L[AUTO_NAME[math.max(1, math.min(ns.maxAutomation, auto))]]
 end
 
 function St.Delete(name)

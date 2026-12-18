@@ -15,7 +15,7 @@ local HAS_AMOUNT = { fixed = true, fixed_tip = true, mats_fee = true, own_mats =
 local AUTO = {
 	{ 1, "Show me only", "Requests appear on the Desk. Nothing is whispered and nobody is invited until you click." },
 	{ 2, "Reply and invite for me", "Customers are invited and told the price. You press one key to serve them." },
-	{ 3, "Also fill trades for me", "As above, and their water, food or goods are placed in the trade window." },
+	ns.maxAutomation >= 3 and { 3, "Also fill trades for me", "As above, and their water, food or goods are placed in the trade window." } or nil,
 }
 local TITLES = { "What do you sell?", "Your prices", "How do you like to work?" }
 local frame
@@ -23,7 +23,7 @@ local frame
 -- The services of the modules this character can use (at most MAX_ROWS are shown; the rest is in Settings).
 function S.Services()
 	local out = {}
-	for _, m in ipairs(ns.ActiveModules()) do
+	for _, m in ipairs(ns.DisplayModules()) do
 		for _, s in ipairs(m.services or {}) do out[#out + 1] = s end
 	end
 	return out
@@ -44,7 +44,7 @@ function S.Price(s, mode, amount)
 	if mode then p.mode = mode end
 	if amount ~= nil then p.amount = tonumber(amount) end
 end
-function S.Auto(level) ns.db.auto = math.max(1, math.min(3, tonumber(level) or 2)) end
+function S.Auto(level) ns.db.auto = math.max(1, math.min(ns.maxAutomation, tonumber(level) or 2)) end
 function S.Style(style) ns.db.ui.style = style == "chat" and "chat" or "desk" end
 function S.Finish()
 	local db = ns.db
@@ -225,8 +225,8 @@ function S.Refresh()
 			for _, fn in ipairs(p.refreshers) do fn() end
 		end
 	end
-	frame.bffTitle:SetText(L[TITLES[S.step]])
-	frame.sub:SetText(L["Step %d of 3. You can change all of this any time in Settings."]:format(S.step))
+	frame.bffTitle:SetText(ns.enchantOnly and S.step == 1 and ns.productName or L[TITLES[S.step]])
+	frame.sub:SetText(ns.enchantOnly and S.step == 1 and L["Open Enchanting to load your recipes. Try /bff enchtest to preview buyer replies."] or L["Step %d of 3. You can change all of this any time in Settings."]:format(S.step))
 	frame.back:SetShown(S.step > 1)
 	frame.next:SetShown(S.step < 3)
 	frame.done:SetShown(S.step == 3)

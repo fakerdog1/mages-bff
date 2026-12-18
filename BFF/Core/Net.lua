@@ -45,7 +45,7 @@ ns.AddStrings("frFR", {
 	["%s thanked you for sending %s."] = "%s vous remercie de lui avoir envoyé %s.",
 	["%s's addon did not take %s: they may not have you in their community or favourites, or cannot do it right now."] = "L'addon de %s n'a pas pris %s : il ne vous a peut-être pas dans sa communauté ou ses favoris, ou ne peut pas le faire maintenant.",
 	["%s served %s and thanked you."] = "%s a servi %s et vous remercie.",
-	["Invited %s to %s. If they use Mage's BFF, it asks them."] = "%s invité dans %s. S'il utilise Mage's BFF, l'addon lui pose la question.",
+	["Invited %s to %s. If they use a BFF addon, it asks them."] = "%s invité dans %s. Son addon BFF lui propose de vous rejoindre.",
 	["%s invites you to the community %s: /bff, Community tab, to join."] = "%s vous invite dans la communauté %s : /bff, onglet Entraide, pour la rejoindre.",
 	["You joined the community %s."] = "Vous avez rejoint la communauté %s.",
 	["You left the community %s."] = "Vous avez quitté la communauté %s.",
@@ -558,7 +558,7 @@ function N.Kudos()
 end
 -- Teleporting to customers in other cities: a mage can, most sellers cannot, so it is each seller's own word, shown
 -- to the others. Offered to mages for now (ns.char.travel, per character).
-function N.CanTravel() return myClass() == "MAGE" end
+function N.CanTravel() return ns.modules.mage ~= nil and myClass() == "MAGE" end
 function N.Travels() return ns.char ~= nil and ns.char.travel == true and N.CanTravel() end
 function N.SetTravels(on)
 	if not ns.char then return end
@@ -803,7 +803,7 @@ function N.Invite(name, community)
 	if not N.Whisper(name, "I", e.name) then return false end
 	N.invited[sent], N.invited[key] = now(), now()
 	N.Note("invited", { who = name, community = e.name })
-	ns.Print(L["Invited %s to %s. If they use Mage's BFF, it asks them."]:format(ns.ShortName(name) or name, e.name))
+	ns.Print(L["Invited %s to %s. If they use a BFF addon, it asks them."]:format(ns.ShortName(name) or name, e.name))
 	return true
 end
 function handlers.I(sender, name)
@@ -931,10 +931,16 @@ function N.HelpedBy(s)
 	if s.me then return s.helped or 0 end
 	return (s.statsAt and wall() - s.statsAt < 7 * 86400) and (tonumber(s.helped) or 0) or 0
 end
--- Every service the installed modules can sell, for "what we cover": { { id, title, icon, gap } } in module order,
--- and the same by id. gap = false: not worth a word when nobody sells it (cooking, first aid...).
+-- Community can describe other sellers' services even when this package cannot sell them.
+-- Only registered modules participate in Sells, CanDo and the local shop.
 function N.Catalogue()
 	local list, by = {}, {}
+	local function add(sv)
+		if type(sv) == "table" and sv.id and not by[sv.id] then
+			by[sv.id] = { id = sv.id, title = sv.title or sv.id, icon = sv.icon, gap = sv.gap ~= false }
+			list[#list + 1] = by[sv.id]
+		end
+	end
 	for _, id in ipairs(ns.moduleOrder or {}) do
 		local m = ns.modules[id]
 		local cat = m and m.catalogue
@@ -943,11 +949,19 @@ function N.Catalogue()
 			cat = ok and got or nil
 		end
 		for _, sv in ipairs(type(cat) == "table" and cat or (m and m.services) or {}) do
-			if type(sv) == "table" and sv.id and not by[sv.id] then
-				by[sv.id] = { id = sv.id, title = sv.title or sv.id, icon = sv.icon, gap = sv.gap ~= false }
-				list[#list + 1] = by[sv.id]
-			end
+			add(sv)
 		end
+	end
+	if not ns.modules.mage then
+		add({ id = "portal", title = L["Portals"], icon = "Interface\\Icons\\Spell_Arcane_PortalStormwind" })
+		add({ id = "water", title = L["Water"], icon = "Interface\\Icons\\INV_Drink_18" })
+		add({ id = "food", title = L["Food"], icon = "Interface\\Icons\\INV_Misc_Food_14" })
+	end
+	if not ns.modules.enchanting then
+		add({ id = "enchant", title = L["Enchanting"], icon = "Interface\\Icons\\Trade_Engraving" })
+	end
+	if not ns.modules.professions then
+		for _, sv in ipairs(ns.ProfessionCatalogue()) do add(sv) end
 	end
 	return list, by
 end

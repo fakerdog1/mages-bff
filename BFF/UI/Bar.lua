@@ -14,7 +14,7 @@ local bar, rows, actions, lastClick = nil, {}, {}, 0
 
 local function boundKey()
 	if not GetBindingKey then return nil end
-	local key = GetBindingKey("CLICK BFFActionButton:LeftButton")
+	local key = GetBindingKey("CLICK " .. ns.actionButton .. ":LeftButton")
 	if key and GetBindingText then return GetBindingText(key) end
 	return key
 end
@@ -169,7 +169,7 @@ local function build()
 
 	for i = 1, ROWS do
 		local size = i == 1 and 40 or 22
-		local b = CreateFrame("Button", i == 1 and "BFFActionButton" or ("BFFActionButton" .. i), bar, "SecureActionButtonTemplate")
+		local b = CreateFrame("Button", i == 1 and ns.actionButton or (ns.actionButton .. i), bar, "SecureActionButtonTemplate")
 		b:SetSize(size, size)
 		if i == 1 then b:SetPoint("TOPLEFT", 8, -8) else b:SetPoint("TOPLEFT", 17, -TOP_H - (i - 2) * ROW_H) end
 		b:RegisterForClicks("AnyUp", "AnyDown") -- works with either "cast on key down" setting

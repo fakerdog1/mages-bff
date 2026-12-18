@@ -118,6 +118,56 @@ local function step(title) print("== " .. title) end
 local function click(w, ...) assert(w and w.scripts.OnClick, "no OnClick")(w, ...) end
 local function trade(msg, who) fire("CHAT_MSG_CHANNEL", msg, who .. "-Market", "", "2. Trade - City", "", "", 0, 2, "Trade") advance(2) end
 
+if arg[2] == "fresh" then
+	local package = {}
+	loadToc("BFFEnchanter", "BFFEnchanter", package)
+	fire("ADDON_LOADED", "BFFEnchanter")
+	check("wait for opt-in", BFF.off, true)
+	BFFEnchanterCharDB.on = true
+	fire("PLAYER_LOGIN")
+	BFF.Setup.Open()
+	check("setup before first scan", #BFF.Setup.Services(), 1)
+	check("no offers before scan", BFF.Advert.Text(), nil)
+	check("no network sales before scan", BFF.Net.Sells(), "")
+	BFF.UI.ShowPage("enchanting")
+	check("can open book before first scan", BFF.UI.CurrentPage().id, "enchanting")
+	package.enchanting.db().recipes = { [20034] = { name = "Enchant Weapon - Crusader" } }
+	BFF.Signal("MODULES_CHANGED")
+	check("offers after scan", BFF.Net.Sells(), "enchant")
+	print(("standalone first run (%s), %d checks passed"):format(locale, passed))
+	return
+end
+
+if arg[2] == "standalone" then
+	-- A mage using the standalone product still gets only the enchanting tools.
+	BFFEnchanterCharDB = { on = true }
+	BFFEnchanterDB = { ui = { style = "desk" }, setupDone = true }
+	BFFEnchanterBookDB = { recipes = { [20034] = { name = "Enchant Weapon - Crusader" } } }
+	loadToc("BFFEnchanter", "BFFEnchanter", {})
+	fire("ADDON_LOADED", "BFFEnchanter")
+	fire("PLAYER_LOGIN")
+	fire("PLAYER_ENTERING_WORLD")
+	check("travel requires the mage module", BFF.Net.CanTravel(), false)
+	check("one service", #BFF.Setup.Services(), 1)
+	for _, id in ipairs({ "desk", "enchanting", "customers", "ledger", "network", "adverts", "settings" }) do
+		BFF.UI.ShowPage(id)
+		check(id, BFF.UI.CurrentPage().id, id)
+	end
+	for _, id in ipairs(BFF.UI.SettingsPage.order) do check(id, BFF.UI.SettingsSection(id), true) end
+	for _, o in ipairs(BFF.UI.SettingsPage.options) do
+		check("no mage settings", o.text:lower():find("portal") or o.text:lower():find("portail"), nil)
+	end
+	BFF.DemandPanel.Toggle()
+	check("Market", BFF.DemandPanel.Shown(), true)
+	BFF.Texts.Open()
+	BFF.News.Open()
+	check("standalone release notes", #BFF.News.CHANGES, 1)
+	check("no shared account writes", BFFDB, nil)
+	check("no shared book writes", BFFEnchantCharDB, nil)
+	print(("standalone UI (%s), %d checks passed"):format(locale, passed))
+	return
+end
+
 -- An account from before this version: account-wide prices, a work style, no version seen.
 BFFDB = { open = true, auto = 3, prices = { portal = { mode = "fixed", amount = 5000 } }, sell = { water = false },
 	mage = { water = 4 }, ui = { style = "desk" }, setupDone = true }

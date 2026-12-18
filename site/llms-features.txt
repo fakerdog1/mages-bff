@@ -1,4 +1,4 @@
-# Mage's BFF 0.9.1: features in detail
+# Mage's BFF 0.9.2: features in detail
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
@@ -870,10 +870,10 @@ Lets customers click a link in your advert to browse every enchant you know.
 
 Lets customers search what you sell with a whisper, without ordering anything.
 - **When it happens:** Someone whispers you a line that starts with `!`, such as `!ench` or `!boots`.
-- **What the addon does:** `!ench` sends two whispers. The first lists your slots and explains how to search. The second shows how to add enchants and ask for an invite. Examples come from your book. Other searches get one private answer.
+- **What the addon does:** `!ench` lists the available slots in one whisper. `!help` gives an example from your book and explains how to order.
   - `!chest` or `!boots` groups enchants by stat.
   - `!chest int` shows the available ranks. `!agi` finds agility across slots.
-  - `!chest int 8` shows the recipe and how to add it. `!mats chest int 8` shows materials for one cast.
+  - `!chest int 8` shows the recipe and links to the materials when available. Whisper `!add` to put it in your cart or `!cart` to see your picks. `!mats chest int 8` shows materials for one cast.
   - `!popular` lists up to five favorites. For a long answer, follow the next command shown, such as `!weapon p2`.
   Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room. Sharing your whole book from a conversation or with "BFF: send my book" puts `Whisper !ench` first; a very long book link follows on its own line.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.

@@ -6,7 +6,7 @@ next thing to do. English and French.
 
 | Addon | What it is |
 |---|---|
-| `BFF` | The core: desk and queue, customers, earnings, adverts, chat windows, settings |
+| `BFF` | Shared shop with Desk, queue, chats, customers, adverts, Community, Market, Earnings and settings |
 | `BFF_Mage` | Portals, teleports, food and water, the portal bar, mage guide |
 | `BFF_Enchanting` | Enchant orders read from your own enchanting book |
 | `BFF_Professions` | One engine for every other profession |
@@ -17,6 +17,32 @@ next thing to do. English and French.
 Sellers install the first four folders in `World of Warcraft/_forever_/Interface/AddOns` and restart the game.
 Buyers can install `BFFShopper` on its own. Players can use both on one character.
 `/bff` opens the window, `/bff setup` the first-run questions, `/bff texts` every text the addon sends.
+
+## Enchanter's BFF beta
+
+Enchanter's BFF packages the same shop and Enchanting code in one folder for any class.
+It leaves out Mage abilities and the other crafting modules. Mage's BFF still includes every module.
+
+    python3 editions/build.py ../work/bff-enchanting/Enchanters-BFF-0.1.0-beta.1.zip
+
+Extract `BFFEnchanter` into `World of Warcraft/_forever_/Interface/AddOns` and restart the game.
+To try the standalone shop, disable the four Mage's BFF folders on that character. Enable Enchanter's BFF,
+open Enchanting once to read your recipes, then try `/bff enchtest`. Shopper's BFF works with either edition.
+
+* Both editions use the same Community channel, invitations, referrals and Market demand reports.
+  A seller can see what other members offer even when their own addon cannot sell it.
+* Adverts use the current shop's services, prices and book link when available. Choose channels,
+  save adverts and review the leads each one brought in. Sending an advert takes a click.
+* If both products are enabled, the existing BFF core handles the shop. The standalone package
+  supplies Enchanting only if that module is missing. This keeps one queue and one set of chat handlers.
+* Each edition keeps its own settings, community memberships, book and customer history.
+  To switch editions, use **Settings → Data** to export and import the setup, review any custom ad text,
+  and join your communities by name. Exporting a setup leaves customers, payments and conversations private.
+  The standalone account data lives in `BFFEnchanterDB`. Character data and the book use
+  `BFFEnchanterCharDB` and `BFFEnchanterBookDB`.
+
+The builder reads both source manifests in load order. Edit the shared files in `BFF` or
+`BFF_Enchanting` and rebuild the ZIP. Edition metadata and startup code are in `editions/Enchanter`.
 
 ## Sharing recipes in a customer chat
 
@@ -55,13 +81,16 @@ When there's room, the offer and messages using
 `{book}` remind buyers to whisper `!ench` if the book won't open.
 The seller stays silent when AFK, in show-only mode or when the customer is blocked.
 
-Buyers need no addon for these commands. `!ench` sends two private replies. The first
-shows the seller's slots and how to search. The second explains how to build a cart and request
-an invitation. Other searches return a single reply.
+Buyers need no addon. The opening menu fits in one whisper. Try `!weapon`, then
+`!weapon dmg 5` for the recipe and quantities. Materials are clickable when WoW provides
+an item link. A second whisper keeps long links intact. Whisper `!add` to put the enchant
+in your cart or `!cart` to review your choices. For an example from the seller's book,
+whisper `!help` or `!aide`.
 
 | Whisper | What you get |
 |---|---|
-| `!ench` | Available slots and examples from this seller |
+| `!ench` | Available slots and shortcuts for favorites, cart and help |
+| `!help` or `!aide` | A search example and how to order in English or French |
 | `!chest` or `!boots` | Enchants for that slot, grouped by stat |
 | `!chest int` or `!boots agi` | All available ranks of that stat on that piece of gear |
 | `!agi` | Agility across slots |
@@ -81,14 +110,14 @@ With Mage's BFF 0.9.0, buyers can save enchants while they browse. No buyer addo
 See the [buyer guide](site/ench.html) for a worked example and a material calculator.
 
 Use `!add <ench> <amount>` and `!remove <ench> <amount>`. The final number counts casts.
-For example, `!add chest 8 int 2` saves two +8 Intellect chest enchants. Copy the exact name from
-the recipe reply. The cart accepts exact names only. A complete recipe without an amount adds one.
+For example, `!add chest 8 int 2` saves two +8 Intellect chest enchants. Use the name from a search command
+or whisper `!add` after opening a recipe. The cart accepts exact names only. A complete recipe without an amount adds one.
 
 | Whisper | What happens |
 |---|---|
 | `!chest int 8` then `!add` | Adds the exact recipe just viewed |
 | `!add boots 5 agi 1` or `!add fiery 2` | Adds a named enchant once or twice. An incomplete rank gets suggestions |
-| `!cart` | Shows the chosen enchants and quantities, plus materials if they fit |
+| `!cart` | Shows the chosen enchants and quantities with an example of how to remove one |
 | `!mats` | Adds up every material across the cart. Follow the next-page prompt for a long list |
 | `!remove fiery 1` or `!remove fiery 2` | Removes one or two casts |
 | `!clear` | Empties the cart |
@@ -141,17 +170,42 @@ Click **X** to close an open chat immediately, even in combat. The order stays o
 In tabbed mode, **X** hides the whole window and keeps your tabs. By default, new customer
 chats wait until the fight ends.
 
+## Checking for missed requests
+
+Use `/bff audit on` to sample the public chat BFF listens to in every zone. The audit follows
+**Settings → Listening** for Trade, General, Say and Yell. Other enabled public channels include
+LookingForGroup. The sample includes messages that matched nothing. It records the channel,
+time, visible text, what BFF matched and whether you could provide it. A match does not mean
+an invitation went out.
+
+`/bff audit` shows the total and counts by channel. At 5,000 messages, recording stops, BFF
+prints the counts and a banner stays on screen until you dismiss it or reload. Run `/reload`
+or log out to save the sample under `BFFCharDB.publicAudit` in the character's local
+`SavedVariables/BFF.lua`. To stop early, use `/bff audit off`. Recording starts off after
+every reload. Starting again appends to the sample. Use `/bff audit clear` and reload to clear it.
+
+Enchanter's BFF saves its sample under `BFFEnchanterCharDB.publicAudit` in `SavedVariables/BFFEnchanter.lua`.
+The audit skips your messages, muted channels, whispers, guild, group and custom channels.
+It omits sender fields and strips link details. Names typed into public chat may remain
+in the text. BFF never uploads the sample.
+
 ## Tests
 
 Offline checks run with Lua 5.1 against a stand-in for the game:
 
     lua5.1 tests/smoke.lua [frFR]
+    lua5.1 tests/radar.lua [frFR]
     lua5.1 tests/run.lua
     lua5.1 tests/enchanting.lua
     lua5.1 tests/professions.lua [frFR]
     lua5.1 tests/shopper.lua [frFR]
     lua5.1 tests/enchantbook.lua [frFR]
+    python3 tests/editions.py
 
 ## Licence
 
 MIT, see `LICENSE`. Sources are credited in `CREDITS.md`.
+
+## Maintainer releases
+
+Run `python3 release.py plan` to see which addons changed. The [release guide](releases/README.md) covers testing, preparing packages, publishing to GitHub, CurseForge, Wago and the website, and retrying an interrupted upload.

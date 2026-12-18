@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Enchanter's BFF
+## Notes: Sell enchants on any class. Find buyers, share your book, manage orders and track your earnings.
+## Notes-frFR: Vendez des enchantements avec toute classe. Trouvez des clients, partagez votre livre et suivez commandes et recettes.
+## Author: BFF team
+## Version: 0.1.0-beta.1
+## OptionalDeps: BFF, BFF_Enchanting, Auctionator
+## SavedVariables: BFFEnchanterDB
+## SavedVariablesPerCharacter: BFFEnchanterCharDB, BFFEnchanterBookDB
+## IconTexture: Interface\Icons\Trade_Engraving
+## AddonCompartmentFunc: BFF_OnAddonCompartmentClick
+## X-License: MIT
+## X-Website: https://wow-bff.com
+
+Start.lua

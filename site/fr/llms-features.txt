@@ -1,4 +1,4 @@
-﻿# Mage's BFF 0.9.1: les fonctions en détail
+﻿# Mage's BFF 0.9.2: les fonctions en détail
 
 Le guide complet en un seul fichier: https://wow-bff.com/fr/llms-full.txt
 
@@ -870,10 +870,10 @@ Permet aux clients de cliquer sur un lien de votre annonce pour parcourir tous l
 
 Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien commander.
 - **Quand cela se produit:** Quelqu'un vous chuchote une ligne qui commence par `!`, comme `!ench` ou `!bottes`.
-- **Ce que fait l'addon:** `!ench` envoie deux chuchotements. Le premier indique les pièces disponibles et comment parcourir le livre. Le second montre comment ajouter des enchantements et demander une invitation. Les exemples viennent de votre livre. Les autres recherches reçoivent une seule réponse privée.
+- **Ce que fait l'addon:** `!ench` envoie un seul menu avec les pièces disponibles. `!aide` donne un exemple tiré de votre livre et explique comment commander.
   - `!plastron` ou `!bottes` regroupe les enchantements par caractéristique.
   - `!plastron intel` donne les rangs disponibles. `!agi` cherche l'agilité sur toutes les pièces.
-  - `!plastron intel 8` affiche la recette et comment l'ajouter. `!compos plastron intel 8` affiche les composants pour une fois.
+  - `!plastron intel 8` affiche la recette et les liens des composants disponibles. Tapez `!ajouter` pour la mettre au panier ou `!panier` pour voir vos choix. `!compos plastron intel 8` affiche les composants pour une fois.
   - `!populaire` affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple `!arme p2`.
   Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage "N'annoncer que ce que je peux lancer maintenant" s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et `{book}` indiquent `!ench` si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec "BFF : envoyer mon livre", `Chuchotez !ench` vient en premier ; un lien de livre très long suit sur sa propre ligne.
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Parcourir mes enchants avec !ench". En dessous, "Tester les réponses privées" et "Toutes les pièces" affichent les réponses dans votre propre discussion, et "Mon livre" ouvre votre livre dans Shopper's BFF ; `/bff enchtest` et `/bff test !plastron` font de même. Rien n'est envoyé.

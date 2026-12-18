@@ -414,11 +414,12 @@ local function refresh()
 	page.empty:SetPoint("TOPLEFT", 6, y - 8)
 	page.empty:SetPoint("RIGHT", -6, 0)
 	if #leads == 0 and #queue == 0 then
-		page.empty:SetText(#ns.ActiveModules() == 0 and L["No service module is active for this character."] or table.concat({
+		page.empty:SetText(#ns.ActiveModules() == 0 and (ns.enchantOnly and L["Open your Enchanting book once so BFF can read your recipes."]
+			or L["No service module is active for this character."]) or table.concat({
 			"|cffffd100" .. L["Nobody is asking right now. This is how it works:"] .. "|r",
-			L["1.  Someone asks in chat (\"LF port to SW\") and shows up here with what they want."],
+			ns.enchantOnly and L["1.  A request like LF Crusader appears here."] or L["1.  Someone asks in chat (\"LF port to SW\") and shows up here with what they want."],
 			L["2.  BFF invites them and whispers your price, once."],
-			L["3.  You press the button on the small bar (or your key) to cast, conjure or trade."],
+			ns.enchantOnly and L["3.  Wait for their item in the trade window, then cast the enchant."] or L["3.  You press the button on the small bar (or your key) to cast, conjure or trade."],
 			L["4.  What they pay is written on their card in the Customers tab."],
 			"|cff999999" .. L["Change what you sell, your prices and the channels in Settings."] .. "|r" }, "\n"))
 		page.empty:Show()

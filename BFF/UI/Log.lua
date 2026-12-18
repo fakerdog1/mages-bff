@@ -166,7 +166,33 @@ function W.Filter() return filter end
 
 ns.Listen("LOG_CHANGED", refresh)
 
+-- A busy channel can scroll a chat notice off screen in seconds. Keep this one until dismissed.
+local auditNotice
+ns.Listen("AUDIT_NOTICE", function(message)
+	if not message then
+		if auditNotice then auditNotice:Hide() end
+		return
+	end
+	if not auditNotice then
+		local f = CreateFrame("Button", "BFFAuditNotice", UIParent)
+		f:SetSize(400, 54)
+		f:SetPoint("TOP", UIParent, "TOP", 0, -90)
+		f:SetFrameStrata("HIGH")
+		local bg = f:CreateTexture(nil, "BACKGROUND")
+		bg:SetAllPoints()
+		bg:SetColorTexture(0.03, 0.08, 0.12, 0.94)
+		f.text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		f.text:SetPoint("TOPLEFT", 8, -5)
+		f.text:SetPoint("BOTTOMRIGHT", -8, 5)
+		f:SetScript("OnClick", function(self) self:Hide() end)
+		auditNotice = f
+	end
+	auditNotice.text:SetText("|cff3fc7ebBFF|r  " .. message .. "\n|cffffffff" .. L["Click to dismiss"] .. "|r")
+	auditNotice:Show()
+end)
+
 ns.AddStrings("frFR", {
+	["Click to dismiss"] = "Cliquer pour fermer",
 	["Invites"] = "Invitations", ["Whispers"] = "Chuchotements", ["Group chat"] = "Discussion de groupe", ["Trades"] = "Échanges",
 	["Spells"] = "Sorts", ["Blocked"] = "Bloqués", ["Errors"] = "Erreurs", ["Everything"] = "Tout", ["Show"] = "Afficher",
 	["Nothing of this kind yet. Choose 'Everything' to see the rest."] = "Rien de ce type pour l'instant. Choisissez « Tout » pour voir le reste.",

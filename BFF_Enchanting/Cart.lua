@@ -64,20 +64,11 @@ local function count(c)
 	return n
 end
 local function empty(f)
-	return f and "Panier vide. Essayez !ajouter après une recette ou !ench." or "Your cart is empty. Whisper !add after a recipe or !ench to browse."
+	return f and "Panier vide. Tapez !ench pour choisir." or "Cart empty. Whisper !ench to browse."
 end
 local function help(f)
-	return f and "Utilisez !ajouter <enchant> <quantité> ou !ajouter après une recette. !panier, !compos, !retirer <enchant> <quantité>, !vider, !commander. !ench pour le livre."
-		or "Use !add <ench> <amount> or !add after a recipe. !cart, !mats, !remove <ench> <amount>, !clear, !checkout. !ench to browse."
-end
-function C.Guide(example, lang)
-	local name = B.CartName(example, lang)
-	local f = lang == "fr"
-	local guide = f and ("Panier - !ajouter <enchant> <quantité> (ex. !ajouter " .. name ..
-		" 2). !ajouter seul garde la recette. !retirer " .. name .. " 1 en retire un. !panier pour la liste, !compos pour le total, !vider pour effacer. !commander pour être invité.")
-		or ("Cart - !add <ench> <amount> (try !add " .. name ..
-		" 2). !add alone saves the last recipe. !remove " .. name .. " 1 removes one. !cart shows picks, !mats shows totals, !clear starts over. !checkout for an invite.")
-	return #guide <= BFF.Text.MAX_CHAT and guide or help(f)
+	return f and "Après une recette, tapez !ajouter. Vérifiez !panier avant !commander."
+		or "Whisper !add after a recipe. Review !cart before !checkout."
 end
 local function short(key, lang)
 	local r = E.recipeOf(key)
@@ -93,27 +84,29 @@ end
 -- Page on complete entries. A request returns a single readable whisper even for a full cart.
 local function page(parts, head, cmd, n, tail)
 	local pages, line = {}, head
-	for _, part in ipairs(parts) do
+	for i, part in ipairs(parts) do
 		local nextLine = line .. (line == head and "" or ", ") .. part
-		if #nextLine + #tail + #cmd + 10 > 255 and line ~= head then
+		-- Show the next page first. Offer checkout only after the full list.
+		local room = i < #parts and (#cmd + 10) or #tail
+		if #nextLine + room > B.PAGE_SIZE and line ~= head then
 			pages[#pages + 1], line = line, head .. part
 		else line = nextLine end
 	end
 	pages[#pages + 1] = line
 	local i = math.min(math.max(n, 1), #pages)
-	local more = (i < #pages) and (" ... " .. cmd .. " p" .. (i + 1)) or ""
-	if #pages[i] + #more + #tail <= 255 then return pages[i] .. more .. tail end
-	return pages[i] .. more
+	if i < #pages then return pages[i] .. " ... " .. cmd .. " p" .. (i + 1) end
+	return #line + #tail <= BFF.Text.MAX_CHAT and line .. tail or line
 end
 
-local function summary(c, q, lang)
+local function checkoutTip(f)
+	return f and "  ·  !commander pour être invité" or "  ·  !checkout for an invite"
+end
+
+local function totals(c, lang, n)
 	local f = lang == "fr"
-	local entries, materials, at, unknown = {}, {}, {}, false
+	local materials, at, unknown = {}, {}, false
 	for _, v in ipairs(c) do
 		local r = E.recipeOf(v.key)
-		local caption = (v.n > 1 and (v.n .. "x ") or "") .. short(v.key, lang)
-		if not B.Offered(r) then caption = caption .. (f and " (indisponible)" or " (unavailable)") end
-		entries[#entries + 1] = caption
 		if not r or #r.reagents == 0 then unknown = true end
 		for _, m in ipairs(r and r.reagents or {}) do
 			local key = m.id or m.name
@@ -133,19 +126,22 @@ local function summary(c, q, lang)
 		mats[#mats + 1] = m.count .. " " .. name
 	end
 	if unknown then mats[#mats + 1] = f and "compos incomplets" or "some mats unknown" end
-	local total = count(c)
-	local head = (f and "Panier (" or "Cart (") .. total .. ") - "
+	return page(mats, f and "Compos - " or "Mats - ", f and "!compos" or "!mats", n, checkoutTip(f))
+end
+
+local function summary(c, lang, n)
+	local f, entries = lang == "fr", {}
+	for _, v in ipairs(c) do
+		local caption = (v.n > 1 and (v.n .. "x ") or "") .. short(v.key, lang)
+		if not B.Offered(E.recipeOf(v.key)) then caption = caption .. (f and " (indisponible)" or " (unavailable)") end
+		entries[#entries + 1] = caption
+	end
+	local head = (f and "Panier (" or "Cart (") .. count(c) .. ") - "
 	local first = E.recipeOf(c[1].key)
 	local example = first and B.CartName(first, lang) or short(c[1].key, lang)
-	local tail = f and (". !compos, !retirer " .. example .. " 1, !vider, !commander")
-		or (". !mats, !remove " .. example .. " 1, !clear, !checkout")
-	local matHead = f and "Compos - " or "Mats - "
-	if q.cart == "mats" then
-		return page(mats, matHead, f and "!compos" or "!mats", q.page, f and ". !panier, !commander" or ". !cart, !checkout")
-	end
-	local both = head .. table.concat(entries, ", ") .. ". " .. matHead .. table.concat(mats, ", ") .. tail
-	if #both <= 255 then return both end
-	return page(entries, head, f and "!panier" or "!cart", q.page, tail)
+	local tail = f and ("  ·  !retirer " .. example .. "  ·  !vider  ·  !compos  ·  !commander")
+		or ("  ·  !remove " .. example .. "  ·  !clear  ·  !mats  ·  !checkout")
+	return page(entries, head, f and "!panier" or "!cart", n, tail)
 end
 
 -- Match only names from this book. Do not feed a cart edit through the chat request matcher.
@@ -236,8 +232,9 @@ local function change(c, q, list, lang)
 	local name = short(r.key, lang)
 	if qty > 1 then name = qty .. "x " .. name end
 	local lead = adding and (f and "Ajouté " or "Added ") or (f and "Retiré " or "Removed ")
-	local nextStep = f and ". !panier, !compos, !commander ou !ench" or ". !cart, !mats, !checkout or !ench"
-	return lead .. name .. (f and ". Panier (" or ". Cart (") .. count(c) .. ")" .. nextStep, true
+	local nextStep = f and "  ·  !panier (" or "  ·  !cart ("
+	local n = count(c)
+	return lead .. name .. nextStep .. n .. ")" .. (n > 0 and checkoutTip(f) or "  ·  !ench"), true
 end
 
 -- K1 is the seller's cart snapshot. C1 is a Shopper edit of the revision the buyer last saw.
@@ -365,7 +362,8 @@ function C.Answer(q, list, lang, sender)
 		for i = #c, 1, -1 do c[i] = nil end
 		c.last = nil
 		line, changed = f and "Panier vidé. !ench pour continuer." or "Cart cleared. !ench to keep browsing.", true
-	else return summary(c, q, lang) end
+	elseif q.cart == "mats" then return totals(c, lang, q.page)
+	else return summary(c, lang, q.page) end
 	if changed and sender then
 		local s = E.BookSession(sender)
 		if s then

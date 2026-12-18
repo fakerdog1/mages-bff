@@ -10,7 +10,7 @@
 local ADDON, ns = ...
 local A = {}
 ns.Auction = A
-local CALLER = "BFF"
+local CALLER = ADDON or "BFF"
 A.KEEP = 1800 -- seconds a list waits for the auction house to open
 
 local function api()

@@ -1,13 +1,13 @@
-# Mage's BFF 0.9.1: messages and common questions
+# Mage's BFF 0.9.2: messages and common questions
 
 The complete guide in one file: https://wow-bff.com/llms-full.txt
 
 ## In short
 
-- Version 0.9.1, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
+- Version 0.9.2, beta. Free, MIT licence, no paid version, no adverts or donation requests in the game.
 - Works in English and French clients, and reads requests in both languages.
 - Website: https://wow-bff.com - features page with pictures: https://wow-bff.com/features.html
-- Download: https://wow-bff.com/downloads/mages-bff-0.9.1.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
+- Download: https://wow-bff.com/downloads/mages-bff-0.9.2.zip, CurseForge https://www.curseforge.com/wow/addons/mage-bff, Wago https://addons.wago.io/addons/mages-bff
 - Help and ideas: Discord https://discord.gg/5tMBJrMn4V, or the form at https://wow-bff.com/feedback.html
 - Source code: https://github.com/fakerdog1/mages-bff
 - The suite is four addons: BFF (the core: desk, queue, chats, customers, earnings, adverts, community, settings), BFF_Mage, BFF_Enchanting and BFF_Professions. The last three add what they know how to sell; each is active only on a character that can use it. You do not need to be a mage.
@@ -97,4 +97,4 @@ The text after each line is the default wording. All of them can be reworded or 
 
 ## For buyers: Shopper's BFF
 
-A separate small addon for customers, not for sellers: https://wow-bff.com/downloads/shoppers-bff-0.3.0.zip (only on the website). When an enchanter or crafter sends a buyer the materials for an order, it turns them into a shopping list: each material and how many are still to buy, counting what is in the bags. One click makes an Auctionator shopping list; TSM users get a line to paste. Sellers with Mage's BFF send the exact list; from others it reads lines such as `2x[Strange Dust]`. Whisper `!ench` to an enchanter running Mage's BFF 0.9.0 with browsing enabled. Two replies cover browsing and the cart. Use `!add <ench> <amount>` with an exact name, e.g. `!add fiery 2`. Guide at https://wow-bff.com/ench.html. Use Browse enchants to check prices and Add to cart to keep browsing. View cart shows the chosen enchants, quantities, total materials and what you need to bring. Checkout whispers `!checkout` to request one invitation for the whole order. The list stays available after checkout. `/shopper` shows the list again, `/shopper book` the last enchanting book. Install: copy the one folder, BFFShopper, into Interface/AddOns and restart the game.
+A separate small addon for customers, not for sellers: https://wow-bff.com/downloads/shoppers-bff-0.3.0.zip (only on the website). When an enchanter or crafter sends a buyer the materials for an order, it turns them into a shopping list: each material and how many are still to buy, counting what is in the bags. One click makes an Auctionator shopping list; TSM users get a line to paste. Sellers with Mage's BFF send the exact list; from others it reads lines such as `2x[Strange Dust]`. Whisper `!ench` to an enchanter running Mage's BFF with browsing enabled. Pick a slot from the menu or whisper `!help` for an example. Use `!add <ench> <amount>` with an exact name, e.g. `!add fiery 2`. Guide at https://wow-bff.com/ench.html. Use Browse enchants to check prices and Add to cart to keep browsing. View cart shows the chosen enchants, quantities, total materials and what you need to bring. Checkout whispers `!checkout` to request one invitation for the whole order. The list stays available after checkout. `/shopper` shows the list again, `/shopper book` the last enchanting book. Install: copy the one folder, BFFShopper, into Interface/AddOns and restart the game.

@@ -367,7 +367,7 @@ local TALK = { "already", "nice", "nicely", "better", "worse", "proc", "procs", 
 -- What another seller's copy of this addon says to a customer ("hey Anna, inviting you for a portal to Stormwind"):
 -- you were shopping, and they answer. Never a request of theirs. Only whole openings: "inviting you, need a port to
 -- sw" is a customer who asks you into their group.
-local SELLER_SAYS = { "via mages? ?s? bff addon ", "via l ?addon mages? ?s? bff ", "^ hey .- inviting you for ", "^ hey .- which enchant do you need ",
+local SELLER_SAYS = { "via %a+ ?s? bff addon ", "via l ?addon %a+ ?s? bff ", "^ hey .- inviting you for ", "^ hey .- which enchant do you need ",
 	"^ salut .- je t ?invite pour ", "^ salut .- quel enchantement veux ?tu ", "^ sorry %S+ .-can ?t do ", "^ sorry %S+ .-i don ?t have .- the closest i have " }
 local function sellerSays(t)
 	if not (t:find(" bff ", 1, true) or t:find("^ hey ") or t:find("^ salut ") or t:find("^ sorry ")) then return false end

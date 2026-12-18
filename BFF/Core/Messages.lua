@@ -103,6 +103,9 @@ ns.QUICK_DEFAULTS = {
 	en = { "omw", "one sec", "which city?", "thanks!", "trade me", "come to me pls" },
 	fr = { "j'arrive", "une seconde", "quelle ville ?", "merci !", "échange-moi", "viens vers moi stp" },
 }
+if ns.enchantOnly then
+	ns.QUICK_DEFAULTS.en[3], ns.QUICK_DEFAULTS.fr[3] = "which enchant?", "quel enchantement ?"
+end
 function ns.Quick(lang)
 	lang = ns.QUICK_DEFAULTS[lang] and lang or "en"
 	local own = ns.db and type(ns.db.quick) == "table" and ns.db.quick[lang]
@@ -206,7 +209,7 @@ end
 -- Off with one tick (Settings > Automation; db.sign = false).
 ns.SIGNS = { invite = true, inviteReferred = true, inviteUsual = true, invitePartial = true, whereTo = true, whatEnchant = true, whatPiece = true,
 	whatGuess = true, inviteGuess = true, whatCraft = true, thanksParty = true, mats = true, busy = true, ready = true, readyParty = true }
-ns.SIGNATURE = { en = " (via Mage's BFF addon)", fr = " (via l'addon Mage's BFF)" }
+ns.SIGNATURE = { en = " (via " .. ns.productName .. " addon)", fr = " (via l'addon " .. ns.productName .. ")" }
 function ns.Sign(what, text, who, lang)
 	local db = ns.db
 	if not db or db.sign == false or not ns.SIGNS[what] or type(text) ~= "string" or text == "" then return text end
@@ -216,7 +219,7 @@ function ns.Sign(what, text, who, lang)
 	if type(db.signed) ~= "table" or db.signed.day ~= day then db.signed = { day = day, who = {} } end
 	local seen = db.signed.who
 	if seen[key] then return text end
-	local named = text:lower():find("mage's bff", 1, true) ~= nil
+	local named = text:lower():find(ns.productName:lower(), 1, true) ~= nil
 	local out = named and text or (text .. (ns.SIGNATURE[lang] or ns.SIGNATURE.en))
 	if not named and #ns.Text.split(out, 255) > #ns.Text.split(text, 255) then return text end
 	seen[key] = true

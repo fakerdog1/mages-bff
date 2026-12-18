@@ -47,7 +47,7 @@ function ns.Switch.Ask()
 	if not CreateFrame then return false end
 	if not frame then build() end
 	local ok, name = pcall(UnitName, "player")
-	frame.bffTitle:SetText(L["Use BFF on %s?"]:format(ok and type(name) == "string" and name or "?"))
+	frame.bffTitle:SetText(L["Use %s on %s?"]:format(ns.edition and ns.productName or "BFF", ok and type(name) == "string" and name or "?"))
 	frame.text:SetText(L["BFF is installed for all your characters, and each one chooses. On: it reads chat for customers and shows its buttons here. Off: it does nothing on this character. Turning it on reloads the interface. You can change it later in Settings, or with /bff."])
 	frame:Show()
 	return true
@@ -55,7 +55,7 @@ end
 function ns.Switch.Shown() return frame ~= nil and frame:IsShown() or false end
 
 ns.AddStrings("frFR", {
-	["Use BFF on %s?"] = "Utiliser BFF sur %s ?",
+	["Use %s on %s?"] = "Utiliser %s sur %s ?",
 	["Turn on"] = "Activer", ["Keep it off"] = "Laisser désactivé",
 	["BFF is off on this character. Type /bff to turn it on."] = "BFF est désactivé sur ce personnage. Tapez /bff pour l'activer.",
 	["BFF is installed for all your characters, and each one chooses. On: it reads chat for customers and shows its buttons here. Off: it does nothing on this character. Turning it on reloads the interface. You can change it later in Settings, or with /bff."] = "BFF est installé pour tous vos personnages, et chacun choisit. Activé : il lit le chat pour trouver des clients et affiche ses boutons ici. Désactivé : il ne fait rien sur ce personnage. L'activer recharge l'interface. Vous pouvez changer d'avis plus tard dans les Réglages, ou avec /bff.",

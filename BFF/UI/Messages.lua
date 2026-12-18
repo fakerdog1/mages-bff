@@ -40,6 +40,10 @@ local SAMPLE = {
 		enchant = "Croisé", enchants = "42", featured = "[Enchantement d'arme - Croisé]",
 		wish = "endurance excellente", pieces = "plastron / brassards", other = "[Enchantement de plastron - Intelligence excellente] (+8 intel)" },
 }
+if ns.enchantOnly then
+	SAMPLE.en.service, SAMPLE.en.offer = "Crusader", "weapon enchants (your materials)"
+	SAMPLE.fr.service, SAMPLE.fr.offer = "Croisé", "enchantements d'arme (vos composants)"
+end
 -- The template filled with sample values (your real offer and module words when there are any).
 function ns.MsgSample(template, lang)
 	local v = {}
@@ -101,6 +105,13 @@ local LIST = {
 	{ "readyParty", "Party", "The same notice in the group (follows the tick above)", false, true },
 	{ "ad", "Advert", "My advert" },
 }
+if ns.enchantOnly then
+	local omit = { whereTo = true, whereToParty = true, collectParty = true, openingParty = true,
+		raidLimitParty = true, raidShareParty = true, lockboxParty = true, ready = true, readyParty = true }
+	for i = #LIST, 1, -1 do
+		if omit[LIST[i][1]] then table.remove(LIST, i) end
+	end
+end
 local ROW_H = 54
 local page = { rows = {}, lang = nil }
 local refresh
@@ -121,14 +132,14 @@ local function build(parent)
 	page.hint:SetPoint("LEFT", page.langButton, "RIGHT", 10, 0)
 	page.hint:SetPoint("RIGHT", -4, 0)
 	page.hint:SetJustifyH("LEFT")
-	page.hint:SetText(L["A customer gets one whisper per visit. Words in {braces} are filled in: {name} {service} {price} {dests} {offer} {reason}."])
+	page.hint:SetText(ns.enchantOnly and L["BFF fills in {name}, {service}, {price}, {offer} and {reason} for you."] or L["A customer gets one whisper per visit. Words in {braces} are filled in: {name} {service} {price} {dests} {offer} {reason}."])
 
 	-- modules bring their own messages (MSG_ROWS on the module table), listed before the advert
 	if not page.merged then
 		page.merged = true
 		local have = {}
 		for _, m in ipairs(LIST) do have[m[1]] = true end
-		for _, mod in ipairs(ns.ActiveModules()) do
+		for _, mod in ipairs(ns.DisplayModules()) do
 			for _, row in ipairs(type(mod.MSG_ROWS) == "table" and mod.MSG_ROWS or {}) do
 				if not have[row[1]] then
 					have[row[1]] = true
@@ -172,7 +183,7 @@ local function build(parent)
 			local ok, sample = pcall(ns.MsgSample, text or "", page.lang)
 			sample = ok and sample or ""
 			-- what the addon puts behind it, the first time a day
-			if sample ~= "" and ns.SIGNS[key] and ns.db.sign ~= false and not sample:lower():find("mage's bff", 1, true) then
+			if sample ~= "" and ns.SIGNS[key] and ns.db.sign ~= false and not sample:lower():find(ns.productName:lower(), 1, true) then
 				sample = sample .. (ns.SIGNATURE[page.lang] or ns.SIGNATURE.en)
 			end
 			local over = #sample > 255

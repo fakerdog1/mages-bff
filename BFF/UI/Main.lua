@@ -8,7 +8,7 @@ ns.UI = UI
 
 local DEF_W, DEF_H = 860, 560
 local MIN_W, MIN_H, MAX_W, MAX_H = 660, 420, 1500, 1000
-local ICON = "Interface\\Icons\\INV_Misc_Book_11"
+local ICON = ns.edition and ns.edition.icon or "Interface\\Icons\\INV_Misc_Book_11"
 local main, content, pages, tabs = nil, nil, {}, {}
 
 local function tryFrame(kind, name, parent, template)
@@ -95,7 +95,7 @@ local function buildFrame()
 	grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
 	f:SetScript("OnSizeChanged", function() UI.Layout() end)
 
-	setTitle(f, "BFF")
+	setTitle(f, ns.edition and ns.productName or "BFF")
 	if UISpecialFrames then table.insert(UISpecialFrames, "BFFMainFrame") end -- Esc closes it
 	f:Hide()
 	return f
@@ -313,7 +313,7 @@ function UI.AddPage(def) defs[#defs + 1] = def end
 local function build()
 	main = buildFrame()
 	content = buildContent(main)
-	for _, m in ipairs(ns.ActiveModules()) do
+	for _, m in ipairs(ns.DisplayModules()) do
 		if m.buildPage then
 			defs[#defs + 1] = { id = m.id, minH = m.pageMinH, order = m.pageOrder or 50, title = m.title or m.id, refresh = m.refreshPage, status = m.pageStatus,
 				build = function(parent)

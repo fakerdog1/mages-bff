@@ -1,7 +1,7 @@
 -- Private searches and cart commands stay out of free-text matching. Only checkout places an order.
 local ADDON, E = ...
 local BFF, T = BFF, BFF.Text
-local B = {}
+local B = { PAGE_SIZE = 160 } -- soft byte budget for lists, including prompts
 E.Browse = B
 local L = BFF.L
 BFF.AddStrings("frFR", {
@@ -66,62 +66,24 @@ local function slotCommands(list, lang)
 	end
 	return commands
 end
--- Show a concrete follow-up the seller can actually answer. A fresh enchanter may know only one recipe.
-local function examples(list, lang)
-	local fr = lang == "fr"
-	local slotCmd, stat, material
-	for _, r in ipairs(list) do
-		if r.effect == "agility" then
-			stat = "!agi"
-			if r.slot == "boots" and r.amount and not slotCmd then
-				slotCmd = B.Command(r, lang)
-			end
-		end
-		if r.effect == "crusader" and #r.reagents > 0 then material = fr and "croisé" or "crusader" end
-	end
-	local parts = {}
-	if stat then parts[#parts + 1] = stat end
-	if slotCmd then
-		local ranks = slotCmd:match("^(.-) %d+$")
-		if ranks then parts[#parts + 1] = ranks end
-		parts[#parts + 1] = slotCmd
-	end
-	material = material or (slotCmd and slotCmd:sub(2))
-	if not material then
-		for _, r in ipairs(list) do
-			if #r.reagents > 0 and #r.name <= 44 then material = r.name break end
-		end
-	end
-	if material then parts[#parts + 1] = (fr and "!compos " or "!mats ") .. material end
-	parts[#parts + 1] = fr and "!populaire" or "!popular"
-	return table.concat(parts, ", ")
-end
+-- One short menu. The rest of the instructions appear as the buyer makes choices.
 local function menu(list, lang)
-	local commands = slotCommands(list, lang)
 	local fr = lang == "fr"
-	local head = (fr and "Enchantements" or "Enchants") .. " (" .. #list .. ") - " .. table.concat(commands, " ")
-	local rank, named
-	for _, r in ipairs(list) do
-		if r.effect == "fiery" then named = r end
-		if r.amount and (not rank or (r.slot == "chest" and r.effect == "intellect" and r.amount == 8)) then rank = r end
-	end
-	local example = rank or named or list[1]
-	local cmd = B.Command(example, lang)
-	local stat = cmd:match("^(.+) %d+$")
-	local more = (fr and ". Essayez " or ". Try ")
-	if stat then more = more .. stat .. (fr and " pour les rangs, " or " for ranks, ") end
-	more = more .. cmd .. (fr and " pour la recette et les compos." or " for the recipe and mats.")
-	local hot = fr and " !populaire pour les favoris." or " !popular for favorites."
-	if #head + #more > T.MAX_CHAT then
-		more = (fr and ". Essayez " or ". Try ") .. commands[1] .. (fr and " pour commencer." or " to start.")
-	end
-	local guide = E.Cart and E.Cart.Guide(named or example, lang)
-	return head .. more .. (#head + #more + #hot <= T.MAX_CHAT and hot or ""), nil, nil, guide
+	local choices = table.concat(slotCommands(list, lang), " ")
+	local extras = fr and "!populaire !panier !aide" or "!popular !cart !help"
+	return (fr and "Que cherchez-vous ? Choisissez une pièce" or "What are you looking for? Reply with a slot") .. "  ·  " .. choices .. "  ·  " .. extras
 end
 
-local function commandTip(lang)
-	return lang == "fr" and ". Chuchotez une commande pour la recette et les compos."
-		or ". Whisper any command for the recipe and mats."
+local function help(list, lang)
+	local example = list[1]
+	for _, r in ipairs(list) do
+		if r.slot == "boots" and r.effect == "agility" then example = r break end
+	end
+	local cmd = B.Command(example, lang)
+	if lang == "fr" then
+		return "Essayez " .. cmd .. " puis !ajouter au panier  ·  !panier pour voir vos enchantements  ·  !compos pour le total  ·  !commander pour être invité"
+	end
+	return "Try " .. cmd .. " then !add to put it in your cart  ·  !cart to view your enchants  ·  !mats for totals  ·  !checkout for an invite"
 end
 
 local function popular(list, lang)
@@ -138,14 +100,13 @@ local function popular(list, lang)
 		if x ~= y then return x > y end
 		return a.key < b.key
 	end)
-	local line = lang == "fr" and "Les plus demandés - " or "Most requested - "
-	local tail = commandTip(lang)
+	local line = lang == "fr" and "Favoris - " or "Popular - "
 	for i = 1, math.min(5, #top) do
 		local nextLine = line .. (i > 1 and ", " or "") .. B.Command(top[i], lang)
-		if #nextLine + #tail > T.MAX_CHAT then break end
+		if #nextLine > T.MAX_CHAT then break end
 		line = nextLine
 	end
-	return line .. tail
+	return line
 end
 
 local alt = {}
@@ -210,31 +171,10 @@ function B.CartName(r, lang, cmd)
 	return cmd:sub(2)
 end
 
-local function single(r, lang, mats)
-	local name = E.say(r.key, lang)
-	local link = not mats and E.Link(r.id)
-	local suffix = r.amount and (" (+" .. r.amount .. (r.percent and "%" or "") .. ")") or ""
-	local title = mats and name or ((link or r.name) .. suffix)
-	if #title > T.MAX_CHAT then title = name end
-	if #r.reagents == 0 then
-		if not mats then return title end
-		return lang == "fr" and "Je n'ai pas encore les composants de cet enchantement."
-			or "I haven't scanned the materials for that enchant yet."
-	end
-	-- Plain material names keep a browse reply from replacing the buyer's shopping list.
-	local items = BFF.Mats.Text(r.reagents, false)
-	if #title + 3 + #items <= T.MAX_CHAT then return title .. " - " .. items end
-	if not mats then
-		local ask = (lang == "fr" and " !compos " or " !mats ") .. B.Command(r, lang):sub(2)
-		if #title + #ask <= T.MAX_CHAT then return title .. ask end
-	end
-	if #items <= T.MAX_CHAT then return items end
-	return lang == "fr" and "Demandez-moi la liste complète des composants." or "Ask me for the full materials list."
-end
-
--- Page whole entries, including their links. Reserve the next command and the instructions
--- before adding another entry. Only the requested page is whispered.
+-- Keep lists short and page only between complete entries. A long individual
+-- entry can use the full chat limit. Only the requested page is whispered.
 local function pageOf(parts, head, command, wanted, guide)
+	local limit = guide and B.PAGE_SIZE or T.MAX_CHAT
 	head = head:sub(1, 1):upper() .. head:sub(2)
 	local page, start = 1, 1
 	while start <= #parts do
@@ -243,54 +183,70 @@ local function pageOf(parts, head, command, wanted, guide)
 		local i = start
 		while i <= #parts do
 			local nextLine = line .. (i > start and ", " or "") .. parts[i]
-			if i > start and #nextLine + #tip + (i < #parts and #more or 0) > T.MAX_CHAT then break end
+			if i > start and #nextLine + #tip + (i < #parts and #more or 0) > limit then break end
 			line, i = nextLine, i + 1
 		end
 		if page == wanted or i > #parts then
 			local tail = i <= #parts and more or ""
-			if guide then tip = guide(start, T.MAX_CHAT - #line - #tail) end
+			if #line + #tip + #tail > T.MAX_CHAT then tip = "" end
 			return line .. tip .. tail, i <= #parts
 		end
 		page, start = page + 1, i
 	end
 end
 
-local function exampleTip(r, lang, ranks)
-	local cmd = B.Command(r, lang)
-	local stat = statCommand(r, lang)
-	if ranks and cmd == stat .. " " .. r.amount then
-		if lang == "fr" then return ". Rangs ? " .. stat .. ". Recette + compos ? " .. cmd .. "." end
-		return ". Try " .. stat .. " for ranks, " .. cmd .. " for recipe + mats."
-	end
-	return lang == "fr" and (". Pour la recette et les compos, tapez " .. cmd .. ".")
-		or (". For the recipe and mats, try " .. cmd .. ".")
-end
-
--- Keep all the bonuses visible together. Spend any space left on clickable recipe
--- links, starting with the highest rank. A buyer can ask for any one by its bonus.
-local function ranks(rows, lang, command, page)
-	local first, parts = rows[1], {}
-	local head = E.SLOT_NAME[lang][first.slot] .. " " .. effectName(first, lang) .. " - "
-	local tip = exampleTip(first, lang)
-	local function entry(r, name)
-		return "+" .. r.amount .. (r.percent and "% " or " ") .. name
-	end
-	for i, r in ipairs(rows) do
-		local name = lang == "en" and r.name:match("^Enchant .- %- (.+)$") or effectName(r, lang, r.tier)
-		if name:find("^%+%d+") then name = r.name:match(" %- (.+)$") or r.name end
-		parts[i] = entry(r, name)
-	end
-	local room = T.MAX_CHAT - #head - #tip - #table.concat(parts, ", ")
-	for i, r in ipairs(rows) do
-		if room <= 0 then break end
-		local link = E.Link(r.id)
-		if link then
-			local text = entry(r, link)
-			local cost = #text - #parts[i]
-			if cost <= room then parts[i], room = text, room - cost end
+-- Parenthesized amounts keep Shopper from treating a preview as a new shopping list.
+local function ingredients(r)
+	local parts, linked = {}, false
+	for i, m in ipairs(r.reagents) do
+		local item = BFF.Mats.ItemLink(m.id)
+		if item and #item + 10 <= B.PAGE_SIZE then
+			parts[i] = item .. " (x" .. m.count .. ")"
+			linked = true
+		else
+			parts[i] = BFF.Mats.Text({ m }, false)
 		end
 	end
-	return pageOf(parts, head, command, page, function() return tip end)
+	return parts, linked
+end
+
+local function single(r, lang, q)
+	local fr, name = lang == "fr", E.say(r.key, lang)
+	local suffix = r.amount and (" (+" .. r.amount .. (r.percent and "%" or "") .. ")") or ""
+	local title = q.mats and name or ((E.Link(r.id) or r.name) .. suffix)
+	local tip = fr and "Tapez !ajouter pour mettre cet enchantement au panier ou !panier pour voir vos choix."
+		or "Whisper !add to put this enchant in your cart or !cart to see what’s in it."
+	local tail = E.Cart and ("  ·  " .. tip) or ""
+	if #title + #tail > T.MAX_CHAT then title = name end
+	if #r.reagents == 0 then
+		if not q.mats then return title .. tail end
+		return fr and "Je n'ai pas encore les composants de cet enchantement."
+			or "I haven't scanned the materials for that enchant yet."
+	end
+	local parts, linked = ingredients(r)
+	local items = table.concat(parts, ", ")
+	local line = title .. " - " .. items
+	if #line + #tail <= T.MAX_CHAT then return line .. tail end
+	-- Real item links are much longer on the wire than on screen. Keep the recipe and
+	-- both instructions intact. Only a selected recipe can need a second whisper.
+	if linked and not q.oneLine then
+		if #line <= T.MAX_CHAT then return line, tip end
+		local head = fr and "Compos - " or "Mats - "
+		if #head + #items <= T.MAX_CHAT then return title .. tail, head .. items end
+		local command = (fr and "!compos " or "!mats ") .. B.Command(r, lang):sub(2)
+		local page = pageOf(parts, head, command, q.page)
+		if q.page > 1 then return page end
+		return title .. tail, page
+	end
+	if linked then items = BFF.Mats.Text(r.reagents, false) end
+	if #title + 3 + #items + #tail <= T.MAX_CHAT then return title .. " - " .. items .. tail end
+	if #name + 3 + #items + #tail <= T.MAX_CHAT then return name .. " - " .. items .. tail end
+	if not q.mats then
+		local ask = (fr and " !compos " or " !mats ") .. B.Command(r, lang):sub(2)
+		if #title + #ask + #tail <= T.MAX_CHAT then return title .. ask .. tail end
+	end
+	if #items <= T.MAX_CHAT then return items end
+	return fr and "Demandez-moi la liste complète des composants." or "Ask me for the full materials list."
 end
 
 -- Combine ranks of a stat and keep different slots apart, including weapon vs. 2H-only enchants.
@@ -328,11 +284,8 @@ local function choices(found, w, lang, page, command, mats)
 		if (#a > 1) ~= (#b > 1) then return #a > 1 end
 		return a.index < b.index
 	end)
-	if #groups == 1 and not mats then
-		return ranks(groups[1], lang, command, page)
-	end
 	local head = (w.slot and E.SLOT_NAME[lang][w.slot] or E.describe(E.key("", w.effect, ""), lang)) .. " - "
-	if mats then head = (lang == "fr" and "Précisez pour !compos - " or "Narrow down !mats - ") end
+	if mats then head = lang == "fr" and "Précisez pour !compos - " or "Narrow down !mats - " end
 	local parts, exact = {}, #groups[1] == 1
 	for i, g in ipairs(groups) do
 		table.sort(g.amounts)
@@ -347,22 +300,11 @@ local function choices(found, w, lang, page, command, mats)
 		end
 		parts[i] = text
 	end
-	local function guide(i, room)
-		local r = groups[i][1]
-		if mats and not exact then
-			local cmd = B.Command(r, lang):sub(2)
-			return (lang == "fr" and ". Essayez !compos " or ". Try !mats ") .. cmd .. "."
-		end
-		local tip = exact and commandTip(lang) or exampleTip(r, lang, #groups[i] > 1)
-		if not room then return tip end
-		-- Show the example's actual recipe and materials when there's room for both.
-		local link = E.Link(r.id)
-		if not exact and #r.reagents > 0 and #r.reagents <= 2 then
-			local result = tip .. " " .. (link or r.name) .. " - " .. BFF.Mats.Text(r.reagents, false)
-			if #result <= room then return result end
-		end
-		if link and #tip + 1 + #link <= room then return tip .. " " .. link end
-		return tip
+	local function guide(i)
+		if exact then return "" end
+		local cmd = B.Command(groups[i][1], lang)
+		if mats then cmd = (lang == "fr" and "!compos " or "!mats ") .. cmd:sub(2) end
+		return (lang == "fr" and "  ·  Essayez " or "  ·  Try ") .. cmd
 	end
 	return pageOf(parts, head, command, page, guide)
 end
@@ -382,7 +324,8 @@ local function query(raw)
 		input = rest
 		first, rest = input:match("^(%S+)%s*(.*)$")
 	end
-	if not first or first == "help" or first == "aide" then return { menu = true, fr = first == "aide" } end
+	if not first then return { menu = true } end
+	if first == "help" or first == "aide" then return { help = true, fr = first == "aide" } end
 	if E.Cart then
 		local q = E.Cart.Parse(first, rest, raw)
 		if q then return q end
@@ -430,29 +373,25 @@ local function answer(q, list, lang, sender)
 	if q.cart then return E.Cart.Answer(q, list, lang, sender) end
 	if #list == 0 then return fr and "Aucun enchantement disponible pour le moment." or "No enchants available right now." end
 	if q.menu then return menu(list, lang) end
+	if q.help then return help(list, lang) end
 	if q.popular then return popular(list, lang) end
 	local w = q.wish
 	if not (w.slot or w.effect or w.id or w.key) or (#q.command > 65 and not (w.id or w.key)) then
-		return (fr and "Essayez !ench, " or "Try !ench, ") .. examples(list, lang) .. "."
+		return fr and "Tapez !ench ou !aide." or "Try !ench or !help."
 	end
 	local found = B.Find(list, w)
 	if #found == 0 then return fr and "Je ne propose pas cet enchantement. Tapez !ench." or "I don't offer that enchant. Whisper !ench for options." end
 	if #found == 1 then
-		local line = single(found[1], lang, q.mats)
-		if E.Cart then
-			local name = B.CartName(found[1], lang)
-			local tip = fr and (". !ajouter ou !ajouter " .. name .. " 2 pour deux.") or (". !add to save one or !add " .. name .. " 2 for two.")
-			if #line + #tip > T.MAX_CHAT then tip = fr and ". !ajouter pour garder." or ". !add to save." end
-			if #line + #tip <= T.MAX_CHAT then line = line .. tip end
-		end
-		return line, nil, found[1]
+		local line, extra = single(found[1], lang, q)
+		return line, nil, found[1], extra
 	end
 	return choices(found, w, lang, q.page, q.command, q.mats)
 end
 
 -- Keep only enough history to throttle bursts and duplicate whispers.
 local recent, start, n = {}, 0, 0
-local function allow(key, text, checkout, lines)
+local REPLY_LIMIT = 12
+local function allow(key, text, checkout)
 	local now = GetTime()
 	local prev = recent[key]
 	if prev and (((not checkout or prev.checkout) and now - prev.at < 1) or (prev.text == text and now - prev.at < 5)) then return false end
@@ -460,8 +399,8 @@ local function allow(key, text, checkout, lines)
 		for k, v in pairs(recent) do if now - v.at >= 5 then recent[k] = nil end end
 		start, n = now, 0
 	end
-	if n + lines > 12 then return false end
-	n = n + lines
+	if n >= REPLY_LIMIT then return false end
+	n = n + 1
 	recent[key] = { text = text, at = now, checkout = checkout }
 	return true
 end
@@ -473,9 +412,9 @@ local function reply(q, t, list, ticket, sender)
 		local fr = q.fr or T.hasAny(t, french) or T.hasAny(t, BFF.Parser.french) or (ticket and ticket.lang == "fr")
 		lang = fr and "fr" or "en"
 	end
-	local line, more, recipe, guide = answer(q, list, lang, sender)
-	if E.Cart and not q.cart then E.Cart.Focus(sender, recipe) end
-	if line and #line <= T.MAX_CHAT then return line, more, guide end
+	local line, more, recipe, extra = answer(q, list, lang, sender)
+	if E.Cart and not q.cart and not q.help then E.Cart.Focus(sender, recipe) end
+	if line and #line <= T.MAX_CHAT and (not extra or #extra <= T.MAX_CHAT) then return line, more, extra end
 end
 
 local samples = { "!ench", "!boots", "!agi", "!boots agi 7", "!mats boots agi 7", "!popular" }
@@ -502,10 +441,10 @@ function B.Preview(text)
 		local q = i == 1 and first or query(command)
 		local more
 		repeat
-			local line, nextPage, guide = reply(q, T.normalize(command), list)
+			local line, nextPage, extra = reply(q, T.normalize(command), list)
 			local label = command .. (more and (" p" .. q.page) or "")
 			if line then BFF.Print("|cffffd100" .. label .. "|r  " .. line) end
-			if guide then BFF.Print("|cffffd100" .. label .. "|r  " .. guide) end
+			if extra then BFF.Print(extra) end
 			more = all and nextPage
 			if more then q.page = q.page + 1 end
 		until not more
@@ -519,12 +458,16 @@ local function browse(text, sender, whisper)
 	if not q then return false end
 	if not whisper or not B.Enabled() or not B.Allowed(sender) or #E.known() == 0 then return true end
 	local t, key = T.normalize(text), BFF.KeyOf(sender)
-	if not allow(B.FullName(sender), t, q.cart == "checkout", q.menu and 2 or 1) then return true end
+	if not allow(B.FullName(sender), t, q.cart == "checkout") then return true end
 	local ticket = BFF.queue and BFF.queue:find(key)
 	local list = B.Inventory()
-	local line, _, guide = reply(q, t, list, ticket, sender)
+	q.oneLine = n >= REPLY_LIMIT -- the last whisper left in the current rate window
+	local line, _, extra = reply(q, t, list, ticket, sender)
 	if line then BFF.Whisper(sender, line) end
-	if guide then BFF.Whisper(sender, guide) end
+	if extra then
+		n = n + 1
+		BFF.Whisper(sender, extra)
+	end
 	if q.menu and E.ShareBook then E.ShareBook(sender, list, true) end
 	return true
 end

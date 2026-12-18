@@ -19,7 +19,7 @@ local HAS_AMOUNT = { fixed = true, fixed_tip = true, mats_fee = true, own_mats =
 local AUTO = {
 	{ 1, "Show me only", "Requests appear on the Desk. Nothing is whispered and nobody is invited until you click." },
 	{ 2, "Reply and invite for me", "Customers are invited and told the price. You press one key to serve them." },
-	{ 3, "Also fill trades for me", "As above, and their water, food or goods are placed in the trade window." },
+	ns.maxAutomation >= 3 and { 3, "Also fill trades for me", "As above, and their water, food or goods are placed in the trade window." } or nil,
 }
 local LIST_W, ROW_H = 132, 26
 local page = { sections = {}, order = {}, options = {}, current = "general" }
@@ -190,7 +190,7 @@ end
 
 local function services()
 	local out = {}
-	for _, m in ipairs(ns.ActiveModules()) do
+	for _, m in ipairs(ns.DisplayModules()) do
 		for _, s in ipairs(m.services or {}) do out[#out + 1] = s end
 	end
 	return out
@@ -217,12 +217,12 @@ local function buildGeneral(sec)
 	do -- one drop-down: no sound, or which of the game's sounds (heard at once when picked)
 		local sounds = { { "off", L["No sound"] } }
 		for _, one in ipairs(ns.SOUNDS) do sounds[#sounds + 1] = { one[1], L[one[2]] } end
-		pick(sec, L["Sound on a new request"], L["Example: pick 'Coins' and you hear it at once; that is the sound when someone in Trade asks for a portal from then on. 'No sound' is silence."],
+		pick(sec, L["Sound on a new request"], L["Pick 'Coins' to hear a coin sound when a new request needs your attention. Choose 'No sound' for silence."],
 			sounds, function() return ns.db.sound == false and "off" or ns.db.soundKit or "raid" end, function(v)
 				if v == "off" then ns.db.sound = false else ns.db.sound, ns.db.soundKit = true, v ns.Chime(v) end
 			end)
 	end
-	tick(sec, L["Pop up new requests"], L["Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed."],
+	tick(sec, L["Pop up new requests"], L["Show an Invite or Dismiss card for new requests even when the window is closed."],
 		function() return ns.db.ui.alerts ~= false end, function(on) ns.db.ui.alerts = on end)
 	tick(sec, L["Show the one-key bar"], L["The small bar with the button that does the next thing. Bind a key to it in Options > Keybindings > BFF."],
 		function() return ns.db.ui.bar ~= false end, function(on)
@@ -238,7 +238,7 @@ local function buildGeneral(sec)
 		function() return ns.db.ui.hideCombat end, function(on) ns.db.ui.hideCombat = on or nil end)
 	action(sec, L["Edit every text the addon sends"], L["Open the texts"], L["Example: change the quick reply 'omw' to 'On my way!', or reword the invite whisper. Every whisper, party line, quick reply and advert is yours to edit, per language."],
 		function() UI.ShowPage("messages") end)
-	action(sec, L["See what the addon did (invites, whispers, trades)"], L["Open the log"], L["Example: 'To Anna: portal to Stormwind, 20s' with the time it was sent. Also /bff log."],
+	action(sec, L["See what the addon did (invites, whispers, trades)"], L["Open the log"], L["The log shows when BFF sent each message or invitation. You can also type /bff log."],
 		function() if ns.LogWindow then ns.LogWindow.Open() end end, true)
 	action(sec, L["Answer the first-run questions again"], L["Open the setup"], L["Example: what you sell, your prices, how much the addon does alone. Also /bff setup."],
 		function() if ns.Setup then ns.Setup.Open() end end, true)
@@ -260,7 +260,7 @@ local function serviceRow(sec, s)
 		return db.prices[s.id]
 	end
 	local title = ns.Tr(tostring(s.title or s.id)) -- module texts are fetched at load, before the language choice is known
-	local r = row(sec, s.guesses and 126 or 100, L["I sell: %s"]:format(title), L["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."])
+	local r = row(sec, s.guesses and 126 or 100, L["I sell: %s"]:format(title), L["Untick a service to stop answering requests for it. Choose how much to charge below."])
 	local c = CreateFrame("CheckButton", nil, r, "UICheckButtonTemplate")
 	c:SetSize(24, 24)
 	c:SetPoint("TOPLEFT", 0, 0)
@@ -350,7 +350,7 @@ local function serviceRow(sec, s)
 	local auto = UI.Dropdown(r, 170, nil, hows, function() return D.ApproachOf(s.id) end, function(v) D.SetApproach(s.id, v) changed() end)
 	auto:SetPoint("LEFT", autoLabel, "RIGHT", 8, 0)
 	tip(auto, autoLabel:GetText(), s.unclear
-		and L["Example: \"LF enchanter\" or \"LF mage for a portal\" with nothing more. The whisper asks which one they need; once they name it they are invited. A request that says what they want is always invited and whispered, and so is a whisper to you. The request is listed on the Desk either way."]
+		and L["For a request like 'LF enchanter', whisper to ask which enchant they need. The Desk lists the request whichever option you pick."]
 		or L["What the addon does on its own when someone asks for this in public chat. A whisper to you is always answered. The request is listed on the Desk either way."])
 	-- and when the nearest recipe we have is only a guess at what they mean
 	local guess, guessLabel
@@ -459,13 +459,13 @@ local function buildSell(sec)
 		end)
 	tick(sec, L["Remind me to open the shop after 5 minutes in a major city"], L["Example: you hearth to Ironforge with the shop closed: five minutes later one line in chat reminds you, without a sound. The shop never opens by itself."],
 		function() return Pr.place().openIn end, function(v) Pr.place().openIn = v or nil end)
-	tick(sec, L["Close the shop when I leave a major city"], L["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."],
+	tick(sec, L["Close the shop when I leave a major city"], L["Close automatically when you leave town to go questing. You can reopen the shop by hand."],
 		function() return Pr.place().closeOut end, function(v) Pr.place().closeOut = v or nil end)
 	tick(sec, L["Use BFF on this character"], L["Example: untick it on an alt that sells nothing: BFF then does nothing there, no chat reading, no buttons. Unticking reloads the interface. To turn it back on, type /bff on that character."],
 		function() return ns.Switch.On() end, function(v) ns.Switch.Set(v) end)
 	-- copy from another character
 	local from
-	local r = row(sec, ROW_H, L["Copy what another character sells and its prices"], L["Example: your second mage starts with the prices of the first. Stock targets and the automation level come too."], true)
+	local r = row(sec, ROW_H, L["Copy what another character sells and its prices"], L["Start another character with the same services, prices, automation level and stock targets where applicable."], true)
 	local function choices()
 		local out = {}
 		for _, key in ipairs(ns.Chars.List()) do out[#out + 1] = { key, key } end
@@ -490,7 +490,7 @@ local function buildSell(sec)
 	end)
 	local fs = label(r, L["Copy from"], 4)
 	fs:SetPoint("RIGHT", d, "LEFT", -8, 0)
-	tip(d, L["Copy what another character sells and its prices"], L["Example: your second mage starts with the prices of the first. Stock targets and the automation level come too."])
+	tip(d, L["Copy what another character sells and its prices"], L["Start another character with the same services, prices, automation level and stock targets where applicable."])
 	sec.refreshers[#sec.refreshers + 1] = function()
 		if from and not (ns.db.chars and ns.db.chars[from]) then from = nil end
 		d:SetText(from or L["choose a character"])
@@ -510,11 +510,11 @@ local function buildListen(sec)
 	tick(sec, L["Tell me about requests while the shop is closed"], L["Off: a closed shop is silent, no sound and no pop-up; requests are still listed in the window. On: the sound and the pop-up come as usual, and you decide."],
 		function() return ns.db.ui.closedAlerts == true end, function(on) ns.db.ui.closedAlerts = on or nil end)
 	local LISTEN = {
-		{ "trade", "I listen to the Trade channel", "Example: 'LF port to SW' said in Trade is read.", false },
-		{ "general", "I listen to the General channel", "Example: 'any mage for water?' said in General is read.", false },
-		{ "whisper", "I listen to whispers", "Example: someone whispers 'port IF pls': they are answered and invited.", false },
-		{ "group", "I listen to my group", "Example: a customer in your party says 'and 2 stacks of water': it is added to their order.", false },
-		{ "say", "I listen to Say and Yell", "Example: someone next to you says 'mage? portal please'.", true },
+		{ "trade", "I listen to the Trade channel", "Read requests like 'LF enchanter' in Trade.", false },
+		{ "general", "I listen to the General channel", "Read requests like 'any enchanters here?' in General.", false },
+		{ "whisper", "I listen to whispers", "Listen for orders sent directly to you, such as 'Crusader please'.", false },
+		{ "group", "I listen to my group", "Listen for additions to an order in group chat, such as 'and Fiery too'.", false },
+		{ "say", "I listen to Say and Yell", "Listen for requests from nearby players who use Say or Yell.", true },
 		{ "other", "I listen to the other channels", "Example: LookingForGroup or a custom channel you joined.", true },
 	}
 	for _, c in ipairs(LISTEN) do
@@ -526,7 +526,7 @@ local function buildListen(sec)
 end
 
 local function buildAdvert(sec)
-	action(sec, L["Edit my adverts (one per thing I sell)"], L["Open the adverts"], L["Example: one advert for portals and one for enchanting, each with its own channel; untick one to stop sending it."],
+	action(sec, L["Edit my adverts (one per thing I sell)"], L["Open the adverts"], L["Save several adverts and choose a channel for each. Untick one to leave it out of the rotation."],
 		function() UI.ShowPage("adverts") end)
 	pick(sec, L["My advert goes to"], L["Example: Trade in a city; Say when you stand at a meeting stone. It is only ever sent by your own click."],
 		{ { "trade", L["Trade"] }, { "general", L["General"] }, { "say", L["Say"] }, { "yell", L["Yell"] } },
@@ -549,7 +549,7 @@ local function buildAuto(sec)
 	end
 	tick(sec, L["Whisper the customer when inviting them"], L["Off: they are invited without a word, and get the price in party chat once they join."],
 		function() return not ns.db.msgOff.invite end, function(on) ns.db.msgOff.invite = (not on) or nil end)
-	tick(sec, L["Name the addon once a day per customer"], L["Example: \"hey Anna, inviting you for a portal to Stormwind - tips welcome (via Mage's BFF addon)\". The first whisper carries it, or the thank-you when there was none, whatever you wrote in your own texts. Never in your advert or a public channel."],
+	tick(sec, L["Name the addon once a day per customer"], L["BFF signs the first whisper or the thank-you once a day per customer. Public adverts never carry the signature."],
 		function() return ns.db.sign ~= false end, function(on) if on then ns.db.sign = nil else ns.db.sign = false end end)
 	tick(sec, L["Remove served customers from my group"], L["After the time set below, on your next key press. The game does not allow it without a key press."],
 		function() return ns.db.autoKick end, function(on) ns.db.autoKick = on end)
@@ -559,14 +559,14 @@ local function buildAuto(sec)
 	for _, d in ipairs({ 10, 20, 30, 45, 60, 90, 120, 300 }) do
 		delays[#delays + 1] = { d, d >= 120 and L["%d min"]:format(d / 60) or L["%d sec"]:format(d) }
 	end
-	local kick = pick(sec, L["Served customers stay in my group for"], L["Time for them to take the portal before the one-key button offers to remove them (or to leave, when someone else leads the group). Click to change."],
+	local kick = pick(sec, L["Served customers stay in my group for"], L["Time after serving someone before the action button offers to remove them or leave their group."],
 		delays, function() return tonumber(ns.db.kickDelay) or 45 end, function(v) ns.db.kickDelay = v end, false, 110)
 	sec.refreshers[#sec.refreshers + 1] = function() kick.drop:SetEnabled(ns.db.autoKick and true or false) end
 	local pauses = {}
 	for _, d in ipairs({ 0, 60, 120, 300, 600, 1800, 3600 }) do
 		pauses[#pauses + 1] = { d, d == 0 and L["no pause"] or L["%d min"]:format(d / 60) }
 	end
-	pick(sec, L["A customer who is in another city"], L["For everything you sell. 'Do not invite' lists people who say they are elsewhere (LF enchanter in IF, port from IF); Invite looks up where the others are, and someone who joins from another city is asked to come first. 'Only after my click' invites nobody by itself unless they are known to be here: your click on Invite looks them up, because the game allows that only on a click."],
+	pick(sec, L["A customer who is in another city"], L["Choose how to handle customers in another city. Click Invite to check a customer's location when the game requires a click."],
 		{ { "check", L["Do not invite"] }, { "click", L["Only after my click"] }, { "any", L["Invite anyway"] } },
 		function() return ns.Where.Mode() end, function(v) ns.db.otherCity = v ~= "check" and v or nil ns.Signal("DESK_CHANGED") end, false, 150)
 	pick(sec, L["After a declined invitation, leave them alone for"], L["Example: 2 min. Someone who declines your invitation and asks again in public chat within that time is only listed on the Desk: no invite, no whisper. A whisper to you is always answered, and you can still invite them yourself."],
@@ -575,9 +575,11 @@ local function buildAuto(sec)
 		pauses, function() return tonumber(ns.db.whisperQuiet) or 120 end, function(v) ns.db.whisperQuiet = v end, false, 110)
 	pick(sec, L["After they leave my group, leave them alone for"], L["Example: 5 min. Someone who was in your group, left, and asks for the same thing again within that time is only listed on the Desk: no invite, no whisper. Asking for something else or whispering you makes them a customer again."],
 		pauses, function() return ns.Desk.LeftQuiet() end, function(v) ns.db.leftQuiet = v ns.Signal("DESK_CHANGED") end, false, 110)
-	tick(sec, L["Collect the price from everyone before a shared portal"], L["When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid."],
-		function() return ns.db.collectFirst == true end, function(on) ns.db.collectFirst = on end, true)
-	tick(sec, L["Not the group leader: ask the leader to invite my customers"], L["Example: you are in Anna's group and Bob asks for a portal: the game asks Anna whether to invite Bob. Bob is not whispered before he joins. Once per customer, only while your shop is open. Off: only when you click Invite."],
+	if ns.modules.mage then
+		tick(sec, L["Collect the price from everyone before a shared portal"], L["When two or more customers wait for the same portal, the one-key button trades each of them first and offers the portal when all have paid."],
+			function() return ns.db.collectFirst == true end, function(on) ns.db.collectFirst = on end, true)
+	end
+	tick(sec, L["Not the group leader: ask the leader to invite my customers"], L["If Anna leads your group, the game asks her to invite each new customer once while the shop is open. They receive a whisper only after joining."],
 		function() return ns.db.suggest ~= false end, function(on) if on then ns.db.suggest = nil else ns.db.suggest = false end end, true)
 	tick(sec, L["Turn my party into a raid when it is full"], L["Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited."],
 		function() return ns.db.autoRaid end, function(on) ns.db.autoRaid = on end, true)
@@ -593,10 +595,12 @@ local function rules()
 	if ns.queue and ns.queue.setRules then ns.queue:setRules(db.rules) end
 end
 local function buildQueue(sec)
-	tick(sec, L["Quick jobs first"], L["Example: a portal is served before a six-enchant order that arrived earlier."],
+	tick(sec, L["Quick jobs first"], L["A short order can go ahead of a six-enchant order that arrived earlier."],
 		function() return ns.db.rules.quickFirst end, function(on) ns.db.rules.quickFirst = on or nil rules() end)
-	tick(sec, L["Charge again when a customer misses what I cast for them"], L["Example: Otto stands there until your portal closes. Off: the second portal is on you. On: the price of the portal is added to what he owes."],
-		function() return ns.db.missCharge == true end, function(on) ns.db.missCharge = on or nil end)
+	if ns.modules.mage then
+		tick(sec, L["Charge again when a customer misses what I cast for them"], L["Example: Otto stands there until your portal closes. Off: the second portal is on you. On: the price of the portal is added to what he owes."],
+			function() return ns.db.missCharge == true end, function(on) ns.db.missCharge = on or nil end)
+	end
 	local waits = { { 0, L["no limit"] } }
 	for _, m in ipairs({ 2, 3, 5, 10, 15 }) do waits[#waits + 1] = { m * 60, L["%d min"]:format(m) } end
 	pick(sec, L["Nobody waits longer than"], L["Example: with 5 min, a customer who has been ready for five minutes goes next, even behind quicker jobs."],
@@ -655,7 +659,7 @@ local function buildLook(sec)
 		{ { "p", L["Goes to party chat"] }, { "w", L["Is whispered"] } },
 		function() return ns.db.ui.chatVia == "w" and "w" or "p" end,
 		function(v) ns.db.ui.chatVia = v == "w" and v or nil rearrange() end)
-	for _, m in ipairs(ns.ActiveModules()) do
+	for _, m in ipairs(ns.DisplayModules()) do
 		if type(m.openOptions) == "function" then
 			action(sec, m.optionsText or L["More options of this module"], L["Open"], m.optionsTip or L["Opens this module's own options window."], m.openOptions)
 		end
@@ -681,7 +685,7 @@ local function buildLook(sec)
 		end)
 	tick(sec, L["Open customer chats during combat"], L["Example: off, a customer who whispers while you fight gets their window when the fight is over. On: it opens at once."],
 		function() return ns.db.ui.chatCombat == true end, function(on) ns.db.ui.chatCombat = on or nil end)
-	tick(sec, L["Keep a customer's chat tab after they leave the group"], L["Example: off, Anna's conversation tab closes when she takes her portal and leaves. It can be opened again from her card."],
+	tick(sec, L["Keep a customer's chat tab after they leave the group"], L["When off, Anna's chat closes when she leaves the group. Reopen it from her customer card."],
 		function() return ns.db.ui.chatKeep == true end, function(on) ns.db.ui.chatKeep = on or nil end)
 	local accents, scales, alphas = {}, {}, {}
 	for _, a in ipairs(Lk.ACCENTS) do accents[#accents + 1] = { a[1], ("|cff%02x%02x%02x%s|r"):format(a[3] * 255, a[4] * 255, a[5] * 255, L[a[2]]) } end
@@ -786,13 +790,13 @@ local function buildStations(sec)
 	if not St then note(sec, L["This part of the addon is not loaded."]) finish(sec) return end
 	note(sec, L["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."], false, nil, 34)
 	local share = action(sec, L["Share my whole setup with a friend"], L["Share my setup"],
-		L["Makes one text holding your whole setup: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import. Customers, earnings and conversations are never part of it."],
+		L["Copy your prices, messages, adverts, switches, presets and module settings. A friend can paste them in Settings > Data and click Import. Customer records, earnings and conversations stay private."],
 		function()
 			UI.SettingsSection("data")
 			if page.exportButton and page.exportButton:GetScript("OnClick") then page.exportButton:GetScript("OnClick")(page.exportButton) end
 		end)
 	page.shareSetup = share.button
-	local listRow = row(sec, 24, L["My presets"], L["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."])
+	local listRow = row(sec, 24, L["My presets"], L["Switch between saved setups, such as selling in Trade or taking orders at a guild event."])
 	local lines = {}
 	local LINE_H = 50 -- the name with Use and Delete, and under it the switches of what the preset holds
 	local autoChoices = {}
@@ -883,7 +887,7 @@ local function buildStations(sec)
 				if not line.nameBox:HasFocus() then line.nameBox:SetText(s.name) end
 				line.inUse:SetShown(St.Current() == s.name)
 				local n = 0
-				for _, m in ipairs(ns.ActiveModules()) do
+				for _, m in ipairs(ns.DisplayModules()) do
 					for _, sv in ipairs(m.services or {}) do
 						n = n + 1
 						local b = line.icon(n)
@@ -904,7 +908,7 @@ local function buildStations(sec)
 		local h = math.max(24, #list * LINE_H)
 		if h ~= listRow.h then listRow.h = h layout(sec) end
 	end
-	local r = row(sec, ROW_H + 24, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."])
+	local r = row(sec, ROW_H + 24, L["Save what is set right now as a new preset"], L["Choose your settings, enter a name like 'Guild night' and click Save. You can keep twelve presets."])
 	local box = CreateFrame("EditBox", nil, r, "InputBoxTemplate")
 	box:SetSize(180, 20)
 	box:SetPoint("TOPLEFT", 8, -22)
@@ -930,7 +934,7 @@ local function buildStations(sec)
 	save:SetScript("OnClick", commit)
 	box:SetScript("OnEnterPressed", commit)
 	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	tip(save, L["Save what is set right now as a new preset"], L["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."] .. " " .. L["Without a name it is called after what is on, such as 'Portals + Enchants'."])
+	tip(save, L["Save what is set right now as a new preset"], L["Choose your settings, enter a name like 'Guild night' and click Save. You can keep twelve presets."] .. " " .. L["Leave the name blank to use the names of the active services."])
 	page.stationBox, page.stationSave = box, save
 	finish(sec, function() St.Seed() end)
 end
@@ -1186,7 +1190,7 @@ ns.AddStrings("frFR", {
 	["Remind me to open the shop after 5 minutes in a major city"] = "Me rappeler d'ouvrir la boutique après 5 minutes dans une capitale",
 	["Close the shop when I leave a major city"] = "Fermer la boutique quand je quitte une capitale",
 	["Example: you hearth to Ironforge with the shop closed: five minutes later one line in chat reminds you, without a sound. The shop never opens by itself."] = "Exemple : vous revenez à Forgefer avec la boutique fermée : cinq minutes plus tard, une ligne dans le chat vous le rappelle, sans son. La boutique ne s'ouvre jamais seule.",
-	["Example: you take a portal out to go questing and stop being offered customers. Opening it by hand afterwards is respected."] = "Exemple : vous prenez un portail pour aller faire des quêtes et on ne vous propose plus de clients. Si vous la rouvrez ensuite à la main, c'est respecté.",
+	["Close automatically when you leave town to go questing. You can reopen the shop by hand."] = "Fermez automatiquement en quittant la ville pour partir en quête. Vous pouvez rouvrir manuellement.",
 	["General"] = "Général", ["What I sell"] = "Ce que je vends", ["Listening"] = "Écoute", ["Advert"] = "Annonce",
 	["Automation"] = "Automatisation", ["Queue"] = "File d'attente", ["Look"] = "Apparence", ["Data"] = "Données",
 	["Presets"] = "Préréglages", ["Language"] = "Langue", ["Search"] = "Recherche",
@@ -1195,7 +1199,7 @@ ns.AddStrings("frFR", {
 	["Only the options of this section go back to how a new install has them."] = "Seules les options de cette section reviennent à leur état d'origine.",
 	["Example: 'From chats' opens a conversation window for each customer on its own; 'From the Desk' opens nothing until you click Chat on a row."] = "Exemple : « Depuis les discussions » ouvre seule une fenêtre de conversation par client ; « Depuis le Comptoir » n'ouvre rien tant que vous ne cliquez pas sur Discussion.",
 	["No sound"] = "Aucun son",
-	["Example: pick 'Coins' and you hear it at once; that is the sound when someone in Trade asks for a portal from then on. 'No sound' is silence."] = "Exemple : choisissez « Pièces » et vous l'entendez aussitôt ; c'est désormais le son quand quelqu'un demande un portail dans Commerce. « Aucun son » : le silence.",
+	["Pick 'Coins' to hear a coin sound when a new request needs your attention. Choose 'No sound' for silence."] = "Choisissez « Pièces » pour entendre un son quand une demande requiert votre attention. Choisissez « Aucun son » pour le silence.",
 	["Raid warning"] = "Avertissement de raid",
 	["Ready check"] = "Appel de préparation",
 	["Whisper"] = "Chuchotement",
@@ -1216,13 +1220,13 @@ ns.AddStrings("frFR", {
 	["Repair"] = "Réparation",
 	["Menu opens"] = "Ouverture du menu",
 	["Bag opens"] = "Ouverture du sac",
-	["Example: a small card 'Anna wants a portal to Stormwind' with Invite and Dismiss, even when the window is closed."] = "Exemple : une petite carte « Anna veut un portail pour Hurlevent » avec Inviter et Écarter, même fenêtre fermée.",
+	["Show an Invite or Dismiss card for new requests even when the window is closed."] = "Affichez une fiche avec Inviter et Ignorer même quand la fenêtre est fermée.",
 	["Example: left click opens the window, right click opens these settings."] = "Exemple : le clic gauche ouvre la fenêtre, le clic droit ouvre ces réglages.",
 	["Hide the window while I am in combat"] = "Cacher la fenêtre pendant que je suis en combat",
 	["Example: a guard attacks you, the window goes away; it comes back when the fight is over."] = "Exemple : un garde vous attaque, la fenêtre disparaît ; elle revient à la fin du combat.",
 	["See what the addon did (invites, whispers, trades)"] = "Voir ce que l'addon a fait (invitations, chuchotements, échanges)",
 	["Open the log"] = "Ouvrir le journal",
-	["Example: 'To Anna: portal to Stormwind, 20s' with the time it was sent. Also /bff log."] = "Exemple : « À Anna : portail pour Hurlevent, 20s » avec l'heure d'envoi. Aussi /bff log.",
+	["The log shows when BFF sent each message or invitation. You can also type /bff log."] = "Le journal indique l'heure de chaque message et invitation. Vous pouvez aussi taper /bff log.",
 	["Answer the first-run questions again"] = "Répondre à nouveau aux premières questions",
 	["Open the setup"] = "Ouvrir la configuration",
 	["Example: what you sell, your prices, how much the addon does alone. Also /bff setup."] = "Exemple : ce que vous vendez, vos prix, ce que l'addon fait seul. Aussi /bff setup.",
@@ -1230,24 +1234,24 @@ ns.AddStrings("frFR", {
 	["What's new"] = "Nouveautés",
 	["Example: the short list shown once after an update."] = "Exemple : la courte liste affichée une fois après une mise à jour.",
 	["I sell: %s"] = "Je vends : %s",
-	["Example: untick Water to stop answering water requests; set Portals to 'Fixed price' and 1g."] = "Exemple : décochez Eau pour ne plus répondre aux demandes d'eau ; mettez Portails sur « Prix fixe » et 1g.",
+	["Untick a service to stop answering requests for it. Choose how much to charge below."] = "Décochez une activité pour ne plus répondre aux demandes correspondantes. Choisissez le tarif ci-dessous.",
 	["Off: requests for it are still listed, but nobody is answered or invited for it."] = "Décoché : les demandes restent listées, mais personne ne reçoit de réponse ni d'invitation pour ce service.",
 	["These belong to this character. Customers, blocked players and earnings are shared by all your characters."] = "Ces réglages appartiennent à ce personnage. Les clients, les joueurs bloqués et les gains sont communs à tous vos personnages.",
 	["Enable BFF_Mage or BFF_Enchanting in the AddOns list, or log in with a character that can sell something."] = "Activez BFF_Mage ou BFF_Enchanting dans la liste des addons, ou connectez un personnage qui a quelque chose à vendre.",
 	["Copy what another character sells and its prices"] = "Copier ce que vend un autre personnage et ses prix",
-	["Example: your second mage starts with the prices of the first. Stock targets and the automation level come too."] = "Exemple : votre second mage démarre avec les prix du premier. Les objectifs de stock et le niveau d'automatisation suivent aussi.",
+	["Start another character with the same services, prices, automation level and stock targets where applicable."] = "Reprenez les activités, tarifs, réglages d'automatisation et objectifs de stock éventuels d'un autre personnage.",
 	["no other character yet"] = "aucun autre personnage pour l'instant", ["Copy"] = "Copier", ["Copy from"] = "Copier depuis",
 	["Setup copied from %s."] = "Configuration copiée depuis %s.", ["choose a character"] = "choisir un personnage",
 	["I listen to the Trade channel"] = "J'écoute le canal Commerce",
-	["Example: 'LF port to SW' said in Trade is read."] = "Exemple : « cherche portail pour Hurlevent » dit dans Commerce est lu.",
+	["Read requests like 'LF enchanter' in Trade."] = "Lisez les demandes comme « cherche enchanteur » dans Commerce.",
 	["I listen to the General channel"] = "J'écoute le canal Général",
-	["Example: 'any mage for water?' said in General is read."] = "Exemple : « un mage pour de l'eau ? » dit dans Général est lu.",
+	["Read requests like 'any enchanters here?' in General."] = "Lisez les demandes comme « un enchanteur ici ? » dans Général.",
 	["I listen to whispers"] = "J'écoute les chuchotements",
-	["Example: someone whispers 'port IF pls': they are answered and invited."] = "Exemple : quelqu'un chuchote « portail Forgefer svp » : il reçoit une réponse et une invitation.",
+	["Listen for orders sent directly to you, such as 'Crusader please'."] = "Lisez les commandes reçues en privé, comme « Croisé svp ».",
 	["I listen to my group"] = "J'écoute mon groupe",
-	["Example: a customer in your party says 'and 2 stacks of water': it is added to their order."] = "Exemple : un client du groupe dit « et 2 piles d'eau » : c'est ajouté à sa commande.",
+	["Listen for additions to an order in group chat, such as 'and Fiery too'."] = "Lisez les ajouts à une commande dans le groupe, comme « et Arme flamboyante aussi ».",
 	["I listen to Say and Yell"] = "J'écoute Dire et Crier",
-	["Example: someone next to you says 'mage? portal please'."] = "Exemple : quelqu'un près de vous dit « mage ? un portail svp ».",
+	["Listen for requests from nearby players who use Say or Yell."] = "Lisez les demandes des joueurs proches dans Dire et Crier.",
 	["I listen to the other channels"] = "J'écoute les autres canaux",
 	["Example: LookingForGroup or a custom channel you joined."] = "Exemple : RechercheDeGroupe ou un canal personnalisé que vous avez rejoint.",
 	["My advert goes to"] = "Mon annonce part dans",
@@ -1256,7 +1260,7 @@ ns.AddStrings("frFR", {
 	["Served customers stay in my group for"] = "Les clients servis restent dans mon groupe pendant",
 	["Example: a sixth customer asks while five are in the group: the party becomes a raid and they are invited."] = "Exemple : un sixième client demande alors que le groupe est complet : le groupe devient un raid et il est invité.",
 	["Quick jobs first"] = "Les demandes rapides d'abord",
-	["Example: a portal is served before a six-enchant order that arrived earlier."] = "Exemple : un portail est servi avant une commande de six enchantements arrivée plus tôt.",
+	["A short order can go ahead of a six-enchant order that arrived earlier."] = "Une commande courte peut passer avant une commande de six enchantements arrivée plus tôt.",
 	["no limit"] = "sans limite", ["Nobody waits longer than"] = "Personne n'attend plus de",
 	["Example: with 5 min, a customer who has been ready for five minutes goes next, even behind quicker jobs."] = "Exemple : avec 5 min, un client prêt depuis cinq minutes passe en premier, même derrière des demandes plus rapides.",
 	["Customers I tagged 'regular' go first"] = "Les clients marqués « habitué » passent d'abord",
@@ -1290,10 +1294,10 @@ ns.AddStrings("frFR", {
 	["Export"] = "Exporter", ["Import"] = "Importer", ["Copy it with Ctrl+C."] = "Copiez-le avec Ctrl+C.",
 	["Taken: %d prices, %d messages, %d presets, and the switches."] = "Repris : %d prix, %d messages, %d préréglages, et les interrupteurs.",
 	["Share my whole setup with a friend"] = "Partager toute ma configuration avec un ami", ["Share my setup"] = "Partager ma configuration",
-	["Makes one text holding your whole setup: prices, messages, adverts, every switch and preset, and what each module has set (the mage's own prices, enchanting fees and stars, profession prices). Copy it with Ctrl+C and send it to a friend; they paste it under Settings > Data and click Import. Customers, earnings and conversations are never part of it."] = "Crée un texte contenant toute votre configuration : prix, messages, annonces, tous les interrupteurs et préréglages, et les réglages de chaque module (les prix propres du mage, les frais et étoiles d'enchantement, les prix des métiers). Copiez-le avec Ctrl+C et envoyez-le à un ami ; il le colle dans Réglages > Données et clique sur Importer. Les clients, les recettes et les conversations n'en font jamais partie.",
+	["Copy your prices, messages, adverts, switches, presets and module settings. A friend can paste them in Settings > Data and click Import. Customer records, earnings and conversations stay private."] = "Copiez vos tarifs, messages, annonces, options, préréglages et réglages des modules. Un ami peut les coller dans Réglages > Données puis cliquer sur Importer. Fiches, recettes et discussions restent privées.",
 	["A preset is a saved copy of your setup, so you can switch between ways of selling in one click. Nothing runs by itself. It keeps: which services are on, how much the addon does alone, where your advert goes and whether the bar shows."] = "Un préréglage est une copie enregistrée de votre configuration, pour passer d'une façon de vendre à l'autre en un clic. Rien ne tourne tout seul. Il garde : les services activés, ce que l'addon fait seul, où va votre annonce et si la barre est affichée.",
 	["My presets"] = "Mes préréglages",
-	["Example: 'Portal stand' turns portals on and water off in one click; 'Raid supply' turns everything on."] = "Exemple : « Stand de portails » active les portails et coupe l'eau en un clic ; « Ravitaillement de raid » active tout.",
+	["Switch between saved setups, such as selling in Trade or taking orders at a guild event."] = "Passez d'un préréglage à l'autre pour vendre dans Commerce ou prendre les commandes lors d'une sortie de guilde.",
 	["Removes this preset. Your current setup does not change."] = "Supprime ce préréglage. Votre configuration actuelle ne change pas.",
 	["Update"] = "Mettre à jour", ["Replaces what this preset holds with what is set right now."] = "Remplace le contenu de ce préréglage par les réglages du moment.",
 	["Use"] = "Utiliser",
@@ -1301,7 +1305,7 @@ ns.AddStrings("frFR", {
 	["No preset yet. Set your services the way you like, type a name below and click Save."] = "Aucun préréglage. Réglez vos services à votre goût, tapez un nom ci-dessous et cliquez sur Enregistrer.",
 	["%d services on"] = "%d services actifs",
 	["Save what is set right now as a new preset"] = "Enregistrer les réglages du moment comme nouveau préréglage",
-	["Example: turn on everything for a raid evening, type 'Raid supply', click Save. Twelve presets at most."] = "Exemple : activez tout pour une soirée de raid, tapez « Ravitaillement de raid », cliquez sur Enregistrer. Douze préréglages au plus.",
+	["Choose your settings, enter a name like 'Guild night' and click Save. You can keep twelve presets."] = "Choisissez vos réglages, entrez un nom comme « Soirée de guilde » et cliquez sur Enregistrer. Vous pouvez garder douze préréglages.",
 	["Save as a new preset"] = "Enregistrer comme nouveau préréglage",
 	["Twelve presets at most: delete one first."] = "Douze préréglages au plus : supprimez-en un d'abord.",
 	["Type a name for the preset first."] = "Tapez d'abord un nom pour le préréglage.",

@@ -538,7 +538,8 @@ function An.Refresh(w, h)
 	note:SetPoint("TOPLEFT", 6, y - 8)
 	note:SetWidth(W - 12)
 	if note.SetWordWrap then note:SetWordWrap(true) end
-	note:SetText(L["Counted from your payments and from the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Anything else you spend is not known here. Days are kept for 120 days; sales by item and by hour come from the last 500 payments."])
+	note:SetText(ns.enchantOnly and L["Profit deducts the materials you supplied. Daily totals cover 120 days. Item and hourly sales use your last 500 payments."]
+		or L["Counted from your payments and from the costs the addon books itself: a rune for each portal sold and the enchanting materials you supplied. Anything else you spend is not known here. Days are kept for 120 days; sales by item and by hour come from the last 500 payments."])
 	local nh = note.GetStringHeight and note:GetStringHeight() or 0
 	if not nh or nh < 10 then nh = 40 end
 	An.body:SetHeight(-y + 8 + nh + 12)

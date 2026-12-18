@@ -757,10 +757,10 @@ entry("ench-booklink", "Your Enchanting book as a link in the advert",
 entry("ench-browse", "Browsing your enchants by whisper (!ench)",
       "Lets customers search what you sell with a whisper, without ordering anything.",
       ("when", "Someone whispers you a line that starts with <code>!</code>, such as <code>!ench</code> or <code>!boots</code>."),
-      ("does", "<p><code>!ench</code> sends two whispers. The first lists your slots and explains how to search. The second shows how to add enchants and ask for an invite. Examples come from your book. Other searches get one private answer.</p>"
+      ("does", "<p><code>!ench</code> lists the available slots in one whisper. <code>!help</code> gives an example from your book and explains how to order.</p>"
                "<ul><li><code>!chest</code> or <code>!boots</code> groups enchants by stat.</li>"
                "<li><code>!chest int</code> shows the available ranks. <code>!agi</code> finds agility across slots.</li>"
-               "<li><code>!chest int 8</code> shows the recipe and how to add it. <code>!mats chest int 8</code> shows materials for one cast.</li>"
+               "<li><code>!chest int 8</code> shows the recipe and links to the materials when available. Whisper <code>!add</code> to put it in your cart or <code>!cart</code> to see your picks. <code>!mats chest int 8</code> shows materials for one cast.</li>"
                "<li><code>!popular</code> lists up to five favorites. For a long answer, follow the next command shown, such as <code>!weapon p2</code>.</li></ul>"
                "<p>Only learned enchants for sale appear. " + ui("Advertise only what I can cast now") + " applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room. Sharing your whole book from a conversation or with " + ui("BFF: send my book") + " puts <code>Whisper !ench</code> first; a very long book link follows on its own line.</p>"),
       ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Let customers browse with !ench") + ". Below it, " + ui("Preview whisper replies") + " and " + ui("Preview all slots") + " show the answers in your own chat, and " + ui("My book") + " opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent."),
@@ -999,7 +999,7 @@ o.append('''<main id="main">
 <div class="wrap wrap-docs">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
-  <p class="lead">A reference for version 0.9.1: every feature, when it acts, what it does, and where its setting is.</p>
+  <p class="lead">A reference for version 0.9.2: every feature, when it acts, what it does, and where its setting is.</p>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

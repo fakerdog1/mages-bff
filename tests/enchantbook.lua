@@ -106,10 +106,26 @@ local function client(name)
 	return env
 end
 
+local function loadSeller(seller)
+	if arg[2] == "standalone" then
+		seller.BFFEnchanterCharDB = { on = true }
+		function seller.UnitClass() return "Priest", "PRIEST" end
+		local bundle = seller.load("BFFEnchanter")
+		return bundle.core, bundle.enchanting
+	end
+	local core = seller.load("BFF")
+	seller.load("BFF_Mage")
+	return core, seller.load("BFF_Enchanting")
+end
+
+if arg[2] == "editions" then
+	assert(loadfile(arg[3]))(client, advance, eq, has)
+	print(("editions (%s), %d checks passed"):format(locale, checks))
+	return
+end
+
 local seller, buyer = client("Seller"), client("Buyer")
-local bff = seller.load("BFF")
-seller.load("BFF_Mage")
-local E = seller.load("BFF_Enchanting")
+local bff, E = loadSeller(seller)
 local S = buyer.load("BFFShopper")
 local B, d = S.Book, E.db()
 for _, r in ipairs(E.CATALOG) do
@@ -130,19 +146,15 @@ local function ask(msg, quiet, name)
 	advance(6)
 	local n = #seller.chat
 	seller.fire("CHAT_MSG_WHISPER", msg, name)
-	local menu = not quiet and msg == "!ench" and #E.Browse.Inventory() > 0
-	if menu then advance(0.61) end
-	local replies = quiet and 0 or menu and 2 or 1
-	eq(#seller.chat, n + replies, msg .. " number of replies")
+	advance(0.61) -- a queued second whisper would fire now
+	eq(#seller.chat, n + (quiet and 0 or 1), msg .. " number of replies")
 	if not quiet then
-		for i = 1, replies do
-			local m = seller.chat[n + i]
-			eq(m[2], "WHISPER", "always private")
-			eq(m[3], name, "exact target")
-			eq(#m[1] <= 255, true, "fits")
-			eq(m[1]:find("!%d+%f[%A]"), nil, "no numeric menu codes")
-		end
-		return seller.chat[n + 1][1] .. (menu and ("\n" .. seller.chat[n + 2][1]) or "")
+		local m = seller.chat[n + 1]
+		eq(m[2], "WHISPER", "always private")
+		eq(m[3], name, "exact target")
+		eq(#m[1] <= 255, true, "fits")
+		eq(m[1]:find("!%d+%f[%A]"), nil, "no numeric menu codes")
+		return m[1]
 	end
 end
 local function deliver(src, dst, sender, target)
@@ -164,13 +176,12 @@ do
 	bff.db.open = false
 	local n = #seller.log
 	seller.SlashCmdList.BFF("enchtest")
-	eq(#seller.log - n, 8, "preview heading, two menu messages and five replies")
+	eq(#seller.log - n, 7, "preview heading, one menu and five searches")
 	has(seller.log[n + 1], bff.L["Local preview. Live !ench replies are paused."])
 	for i, cmd in ipairs(commands) do
-		local line = seller.log[n + 2 + i]
+		local line = seller.log[n + 1 + i]
 		has(line, cmd)
-		local first = cmd == "!ench" and (seller.log[n + 2]:match("|r  (.+)$") .. "\n") or ""
-		preview[cmd] = first .. assert(line:match("|r  (.+)$"))
+		preview[cmd] = assert(line:match("|r  (.+)$"))
 		seller.SlashCmdList.BFF("test " .. cmd)
 		eq(seller.log[#seller.log], line, "single preview " .. cmd)
 	end
@@ -186,9 +197,9 @@ do
 		has(all, cmd .. "|r  ")
 	end
 	seller.SlashCmdList.BFF("test !chest")
-	has(seller.log[#seller.log], "!chest int for ranks")
+	has(seller.log[#seller.log], "Try !chest int 10")
 	seller.SlashCmdList.BFF("test !chest int")
-	has(seller.log[#seller.log], "+8 ")
+	has(seller.log[#seller.log], "+2/3/4/6/8/10")
 	seller.SlashCmdList.BFF("test !chest int 8")
 	has(seller.log[#seller.log], "1 Greater Nether Essence")
 	seller.SlashCmdList.BFF("test !bottes")
@@ -201,7 +212,7 @@ do
 	end
 	n = #seller.log
 	assert(button, "preview button"):Click()
-	eq(#seller.log - n, 8, "button previews the same seven replies")
+	eq(#seller.log - n, 7, "button previews the same six replies")
 	has(seller.log[#seller.log], preview["!popular"])
 	eq(#seller.chat + #seller.wire + #seller.invites + #bff.queue.tickets, 0, "previews stay local")
 	eq(next(d.asked), nil, "preview leaves request statistics untouched")
@@ -230,10 +241,17 @@ for _, cmd in ipairs(commands) do
 end
 eq(d.opt.browse, nil, "default replies leave the saved setting alone")
 has(preview["!ench"], "!boots")
-has(preview["!ench"], "!chest int 8")
-has(preview["!ench"], "\nCart - !add <ench> <amount>")
-has(preview["!ench"], "!add fiery 2")
-has(preview["!ench"], "!checkout")
+has(preview["!ench"], "!popular !cart !help")
+has(preview["!ench"], "What are you looking for?")
+eq(#preview["!ench"] <= 160, true, "short menu even with every slot")
+eq(preview["!ench"]:find("!add"), nil, "no cart tutorial on entry")
+local guide = ask("!help")
+has(guide, "!boots agi 7")
+has(guide, "!add")
+has(guide, "!mats")
+has(guide, "!checkout")
+eq(ask("!ench help"), guide, "help through the book command")
+has(ask("!aide"), "!ajouter")
 has(bff.modules.enchanting.offer("en"), "!ench")
 do
 	local link = "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r"
@@ -273,15 +291,75 @@ do
 	has(bff.Fill("{book}", bff.Enchanting.tokens("en")), "!ench")
 	seller.ChatFrame_OpenChat = nil
 end
+-- Exact detail links are native item links, even when their hidden fields require a second whisper.
+do
+	local original = seller.GetItemInfo
+	local recipe = E.recipeOf("weapon:damage:superior")
+	local old = recipe.reagents
+	recipe.reagents = { { id = 14344, count = 2, name = "Large Brilliant Shard" },
+		{ id = 16203, count = 10, name = "Greater Eternal Essence" } }
+	local links = {}
+	for _, m in ipairs(recipe.reagents) do
+		links[m.id] = "|cff0070dd|Hitem:" .. m.id .. "::::::::60:::::::::|h[" .. m.name .. "]|h|r"
+	end
+	function seller.GetItemInfo(id) return original(id), links[id] end
+	local function detail(cmd)
+		advance(7)
+		local n = #seller.chat
+		seller.fire("CHAT_MSG_WHISPER", cmd, "Detail-Market")
+		advance(0.61)
+		local replies = {}
+		for i = n + 1, #seller.chat do
+			local msg = seller.chat[i]
+			eq(msg[2], "WHISPER", "details stay private")
+			eq(msg[3], "Detail-Market", "same buyer")
+			eq(#msg[1] <= 255, true, "detail fits")
+			eq(S.ReadChat(msg[1]), nil, "preview never replaces the shopping list")
+			replies[#replies + 1] = msg[1]
+		end
+		eq(#replies <= 2, true, "at most two whispers for a recipe")
+		return table.concat(replies, " "), #replies
+	end
+	local line, n = detail("!weapon dmg 5")
+	eq(n, 2, "long links keep both instructions")
+	has(line, "|Henchant:20031")
+	has(line, links[14344] .. " (x2)")
+	has(line, links[16203] .. " (x10)")
+	has(line, "!add to put this enchant in your cart")
+	has(line, "!cart to see")
+	has(detail("!mats weapon dmg 5"), links[16203])
+	has(ask("!add", false, "Detail-Market"), "!cart (1)")
+	has(ask("!cart", false, "Detail-Market"), "Cart (1)")
+	bff.db.replyLang = "fr"
+	local translated = detail("!weapon dmg 5")
+	has(translated, "!ajouter pour mettre cet enchantement au panier")
+	has(translated, "!panier pour voir vos choix")
+	bff.db.replyLang = nil
+	local one, count = detail("!boots agi 7")
+	eq(count, 1, "short linked recipe still fits one whisper")
+	has(one, links[16203] .. " (x8)")
+	for i = 1, 4 do
+		links[i] = "|cffffffff|Hitem:" .. i .. "::::::::60:::::::::|h[Another material " .. i .. "]|h|r"
+		recipe.reagents[#recipe.reagents + 1] = { id = i, count = i, name = "Another material " .. i }
+	end
+	local first = detail("!weapon dmg 5")
+	has(first, "!mats weapon dmg 5 p2")
+	local nextPage = detail("!mats weapon dmg 5 p2")
+	has(nextPage, "!mats weapon dmg 5 p3")
+	local last = detail("!mats weapon dmg 5 p3")
+	for _, m in ipairs(recipe.reagents) do has(first .. nextPage .. last, links[m.id]) end
+	recipe.reagents, seller.GetItemInfo = old, original
+end
 do
 	local chest = ask("!chest")
 	has(chest, "intellect +2/3/4/6/8/10")
-	has(chest, "!chest int for ranks, !chest int 10 for recipe + mats")
+	has(chest, "Try !chest int 10")
 	local ranks = ask("!chest int")
-	for _, value in ipairs({ 10, 8, 6, 4, 3, 2 }) do has(ranks, "+" .. value .. " ") end
+	has(ranks, "intellect +2/3/4/6/8/10")
+	eq(#ranks < 70, true, "compact ranks")
 	has(ranks, "!chest int 10")
 	eq(ranks:find("stamina"), nil, "only the requested stat")
-	eq(ranks:find(" p2"), nil, "all ranks fit with complete links or names")
+	eq(ranks:find(" p2"), nil, "all ranks fit together")
 	has(ask("!1 8"), "!ench")
 	local exact = ask("!chest int 8", false, "Buyer-OtherRealm")
 	has(exact, "|Henchant:13917")
@@ -295,7 +373,7 @@ do
 	local key = E.recipeOf("chest:intellect:superior").key
 	d.off[key] = true
 	has(ask("!chest int 8"), "don't offer")
-	eq(ask("!chest int"):find("+8 ", 1, true), nil, "hidden rank omitted")
+	eq(ask("!chest int"):find("/8", 1, true), nil, "hidden rank omitted")
 	d.off[key] = nil
 	eq(ask("!chest 8 int"), exact, "bonus first still works")
 	eq(ask("!chest intellect +8"), exact, "full stat and plus sign")
@@ -319,9 +397,9 @@ do
 	local inventory = E.Browse.Inventory
 	E.Browse.Inventory = function() return only end
 	local sample = ask("!chest")
-	has(sample, "!chest int for ranks, !chest int 8 for recipe + mats")
-	has(sample, link)
-	has(sample, "1 Greater Nether Essence")
+	has(sample, "Try !chest int 8")
+	eq(sample:find(link, 1, true), nil, "links wait for a recipe selection")
+	eq(sample:find("Greater Nether Essence"), nil, "materials wait for a recipe selection")
 	E.Browse.Inventory = inventory
 	local reagent = E.recipeOf(key).reagents[1]
 	local original = reagent.name
@@ -339,7 +417,7 @@ do
 end
 has(ask("!boots"), "agility +3/4/5/7")
 has(ask("!agi"), "boots +3/4/5/7")
-eq(ask("!agy"), ask("!agi"), "agy is an agility search")
+eq(ask("!agy"):gsub("!agy p", "!agi p"), ask("!agi"), "agy is an agility search")
 has(ask("!clok agy 5"), "|Henchant:1219587")
 has(ask("!boots 7 agi"), "|Henchant:20023")
 has(ask("!ench Enchant Boots - Agility"), "|Henchant:13935")
@@ -349,7 +427,8 @@ has(ask("!crusader"), "|Henchant:20034")
 has(ask("!mats crusader"), "4 Large Brilliant Shard, 2 Righteous Orb")
 has(ask("!mats boots agi"), "Narrow down")
 has(ask("!weapon"), "!weapon p2")
-has(ask("!weapon p2"), "Revelation")
+has(ask("!weapon p2"), "!weapon p3")
+has(ask("!weapon p3"), "Revelation")
 has(ask("!bottes"), "agilité")
 has(ask("!compos croisé"), "Croisé")
 has(ask("!ench 65 sp"), "1219580")
@@ -372,9 +451,9 @@ eq(ask("!popular"):find("Crusader"), nil, "switched off doesn't appear in popula
 d.off[crusader] = nil
 bff.db.replyLang = "fr"
 seller.SlashCmdList.BFF("test !ench")
-has(seller.log[#seller.log - 1], "!bottes")
-has(seller.log[#seller.log], "!ajouter Arme flamboyante 2")
-has(ask("!ench"), "!bottes")
+has(seller.log[#seller.log], "!bottes")
+has(seller.log[#seller.log], "!panier !aide")
+has(ask("!ench"), "Que cherchez-vous ?")
 bff.db.replyLang = nil
 bff.db.open = false
 ask("!ench", true)
@@ -393,7 +472,8 @@ ask("!ench", true, from)
 d.opt.castNow = true
 has(ask("!ench"), "No enchants")
 seller.bags[14344], seller.bags[12811] = 4, 2
-has(ask("!ench"), "(1)")
+has(ask("!ench"), "!weapon")
+has(ask("!help"), "!weapon Crusader")
 d.opt.castNow = nil
 local n = #seller.chat
 seller.fire("CHAT_MSG_PARTY", "!boots agi", who)
@@ -404,7 +484,7 @@ local dataCount = #seller.wire
 for _ = 1, 15 do seller.SlashCmdList.BFF("test !ench") end
 eq(#seller.wire, dataCount, "enabled preview doesn't send a Shopper book")
 eq(#seller.chat, n, "enabled preview stays local")
-has(seller.log[#seller.log - 2], bff.L["Local preview. Live !ench replies are enabled."])
+has(seller.log[#seller.log - 1], bff.L["Local preview. Live !ench replies are enabled."])
 has(ask("!ench"), "!boots")
 n = #seller.chat
 seller.fire("CHAT_MSG_WHISPER", "!ench", who)
@@ -755,9 +835,8 @@ end
 -- End-to-end carts use independent characters and the actual chat, Shopper and Desk event handlers.
 local function cartTests()
 	local seller, buyer = client("Seller"), client("Buyer")
-	local core = seller.load("BFF")
-	seller.load("BFF_Mage")
-	local mod, shop = seller.load("BFF_Enchanting"), buyer.load("BFFShopper")
+	local core, mod = loadSeller(seller)
+	local shop = buyer.load("BFFShopper")
 	local data, cart = mod.db(), shop.Cart
 	local get = buyer.GetItemInfo
 	function buyer.GetItemInfo(id) return id == 11175 and "Greater Nether Essence" or get(id) end
@@ -777,15 +856,14 @@ local function cartTests()
 		advance(6)
 		local n = #seller.chat
 		seller.fire("CHAT_MSG_WHISPER", msg, name or who)
-		local menu = not quiet and msg == "!ench"
-		if menu then advance(0.61) end
-		eq(#seller.chat, n + (quiet and 0 or menu and 2 or 1), msg .. " replies")
+		advance(0.61)
+		eq(#seller.chat, n + (quiet and 0 or 1), msg .. " replies")
 		if not quiet then
 			local m = seller.chat[n + 1]
 			eq(m[2], "WHISPER", "private cart")
 			eq(m[3], name or who, "cart recipient")
 			eq(#m[1] <= 255, true, "one cart message")
-			return m[1] .. (menu and ("\n" .. seller.chat[n + 2][1]) or "")
+			return m[1]
 		end
 	end
 	local function private()
@@ -805,25 +883,31 @@ local function cartTests()
 	end
 	has(whisper("!cart"), "empty")
 	has(whisper("!add fiery 2"), "2x Fiery Weapon")
-	has(whisper("!remove fiery 1"), "Cart (1)")
-	has(whisper("!add chest 8 int 2"), "Cart (3)")
+	has(whisper("!remove fiery 1"), "!cart (1)")
+	has(whisper("!add chest 8 int 2"), "!cart (3)")
 	has(whisper("!mats"), "2 Greater Nether Essence")
-	has(whisper("!remove chest 8 int 2"), "Cart (1)")
+	has(whisper("!remove chest 8 int 2"), "!cart (1)")
 	has(whisper("!checkout?"), "!checkout")
 	has(whisper("!cart"), "Cart (1)")
 	has(whisper("!clear"), "cleared")
-	has(whisper("!chest 8 int"), "!add")
-	has(whisper("!add"), "Cart (1)")
+	local recipe = whisper("!chest 8 int")
+	has(recipe, "!add")
+	eq(select(2, recipe:gsub("!add", "")), 1, "one next step")
+	has(whisper("!help"), "!checkout") -- asking for help must keep the selection
+	has(whisper("!add"), "!cart (1)")
 	has(whisper("!boots 5 agi"), "!add")
-	has(whisper("!add"), "Cart (2)")
+	has(whisper("!add"), "!cart (2)")
 	has(whisper("!mats"), "2 Greater Nether Essence")
-	has(whisper("!cart"), "chest 8 int")
+	local review = whisper("!cart")
+	has(review, "chest 8 int")
+	has(review, "!mats")
+	eq(review:find("Greater Nether Essence"), nil, "totals only on request")
 	has(whisper("!cart", "Buyer-Other"), "empty")
 	has(whisper("!cart", "Buyer"), "Cart (2)")
-	has(whisper("!ajouter croisé x2"), "Panier (4)")
+	has(whisper("!ajouter croisé x2"), "!panier (4)")
 	has(whisper("!compos"), "8 Large Brilliant Shard")
-	has(whisper("!retirer croisé"), "Panier (3)")
-	has(whisper("!remove crusader"), "Cart (2)")
+	has(whisper("!retirer croisé"), "!panier (3)")
+	has(whisper("!remove crusader"), "!cart (2)")
 	has(whisper("!add boots agi 7 x11"), "12")
 	has(whisper("!cart"), "Cart (2)")
 	has(whisper("!checkout extra"), "!checkout")
@@ -854,18 +938,18 @@ local function cartTests()
 	eq(data.asked[key], 1, "checkout counts once")
 	has(whisper("!checkout"), "empty")
 	eq(#seller.invites, 1, "repeat cannot reinvite")
-	has(whisper("!add crusader x2"), "Cart (2)")
+	has(whisper("!add crusader x2"), "!cart (2)")
 	whisper("!checkout")
 	eq(#t.lines, 4, "two copies survive merging into an active order")
 	eq(#seller.invites, 1, "checkout during order does not invite again")
 	core.Desk.Dismiss(t, true)
 	seller.invites, data.asked = {}, {}
-	has(whisper("!add crusader"), "Cart (1)")
+	has(whisper("!add crusader"), "!cart (1)")
 	advance(1801)
 	has(whisper("!checkout"), "empty")
 
 	-- Start with a whisper. The existing cart follows the customer into the clickable book.
-	has(whisper("!add chest int 8"), "Cart (1)")
+	has(whisper("!add chest int 8"), "!cart (1)")
 	local start = #seller.wire
 	has(whisper("!ench"), "!cart")
 	eq(#seller.wire, start + 2, "book and existing cart")
@@ -892,7 +976,7 @@ local function cartTests()
 	eq(#shop.Lists(), 1, "one combined list")
 	eq(shop.Lists()[1].items[1].count, 2, "shared item aggregated")
 	exchange("C1;", ";saved;")
-	has(whisper("!cart"), "2 Greater Nether Essence")
+	has(whisper("!mats"), "2 Greater Nether Essence")
 	w.review:Click()
 	eq(panel.lines[2].entry.id, 13935, "second selected enchant")
 	eq(panel.items[1].total.text, "2", "one combined material row")
@@ -915,7 +999,7 @@ local function cartTests()
 	panel.lines[1].less:Click()
 	exchange("C1;", ";saved;")
 	eq(listWindow.rows[1].count.text, "0 / 2", "list updates while open")
-	has(whisper("!remove boots agi 5"), "Cart (1)")
+	has(whisper("!remove boots agi 5"), "!cart (1)")
 	has(deliver(seller, buyer, from, who), ";updated;")
 	eq(cart.Count(b), 1, "whisper edits update Shopper")
 	panel.back:Click()
@@ -1060,7 +1144,7 @@ local function cartTests()
 	for i = 1, 12 do
 		local r = mod.known()[i]
 		r.reagents = { { id = 100000 + i, count = 2, name = "Material with a long name " .. i } }
-		has(whisper("!add " .. mod.Browse.Command(r, "en"):sub(2), other), "Cart (" .. i .. ")")
+		has(whisper("!add " .. mod.Browse.Command(r, "en"):sub(2), other), "!cart (" .. i .. ")")
 	end
 	has(whisper("!add crusader", other), "12")
 	local function pages(command)
@@ -1069,6 +1153,7 @@ local function cartTests()
 			local part = whisper(nextPage, other)
 			text = text .. part
 			nextPage = part:match("([!]%w+ p%d+)")
+			if nextPage then eq(part:find("!checkout"), nil, "checkout prompt waits for the last page") end
 			assert(#text < 5000)
 		end
 		return text

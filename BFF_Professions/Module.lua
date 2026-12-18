@@ -175,14 +175,7 @@ local MODULE = {
 	usable = function() return X.any() end,
 	services = X.services,
 	-- every profession, for a community's "what we cover"; cooking, first aid and smelting are not missed when nobody has them
-	catalogue = function()
-		local out = {}
-		for _, pid in ipairs({ 171, 164, 202, 165, 197, 185, 129, 186 }) do
-			local p = X.PROFS[pid]
-			out[#out + 1] = { id = p.service, title = X.profTitle(pid), icon = p.icon, gap = not (pid == 185 or pid == 129 or pid == 186) }
-		end
-		return out
-	end,
+	catalogue = BFF.ProfessionCatalogue,
 	parseOpts = function() return { profBook = X.book(), profServices = X.has or {} } end,
 	verdict = verdict,
 	priceOf = priceOf,

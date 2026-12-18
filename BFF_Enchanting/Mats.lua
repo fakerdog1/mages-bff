@@ -29,7 +29,7 @@ BFF.AddStrings("frFR", {
 -- Auctionator's public API (Auctionator.API.v1): GetAuctionPriceByItemID(callerID, itemID) -> copper or nil;
 -- MultiSearch / MultiSearchExact(callerID, { names }) search the open auction house. Everything is guarded: another
 -- version of the addon, or none, changes nothing here.
-local CALLER = "BFF_Enchanting"
+local CALLER = ADDON or "BFF_Enchanting"
 local function auctionator()
 	local A = rawget(_G, "Auctionator")
 	local v1 = type(A) == "table" and type(A.API) == "table" and A.API.v1

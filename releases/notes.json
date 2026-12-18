@@ -1,0 +1,12 @@
+{
+  "mage/0.9.2": [
+    "Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart.",
+    "Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed.",
+    "Share a community and refer customers across Mage's BFF and Enchanter's BFF."
+  ],
+  "enchanter/0.1.0-beta.1": [
+    "Open Enchanting once on any class to offer recipes from your own book.",
+    "Let buyers browse with !ench, build a cart and request one invitation at checkout. Shopper's BFF is optional.",
+    "Manage adverts, customer chats, the queue, Market and Earnings. Share communities and referrals with Mage's BFF sellers."
+  ]
+}

@@ -91,7 +91,7 @@ function Da.DeleteLedger()
 end
 -- Everything back to a fresh install: settings, prices, messages, customers, ledger. Applied by reloading.
 function Da.DeleteEverything()
-	BFFDB = nil
+	_G[ns.accountKey] = nil
 	if ReloadUI then ReloadUI() end
 end
 
