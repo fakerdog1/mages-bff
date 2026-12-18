@@ -1,4 +1,14 @@
 {
+  "mage/0.9.3": [
+    "BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
+    "BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",
+    "BFF recognizes more portal and lockbox requests, including buyers who offer a tip for opening a box.",
+    "Crafters can spot requests for 'alchy' and 'LHH' (Lionheart Helm). BFF filters out more buff requests and profession chatter."
+  ],
+  "enchanter/0.1.0-beta.2": [
+    "BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
+    "BFF ignores more free offers, Arcanum purchases and requests to disenchant items."
+  ],
   "mage/0.9.2": [
     "Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart.",
     "Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed.",

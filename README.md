@@ -196,6 +196,7 @@ Offline checks run with Lua 5.1 against a stand-in for the game:
     lua5.1 tests/smoke.lua [frFR]
     lua5.1 tests/radar.lua [frFR]
     lua5.1 tests/run.lua
+    lua5.1 tests/public.lua
     lua5.1 tests/enchanting.lua
     lua5.1 tests/professions.lua [frFR]
     lua5.1 tests/shopper.lua [frFR]

@@ -36,6 +36,9 @@ local ASKER = { "anyone", "any one", "anybody", "someone", "some one", "somebody
 local HARD_REJECT = { "wts", "wtt", "selling", "offering", "lfm", "lf1m", "lf2m", "lf3m", "lf4m", "tank", "healer", "healers",
 	"heals", "dps", "guild", "recruit", "recruiting", "vends", "vend", "vente", "propose", "recrute", "recrutement", "guilde",
 	"soigneur", "heal" }
+local BUFFS = { "buff", "buffs", "kings", "motw" }
+local CRAFT_TALK = { "i can cook", "where can i cook", "how do i cook", "herbs to give", "giving away",
+	"what s the point", "what is the point", "drop alchemy", "delete alchemy" }
 local CRAFT_VERBS = { "craft", "crafter", "make", "makes", "fabriquer", "crafteur", "artisan", "crafte" }
 local MATS_MINE = { "my mats", "my own mats", "have mats", "have the mats", "got mats", "got the mats", "own mats",
 	"with mats", "i have the materials", "have all the mats", "have all mats", "got all the mats", "got all mats",
@@ -400,6 +403,8 @@ function X.match(ctx, lines)
 		-- clearly asked for; a hard one ("wts", "lfm", "guild") always does
 		local rejected = ctx.rejected and (T.hasAny(t, HARD_REJECT) or not (asker or X.mats(t) == "customer"))
 		if rejected or not ctx.asks then return end
+		-- Buff names such as Fortitude are also potion nicknames.
+		if T.hasWord(t, "fortitude") and T.hasAny(t, BUFFS) and not T.hasWord(t, "elixir") then return end
 	end
 	local wishes, crafter, anyCrafter, nLinks = X.read(ctx.raw, book, ctx)
 	-- a public line past the usual length (a long request): only when it names one of our crafters or asks with
@@ -437,6 +442,8 @@ function X.match(ctx, lines)
 	if next(at) then return end
 	-- "LF alchemist", "any tailor?": a crafter of ours is wanted, the thing is not said
 	if anyCrafter and (ctx.asks or ctx.direct) then
+		-- Mentioning a profession in a question does not always ask for a crafter.
+		if not ctx.direct and T.hasAny(t, CRAFT_TALK) then return end
 		for service in pairs(crafter) do
 			if have[service] then
 				lines[#lines + 1] = { service = service, module = X.MODULE, mats = mats,

@@ -375,6 +375,18 @@ local function sellerSays(t)
 	return false
 end
 
+-- In public chat the person asking who needs a free service is the seller.
+-- Keep "anyone able to do this for free?" and private replies intact.
+local function giveaway(t)
+	if not T.hasWord(t, "free") then return false end
+	local ask = t:match("^ anyone (.+)") or t:match("^ anybody (.+)")
+	if ask then return ask:find("^wants? free ") or ask:find("^needs? free ") end
+	if t:find("^ free ") then
+		local offer = t:match(" if anyone (.+)") or t:match(" if anybody (.+)")
+		return offer and (offer:find("^needs? ") or offer:find("^wants? "))
+	end
+end
+
 function P.parse(message, opts)
 	opts = opts or {}
 	if type(message) ~= "string" or message == "" then return nil end
@@ -392,7 +404,7 @@ function P.parse(message, opts)
 	if hasOwn(P.user.ignore, t, raw) then return nil end
 	-- "LFW [Tailoring] [Enchanting] - can do crusader": another crafter looking for work, in public or whispered to
 	-- us. Whatever it lists is what they sell, never an order, for every module.
-	if T.hasAny(t, P.words.advert) or sellerSays(t) then return nil end
+	if T.hasAny(t, P.words.advert) or sellerSays(t) or (not direct and giveaway(t)) then return nil end
 	local triggered = hasOwn(P.user.trigger, t, raw) ~= nil
 	local ctx = {
 		raw = message, t = t, direct = direct, opts = opts,

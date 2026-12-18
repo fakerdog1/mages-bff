@@ -5,7 +5,7 @@
 local ADDON, X = ...
 X.AddPack({
 	prof = 171,
-	crafter = "alchemist|alchemists|alch|alchi|alchemy|alchimiste|alchimistes|alchimie",
+	crafter = "alchemist|alchemists|alch|alchy|alchi|alchemy|alchimiste|alchimistes|alchimie",
 	cats = "potion|pot|popo|elixir|flask|fiole|flacon|flasque|transmute|transmutation|xmute|transmu|oil|huile",
 	-- hours; the game's own number is used when it gives one (UNVERIFIED for Forever)
 	cooldown = { [12360] = 48, [7076] = 24, [7078] = 24, [7080] = 24, [7082] = 24, [12803] = 24, [12808] = 24, [3577] = 24, [6037] = 24 },

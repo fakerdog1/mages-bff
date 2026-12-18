@@ -259,13 +259,31 @@ local OWN = {}
 for _, list in ipairs({ PORT_WORDS, MAGE_WORDS, WATER_WORDS, FOOD_WORDS, SUPPLY_ASK, ORIGIN_WORDS, EITHER_WORDS, TO_WORDS, STACK_WORDS }) do
 	for _, w in ipairs(list) do for part in w:gmatch("%S+") do OWN[part] = true end end
 end
+-- "Anyone selling a portal?" is a buyer. Only remove that one rejection
+-- and check again so WTS, group searches and other advert words still win.
+local function askingSeller(t)
+	local rest = t:match("^ anyone selling( .*)") or t:match("^ anybody selling( .*)")
+	return rest and not T.hasAny(rest, P.words.reject)
+end
+-- A short "inv for port" with no destination goes through the normal
+-- destination question. Do not treat "whisper inv for portals" as a buyer.
+local function wantsInvite(t)
+	if not t:find("^ inv") then return false end
+	local who, what = t:match("^ (.-) for (.+) $")
+	if who ~= "inv" and who ~= "invite" and who ~= "inv me" and who ~= "invite me" then return false end
+	what = what:gsub("^a ", ""):gsub(" pls$", ""):gsub(" please$", "")
+	return what == "port" or what == "portal" or what == "tp"
+end
 function M.match(ctx, lines)
 	local direct = ctx.direct
 	-- what ends the reading further down, asked first: most of public chat asks for nothing
-	if ctx.talk or (not direct and (ctx.rejected or not ctx.asks)) then return end
+	if ctx.talk then return end
+	local invite = not direct and wantsInvite(ctx.t)
+	if not direct and not (ctx.asks or invite) then return end
+	if not direct and ctx.rejected and not askingSeller(ctx.t) then return end
 	local t, raw = P.plain(ctx, CITY)
 	t = P.plain({ t = t, raw = raw }, STUFF)
-	if not direct and (ctx.rejected or T.hasAny(t, NOT_MAGE)) then return end
+	if not direct and T.hasAny(t, NOT_MAGE) then return end
 	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
 	local water = T.hasAny(t, WATER_WORDS) ~= nil
@@ -275,7 +293,6 @@ function M.match(ctx, lines)
 	local qty = M.stacks(t)
 
 	local portal
-	if ctx.talk then return end
 	if direct then
 		-- A whisper is read loosely, but it still has to look like a request: a short line ("sw", "portal pls"),
 		-- an asking word or a question, or a portal word next to a city. "bro is undercutting the portal market"
@@ -288,11 +305,10 @@ function M.match(ctx, lines)
 		portal = (dest ~= nil and (portalWord or wanted)) or (portalWord and wanted and not water and not food)
 		if not (wanted or qty or T.hasAny(t, MAGE_WORDS)) then water, food = false, false end
 	else
-		if not ctx.asks then return end
 		local mage = T.hasAny(t, MAGE_WORDS) ~= nil
 		-- "any mage in IF?": they stand there and want out, where to is asked
-		portal = (portalWord and (dest ~= nil or mage)) or (mage and (dest ~= nil or origin))
-		if not (mage or T.hasAny(t, SUPPLY_ASK)) then water, food = false, false end
+		portal = (portalWord and (dest ~= nil or mage or invite)) or (mage and (dest ~= nil or origin))
+		if not (mage or T.hasAny(t, SUPPLY_ASK)) or t:find(" buffs? vs ") then water, food = false, false end
 	end
 	if portal then
 		lines[#lines + 1] = { service = "portal", item = dest, module = "mage",

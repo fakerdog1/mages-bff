@@ -14,7 +14,7 @@ X.AddPack({
 	"golden skeleton key|15870|golden key",
 	"truesilver skeleton key|15871|truesilver key",
 	"arcanite skeleton key|15872|arcanite key|skeleton key|clef squelette en arcanite|clef squelette",
-	"lionheart helm|12640|lionheart|heaume coeur de lion|coeur de lion",
+	"lionheart helm|12640|lionheart|lhh|heaume coeur de lion|coeur de lion",
 	"arcanite reaper|12784|reaper|faucheuse d arcanite",
 	"arcanite champion|12790|champion d arcanite",
 	"titanic leggings|22385|titanic legs|jambieres titanesques",

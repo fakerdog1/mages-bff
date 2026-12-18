@@ -9,9 +9,8 @@ if not BFF then
 			account = "BFFEnchanterDB", character = "BFFEnchanterCharDB",
 			action = "BFFEnchanterActionButton",
 			changes = {
-				"Open Enchanting once to scan your recipes. Try /bff enchtest to preview the replies buyers see.",
-				"Whisper !ench to browse, !add to put an enchant in the cart and !checkout to request one invitation.",
-				"Join the same communities as other BFF sellers to share demand and refer customers.",
+				"BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
+				"BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",
 			},
 		},
 	}

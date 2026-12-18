@@ -142,6 +142,7 @@ eq("named, not known: a piece with it", unread("LF enchanter assault gloves"), "
 
 -- ---- public requests, English
 eq("lf enchanter str bracer", read("LF enchanter +5 str bracer"), "Bracer - Strength (en)")
+eq("exact stat and slot without enchant", read("need +5 str bracer"), "Bracer - Strength (en)")
 eq("wtb crusader", read("WTB crusader"), "Weapon - Crusader (en)")
 eq("2h dmg my mats", read("need ench 2h weapon +9 dmg my mats"), "2H Weapon - Superior Impact [my] (en)")
 eq("lf fiery weapon", read("lf fiery weapon"), "Weapon - Fiery Weapon (en)")
@@ -227,7 +228,7 @@ eq("not learned: no such enchant", read("LF enchanter +12 crit gloves"), "~!glov
 eq("no book at all", read("WTB crusader", { enchants = {} }), "!weapon:crusader: (en)")
 
 -- ---- public lines that are not for us
-eq("no enchanting word", read("need +5 str bracer"), "-")
+eq("no strength specified", read("need str bracer"), "-")
 eq("ordinary chat", read("anyone have a spare shield for my alt?"), "-")
 eq("group search", read("LFM strat live need tank and healer"), "-")
 eq("stats talk", read("is 7 stam better than 7 str on bracers?"), "-")

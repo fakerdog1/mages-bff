@@ -33,7 +33,7 @@ local SELL = { "wts", "wtt", "selling", "sell", "sells", "offering", "lfm", "lfw
 local NOT_REQUEST = { "formula", "formulas", "recipe", "recipes", "formule", "formules", "recette", "recettes",
 	"enchanting mats", "enchant mats", "ench mats", "enchanting materials", "enchanting trainer", "enchant trainer",
 	"trainer", "maitre des enchanteurs", "righteous orb", "righteous orbs", "mystic insight", "rod", "batonnet", "disenchant",
-	"disenchanter", "disenchanting", "desenchanter", "desenchante", "desenchantement" }
+	"disenchanter", "disenchanting", "desenchanter", "desenchante", "desenchantement", "arcanum", "to de" }
 -- Who brings the materials.
 local MATS_NONE = { "no mats", "dont have mats", "don t have mats", "without mats", "sans compos", "sans mats",
 	"pas de compos", "pas les compos", "pas de mats" }
@@ -959,6 +959,20 @@ local function itemBySuffix(t)
 	end
 	return false
 end
+-- A short public request can omit "enchant" when the amount, effect and
+-- slot identify a real recipe. Leave gear names and extra qualifiers alone.
+local function statOrder(ctx, t)
+	if ctx.direct or ctx.rejected or not ctx.asks or ctx.n > 7 or not t:find("%d") then return end
+	if ctx.raw:find("|Hitem:", 1, true) or ctx.raw:find("[", 1, true) then return end
+	if not (t:find("^ lf ") or t:find("^ need ") or t:find("^ cherche ") or t:find("^ recherche ")) then return end
+	local wish, rest = E.read(t)
+	if not (wish.slot and wish.effect and wish.amount) or wish.tier then return end
+	rest = rest:gsub("^ %a+ ", " "):gsub(" pls $", " "):gsub(" svp $", " ")
+	if not rest:match("^ %d+ $") then return end
+	local recipe, guess = E.resolve(wish, E.CATALOG)
+	if recipe and not guess then return wish end
+end
+
 function E.match(ctx, lines)
 	local t, whole, doubt = P.plain(ctx, CLASH)
 	if not ctx.known and itemBySuffix(t) then return end
@@ -1066,7 +1080,10 @@ function E.match(ctx, lines)
 		named = wish.tier ~= nil or T.hasAny(t, TWO_HAND) ~= nil
 	end
 	local alone = not (ench or named) and namedAlone()
-	if not (ench or named or alone or (ctx.direct and ctx.known) or asksForPiece() or bareOrder()) then return end
+	if not (ench or named or alone or (ctx.direct and ctx.known) or asksForPiece() or bareOrder()) then
+		wish = statOrder(ctx, t)
+		if not wish then return end
+	end
 	wish = wish or E.read(t)
 	if ctx.direct then
 		if ctx.talk and #linked == 0 then return end

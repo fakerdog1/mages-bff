@@ -69,7 +69,13 @@ P.AddFrenchHints({ "coffre", "coffret", "crocheter", "crochetage", "coince", "co
 -- "stuck in Gadgetzan, no hs" (to us), "any mage? stuck at Booty Bay" -> a come-to-you line.
 function M.matchScrolls(ctx, lines)
 	local t, direct = ctx.t, ctx.direct
-	if ctx.rejected and not direct then return end
+	-- "Need someone to open my lockbox for tips" offers payment.
+	-- Never relax the rejection for a seller advertising their own service.
+	if ctx.rejected and not direct then
+		if not (t:find("^ need ") or t:find("^ lf ")) or not t:find(" to open ") then return end
+		local rest, removed = t:gsub(" for tips? ", " ", 1)
+		if removed == 0 or T.hasAny(rest, P.words.reject) then return end
+	end
 	if T.hasAny(t, BOX_WORDS) and (direct or ctx.asks) and not (direct and ctx.rejected) then
 		lines[#lines + 1] = { service = "lockbox", module = "mage" }
 	end

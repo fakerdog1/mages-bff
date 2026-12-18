@@ -211,7 +211,7 @@ def test(root, selected):
             out = run("lua5.1", f"tests/{name}.lua", locale, cwd=root)
             print(out.splitlines()[-1], flush=True)
     if set(selected) != {"shopper"}:
-        for name in ("audit", "run", "enchanting", "same", "marks"):
+        for name in ("audit", "run", "enchanting", "public", "same", "marks"):
             print(run("lua5.1", f"tests/{name}.lua", cwd=root).splitlines()[-1], flush=True)
     print(run(sys.executable, "tests/editions.py", cwd=root))
 

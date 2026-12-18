@@ -52,6 +52,9 @@ has(en.Sign("invite", "hi", "Tim-Market", "en"), "Enchanter's BFF")
 has(full.Sign("invite", "hi", "Tim-Market", "en"), "Mage's BFF")
 
 for _, core in ipairs({ full, en }) do
+	eq(core.Radar.Read("LF +5agi necklace", false).lines[1].item, "neck:agility:", "recognize an unlearned enchant")
+	eq(core.Radar.Read("WTB Arcanum of Focus enchant", false), nil, "arcanum purchase")
+	eq(core.Radar.Read("Anyone want free Crusader?", false), nil, "enchant giveaway")
 	for _, sig in ipairs({ full.SIGNATURE, en.SIGNATURE }) do
 		eq(core.Radar.Read("LF Crusader" .. sig.en, true), nil, "signed English seller text")
 		eq(core.Radar.Read("LF Crusader" .. sig.fr, true), nil, "signed French seller text")

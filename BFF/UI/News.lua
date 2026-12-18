@@ -7,6 +7,12 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.3", {
+		"BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe.",
+		"BFF ignores more free offers, Arcanum purchases and requests to disenchant items.",
+		"BFF recognizes more portal and lockbox requests, including buyers who offer a tip for opening a box.",
+		"Crafters can spot requests for 'alchy' and 'LHH' (Lionheart Helm). BFF filters out more buff requests and profession chatter.",
+	} },
 	{ "0.9.2", {
 		"Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart.",
 		"Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed.",
@@ -326,6 +332,10 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["BFF recognizes short enchant requests like 'LF +5 agi necklace' and 'LF boots +7 stam' when the slot and bonus match a recipe."] = "BFF reconnaît les demandes courtes comme « cherche +5 agi collier » et « cherche bottes +7 endu » quand l’emplacement et le bonus correspondent à une formule.",
+	["BFF ignores more free offers, Arcanum purchases and requests to disenchant items."] = "BFF ignore davantage d’offres gratuites, d’achats d’arcanums et de demandes de désenchantement.",
+	["BFF recognizes more portal and lockbox requests, including buyers who offer a tip for opening a box."] = "BFF reconnaît davantage de demandes de portail ou de crochetage, y compris celles des clients qui proposent un pourboire pour ouvrir un coffre.",
+	["Crafters can spot requests for 'alchy' and 'LHH' (Lionheart Helm). BFF filters out more buff requests and profession chatter."] = "Les artisans repèrent les demandes avec « alchy » (alchimiste) et « LHH » (Heaume Cœur-de-lion). BFF filtre davantage de demandes d’améliorations et de discussions sur les métiers.",
 	["Whisper !ench for a shorter menu. Enchant replies link the materials and explain how to add enchants and review the cart."] = "Chuchotez !ench pour un menu plus court. Les réponses affichent les liens des composants et expliquent comment ajouter des enchantements et consulter le panier.",
 	["Use /bff audit on to review up to 5,000 public chat messages, including requests that BFF missed."] = "Tapez /bff audit on pour examiner jusqu'à 5 000 messages publics, y compris les demandes manquées par BFF.",
 	["Share a community and refer customers across Mage's BFF and Enchanter's BFF."] = "Partagez une communauté et envoyez des clients entre Mage's BFF et Enchanter's BFF.",
