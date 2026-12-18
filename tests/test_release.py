@@ -78,6 +78,27 @@ class Selection(unittest.TestCase):
             build.version_key("1.2.3/../oops")
 
 
+class DownloadPicker(unittest.TestCase):
+    def test_links_and_labels_follow_independent_release_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            build.snapshot(root)
+            versions = {"mage": "2.0.0", "enchanter": "1.1.0-beta.3", "shopper": "1.0.4"}
+            build.website(root, versions)
+            for lang in ("", "fr"):
+                page = (root / "site" / lang / "index.html").read_text()
+                picker = page.partition('class="download-picker"')[2].partition('</details>')[0]
+                self.assertEqual(picker.count('class="download-version"'), 3)
+                for key, version in versions.items():
+                    slug = build.PRODUCTS[key]["slug"]
+                    link = f"downloads/{slug}-{version}.zip"
+                    self.assertEqual(picker.count(link), 2 if key == "mage" else 1)
+                    for item in picker.split("</a>"):
+                        if link in item:
+                            self.assertIn(version, item.partition(link)[2])
+                            self.assertIn(build.PRODUCTS[key]["name"], item)
+
+
 class Delivery(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

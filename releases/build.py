@@ -217,13 +217,31 @@ def test(root, selected):
 
 
 def website(root, versions):
-    # Regenerate the guide instead of replacing numbers in historical release notes.
+    # Stamp each download link and its visible label together. Different products
+    # can share a version number and the source TOCs may already have been bumped.
+    def stamp_download(match):
+        for key, product in PRODUCTS.items():
+            if match["slug"] == product["slug"]:
+                return match[0].replace(match["version"], versions[key])
+        raise ValueError(f"Unknown download {match['slug']}")
+
+    download = re.compile(r'<a [^>]*href="(?:\.\./)?downloads/(?P<slug>[\w-]+?)-(?P<version>' +
+                          VERSION + r')\.zip"[^>]*>.*?</a>', re.S)
+    # Update the surrounding guide copy separately from the product links.
+    suite = metadata(ROOT / PRODUCTS["mage"]["toc"])["Version"]
+    buyer = metadata(ROOT / PRODUCTS["shopper"]["toc"])["Version"]
     for path in [*root.glob("site/**/*.html"), *root.glob("site-tools/gen_*.py"), root / "site-tools/features_foot.html"]:
         text = path.read_text()
-        for key in ("mage", "shopper"):
-            old = metadata(ROOT / PRODUCTS[key]["toc"])["Version"]
-            text = text.replace(old, versions[key])
-        path.write_text(text)
+        parts = []
+        start = 0
+        for match in download.finditer(text):
+            parts.extend([text[start:match.start()], stamp_download(match)])
+            start = match.end()
+        parts.append(text[start:])
+        for i in range(0, len(parts), 2):
+            parts[i] = parts[i].replace("Shopper's BFF " + buyer, "Shopper's BFF " + versions["shopper"])
+            parts[i] = parts[i].replace(suite, versions["mage"])
+        path.write_text("".join(parts))
     shopper = root / PRODUCTS["shopper"]["toc"]
     shopper.write_text(re.sub(r"^## Version: .+$", "## Version: " + versions["shopper"], shopper.read_text(), flags=re.M))
     guide = root / "site-tools/dump_guide.lua"
@@ -233,14 +251,7 @@ def website(root, versions):
     for lang in ("", "fr"):
         page = root / "site" / lang / "index.html"
         text = page.read_text()
-        if versions["enchanter"]:
-            title = "Télécharger" if lang else "Download"
-            link = ("../" if lang else "") + "downloads/enchanters-bff-" + versions["enchanter"] + ".zip"
-            anchor = '<p class="also">'
-            if anchor not in text:
-                raise ValueError(f"Missing download section in {page}")
-            text = text.replace(anchor, f'<p class="also"><a href="{link}" download>{title} Enchanter\'s BFF {versions["enchanter"]}</a></p>\n    ' + anchor, 1)
-            page.write_text(text)
+        picker = text.partition('<div class="download-options">')[2].partition('</details>')[0]
         for key, version in versions.items():
-            if version and f"downloads/{PRODUCTS[key]['slug']}-{version}.zip" not in text:
+            if version and f"downloads/{PRODUCTS[key]['slug']}-{version}.zip" not in picker:
                 raise ValueError(f"Missing {key} download in {page}")

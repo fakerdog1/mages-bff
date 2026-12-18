@@ -78,7 +78,7 @@ section { padding: 6rem 0 0; }
 .eyebrow b { background: var(--amber); color: #1a1202; border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.76rem; letter-spacing: 0.04em; text-transform: uppercase; }
 
 /* Hero: the painting fills the screen edge to edge, type sits on its dark left side */
-.hero { position: relative; padding: 0; isolation: isolate; overflow: hidden; margin-top: -3.6rem; }
+.hero { position: relative; padding: 0; isolation: isolate; z-index: 1; margin-top: -3.6rem; }
 /* The picture is laid out by hand (as "cover", anchored 78% / 40%) so the portal light can be pinned to the portal. */
 .hero-bg { position: absolute; inset: 0; z-index: -2; overflow: hidden; container-type: size; }
 .hero-art { position: absolute; --w: max(100cqw, calc(100cqh * 1.7872)); --h: max(100cqh, calc(100cqw / 1.7872)); width: var(--w); height: var(--h); left: calc((100cqw - var(--w)) * 0.78); top: calc((100cqh - var(--h)) * 0.4); }
@@ -104,6 +104,49 @@ section { padding: 6rem 0 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin: 2.2rem 0 1.4rem; }
 .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.95rem 1.7rem; border-radius: 999px; background: var(--amber); color: #1a1202; font-weight: 700; font-size: 1.05rem; text-decoration: none; box-shadow: 0 12px 40px -10px rgba(255, 190, 61, 0.7); transition: transform 0.15s, box-shadow 0.15s; }
 .btn:hover { color: #1a1202; transform: translateY(-2px); box-shadow: 0 16px 44px -8px rgba(255, 190, 61, 0.85); }
+.download-picker {
+  position: relative; display: flex; width: 21rem; max-width: 100%; color: #1a1202;
+  background: var(--amber); border-radius: 2rem;
+  box-shadow: 0 12px 40px -10px rgba(255, 190, 61, 0.7);
+}
+.download-main, .download-picker summary {
+  display: flex; align-items: center; justify-content: center; color: inherit; cursor: pointer;
+}
+.download-main {
+  flex: 1; min-width: 0; gap: 0.8rem; padding: 0.65rem 0.75rem 0.65rem 1.25rem;
+  border-radius: 2rem 0 0 2rem; font-weight: 700; font-size: 1.05rem; line-height: 1.2;
+  text-decoration: none; overflow-wrap: anywhere;
+}
+.download-main svg { flex: none; }
+.download-main small { display: block; font-size: 0.82rem; font-weight: 600; margin-top: 0.15rem; color: #593807; }
+.download-picker summary {
+  list-style: none; height: 100%; width: 3.35rem; border-radius: 0 2rem 2rem 0;
+  border-left: 1px solid rgba(67, 39, 0, 0.33); background: rgba(91, 48, 0, 0.05);
+}
+.download-picker summary::-webkit-details-marker { display: none; }
+.download-picker details[open] summary svg { transform: rotate(180deg); }
+.download-main:hover, .download-picker summary:hover, .download-picker details[open] summary {
+  color: inherit; background: #ffd374;
+}
+.download-options {
+  position: absolute; z-index: 2; top: calc(100% + 0.55rem); left: 0; right: 0;
+  overflow-y: auto; padding: 0.35rem; background: var(--tile); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 1.15rem; box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+}
+.download-options.above { top: auto; bottom: calc(100% + 0.55rem); }
+.download-options a {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  color: var(--text); text-decoration: none; padding: 0.7rem 0.9rem;
+  line-height: 1.25; border-radius: 0.85rem; font-size: 1rem;
+}
+.download-options small { display: block; margin-top: 0.2rem; font-size: 0.88rem; color: #cfc8dc; }
+.download-version { margin-left: 0.3rem; font-size: 0.8rem; color: #cfc8dc; }
+.download-options a[aria-pressed="true"] { background: rgba(255,190,61,0.1); color: var(--amber); }
+.download-options a[aria-pressed="true"]::after {
+  content: ""; flex: none; width: 0.45rem; height: 0.85rem; margin-right: 0.25rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.download-options a:hover, .download-options a:focus-visible { background: #352c43; }
 .btn-ghost { display: inline-flex; padding: 0.95rem 1.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--line); color: #fff; text-decoration: none; font-weight: 600; backdrop-filter: blur(8px); }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
 .facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; color: #cfc8dc; font-size: 0.95rem; }
@@ -325,9 +368,15 @@ main > .wrap > section:not(.page-head):not(.feature-group):not(.install) > h2 { 
   .stage { grid-template-columns: 1fr; }
   .scene { padding: 1.2rem 1rem 0.9rem; }
   .band div { padding: 1.5rem; }
+  .download-picker { width: 100%; }
   .btn, .btn-ghost { width: 100%; justify-content: center; }
   th[scope="row"] { white-space: normal; }
   .card, .panel { padding: 1.3rem 1.2rem; }
+}
+@media (max-width: 23rem) {
+  .download-main { font-size: 0.96rem; padding-inline: 0.75rem 0.5rem; min-height: 3.65rem; }
+  .download-main svg { display: none; }
+  .download-picker summary { width: 3rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .portal-fx::before, .portal-fx::after, .portal-fx i { animation: none; } .portal-fx i { display: none; } .btn, .trades > li, .tour figure, a.zoom img, a.zoom::after { transition: none; } a.zoom:hover img { transform: none; } }
 @media print { body { background: #fff; color: #000; } .site-nav, .btn, .btn-ghost, .skip, .scene, .hero-bg { display: none; } }

@@ -11,9 +11,10 @@
 <meta property="og:image" content="https://wow-bff.com/img/hero-og.jpg">
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.png" type="image/png">
-<link rel="stylesheet" href="../css/site.css?v=20261217">
+<link rel="stylesheet" href="../css/site.css?v=20261218-1">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
 <script src="../js/gallery.js" defer></script>
+<script src="../js/download.js?v=1" defer></script>
 <link rel="alternate" type="text/plain" href="/fr/llms-full.txt" title="Guide complet pour les assistants IA">
 <script src="/js/ai.js" defer></script>
 </head>
@@ -43,10 +44,29 @@
     <h1 id="top">Votre boutique, tenue depuis le chat.</h1>
     <p class="lead">Vendez portails, nourriture, enchantements et objets sur WoW Forever. Mage's BFF repère les demandes dans le chat, met vos clients en file et vous présente le prochain clic. Un seul chuchotement par client, jamais un mur de spam.</p>
     <div class="actions">
-      <a class="btn" href="../downloads/mages-bff-0.9.2.zip" download>Télécharger la 0.9.2</a>
+      <div class="download-picker">
+        <a class="download-main" href="../downloads/mages-bff-0.9.2.zip" download>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          <span>Télécharger <span class="download-name">Mage's BFF</span><small>Suite complète · 0.9.2</small></span>
+        </a>
+        <details>
+          <summary aria-label="Choisir un addon" title="Choisir un addon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="download-options">
+            <a href="../downloads/mages-bff-0.9.2.zip" download data-label="Suite complète">
+              <span><b>Mage's BFF</b> <span class="download-version">0.9.2</span><small>Outils de mage et tous les métiers</small></span>
+            </a>
+            <a href="../downloads/enchanters-bff-0.1.0-beta.1.zip" download data-label="Enchantement seul">
+              <span><b>Enchanter's BFF</b> <span class="download-version">0.1.0-beta.1</span><small>Enchantement pour toute classe</small></span>
+            </a>
+            <a href="../downloads/shoppers-bff-0.3.0.zip" download data-label="Pour les acheteurs">
+              <span><b>Shopper's BFF</b> <span class="download-version">0.3.0</span><small>Livre et panier pour les acheteurs</small></span>
+            </a>
+          </div>
+        </details>
+      </div>
       <a class="btn-ghost" href="../fr/features.html">Voir toutes les fonctions</a>
     </div>
-    <p class="also">Aussi sur <a href="https://www.curseforge.com/wow/addons/mage-bff" rel="noopener">CurseForge</a> et <a href="https://addons.wago.io/addons/mages-bff" rel="noopener">Wago</a></p>
+    <p class="also">Mage's BFF aussi sur <a href="https://www.curseforge.com/wow/addons/mage-bff" rel="noopener">CurseForge</a> et <a href="https://addons.wago.io/addons/mages-bff" rel="noopener">Wago</a></p>
     <ul class="facts"><li>Gratuit, licence MIT</li><li>Français et anglais</li><li>Client 1.60.1</li></ul>
   </div>
 </section>
@@ -155,7 +175,7 @@
   <h2 id="install">Installation</h2>
   <p class="sub">Quatre dossiers, un redémarrage.</p>
   <div class="cols">
-    <div class="card"><ol><li><a href="../downloads/mages-bff-0.9.2.zip" download>Téléchargez le zip</a> et décompressez-le. Il contient quatre dossiers : <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> et <code>BFF_Professions</code>.</li><li>Copiez les quatre dossiers dans <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li><li>Relancez le jeu.</li><li>Tapez <kbd>/bff</kbd> dans le chat. Une courte configuration vous demande ce que vous vendez, vos prix et ce que l'addon peut faire tout seul.</li></ol></div>
+    <div class="card"><ol><li><a href="../downloads/mages-bff-0.9.2.zip" download>Téléchargez Mage's BFF</a> et décompressez-le. Il contient quatre dossiers : <code>BFF</code>, <code>BFF_Mage</code>, <code>BFF_Enchanting</code> et <code>BFF_Professions</code>.</li><li>Copiez les quatre dossiers dans <code>World of Warcraft/_forever_/Interface/AddOns</code>.</li><li>Relancez le jeu.</li><li>Tapez <kbd>/bff</kbd> dans le chat. Une courte configuration vous demande ce que vous vendez, vos prix et ce que l'addon peut faire tout seul.</li></ol></div>
     <div class="card table-wrap">
       <h3 id="cmds">Commandes</h3>
       <table aria-labelledby="cmds">
