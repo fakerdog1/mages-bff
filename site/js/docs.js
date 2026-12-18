@@ -60,3 +60,93 @@
   addEventListener("load", soon);
   soon();
 })();
+
+/* Search the rendered reference so new features and translated commands stay searchable. */
+(function () {
+  "use strict";
+  const box = document.querySelector(".feature-search");
+  if (!box || !window.bffSearch) return;
+  const fr = document.documentElement.lang === "fr";
+  const field = box.querySelector("input"), clear = box.querySelector("button");
+  const panel = box.querySelector(".feature-results"), list = panel.querySelector("ol");
+  const status = panel.querySelector('[role="status"]');
+  const entries = [];
+  for (const section of document.querySelectorAll(".docs-section")) {
+    const heading = section.querySelector("h2");
+    const category = heading.firstChild.textContent.trim();
+    const nodes = section.querySelectorAll(".entry, .terms > div, .panel");
+    for (const node of nodes) {
+      const target = node.querySelector("h3") || (node.id ? node : heading);
+      const title = (node.querySelector("h3, dt") || heading).textContent.trim();
+      const summary = (node.querySelector(".what, dd, p") || node).textContent.trim();
+      const text = sel => [...node.querySelectorAll(sel)].map(n => n.textContent.trim()).join(" ");
+      const fields = [[title, 6], [summary, 3], [text("code"), 4], [text(".ui"), 4],
+        [category, 2], [text("dd a[href*=builder]"), 4], [text("dd, li"), 1]];
+      entries.push({item: {target, title, summary, category}, fields});
+    }
+  }
+  const find = window.bffSearch(entries);
+  function close() { panel.hidden = true; }
+  function update() {
+    const query = field.value.trim();
+    clear.hidden = !field.value;
+    box.classList.toggle("filled", !!field.value);
+    list.replaceChildren();
+    if (!query) return close();
+    const results = find(query);
+    status.textContent = results.length
+      ? results.length + (fr ? " résultat" : " result") + (results.length === 1 ? "" : "s")
+      : fr ? "Aucun résultat. Essayez un autre mot ou une commande." : "No results. Try a shorter word or a command.";
+    for (const {item} of results) {
+      const li = document.createElement("li"), link = document.createElement("a");
+      link.href = "#" + item.target.id;
+      const title = document.createElement("strong"), tag = document.createElement("span"), detail = document.createElement("small");
+      title.textContent = item.title;
+      tag.textContent = item.category;
+      detail.textContent = item.summary;
+      link.append(title, tag, detail);
+      link.addEventListener("click", e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        close();
+        item.target.tabIndex = -1;
+        item.target.focus({preventScroll: true});
+      });
+      li.append(link);
+      list.append(li);
+    }
+    panel.hidden = false;
+    list.scrollTop = 0;
+  }
+  field.addEventListener("input", update);
+  field.addEventListener("focus", update);
+  field.addEventListener("click", () => { if (panel.hidden) update(); });
+  clear.addEventListener("click", () => { field.value = ""; field.focus(); update(); });
+  box.addEventListener("focusout", e => { if (!box.contains(e.relatedTarget)) close(); });
+  box.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      clear.click();
+    } else if (e.target === field && e.key === "Enter" && !panel.hidden) {
+      e.preventDefault();
+      list.querySelector("a")?.click();
+    } else if (["ArrowDown", "ArrowUp"].includes(e.key) && !panel.hidden) {
+      const links = [...list.querySelectorAll("a")];
+      if (!links.length) return;
+      e.preventDefault();
+      const i = links.indexOf(e.target);
+      const next = e.key === "ArrowDown" ? Math.min(i + 1, links.length - 1) : i === -1 ? links.length - 1 : i - 1;
+      (links[next] || field).focus();
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable ||
+        e.target.closest("input,textarea,select,dialog,[role=dialog]")) return;
+    e.preventDefault();
+    field.scrollIntoView({block: "center", behavior: "instant"});
+    field.focus({preventScroll: true});
+    field.select();
+  });
+  box.hidden = false;
+  update();
+})();

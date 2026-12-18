@@ -48,6 +48,12 @@ Chooses which chat channels the addon reads for requests.
 - **Default:** All six on.
 - **Limits:** A public line longer than 140 characters is never read as a request: lines that long are adverts or group posts. A link counts as its visible name, not its hidden code.
 
+#### Public chat audit and live counts
+
+Track requests in Trade, General, Say, Yell and other public channels, even with your shop closed.
+- **What the addon does:** Use `/bff audit on` to sample up to 5,000 public messages. For continuous counts, `/bff audit stream` enables WoW's chat log. Use `/bff audit` to see counts by channel and `/bff audit off` to stop.
+- **Limits:** WoW's log also contains private chats. Keep it on your computer. A separate local collector archives recognized public messages.
+
 #### How a chat line is read
 
 Turns one chat line into what the player wants, and says how sure the reading is.
@@ -877,6 +883,7 @@ Lets customers search what you sell with a whisper, without ordering anything.
   - `!popular` lists up to five favorites. For a long answer, follow the next command shown, such as `!weapon p2`.
   Only learned enchants for sale appear. "Advertise only what I can cast now" applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and `{book}` mention `!ench` when there is room. Sharing your whole book from a conversation or with "BFF: send my book" puts `Whisper !ench` first; a very long book link follows on its own line.
 - **Where to change it:** Enchanting tab > "Prices and options" > "Let customers browse with !ench". Below it, "Preview whisper replies" and "Preview all slots" show the answers in your own chat, and "My book" opens your book in Shopper's BFF; `/bff enchtest` and `/bff test !chest` do the same. Nothing is sent.
+- **Example:** Try the enchant builder to preview commands and material totals.
 - **Default:** On.
 - **Limits:** Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall.
 

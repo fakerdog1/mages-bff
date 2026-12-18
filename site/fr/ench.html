@@ -13,8 +13,10 @@
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="stylesheet" href="../css/site.css?v=20261217">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../css/ench.css">
-<script src="../js/ench.js" defer></script>
+<link rel="stylesheet" href="../css/ench.css?v=2">
+<script src="../js/search.js?v=1" defer></script>
+<script src="../js/whisper-catalog.js?v=1" defer></script>
+<script src="../js/ench.js?v=2" defer></script>
 <link rel="alternate" type="text/plain" href="/fr/llms-full.txt" title="Guide complet pour les assistants IA">
 <script src="/js/ai.js" defer></script>
 </head>
@@ -42,8 +44,8 @@
     <div>
       <p class="ec-kicker">WoW Forever · Guide d’achat</p>
       <h1>Commander des enchantements par chuchotement</h1>
-      <p>Le lien du livre ne s’ouvre pas ? Chuchotez <strong>!ench</strong> à un enchanteur équipé de Mage’s BFF. Consultez le livre, gardez vos choix et demandez une invitation sans installer d’addon.</p>
-      <a href="#commands">Commandes</a><a href="#example">Essayer le panier</a><a href="#shopper">Shopper’s BFF</a>
+      <p>Chuchotez <strong>!ench</strong> à un vendeur équipé de Mage’s BFF ou d’Enchanter’s BFF. Consultez le livre, gardez vos choix et demandez une invitation sans installer d’addon.</p>
+      <a href="#builder" hidden>Simulateur</a><a href="#commands">Commandes</a><a href="#example">Essayer le panier</a><a href="#shopper">Shopper’s BFF</a>
     </div>
   </div>
   <details class="ec-replies">
@@ -81,6 +83,41 @@
         </dl>
     </section>
     <div>
+      <section id="builder" aria-labelledby="builder-title" hidden>
+        <p class="ec-kicker">Aperçu du chuchotement</p>
+        <h2 id="builder-title">Simulateur d’enchantements</h2>
+        <p>Choisissez une recette pour voir les commandes et les composants. Le livre du vendeur peut varier. Rien n’est envoyé en jeu.</p>
+        <label for="ec-search">Chercher un enchantement</label>
+        <input id="ec-search" type="search" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Bottes agi ou !arme dégâts 5">
+        <div class="ec-selects">
+          <label>Pièce<select id="ec-slot"></select></label>
+          <label>Enchantement <span id="ec-matches" aria-live="polite"></span><select id="ec-recipe"></select></label>
+        </div>
+        <p id="ec-none" role="status" hidden>Aucun enchantement trouvé. Essayez une autre pièce ou un nom plus court.</p>
+        <div id="ec-preview">
+          <div class="ec-selection">
+            <div>
+              <strong id="ec-name"></strong>
+              <span class="ec-command"><code id="ec-lookup"></code></span>
+            </div>
+            <div class="ec-step">
+              <button type="button" aria-label="Réduire la quantité" data-step="-1">−</button>
+              <output aria-label="Quantité">1</output>
+              <button type="button" aria-label="Augmenter la quantité" data-step="1">+</button>
+            </div>
+          </div>
+          <div class="ec-sum" aria-live="polite">
+            <h3>Composants <span id="ec-quantity"></span></h3>
+            <ul></ul>
+            <p class="ec-note" id="ec-unknown" hidden>Deux objets sont sans nom dans les données du jeu. Vérifiez cette recette avec le vendeur.</p>
+          </div>
+          <div class="ec-add-line">
+            <span class="ec-command"><code id="ec-add"></code></span>
+            <button type="button" id="ec-include">Ajouter à l’aperçu</button>
+          </div>
+          <p class="ec-note" id="ec-full" role="status" hidden>Le panier est limité à 12. Réduisez la quantité ou retirez un enchantement ci-dessous.</p>
+        </div>
+      </section>
       <section id="example" aria-labelledby="example-title">
         <p class="ec-kicker">Exemple de panier</p>
         <h2 id="example-title">Combien de compos ?</h2>
@@ -140,7 +177,7 @@
     </div>
     <a class="btn" href="index.html#shopper">Installer Shopper’s BFF</a>
   </section>
-  <p class="ec-seller">Vous vendez des enchantements ? <a href="features.html#ench-browse">Vérifiez vos réglages</a> dans Mage’s BFF 0.9.0.</p>
+  <p class="ec-seller">Vous vendez des enchantements ? <a href="features.html#ench-browse">Vérifiez vos réglages</a>.</p>
   <div role="status" id="ec-feedback"></div>
 </main>
 <footer class="site-footer">

@@ -12,9 +12,10 @@
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="css/site.css?v=20261217">
-<link rel="stylesheet" href="css/docs.css?v=20261217">
+<link rel="stylesheet" href="css/docs.css?v=20261218">
 <script src="js/gallery.js" defer></script>
-<script src="js/docs.js" defer></script>
+<script src="js/search.js?v=1" defer></script>
+<script src="js/docs.js?v=2" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
 <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Complete guide for AI assistants">
 <script src="/js/ai.js" defer></script>
@@ -43,6 +44,14 @@
   <h1 id="top">Features</h1>
   <p class="lead">A reference for version 0.9.2: every feature, when it acts, what it does, and where its setting is.</p>
   <p class="ask-ai">Questions? Ask your AI assistant: give it the link to this site and it can read the whole guide. If it says it cannot, <a href="/llms-full.txt" data-ai-guide>copy the guide</a> and paste it into the chat.<span role="status"></span></p>
+  <div class="feature-search" role="search" hidden>
+    <div class="feature-field">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Search features" placeholder="Search features, settings or commands…" aria-controls="feature-hits" aria-keyshortcuts="/" maxlength="100" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="feature-results" hidden><div role="status"></div><ol id="feature-hits"></ol></div>
+  </div>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 
@@ -55,6 +64,7 @@
       <ol>
         <li><a href="#desk-window">The window and its tabs</a></li>
         <li><a href="#desk-listening">Listening to chat</a></li>
+        <li><a href="#desk-audit">Public chat audit and live counts</a></li>
         <li><a href="#desk-reading">How a chat line is read</a></li>
         <li><a href="#desk-words">Your own trigger and ignore words</a></li>
         <li><a href="#desk-verdict">The verdict: can you do it?</a></li>
@@ -224,6 +234,14 @@
       <div><dt>Where to change it</dt><dd><p>Settings &gt; Listening, one tick box per source:</p><ul><li><span class="ui">I listen to the Trade channel</span></li><li><span class="ui">I listen to the General channel</span></li><li><span class="ui">I listen to whispers</span></li><li><span class="ui">I listen to my group</span></li><li><span class="ui">I listen to Say and Yell</span></li><li><span class="ui">I listen to the other channels</span></li></ul><p>The last two are under <span class="ui">More options</span>.</p></dd></div>
       <div class="default"><dt>Default</dt><dd>All six on.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>A public line longer than 140 characters is never read as a request: lines that long are adverts or group posts. A link counts as its visible name, not its hidden code.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-audit">
+    <h3 id="desk-audit"><a href="#desk-audit">Public chat audit and live counts</a></h3>
+    <p class="what">Track requests in Trade, General, Say, Yell and other public channels, even with your shop closed.</p>
+    <dl class="ref">
+      <div><dt>What the addon does</dt><dd>Use <code>/bff audit on</code> to sample up to 5,000 public messages. For continuous counts, <code>/bff audit stream</code> enables WoW’s chat log. Use <code>/bff audit</code> to see counts by channel and <code>/bff audit off</code> to stop.</dd></div>
+      <div class="limits"><dt>Limits</dt><dd>WoW’s log also contains private chats. Keep it on your computer. A separate local collector archives recognized public messages.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-reading">
@@ -1016,6 +1034,7 @@
       <div><dt>When it happens</dt><dd>Someone whispers you a line that starts with <code>!</code>, such as <code>!ench</code> or <code>!boots</code>.</dd></div>
       <div><dt>What the addon does</dt><dd><p><code>!ench</code> lists the available slots in one whisper. <code>!help</code> gives an example from your book and explains how to order.</p><ul><li><code>!chest</code> or <code>!boots</code> groups enchants by stat.</li><li><code>!chest int</code> shows the available ranks. <code>!agi</code> finds agility across slots.</li><li><code>!chest int 8</code> shows the recipe and links to the materials when available. Whisper <code>!add</code> to put it in your cart or <code>!cart</code> to see your picks. <code>!mats chest int 8</code> shows materials for one cast.</li><li><code>!popular</code> lists up to five favorites. For a long answer, follow the next command shown, such as <code>!weapon p2</code>.</li></ul><p>Only learned enchants for sale appear. <span class="ui">Advertise only what I can cast now</span> applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room. Sharing your whole book from a conversation or with <span class="ui">BFF: send my book</span> puts <code>Whisper !ench</code> first; a very long book link follows on its own line.</p></dd></div>
       <div><dt>Where to change it</dt><dd>Enchanting tab &gt; <span class="ui">Prices and options</span> &gt; <span class="ui">Let customers browse with !ench</span>. Below it, <span class="ui">Preview whisper replies</span> and <span class="ui">Preview all slots</span> show the answers in your own chat, and <span class="ui">My book</span> opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent.</dd></div>
+      <div><dt>Example</dt><dd>Try the <a href="ench.html#builder">enchant builder</a> to preview commands and material totals.</dd></div>
       <div class="default"><dt>Default</dt><dd>On.</dd></div>
       <div class="limits"><dt>Limits</dt><dd>Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall.</dd></div>
     </dl>

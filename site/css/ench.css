@@ -33,7 +33,30 @@
 .ec-copy:hover, .ec-copy:focus-visible { background: #103449; }
 .ec-copy:hover::after { background: #103449; }
 .ec-copy:active { transform: translateY(1px); }
-.ench-guide #example { padding: clamp(1.2rem, 2.5vw, 2rem); background: linear-gradient(150deg,#241a32,var(--tile) 46%); border: 1px solid #49345b; border-radius: var(--r); }
+.ench-guide #builder, .ench-guide #example { padding: clamp(1.2rem, 2.5vw, 2rem); background: linear-gradient(150deg,#241a32,var(--tile) 46%); border: 1px solid #49345b; border-radius: var(--r); }
+/* Keep the recipe and its two copyable whispers together. */
+.ench-guide #builder { margin-bottom: 1.25rem; background: linear-gradient(140deg, #302042, var(--tile) 60%); border-color: #624980; }
+#builder label { display: block; min-width: 0; color: #e4ddec; font-size: .94rem; font-weight: 650; }
+#builder input, #builder select {
+  color-scheme: dark; display: block; margin-top: .35rem; padding: .6rem .75rem; width: 100%; min-width: 0;
+  background: #100d16; color: white; font: 500 1rem var(--sans); border-radius: 9px; border: 1px solid #534267;
+  height: 2.85rem; text-overflow: ellipsis;
+}
+#builder input::placeholder { color: #b6a7c7; }
+#builder select { cursor: pointer; }
+#builder :is(input, select):focus { border-color: var(--cyan); outline: 2px solid #74e0ff35; }
+.ec-selects { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem; margin-block: .85rem 1.3rem; }
+.ec-selection, .ec-add-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem; }
+.ec-selection { padding: 1rem 0 .4rem; border-top: 1px solid var(--line); }
+.ec-selection strong { display: block; margin-bottom: .35rem; }
+.ec-selection > div, .ec-command { min-width: 0; }
+.ec-command code { overflow-wrap: anywhere; white-space: normal; }
+#ec-matches { color: var(--violet); margin-left: .25rem; font-variant-numeric: tabular-nums; }
+#ec-quantity { color: var(--violet); font-size: 1rem; }
+#ec-include { background: var(--amber); border: 0; border-radius: 9px; padding: .6rem 1rem; font-size: 1rem; font-weight: 750; color: var(--ink); }
+#ec-include:hover:not(:disabled) { background: #ffd27b; }
+#ec-include:disabled { opacity: .5; cursor: default; }
+.ench-guide :is(#ec-full, #ec-unknown, #ec-cart-unknown, #ec-none) { color: #ffd27b; margin: .85rem 0 0; }
 .ec-format code { font-size: 1rem; background: none; padding: 0; color: var(--amber); }
 .ec-picks, .ec-sum ul { padding: 0; list-style: none; margin: 0; }
 .ec-picks li, .ec-sum li { display: flex; align-items: center; justify-content: space-between; gap: .55rem; margin: 0; }
@@ -67,6 +90,7 @@
 @media (max-width: 49rem) {
   .ench-guide { padding-block: 1rem; }
   .ec-body { grid-template-columns: minmax(0,1fr); }
+  .with-builder .ec-body > div { grid-row: 1; }
   .ec-intro > div { max-width: 100%; padding-top: 9.5rem; }
   .ec-intro img { width: 100%; height: 14rem; object-position: center 42%; }
   .ec-intro::before { background: linear-gradient(#1d132800 2rem,#1d132844 5rem,#1d1328 13rem); }
@@ -79,7 +103,11 @@
   .ec-step button { width: 2.5rem; height: 2.5rem; }
 }
 @media (max-width: 31rem) {
+  .ec-selects { grid-template-columns: minmax(0,1fr); }
+  #ec-include { width: 100%; }
   .ec-picks li { flex-direction: column; align-items: start; }
   .ec-picks li > div:first-child { width: 100%; }
-  .ec-step output { min-width: 3.25rem; }
+  .ec-step output { min-width: 2rem; }
+  .ec-selection .ec-step button { width: 2.25rem; }
+  .ench-guide #builder { scroll-margin-top: 1.25rem; }
 }

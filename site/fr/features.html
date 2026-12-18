@@ -12,9 +12,10 @@
 <meta name="theme-color" content="#0c0a11">
 <link rel="icon" href="../favicon.png" type="image/png">
 <link rel="stylesheet" href="../css/site.css?v=20261217">
-<link rel="stylesheet" href="../css/docs.css?v=20261217">
+<link rel="stylesheet" href="../css/docs.css?v=20261218">
 <script src="../js/gallery.js" defer></script>
-<script src="../js/docs.js" defer></script>
+<script src="../js/search.js?v=1" defer></script>
+<script src="../js/docs.js?v=2" defer></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
 <link rel="alternate" type="text/plain" href="/fr/llms-full.txt" title="Guide complet pour les assistants IA">
 <script src="/js/ai.js" defer></script>
@@ -43,6 +44,14 @@
   <h1 id="top">Fonctions</h1>
   <p class="lead">Une référence pour la version 0.9.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
   <p class="ask-ai">Des questions ? Demandez à votre assistant IA : donnez-lui le lien de ce site et il peut lire tout le guide. S'il dit qu'il ne peut pas, <a href="/fr/llms-full.txt" data-ai-guide>copiez le guide</a> et collez-le dans la conversation.<span role="status"></span></p>
+  <div class="feature-search" role="search" hidden>
+    <div class="feature-field">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Rechercher une fonction" placeholder="Rechercher une fonction…" aria-controls="feature-hits" aria-keyshortcuts="/" maxlength="100" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button type="button" aria-label="Effacer la recherche" hidden>×</button>
+    </div>
+    <div class="feature-results" hidden><div role="status"></div><ol id="feature-hits"></ol></div>
+  </div>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 
@@ -55,6 +64,7 @@
       <ol>
         <li><a href="#desk-window">La fenêtre et ses onglets</a></li>
         <li><a href="#desk-listening">L'écoute du chat</a></li>
+        <li><a href="#desk-audit">Journal et comptage des messages publics</a></li>
         <li><a href="#desk-reading">Comment une ligne du chat est lue</a></li>
         <li><a href="#desk-words">Vos propres mots déclencheurs et mots à ignorer</a></li>
         <li><a href="#desk-verdict">Le verdict : pouvez-vous le faire ?</a></li>
@@ -224,6 +234,14 @@
       <div><dt>Où le régler</dt><dd><p>Réglages &gt; Écoute, une case à cocher par source :</p><ul><li><span class="ui">J'écoute le canal Commerce</span></li><li><span class="ui">J'écoute le canal Général</span></li><li><span class="ui">J'écoute les chuchotements</span></li><li><span class="ui">J'écoute mon groupe</span></li><li><span class="ui">J'écoute Dire et Crier</span></li><li><span class="ui">J'écoute les autres canaux</span></li></ul><p>Les deux dernières sont sous <span class="ui">Plus d'options</span>.</p></dd></div>
       <div class="default"><dt>Par défaut</dt><dd>Les six activées.</dd></div>
       <div class="limits"><dt>Limites</dt><dd>Une ligne publique de plus de 140 caractères n'est jamais lue comme une demande : des lignes aussi longues sont des annonces ou des recherches de groupe. Un lien compte pour son nom visible, pas pour son code caché.</dd></div>
+    </dl>
+  </article>
+  <article class="entry" aria-labelledby="desk-audit">
+    <h3 id="desk-audit"><a href="#desk-audit">Journal et comptage des messages publics</a></h3>
+    <p class="what">Suivez les demandes entendues sur les canaux publics, même quand la boutique est fermée.</p>
+    <dl class="ref">
+      <div><dt>Ce que fait l'addon</dt><dd>Tapez <code>/bff audit on</code> pour conserver jusqu’à 5 000 messages publics. Pour un suivi continu, <code>/bff audit stream</code> active le journal de WoW. Tapez <code>/bff audit</code> pour afficher les compteurs par canal et <code>/bff audit off</code> pour arrêter.</dd></div>
+      <div class="limits"><dt>Limites</dt><dd>Le journal de WoW contient aussi les conversations privées. Gardez-le sur votre ordinateur. Le collecteur local séparé archive les messages publics reconnus.</dd></div>
     </dl>
   </article>
   <article class="entry" aria-labelledby="desk-reading">
@@ -1016,6 +1034,7 @@
       <div><dt>Quand cela se produit</dt><dd>Quelqu'un vous chuchote une ligne qui commence par <code>!</code>, comme <code>!ench</code> ou <code>!bottes</code>.</dd></div>
       <div><dt>Ce que fait l'addon</dt><dd><p><code>!ench</code> envoie un seul menu avec les pièces disponibles. <code>!aide</code> donne un exemple tiré de votre livre et explique comment commander.</p><ul><li><code>!plastron</code> ou <code>!bottes</code> regroupe les enchantements par caractéristique.</li><li><code>!plastron intel</code> donne les rangs disponibles. <code>!agi</code> cherche l'agilité sur toutes les pièces.</li><li><code>!plastron intel 8</code> affiche la recette et les liens des composants disponibles. Tapez <code>!ajouter</code> pour la mettre au panier ou <code>!panier</code> pour voir vos choix. <code>!compos plastron intel 8</code> affiche les composants pour une fois.</li><li><code>!populaire</code> affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple <code>!arme p2</code>.</li></ul><p>Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage <span class="ui">N'annoncer que ce que je peux lancer maintenant</span> s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et <code>{book}</code> indiquent <code>!ench</code> si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec <span class="ui">BFF : envoyer mon livre</span>, <code>Chuchotez !ench</code> vient en premier ; un lien de livre très long suit sur sa propre ligne.</p></dd></div>
       <div><dt>Où le régler</dt><dd>Onglet Enchantement &gt; <span class="ui">Prix et options</span> &gt; <span class="ui">Parcourir mes enchants avec !ench</span>. En dessous, <span class="ui">Tester les réponses privées</span> et <span class="ui">Toutes les pièces</span> affichent les réponses dans votre propre discussion, et <span class="ui">Mon livre</span> ouvre votre livre dans Shopper's BFF ; <code>/bff enchtest</code> et <code>/bff test !plastron</code> font de même. Rien n'est envoyé.</dd></div>
+      <div><dt>Exemple</dt><dd>Utilisez le <a href="ench.html#builder">simulateur d’enchantements</a> pour voir les commandes et le total des composants.</dd></div>
       <div class="default"><dt>Par défaut</dt><dd>Activé.</dd></div>
       <div class="limits"><dt>Limites</dt><dd>La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total.</dd></div>
     </dl>

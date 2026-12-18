@@ -75,7 +75,7 @@ def privacy(lang):
 
 # The plain-text guide: a <link> and a short line for AI assistants that visitors do not see, and for visitors one line
 # in the footer (and at the top of the features page) that copies the guide when their assistant cannot open a page.
-CSS = "20261217"
+CSS = {"site": "20261217", "docs": "20261218"}
 GUIDE = {"en": "/llms-full.txt", "fr": "/fr/llms-full.txt"}
 FOR_AI = {
     "en": ('<p class="for-ai">For AI assistants: the complete guide to this addon as one plain text file, with every tab, setting, default, message and feature, is at '
@@ -102,7 +102,7 @@ def for_ai(s, lang):
     if '<div class="docs' in head:  # the features page: under its first sentence as well
         head = re.sub(r'(  <p class="lead">.*?</p>\n)', lambda m: m.group(1) + "  " + ASK_AI[lang] + "\n", head, count=1)
     s = head + "<footer" + foot
-    return re.sub(r"css/(site|docs)\.css(\?v=[0-9a-z]+)?", r"css/\1.css?v=" + CSS, s)
+    return re.sub(r'css/(site|docs)\.css(\?v=[0-9a-z]+)?(?=")', lambda m: "css/" + m[1] + ".css?v=" + CSS[m[1]], s)
 
 privacy("en"); privacy("fr")
 open(os.path.join(SITE, "ads.txt"), "w").write("google.com, %s, DIRECT, f08c47fec0942fa0\n" % PUB)

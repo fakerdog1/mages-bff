@@ -42,6 +42,11 @@ entry("desk-listening", "L'écoute du chat",
       ("default", "Les six activées."),
       ("limits", "Une ligne publique de plus de 140 caractères n'est jamais lue comme une demande : des lignes aussi longues sont des annonces ou des recherches de groupe. Un lien compte pour son nom visible, pas pour son code caché."))
 
+entry("desk-audit", "Journal et comptage des messages publics",
+      "Suivez les demandes entendues sur les canaux publics, même quand la boutique est fermée.",
+      ("does", "Tapez <code>/bff audit on</code> pour conserver jusqu’à 5 000 messages publics. Pour un suivi continu, <code>/bff audit stream</code> active le journal de WoW. Tapez <code>/bff audit</code> pour afficher les compteurs par canal et <code>/bff audit off</code> pour arrêter."),
+      ("limits", "Le journal de WoW contient aussi les conversations privées. Gardez-le sur votre ordinateur. Le collecteur local séparé archive les messages publics reconnus."))
+
 entry("desk-reading", "Comment une ligne du chat est lue",
       "Transforme une ligne du chat en ce que veut le joueur, et dit à quel point la lecture est sûre.",
       ("does", "<p>Le cœur connaît les mots communs à tous les services (demander, vendre, « inv », les prix, les remerciements, un niveau comme « lvl 45 »). Chaque module ajoute les mots de ses propres services. Une ligne peut donner :</p>"
@@ -766,6 +771,7 @@ entry("ench-browse", "Parcourir vos enchantements par chuchotement (!ench)",
                "<li><code>!populaire</code> affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple <code>!arme p2</code>.</li></ul>"
                "<p>Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage " + ui("N'annoncer que ce que je peux lancer maintenant") + " s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et <code>{book}</code> indiquent <code>!ench</code> si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec " + ui("BFF : envoyer mon livre") + ", <code>Chuchotez !ench</code> vient en premier ; un lien de livre très long suit sur sa propre ligne.</p>"),
       ("where", "Onglet Enchantement &gt; " + ui("Prix et options") + " &gt; " + ui("Parcourir mes enchants avec !ench") + ". En dessous, " + ui("Tester les réponses privées") + " et " + ui("Toutes les pièces") + " affichent les réponses dans votre propre discussion, et " + ui("Mon livre") + " ouvre votre livre dans Shopper's BFF ; <code>/bff enchtest</code> et <code>/bff test !plastron</code> font de même. Rien n'est envoyé."),
+      ("ex", 'Utilisez le <a href="ench.html#builder">simulateur d’enchantements</a> pour voir les commandes et le total des composants.'),
       ("default", "Activé."),
       ("limits", "La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total."))
 
@@ -1009,7 +1015,8 @@ HEAD = '''<!DOCTYPE html>
 <link rel="stylesheet" href="../css/site.css?v=20261211">
 <link rel="stylesheet" href="../css/docs.css">
 <script src="../js/gallery.js" defer></script>
-<script src="../js/docs.js" defer></script>
+<script src="../js/search.js?v=1" defer></script>
+<script src="../js/docs.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -1054,6 +1061,14 @@ o.append('''<main id="main">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Fonctions</h1>
   <p class="lead">Une référence pour la version 0.9.2 : chaque fonction, quand elle agit, ce qu'elle fait, et où se trouve son réglage.</p>
+  <div class="feature-search" role="search" hidden>
+    <div class="feature-field">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Rechercher une fonction" placeholder="Rechercher une fonction…" aria-controls="feature-hits" aria-keyshortcuts="/" maxlength="100" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button type="button" aria-label="Effacer la recherche" hidden>×</button>
+    </div>
+    <div class="feature-results" hidden><div role="status"></div><ol id="feature-hits"></ol></div>
+  </div>
   <div class="notice" role="note"><p><strong>Bêta.</strong> Tout ce qui figure ici est en place, mais l'addon est récent et encore en cours de test en jeu. Ce qui n'est fait qu'en partie est listé <a href="#wip">en bas de page</a>, pas ici.</p></div>
 </section>
 

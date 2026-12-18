@@ -40,6 +40,11 @@ entry("desk-listening", "Listening to chat",
       ("default", "All six on."),
       ("limits", "A public line longer than 140 characters is never read as a request: lines that long are adverts or group posts. A link counts as its visible name, not its hidden code."))
 
+entry("desk-audit", "Public chat audit and live counts",
+      "Track requests in Trade, General, Say, Yell and other public channels, even with your shop closed.",
+      ("does", "Use <code>/bff audit on</code> to sample up to 5,000 public messages. For continuous counts, <code>/bff audit stream</code> enables WoW’s chat log. Use <code>/bff audit</code> to see counts by channel and <code>/bff audit off</code> to stop."),
+      ("limits", "WoW’s log also contains private chats. Keep it on your computer. A separate local collector archives recognized public messages."))
+
 entry("desk-reading", "How a chat line is read",
       "Turns one chat line into what the player wants, and says how sure the reading is.",
       ("does", "<p>The core knows the words every service shares (asking, selling, \"inv\", prices, thanks, a level such as \"lvl 45\"). Each module adds the words of its own services. A line can come out as:</p>"
@@ -764,6 +769,7 @@ entry("ench-browse", "Browsing your enchants by whisper (!ench)",
                "<li><code>!popular</code> lists up to five favorites. For a long answer, follow the next command shown, such as <code>!weapon p2</code>.</li></ul>"
                "<p>Only learned enchants for sale appear. " + ui("Advertise only what I can cast now") + " applies to the book too. Searches never place orders, invite anyone or count towards demand. Your offer and <code>{book}</code> mention <code>!ench</code> when there is room. Sharing your whole book from a conversation or with " + ui("BFF: send my book") + " puts <code>Whisper !ench</code> first; a very long book link follows on its own line.</p>"),
       ("where", "Enchanting tab &gt; " + ui("Prices and options") + " &gt; " + ui("Let customers browse with !ench") + ". Below it, " + ui("Preview whisper replies") + " and " + ui("Preview all slots") + " show the answers in your own chat, and " + ui("My book") + " opens your book in Shopper's BFF; <code>/bff enchtest</code> and <code>/bff test !chest</code> do the same. Nothing is sent."),
+      ("ex", 'Try the <a href="ench.html#builder">enchant builder</a> to preview commands and material totals.'),
       ("default", "On."),
       ("limits", "Requires an open shop, enchants for sale, whisper listening and automatic replies. No replies while away or to blocked customers. One search per second per customer, five seconds between identical searches and up to 12 messages in ten seconds overall."))
 
@@ -1000,6 +1006,14 @@ o.append('''<main id="main">
 <section class="page-head" aria-labelledby="top">
   <h1 id="top">Features</h1>
   <p class="lead">A reference for version 0.9.2: every feature, when it acts, what it does, and where its setting is.</p>
+  <div class="feature-search" role="search" hidden>
+    <div class="feature-field">
+      <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Search features" placeholder="Search features, settings or commands…" aria-controls="feature-hits" aria-keyshortcuts="/" maxlength="100" autocomplete="off" spellcheck="false">
+      <kbd aria-hidden="true">/</kbd><button type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="feature-results" hidden><div role="status"></div><ol id="feature-hits"></ol></div>
+  </div>
   <div class="notice" role="note"><p><strong>Beta.</strong> Everything listed here is built, but the addon is new and still being play-tested in the game. Things that are only partly done are listed <a href="#wip">at the bottom</a>, not here.</p></div>
 </section>
 

@@ -389,6 +389,12 @@ Choisit les canaux de discussion que l'addon lit pour y trouver des demandes.
 - **Par défaut:** Les six activées.
 - **Limites:** Une ligne publique de plus de 140 caractères n'est jamais lue comme une demande : des lignes aussi longues sont des annonces ou des recherches de groupe. Un lien compte pour son nom visible, pas pour son code caché.
 
+#### Journal et comptage des messages publics
+
+Suivez les demandes entendues sur les canaux publics, même quand la boutique est fermée.
+- **Ce que fait l'addon:** Tapez `/bff audit on` pour conserver jusqu’à 5 000 messages publics. Pour un suivi continu, `/bff audit stream` active le journal de WoW. Tapez `/bff audit` pour afficher les compteurs par canal et `/bff audit off` pour arrêter.
+- **Limites:** Le journal de WoW contient aussi les conversations privées. Gardez-le sur votre ordinateur. Le collecteur local séparé archive les messages publics reconnus.
+
 #### Comment une ligne du chat est lue
 
 Transforme une ligne du chat en ce que veut le joueur, et dit à quel point la lecture est sûre.
@@ -1218,6 +1224,7 @@ Permet aux clients de chercher ce que vous vendez par un chuchotement, sans rien
   - `!populaire` affiche jusqu'à cinq favoris. Pour la suite d'une longue liste, envoyez la commande indiquée, par exemple `!arme p2`.
   Seuls les enchantements connus et en vente figurent dans les réponses. Le réglage "N'annoncer que ce que je peux lancer maintenant" s'applique aussi au livre. La recherche ne déclenche ni commande ni invitation et ne compte pas dans le panneau Marché. Votre offre et `{book}` indiquent `!ench` si la place le permet. Quand vous partagez tout votre livre depuis une discussion ou avec "BFF : envoyer mon livre", `Chuchotez !ench` vient en premier ; un lien de livre très long suit sur sa propre ligne.
 - **Où le régler:** Onglet Enchantement > "Prix et options" > "Parcourir mes enchants avec !ench". En dessous, "Tester les réponses privées" et "Toutes les pièces" affichent les réponses dans votre propre discussion, et "Mon livre" ouvre votre livre dans Shopper's BFF ; `/bff enchtest` et `/bff test !plastron` font de même. Rien n'est envoyé.
+- **Exemple:** Utilisez le simulateur d’enchantements pour voir les commandes et le total des composants.
 - **Par défaut:** Activé.
 - **Limites:** La boutique doit être ouverte, les enchantements en vente, les chuchotements écoutés et les réponses automatiques activées. Aucune réponse si vous êtes absent ou si le client est bloqué. Une recherche par seconde et par client, cinq secondes entre deux recherches identiques et 12 messages en 10 secondes au total.
 
@@ -1443,6 +1450,17 @@ Un petit addon séparé pour les clients, pas pour les vendeurs : https://wow-bf
 - Le repère de carte dans la ligne « me trouver ».
 
 ## Ce qui a changé, du plus récent au plus ancien
+
+**0.9.4**
+- Mode facultatif. /bff audit stream active le journal local de WoW, y compris les messages privés. /bff audit off arrête l’enregistrement lancé par BFF.
+- Tapez /bff audit pour voir le nombre de messages publics par canal. BFF affiche le total tous les 500 messages et ne garde que les compteurs dans ce mode.
+- Un outil local séparé peut archiver les messages publics et y rechercher les demandes. La commande habituelle /bff audit on fonctionne toujours seule.
+
+**0.9.3**
+- BFF reconnaît les demandes courtes comme « cherche +5 agi collier » et « cherche bottes +7 endu » quand l’emplacement et le bonus correspondent à une formule.
+- BFF ignore davantage d’offres gratuites, d’achats d’arcanums et de demandes de désenchantement.
+- BFF reconnaît davantage de demandes de portail ou de crochetage, y compris celles des clients qui proposent un pourboire pour ouvrir un coffre.
+- Les artisans repèrent les demandes avec « alchy » (alchimiste) et « LHH » (Heaume Cœur-de-lion). BFF filtre davantage de demandes d’améliorations et de discussions sur les métiers.
 
 **0.9.2**
 - Chuchotez !ench pour un menu plus court. Les réponses affichent les liens des composants et expliquent comment ajouter des enchantements et consulter le panier.

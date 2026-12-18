@@ -13,8 +13,10 @@
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="stylesheet" href="css/site.css?v=20261217">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9290096650017057" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="css/ench.css">
-<script src="js/ench.js" defer></script>
+<link rel="stylesheet" href="css/ench.css?v=2">
+<script src="js/search.js?v=1" defer></script>
+<script src="js/whisper-catalog.js?v=1" defer></script>
+<script src="js/ench.js?v=2" defer></script>
 <link rel="alternate" type="text/plain" href="/llms-full.txt" title="Complete guide for AI assistants">
 <script src="/js/ai.js" defer></script>
 </head>
@@ -42,8 +44,8 @@
     <div>
       <p class="ec-kicker">WoW Forever · Buyer’s guide</p>
       <h1>Order enchants by whisper</h1>
-      <p>Book link won’t open? Whisper <strong>!ench</strong> to an enchanter using Mage’s BFF. Browse, save your picks and ask for an invite, all from chat. You don’t need an addon.</p>
-      <a href="#commands">Commands</a><a href="#example">Try a cart</a><a href="#shopper">Shopper’s BFF</a>
+      <p>Whisper <strong>!ench</strong> to a seller using Mage’s BFF or Enchanter’s BFF. Browse, save your picks and ask for an invite, all from chat. You don’t need an addon.</p>
+      <a href="#builder" hidden>Enchant builder</a><a href="#commands">Commands</a><a href="#example">Try a cart</a><a href="#shopper">Shopper’s BFF</a>
     </div>
   </div>
   <details class="ec-replies">
@@ -81,6 +83,41 @@
         </dl>
     </section>
     <div>
+      <section id="builder" aria-labelledby="builder-title" hidden>
+        <p class="ec-kicker">Whisper preview</p>
+        <h2 id="builder-title">Enchant builder</h2>
+        <p>Preview commands and materials before you whisper. Sellers may know different recipes. Nothing is sent in game.</p>
+        <label for="ec-search">Find an enchant</label>
+        <input id="ec-search" type="search" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Try boots agi or !weapon dmg 5">
+        <div class="ec-selects">
+          <label>Slot<select id="ec-slot"></select></label>
+          <label>Enchant <span id="ec-matches" aria-live="polite"></span><select id="ec-recipe"></select></label>
+        </div>
+        <p id="ec-none" role="status" hidden>No matching enchant. Try another slot or a shorter name.</p>
+        <div id="ec-preview">
+          <div class="ec-selection">
+            <div>
+              <strong id="ec-name"></strong>
+              <span class="ec-command"><code id="ec-lookup"></code></span>
+            </div>
+            <div class="ec-step">
+              <button type="button" aria-label="Decrease quantity" data-step="-1">−</button>
+              <output aria-label="Quantity">1</output>
+              <button type="button" aria-label="Increase quantity" data-step="1">+</button>
+            </div>
+          </div>
+          <div class="ec-sum" aria-live="polite">
+            <h3>Materials <span id="ec-quantity"></span></h3>
+            <ul></ul>
+            <p class="ec-note" id="ec-unknown" hidden>Two items are unnamed in the game data. Check this recipe with your seller.</p>
+          </div>
+          <div class="ec-add-line">
+            <span class="ec-command"><code id="ec-add"></code></span>
+            <button type="button" id="ec-include">Add to preview</button>
+          </div>
+          <p class="ec-note" id="ec-full" role="status" hidden>A cart holds 12 casts. Reduce the quantity or remove a cast below.</p>
+        </div>
+      </section>
       <section id="example" aria-labelledby="example-title">
         <p class="ec-kicker">Example cart</p>
         <h2 id="example-title">How many mats?</h2>
@@ -140,7 +177,7 @@
     </div>
     <a class="btn" href="index.html#shopper">Get Shopper’s BFF</a>
   </section>
-  <p class="ec-seller">Selling enchants? <a href="features.html#ench-browse">Check your shop settings</a> in Mage’s BFF 0.9.0.</p>
+  <p class="ec-seller">Selling enchants? <a href="features.html#ench-browse">Check your shop settings</a>.</p>
   <div role="status" id="ec-feedback"></div>
 </main>
 <footer class="site-footer">
