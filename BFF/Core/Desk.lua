@@ -232,7 +232,7 @@ function D.Tell(t, key, extra, forced, again)
 		local short = t.short or ns.FirstName(t.name) or ""
 		if named and short ~= "" and not text:lower():find(short:lower(), 1, true) then text = short .. ": " .. text end
 		text = withHint(t, key, text)
-		if key == "thanks" then text = ns.Sign("thanksParty", text, t.name, t.lang) end
+		if key == "thanks" then text = ns.Sign("thanksParty", text, t, t.lang) end
 		if key == "thanks" and C_Timer and C_Timer.After then
 			-- a person takes a moment to type it: an instant "thank you!" reads like a machine
 			C_Timer.After(1.3 + math.random() * 0.6, function() ns.GroupSay(text, t.name) end)
@@ -251,7 +251,7 @@ function D.Tell(t, key, extra, forced, again)
 		D.contacted = D.contacted or {}
 		D.contacted[t.key], t.contactAt = now(), now()
 	end
-	ns.Whisper(t.name, ns.Sign(say, withHint(t, key, ns.Fill(ns.Msg(say, t.lang), tokens(t, t.lang, extra))), t.name, t.lang))
+	ns.Whisper(t.name, ns.Sign(say, withHint(t, key, ns.Fill(ns.Msg(say, t.lang), tokens(t, t.lang, extra))), t, t.lang))
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -835,15 +835,18 @@ function D.WeakOf(req)
 	return req.guessOnly and "guess" or true
 end
 -- What to do about a request that rests on a guess alone; nil when it does not.
-function D.GuessHow(t)
+function D.GuessHow(t, open)
 	if t.weak and t.weak ~= "guess" then return nil end
-	local _, sure = surely(t)
-	if sure then return nil end
-	for _, l in ipairs(D.Open(t)) do
-		if l.guess and l.item ~= nil then
-			if l.doubt and not t.direct then return "nothing" end
-			return D.GuessOf(l.service)
+	local guess
+	for _, l in ipairs(open or D.Open(t)) do
+		if l.item ~= nil then
+			if not l.guess then return nil end
+			guess = guess or l
 		end
+	end
+	if guess then
+		if guess.doubt and not t.direct then return "nothing" end
+		return D.GuessOf(guess.service)
 	end
 	return nil
 end
@@ -864,9 +867,9 @@ function D.AskGuess(t, inviting)
 	D.Tell(t, inviting and "inviteGuess" or "whatGuess", nil, nil, true)
 end
 local RANK = { nothing = 3, whisper = 2, invite = 1 }
-local function approach(t)
+local function approachFor(t, open, guessed)
 	if t.accepted then return nil end
-	local open, worst = D.Open(t), nil
+	local worst
 	-- they named a thing we could not read ("LF enchanter mongoose") and nothing else we have: it may be one we do not
 	-- have, so they are asked, not invited. Also when they whisper us.
 	local unread = #open > 0
@@ -875,9 +878,8 @@ local function approach(t)
 		unread = unread and l.item == nil and (l.unread ~= nil or (l.half ~= nil and not l.half.all))
 	end
 	if unread and D.ApproachOf(open[1].service) ~= "nothing" then return "whisper" end
-	local guessed = D.GuessHow(t)
 	if guessed then return guessed ~= "both" and guessed or nil end
-	if t.direct then return nil end
+	if t.direct or not ns.db.approach then return nil end
 	-- one thing they named that we have is enough to invite: what they did not say is asked in the group
 	local named = {}
 	for _, l in ipairs(open) do if l.item ~= nil and not l.guess then named[l.service] = true end end
@@ -896,6 +898,10 @@ local function approach(t)
 		end
 	end
 	return worst
+end
+local function approach(t)
+	local open = D.Open(t)
+	return approachFor(t, open, D.GuessHow(t, open))
 end
 D.Approach = approach
 -- They declined our invitation, or we whispered them and they never came: we do nothing on our own for them
@@ -996,33 +1002,37 @@ local function watchGroup()
 end
 
 -- Somebody else leads our group and is not to be asked: "inviting you" would not be true.
-local function noWayIn(t)
-	return #D.Open(t) > 0 and not G.CanInvite() and not G.MayAsk() and G.UnitFor(t.key) == nil
+local function noWayIn(t, open)
+	return #(open or D.Open(t)) > 0 and not G.CanInvite() and not G.MayAsk() and G.UnitFor(t.key) == nil
 end
-local function mayAct(t)
-	local guessed = D.GuessHow(t)
-	if (t.weak and not guessed) or noWayIn(t) then return false end
+-- Reuse one snapshot of open lines for this decision only. A later event
+-- must still recheck the ticket, stock and the seller's preferences.
+local function mayAct(t, open)
+	open = open or D.Open(t)
+	local guessed = D.GuessHow(t, open)
+	if (t.weak and not guessed) or noWayIn(t, open) then return false end
 	if not t.direct then
 		if D.LeftUs(t) then return false end
 		if now() - (D.declined[t.key] or -100000) < D.DeclineQuiet() then return false end
 		local c = D.contacted[t.key]
 		if c and c ~= t.contactAt and now() - c < D.WhisperQuiet() then return false end
 	end
-	if approach(t) == "nothing" then return false end
+	local how = approachFor(t, open, guessed)
+	if how == "nothing" then return false end
 	if not ns.Where.MayInvite(t) then return false end
 	-- our guess at what they meant (the nearest we have, one of several pieces) is never invited for on our own, even
 	-- once a later message of theirs reads sure ("+65 sp" then "on 2h": not the necklace +6 we guessed). But one thing
 	-- they surely want and we have is enough, with a guess beside it ("8 stam on chest and something on boots").
 	-- A guess alone is asked about, unless the user wants it otherwise (D.GuessOf).
 	if guessed and t.accepted and guessed ~= "both" then return false end
-	for _, l in ipairs(D.Open(t)) do
+	for _, l in ipairs(open) do
 		if l.noAuto then return false end
 		local m = moduleOf(l)
 		if m and m.autoInvite and m.autoInvite(l) == false then return false end
 	end
-	return true
+	return true, how
 end
-D.MayAct = mayAct
+function D.MayAct(t) return (mayAct(t)) end
 -- Why a request is left to the seller instead of being invited or answered by the addon: one short line for the
 -- pop-up and the log. nil = the addon is dealing with it.
 function D.WhyNot(t)
@@ -1102,8 +1112,11 @@ end
 -- A new request we are sure about and may act on: the invitation goes out here, before a sound, a window, the log or
 -- the other sellers hear of it. What follows (D.Accept) finds it sent. Nothing is whispered from here.
 local function inviteFirst(t)
-	if D.Auto() < 2 or #D.Open(t) == 0 or G.UnitFor(t.key) or G.Room() <= 0 then return end
-	if not mayAct(t) or approach(t) == "whisper" then return end
+	if D.Auto() < 2 then return end
+	local open = D.Open(t)
+	if #open == 0 or G.UnitFor(t.key) or G.Room() <= 0 then return end
+	local allowed, how = mayAct(t, open)
+	if not allowed or how == "whisper" then return end
 	D.rush = true -- the log writes it under the request it belongs to
 	invite(t)
 	D.rush = nil
@@ -1137,7 +1150,7 @@ end
 
 function D.Handle(sender, req, source, direct, text)
 	local key = ns.KeyOf(sender)
-	if not key or ns.IsMe(sender) or ns.db.ignore[key] then return end
+	if not key or ns.IsOwnKey(key) or ns.db.ignore[key] then return end
 	local t = q:find(key)
 	local lang = req.lang == "fr" and "fr" or "en"
 

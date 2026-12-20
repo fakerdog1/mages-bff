@@ -88,5 +88,26 @@ same("before it grows", " beta ", nil, nil, nil, hasAny(" beta ", grows), nil, n
 grows[#grows + 1] = "beta"
 same("after it grew", " beta ", "beta", nil, nil, hasAny(" beta ", grows), nil, nil)
 
+-- Recycled storage must not leak a previous position or mutate scans
+-- another module has retained. Include non-adjacent and repeated matches.
+local exposed = T.scan(" a retained scan ")
+local rules = { "late hit", "early" }
+for i = 1, 200 do
+	local t = " early " .. i .. (i % 2 == 0 and " late hit " or " ")
+	same("priority after reuse", t, plainAny(t, rules), nil, nil, hasAny(t, rules), nil, nil)
+	local short = " late " .. i .. " "
+	same("incomplete phrase", short, nil, nil, nil, hasAny(short, rules), nil, nil)
+end
+same("retained scan", "", "a retained scan", 4, 3, table.concat(exposed.tok, " "), exposed.pos[2], exposed.n)
+-- Vary the budget and lengths across calls sharing the three edit rows.
+for _, c in ipairs({
+	{ "stomrwind", "stormwind", 2, 1 }, { "ab", "ba", 0, 1 },
+	{ "strength", "strenth", 1, 1 }, { "", "abc", 2, 3 },
+	{ "ab", "", 2, 2 }, { "ab", "ba", 1, 1 }, { "abcde", "badce", 2, 2 },
+	{ "fiery", "ferry", 1, 2 }, { "aaa", "aaa", 0, 0 },
+}) do
+	same("bounded edit distance", c[1], c[4], nil, nil, T.distance(c[1], c[2], c[3]), nil, nil)
+end
+
 print(("same ok: %d lists, %d texts, %d checks, DIFFERENT %d"):format(#lists, #texts, checks, wrong))
 if wrong > 0 then os.exit(1) end

@@ -26,16 +26,15 @@ FOLD["\197\146"], FOLD["\197\147"] = "oe", "oe"
 -- last texts are kept, so it is worked out once.
 local NORM, OLD, normed = {}, {}, 0
 function T.normalize(message)
-	local t = tostring(message or "")
+	local t = type(message) == "string" and message or tostring(message or "")
 	local done = NORM[t] or OLD[t]
 	if done then return done end
 	local key = t
-	t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-	t = t:gsub("|H.-|h(.-)|h", "%1")
-	t = t:gsub("[\195\197][\128-\191]", FOLD)
-	t = t:lower():gsub("[^a-z0-9]", " "):gsub(" +", " ")
-	if t:sub(1, 1) ~= " " then t = " " .. t end
-	if t:sub(-1) ~= " " then t = t .. " " end
+	if t:find("|", 1, true) then
+		t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1")
+	end
+	if t:find("[\195\197]") then t = t:gsub("[\195\197][\128-\191]", FOLD) end
+	t = (" " .. t:lower() .. " "):gsub("[^a-z0-9]+", " ")
 	-- two halves, so the line being read is still there after a long line's words went through
 	if normed >= 64 then OLD, NORM, normed = NORM, {}, 0 end
 	NORM[key], normed = t, normed + 1
@@ -44,23 +43,36 @@ end
 
 -- How far two words are apart: letters added, dropped or changed, two neighbours swapped counting once.
 -- Anything above max comes back as max + 1.
+-- Only cells within max of the diagonal can affect the bounded answer.
+-- Three rows cover adjacent swaps. No callbacks run during the comparison.
+local rowA, rowB, rowC = {}, {}, {}
 function T.distance(a, b, max)
-	local la, lb = #a, #b
-	if math.abs(la - lb) > max then return max + 1 end
-	local prev2, prev, cur = nil, {}, nil
-	for j = 0, lb do prev[j] = j end
+	if a == b then return 0 end
+	local la, lb, over = #a, #b, max + 1
+	if math.abs(la - lb) > max then return over end
+	if lb == 0 then return la end
+	local prev2, prev, cur = rowA, rowB, rowC
+	for j = 0, math.min(lb, max + 1) do prev[j] = j end
+	local last
 	for i = 1, la do
-		cur = { [0] = i }
-		local ca = a:byte(i)
-		for j = 1, lb do
-			local cost = (ca == b:byte(j)) and 0 or 1
-			local v = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
-			if prev2 and i > 1 and j > 1 and ca == b:byte(j - 1) and a:byte(i - 1) == b:byte(j) then v = math.min(v, prev2[j - 2] + 1) end
+		local lo, hi = math.max(1, i - max), math.min(lb, i + max)
+		local ca, best = a:byte(i), over
+		cur[lo - 1], cur[hi + 1] = lo == 1 and i or over, over
+		for j = lo, hi do
+			local cb = b:byte(j)
+			local v = prev[j - 1] + (ca == cb and 0 or 1)
+			if prev[j] + 1 < v then v = prev[j] + 1 end
+			if cur[j - 1] + 1 < v then v = cur[j - 1] + 1 end
+			if i > 1 and j > 1 and last == cb and ca == b:byte(j - 1) and prev2[j - 2] + 1 < v then
+				v = prev2[j - 2] + 1
+			end
 			cur[j] = v
+			if v < best then best = v end
 		end
-		prev2, prev = prev, cur
+		if best > max then return over end
+		prev2, prev, cur, last = prev, cur, prev2, ca
 	end
-	return math.min(prev[lb], max + 1)
+	return math.min(prev[lb], over)
 end
 
 function T.hasWord(t, word)
@@ -71,18 +83,31 @@ end
 -- first word of every entry), in place of searching the line once per entry. The answers are the very same as a
 -- search per entry gives: tests/same.lua reads thousands of lines both ways.
 -- The words of a text with their places; kept for the last texts read (one chat line is looked at many times).
-local SCAN, scanned = {}, 0
+-- Recycle private scratch space as short chat lines expire. A scan handed
+-- to another module can outlive the cache and must never be overwritten.
+local SCAN, slots, cursor = {}, {}, 0
 local function scan(t)
 	local s = SCAN[t]
 	if s then return s end
-	if scanned >= 64 then SCAN, scanned = {}, 0 end
-	local pos, tok, n = {}, {}, 0
+	cursor = cursor % 64 + 1
+	s = slots[cursor]
+	if s then SCAN[s.text] = nil end
+	if not s or s.shared or s.n > 64 then
+		s = { pos = {}, tok = {}, n = 0, hit = {} }
+		slots[cursor] = s
+	end
+	local tok, pos, n = s.tok, s.pos, 0
 	for a, w in t:gmatch("()(%S+)") do n = n + 1 pos[n], tok[n] = a, w end
-	s = { pos = pos, tok = tok, n = n }
-	SCAN[t], scanned = s, scanned + 1
+	for i = n + 1, s.n do tok[i], pos[i] = nil, nil end
+	s.text, s.n, s.stamp = t, n, nil
+	SCAN[t] = s
 	return s
 end
-T.scan = scan
+function T.scan(t)
+	local s = scan(t)
+	s.shared = true
+	return s
+end
 -- The index of a list: by[first word] = its entries in the order of the list, each { i = place in the list, word = ,
 -- pad = " word ", len = , one = it is a single word }. Built once per list, again when the list has grown.
 -- odd: entries that are no plain words (empty, a space in front): those are searched the plain way.
@@ -126,16 +151,17 @@ local function index(list)
 end
 T.index = index
 function T.Lists() return STAMP, STARTS ~= nil end -- how many lists were indexed, and is the short way on
--- The indexes that one of the line's words starts an entry of: s.hit[idx] = true.
+-- The indexes that one of the line's words starts an entry of: s.hit[idx] is the only candidate position, or zero for several.
 local function marks(s)
-	local hit, tok = {}, s.tok
+	local hit, tok = s.hit, s.tok
+	for idx in pairs(hit) do hit[idx] = nil end
 	for k = 1, s.n do
 		local l = STARTS[tok[k]]
 		if l then
-			for j = 1, #l do hit[l[j]] = true end
+			for j = 1, #l do hit[l[j]] = hit[l[j]] and 0 or k end
 		end
 	end
-	s.hit, s.stamp = hit, STAMP
+	s.stamp = STAMP
 	return hit
 end
 -- Is the entry e in t at the word that starts at a?
@@ -152,14 +178,15 @@ function T.first(t, list)
 	local s = SCAN[t] or scan(t)
 	local best
 	-- none of the line's words starts an entry of this list: nothing to look for
-	local may = true
+	local may = 0
 	if STARTS then
 		local hit = s.stamp == STAMP and s.hit or marks(s)
-		may = hit[idx] == true
+		may = hit[idx]
+		if not may and not idx.odd then return nil end
 	end
 	if may then
 		local by, pos, tok = idx.by, s.pos, s.tok
-		for k = 1, s.n do
+		for k = may > 0 and may or 1, may > 0 and may or s.n do
 			local c = by[tok[k]]
 			if c then
 				local a = pos[k]
@@ -215,6 +242,8 @@ function T.earliest(t, list)
 end
 
 function T.wordCount(t)
+	local s = SCAN[t]
+	if s then return s.n end
 	return select(2, t:gsub("%S+", ""))
 end
 

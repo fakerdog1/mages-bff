@@ -1,4 +1,15 @@
 {
+  "mage/0.9.6": [
+    "BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply.",
+    "With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day.",
+    "Type /bfftime start to measure how long BFF takes to send an invite after reading public chat. Type /bfftime to see the results, including FPS and network latency when available.",
+    "Use /bfftime stop to pause or /bfftime reset to clear the results. The timer keeps only numbers and clears them on reload."
+  ],
+  "enchanter/0.1.0-beta.5": [
+    "BFF finds matching recipes faster and sends invitations sooner. Your existing invitation rules still apply.",
+    "Type /bffenchtime start to measure how long BFF takes to send an invite after reading public chat. Type /bffenchtime to see the results, including FPS and network latency when available.",
+    "Use /bffenchtime stop to pause or /bffenchtime reset to clear the results. The timer keeps only numbers and clears them on reload."
+  ],
   "mage/0.9.5": [
     "Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
     "Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",

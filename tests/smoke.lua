@@ -2232,7 +2232,21 @@ do
 	db.msg.en.invite = nil
 	db.approach = { enchant = "whisper" }
 	trade("LF enchanter", "Sue") advance(3)
-	check("which enchant: carries it too", last():match("^hey Sue, which enchant do you need%?.*%(via Mage's BFF addon%)$") ~= nil, true)
+	check("which enchant names Enchanter's BFF", last():match("^hey Sue, which enchant do you need%?.*%(via Enchanter's BFF addon%)$") ~= nil, true)
+	local enTail = " (via Enchanter's BFF addon)"
+	local order = { name = "Testenchant-Market", lines = { { service = "enchant", state = "ready", item = "weapon:crusader:" } } }
+	check("enchant invite", BFF.Sign("invite", "Crusader", order, "en"), "Crusader" .. enTail)
+	check("daily limit shared across services", BFF.Sign("whereTo", "where?", order.name, "en"), "where?")
+	order.name, order.lines[1].done = "Testthanks-Market", true
+	check("completed enchant", BFF.Sign("thanksParty", "merci", order, "fr"), "merci (via l'addon Enchanter's BFF)")
+	check("enchant book without ticket", BFF.Sign("mats", "book", "Testbook-Market", "en", "enchant"), "book" .. enTail)
+	check("preview in French", BFF.WithSignature("whatPiece", "où", "fr"), "où (via l'addon Enchanter's BFF)")
+	check("custom signature left alone", BFF.WithSignature("whatEnchant", "Enchanter's BFF", "en"), "Enchanter's BFF")
+	order.lines[2] = { service = "portal", state = "ready", item = "SW" }
+	check("portal follows completed enchant", BFF.WithSignature("invite", "SW", "en", order), "SW" .. tail)
+	check("enchant question in mixed order", BFF.WithSignature("whatEnchant", "which?", "en", order), "which?" .. enTail)
+	check("other profession book", BFF.WithSignature("mats", "craft", "en", order, "craft"), "craft" .. tail)
+	check("long enchant signature deferred", BFF.WithSignature("whatEnchant", ("a"):rep(255 - #tail), "en"), nil)
 	db.approach = nil
 	D.Dismiss(ticket("Sun")) D.Dismiss(ticket("Sue"))
 	-- no room in the invitation: it stays one message, and the thanks carries it

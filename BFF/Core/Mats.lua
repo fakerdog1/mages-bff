@@ -600,9 +600,9 @@ end
 -- Telling the customer. Party chat when they are in the group (the one-whisper rule), a whisper otherwise; the
 -- same list goes to their Shopper's BFF when they run it.
 -- A manual send from a conversation can pass its channel choice from Chats.Route.
-function M.Tell(t, text, via)
+function M.Tell(t, text, via, service)
 	local name = t.name or t.short or t.key
-	if ns.Sign then text = ns.Sign("mats", text, name, t.lang) end
+	if ns.Sign then text = ns.Sign("mats", text, t, t.lang, service) end
 	if via == "p" or (via ~= "w" and ns.Group and ns.Group.UnitFor and t.key and ns.Group.UnitFor(t.key)) then
 		ns.GroupSay(text, name)
 		return "party"
@@ -723,7 +723,7 @@ function M.ChatOf(t, line)
 	if not t then return nil end
 	local text, list, spells = M.ChatLineOf(t, line)
 	if not text then return nil end
-	local how = M.Tell(t, text)
+	local how = M.Tell(t, text, nil, line.service)
 	M.SendList(t, list, spells)
 	return text, how
 end
@@ -758,18 +758,18 @@ function M.RecipeLink(id, saved)
 	return validLink(call(C_Spell and C_Spell.GetSpellLink, id)) or validLink(call(GetSpellLink, id))
 end
 
-local function sendSection(name, t, recipes)
+local function sendSection(name, t, recipes, service)
 	local links = {}
 	for i, r in ipairs(recipes) do
 		links[i] = M.RecipeLink(r.id, r.link) or M.ItemLink(r.item) or ("[" .. r.name .. "]")
 	end
 	-- Follow the conversation's channel choice. Both routes use the paced queue, which splits between links.
 	local via = ns.Chats and ns.Chats.Route(name)
-	return M.Tell(t or { name = name, key = ns.KeyOf(name) }, table.concat(links, " "), via)
+	return M.Tell(t or { name = name, key = ns.KeyOf(name) }, table.concat(links, " "), via, service)
 end
 
 -- A module passes this character's learned recipes in book order. Build the groups only on right-click.
-function M.BookMenu(name, t, recipes, sectionOf)
+function M.BookMenu(name, t, recipes, sectionOf, service)
 	local groups, options = {}, {}
 	for _, recipe in ipairs(recipes) do
 		local title = sectionOf(recipe) or L["Other"]
@@ -777,7 +777,7 @@ function M.BookMenu(name, t, recipes, sectionOf)
 		if not group then
 			group = {}
 			groups[title] = group
-			options[#options + 1] = { text = title, pick = function() return sendSection(name, t, group) end }
+			options[#options + 1] = { text = title, pick = function() return sendSection(name, t, group, service) end }
 		end
 		group[#group + 1] = recipe
 	end

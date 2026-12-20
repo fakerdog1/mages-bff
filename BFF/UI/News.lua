@@ -7,6 +7,12 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.6", {
+		"BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply.",
+		"With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day.",
+		"Type /bfftime start to measure how long BFF takes to send an invite after reading public chat. Type /bfftime to see the results, including FPS and network latency when available.",
+		"Use /bfftime stop to pause or /bfftime reset to clear the results. The timer keeps only numbers and clears them on reload.",
+	} },
 	{ "0.9.5", {
 		"Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
 		"Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
@@ -345,6 +351,13 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply."] = "BFF analyse plus vite les demandes de portail et d’enchantement et envoie les invitations plus tôt. Vos règles d’invitation restent les mêmes.",
+	["With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day."] = "Si les signatures sont activées, les messages d’enchantement indiquent désormais Enchanter's BFF et ceux de portail, Mage's BFF. Chaque client voit toujours au maximum une signature par jour.",
+	["Type /bfftime start to measure how long BFF takes to send an invite after reading public chat. Type /bfftime to see the results, including FPS and network latency when available."] = "Tapez /bfftime start pour mesurer le délai entre la lecture d’un message public et l’envoi de l’invitation par BFF. Tapez /bfftime pour afficher les résultats, dont les images par seconde et la latence réseau si disponibles.",
+	["Use /bfftime stop to pause or /bfftime reset to clear the results. The timer keeps only numbers and clears them on reload."] = "Tapez /bfftime stop pour suspendre la mesure ou /bfftime reset pour effacer les résultats. Le chronomètre ne conserve que des chiffres et les efface au rechargement de l’interface.",
+	["BFF finds matching recipes faster and sends invitations sooner. Your existing invitation rules still apply."] = "BFF trouve plus vite les recettes demandées et envoie les invitations plus tôt. Vos règles d’invitation restent les mêmes.",
+	["Type /bffenchtime start to measure how long BFF takes to send an invite after reading public chat. Type /bffenchtime to see the results, including FPS and network latency when available."] = "Tapez /bffenchtime start pour mesurer le délai entre la lecture d’un message public et l’envoi de l’invitation par BFF. Tapez /bffenchtime pour afficher les résultats, dont les images par seconde et la latence réseau si disponibles.",
+	["Use /bffenchtime stop to pause or /bffenchtime reset to clear the results. The timer keeps only numbers and clears them on reload."] = "Tapez /bffenchtime stop pour suspendre la mesure ou /bffenchtime reset pour effacer les résultats. Le chronomètre ne conserve que des chiffres et les efface au rechargement de l’interface.",
 	["Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed."] = "Ouvrez Marché > Offres de composants ou tapez /bff mats pour trouver des acheteurs pour vos surplus et des vendeurs pour vos manques, même boutique fermée.",
 	["Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan."] = "Fixez un stock souhaité en tenant compte de votre liste d’achats d’enchantement et des composants des clients. Activez les alertes locales ou filtrez les prix plus intéressants que le dernier relevé Auctionator.",
 	["Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades."] = "Les offres restent locales pendant 15 minutes. Chuchoter ouvre une discussion à remplir. L’assistant n’envoie ni annonce, ni invitation, ni échange.",

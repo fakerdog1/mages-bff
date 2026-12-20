@@ -92,7 +92,15 @@ function G.Invite(name, suggest)
 		return false, "full"
 	end
 	local fn = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
-	if fn and pcall(fn, name) then return true, (not mine) and "suggested" or nil end
+	local probe = ns.InviteProbe
+	local elapsed = mine and probe and probe.started and (debugprofilestop() - probe.started) * 1000
+	if fn and pcall(fn, name) then
+		if elapsed and elapsed >= 0 then
+			probe.started = nil
+			pcall(probe.record, elapsed)
+		end
+		return true, (not mine) and "suggested" or nil
+	end
 	return false, "error"
 end
 -- An invite from a click, with a word in your chat frame when it went to the leader or the group is full.

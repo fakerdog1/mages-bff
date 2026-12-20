@@ -27,24 +27,30 @@ local STACK_WORDS = { "stacks", "stack", "piles", "pile" }
 BFF.Parser.AddFrenchHints({ "portail", "portails", "eau", "bouffe", "nourriture", "hurlevent", "forgefer", "fossoyeuse",
 	"pitons", "depuis" })
 
-local function guardedHit(t, word, direct)
-	if not T.hasWord(t, word) then return false end -- every wording below has the word itself in it
-	for _, p in ipairs(PORT_WORDS) do
-		if T.hasWord(t, p .. " " .. word) or T.hasWord(t, word .. " " .. p) then return true end
-		for _, to in ipairs(TO_WORDS) do
-			if T.hasWord(t, p .. " " .. to .. " " .. word) then return true end
+-- "if" may be a conjunction. Index the allowed neighbours once, including
+-- both orders for "IF portal" and "portal IF". "to IF" covers "port to IF".
+local guarded, contexts = {}, {}
+for _, code in ipairs(M.DEST_ORDER) do
+	for _, word in ipairs(M.DEST[code].guarded or {}) do
+		guarded[#guarded + 1] = word
+		local phrases = {}
+		for _, to in ipairs(TO_WORDS) do phrases[#phrases + 1] = to .. " " .. word end
+		for _, p in ipairs(PORT_WORDS) do
+			phrases[#phrases + 1] = p .. " " .. word
+			phrases[#phrases + 1] = word .. " " .. p
 		end
+		contexts[word] = phrases
 	end
-	for _, to in ipairs(TO_WORDS) do
-		if T.hasWord(t, to .. " " .. word) then return true end
-	end
-	return direct and T.wordCount(t) <= 3 and T.hasWord(t, word)
+end
+local function guardedHit(t, word, shortWhisper)
+	return T.hasWord(t, word) and (shortWhisper or T.hasAny(t, contexts[word]) ~= nil)
 end
 
 local NO_WORDS = {}
 -- " from sw ", " in sw ", ...: put together once per city name
 local ORIGIN_PADS = {}
 local function namedAsOrigin(t, words)
+	if not T.hasAny(t, ORIGIN_WORDS) then return false end
 	for _, w in ipairs(words) do
 		local pads = ORIGIN_PADS[w]
 		if not pads then
@@ -61,7 +67,20 @@ end
 
 -- Every destination named in the text, in M.DEST_ORDER: { { code = , origin = bool } }.
 -- Every name of every city in one list (indexed by its words, Text.lua): ALIAS_OF[i] = whose name the i-th is.
-local ALIASES, ALIAS_OF
+local ALIASES, ALIAS_OF, cityWords = {}, {}, {}
+for _, code in ipairs(M.DEST_ORDER) do
+	for _, word in ipairs(M.DEST[code].aliases) do
+		ALIASES[#ALIASES + 1] = word
+		ALIAS_OF[#ALIASES] = code
+		if #word >= 7 and not word:find(" ", 1, true) then
+			local b = word:byte(1)
+			local bucket = cityWords[b] or {}
+			cityWords[b] = bucket
+			bucket[#bucket + 1] = { word = word, code = code, limit = #word >= 9 and 2 or 1 }
+		end
+	end
+end
+local aliases = T.index(ALIASES)
 -- The cities a misspelt word may stand for, worked out once per word and remembered: NEAR[word] = their codes, in
 -- the order of the search; false for none.
 local NEAR, nearCount = {}, 0
@@ -69,15 +88,12 @@ local function nearCities(tok)
 	local hits = NEAR[tok]
 	if hits ~= nil then return hits end
 	hits = false
-	for _, code in ipairs(M.DEST_ORDER) do
-		for _, w in ipairs(M.DEST[code].aliases) do
-			if #w >= 7 and not w:find(" ", 1, true) and tok:byte(1) == w:byte(1) then
-				local allowed = #w >= 9 and 2 or 1
-				if T.distance(tok, w, allowed) <= allowed then
-					hits = hits or {}
-					hits[#hits + 1] = code
-				end
-			end
+	local choices = cityWords[tok:byte(1)]
+	if not choices then return false end
+	for _, entry in ipairs(choices) do
+		if T.distance(tok, entry.word, entry.limit) <= entry.limit then
+			hits = hits or {}
+			hits[#hits + 1] = entry.code
 		end
 	end
 	if nearCount >= 3000 then NEAR, nearCount = {}, 0 end
@@ -85,43 +101,48 @@ local function nearCities(tok)
 	return hits
 end
 -- A portal request is read twice, by the matcher and by "where are they" (M.whereFrom): the last answer is kept.
--- Every caller gets a list of its own (one of them sorts it).
+-- Internal readers borrow the cached list. M.findDests returns a copy for sorting.
 local findDests
 local lastT, lastDirect, lastHits
-function M.findDests(t, direct)
-	direct = direct and true or false
+local function destinations(t, direct)
+	-- A short whisper can treat "if" as Ironforge on its own. Otherwise
+	-- the public matcher and the location check can reuse the same result.
+	direct = direct and T.wordCount(t) <= 3 and T.hasAny(t, guarded) ~= nil or false
 	if t ~= lastT or direct ~= lastDirect then
 		lastHits = findDests(t, direct)
 		lastT, lastDirect = t, direct
 	end
-	local out = {}
-	for i = 1, #lastHits do out[i] = lastHits[i] end
+	return lastHits
+end
+function M.findDests(t, direct)
+	local hits, out = destinations(t, direct), {}
+	for i = 1, #hits do out[i] = hits[i] end
 	return out
 end
 function findDests(t, direct)
-	if not ALIASES then
-		ALIASES, ALIAS_OF = {}, {}
-		for _, code in ipairs(M.DEST_ORDER) do
-			for _, w in ipairs(M.DEST[code].aliases) do ALIASES[#ALIASES + 1] = w ALIAS_OF[#ALIASES] = code end
-		end
-	end
 	-- the names in the line, city by city: the words found and where the last one stands
-	local named, last = {}, {}
-	local idx, s = T.index(ALIASES), T.scan(t)
+	local named, last, cities, only = {}, {}, 0, nil
+	local s = T.scan(t)
 	for k = 1, s.n do
-		local c = idx.by[s.tok[k]]
+		local c = aliases.by[s.tok[k]]
 		if c then
 			local a = s.pos[k]
 			for j = 1, #c do
 				local e = c[j]
 				if T.at(t, a, e) then
 					local code = ALIAS_OF[e.i]
-					named[code] = named[code] or {}
-					table.insert(named[code], e.word)
-					last[code] = math.max(last[code] or 0, a - 1)
+					if not named[code] then
+						cities, only, named[code] = cities + 1, code, {}
+					end
+					local words = named[code]
+					words[#words + 1], last[code] = e.word, a - 1
 				end
 			end
 		end
+	end
+	-- A single city with no ambiguous abbreviation needs no ordering.
+	if cities == 1 and not T.hasAny(t, guarded) then
+		return { { code = only, origin = namedAsOrigin(t, named[only]), at = last[only] } }
 	end
 	local hits = {}
 	for _, code in ipairs(M.DEST_ORDER) do
@@ -170,8 +191,10 @@ end
 -- in (here) do not count, and one we can open (canOpen(code) true) is preferred. Nil when no city is named, and nil
 -- when the only city is where they are ("I'd like [enchant] please, I'm in SW"): the second value is then true.
 function M.pickDest(t, direct, here, canOpen)
-	local hits = M.findDests(t, direct)
-	local onlyOrigin = #hits > 0
+	local hits = destinations(t, direct)
+	if #hits == 0 then return nil end
+	if #hits == 1 and not hits[1].origin then return hits[1].code end
+	local onlyOrigin = true
 	for _, h in ipairs(hits) do onlyOrigin = onlyOrigin and h.origin end
 	if onlyOrigin then return nil, true end
 	local function drop(test)
@@ -208,18 +231,20 @@ end
 function M.whereFrom(text, line)
 	if line and line.service ~= "portal" then return nil, false end
 	local t = T.normalize(text)
-	local hits = M.findDests(t, true)
-	table.sort(hits, function(a, b) return (a.at or 0) < (b.at or 0) end)
-	local function map(h) return M.DEST[h.code].map end
+	local hits = destinations(t, true)
+	if #hits > 1 then
+		hits = M.findDests(t, true) -- only a sort needs a writable copy
+		table.sort(hits, function(a, b) return (a.at or 0) < (b.at or 0) end)
+	end
 	for _, h in ipairs(hits) do
-		if h.origin then return map(h), true end
+		if h.origin then return M.DEST[h.code].map, true end
 	end
 	local a, b = hits[1], hits[2]
 	if a and b and (a.at or 0) > 0 and not T.hasAny(t, EITHER_WORDS) then
 		local between = t:sub(a.at, b.at)
 		-- "SW to Darn", "SW > Darn"; not "port to SW to ..." and not "SW - Darn", which can be a choice
 		if (between:match(" to $") or between:match(" vers $") or tostring(text):find(">", 1, true))
-			and not t:sub(1, a.at):match(" to $") then return map(a), true end
+			and not t:sub(1, a.at):match(" to $") then return M.DEST[a.code].map, true end
 	end
 	local here = M.here()
 	if here and line.item == here and T.hasAny(t, PORT_WORDS) then return "dest", true end
@@ -282,19 +307,23 @@ function M.match(ctx, lines)
 	if not direct and not (ctx.asks or invite) then return end
 	if not direct and ctx.rejected and not askingSeller(ctx.t) then return end
 	local t, raw = P.plain(ctx, CITY)
-	t = P.plain({ t = t, raw = raw }, STUFF)
+	t = P.plain(raw == ctx.raw and ctx or { t = t, raw = raw }, STUFF)
 	if not direct then
 		if T.hasAny(t, NOT_MAGE) then return end
 		-- An open portal announcement can contain both "inv" and "want".
 		if t:find(" my portals? ") and (t:find(" is up ") or t:find(" is open ") or t:find(" if you want in ")) then return end
 	end
-	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	local portalWord = T.hasAny(t, PORT_WORDS) ~= nil
 	local water = T.hasAny(t, WATER_WORDS) ~= nil
 	local food = T.hasAny(t, FOOD_WORDS) ~= nil
+	-- A public destination alone cannot request a portal. Supplies still need
+	-- the full destination check since they can share a line with a portal.
+	local mage = not direct and T.hasAny(t, MAGE_WORDS) ~= nil
+	if not (direct or portalWord or mage or water or food) then return end
+	local dest, origin = M.pickDest(t, direct, ctx.opts.here, ctx.opts.canOpen)
 	-- no city, no portal, no water, no food: nothing below can make a request of it
 	if dest == nil and not origin and not portalWord and not water and not food then return end
-	local qty = M.stacks(t)
+	local qty = (water or food) and M.stacks(t) or nil
 
 	local portal
 	if direct then
@@ -309,7 +338,6 @@ function M.match(ctx, lines)
 		portal = (dest ~= nil and (portalWord or wanted)) or (portalWord and wanted and not water and not food)
 		if not (wanted or qty or T.hasAny(t, MAGE_WORDS)) then water, food = false, false end
 	else
-		local mage = T.hasAny(t, MAGE_WORDS) ~= nil
 		-- "any mage in IF?": they stand there and want out, where to is asked
 		portal = (portalWord and (dest ~= nil or mage or invite)) or (mage and (dest ~= nil or origin))
 		if not (mage or T.hasAny(t, SUPPLY_ASK)) or t:find(" buffs? vs ") then water, food = false, false end

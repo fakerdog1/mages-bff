@@ -230,7 +230,7 @@ function W.Read(t, text, lines, near)
 			if ok and sure then place, asked = from, true end
 		end
 	end
-	if not asked then
+	if not asked and (near or W.NamesTown(text)) then
 		local named = W.TownsIn(n)
 		if named then place = named[here] and here or next(named) end
 	end

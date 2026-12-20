@@ -183,8 +183,8 @@ local function build(parent)
 			local ok, sample = pcall(ns.MsgSample, text or "", page.lang)
 			sample = ok and sample or ""
 			-- what the addon puts behind it, the first time a day
-			if sample ~= "" and ns.SIGNS[key] and ns.db.sign ~= false and not sample:lower():find(ns.productName:lower(), 1, true) then
-				sample = sample .. (ns.SIGNATURE[page.lang] or ns.SIGNATURE.en)
+			if sample ~= "" and ns.SIGNS[key] and ns.db.sign ~= false then
+				sample = ns.WithSignature(key, sample, page.lang) or sample
 			end
 			local over = #sample > 255
 			row.example:SetText(L["They read"] .. ": |cffcccccc" .. sample:gsub("|", "||") .. "|r  "

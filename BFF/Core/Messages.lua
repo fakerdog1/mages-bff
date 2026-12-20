@@ -209,19 +209,59 @@ end
 -- Off with one tick (Settings > Automation; db.sign = false).
 ns.SIGNS = { invite = true, inviteReferred = true, inviteUsual = true, invitePartial = true, whereTo = true, whatEnchant = true, whatPiece = true,
 	whatGuess = true, inviteGuess = true, whatCraft = true, thanksParty = true, mats = true, busy = true, ready = true, readyParty = true }
-ns.SIGNATURE = { en = " (via " .. ns.productName .. " addon)", fr = " (via l'addon " .. ns.productName .. ")" }
-function ns.Sign(what, text, who, lang)
+local function signature(name)
+	return { en = " (via " .. name .. " addon)", fr = " (via l'addon " .. name .. ")" }
+end
+local mage, enchant = signature("Mage's BFF"), signature("Enchanter's BFF")
+ns.SIGNATURE = ns.enchantOnly and enchant or mage
+
+-- Specific questions and manually shared books identify their own service.
+-- For a mixed order, follow the first confirmed item in the invitation.
+-- A completed ticket still identifies the service for the thank-you.
+local function orderService(t, what)
+	if not (t and t.lines) then return end
+	local first, open
+	for _, line in ipairs(t.lines) do
+		first = first or line.service
+		if not line.done and line.state == "ready" then
+			if what == "mats" and line.service == "enchant" then return "enchant" end
+			open = open or line.service
+			if what ~= "mats" and line.item and not line.guess then return line.service end
+		end
+	end
+	return open or first
+end
+
+-- Shared with the template preview. Never count the preview as a message.
+function ns.WithSignature(what, text, lang, t, service)
+	local lower = text:lower()
+	if lower:find("mage's bff", 1, true) or lower:find("enchanter's bff", 1, true) then return text end
+	if what == "whatEnchant" or what == "whatPiece" then service = "enchant"
+	elseif what == "whereTo" then service = "portal"
+	elseif what == "whatCraft" then service = "craft" end
+	service = service or orderService(t, what)
+	local suffix = ns.SIGNATURE
+	if service == "enchant" then suffix = enchant
+	elseif service == "portal" then suffix = mage end
+	local out = text .. (suffix[lang] or suffix.en)
+	if #out > 255 and #ns.Text.split(out, 255) > #ns.Text.split(text, 255) then return nil end
+	return out
+end
+
+function ns.Sign(what, text, who, lang, service)
 	local db = ns.db
 	if not db or db.sign == false or not ns.SIGNS[what] or type(text) ~= "string" or text == "" then return text end
-	local key = ns.KeyOf(who)
+	local t = type(who) == "table" and who or nil
+	local name = who
+	if t then name = t.name or t.short or t.key end
+	local key = ns.KeyOf(name)
 	if not key then return text end
 	local day = date and date("%Y%m%d") or ""
 	if type(db.signed) ~= "table" or db.signed.day ~= day then db.signed = { day = day, who = {} } end
 	local seen = db.signed.who
 	if seen[key] then return text end
-	local named = text:lower():find(ns.productName:lower(), 1, true) ~= nil
-	local out = named and text or (text .. (ns.SIGNATURE[lang] or ns.SIGNATURE.en))
-	if not named and #ns.Text.split(out, 255) > #ns.Text.split(text, 255) then return text end
+	local out = ns.WithSignature(what, text, lang, t, service)
+	if not out then return text end
 	seen[key] = true
 	if ns.Group and ns.Group.UnitFor(key) then
 		for _, t in ipairs(ns.queue and ns.queue.tickets or {}) do
@@ -258,7 +298,7 @@ function ns.Notify(who, key, vars)
 		if tpl == "" then tpl = ns.Msg(key, lang) end
 		if tpl == "" then return false end
 		if t then t.told[key] = true end
-		ns.GroupSay(ns.Sign("readyParty", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name, lang), name)
+		ns.GroupSay(ns.Sign("readyParty", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), t or name, lang), name)
 		return true
 	end
 	local tpl = ns.Msg(key, lang)
@@ -273,6 +313,6 @@ function ns.Notify(who, key, vars)
 		for _ in pairs(notified) do n = n + 1 end
 		if n > 60 then notified = { [id] = clock } end
 	end
-	ns.Whisper(name, ns.Sign("ready", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), name, lang))
+	ns.Whisper(name, ns.Sign("ready", (ns.Fill(tpl, v):gsub("[\r\n]+", " ")), t or name, lang))
 	return true
 end

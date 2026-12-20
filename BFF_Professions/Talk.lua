@@ -107,7 +107,7 @@ local function sendBook(pid, name, t)
 	local lang = (t and t.lang) or BFF.Lang()
 	local text = X.BookText(pid, lang)
 	if not text then return nil end
-	BFF.Mats.Tell(t or { name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text)
+	BFF.Mats.Tell(t or { name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text, nil, "craft")
 	BFF.Print(L["%s book sent to %s."]:format(X.profTitle(pid), BFF.FirstName and BFF.FirstName(name) or name))
 	return text
 end
@@ -147,7 +147,7 @@ function MODULE.chatSends(name, t)
 			end
 		end
 		for _, pid in ipairs(order) do
-			local sections = BFF.Mats.BookMenu(name, t, X.own(pid), sectionOf)
+			local sections = BFF.Mats.BookMenu(name, t, X.own(pid), sectionOf, "craft")
 			table.sort(sections, function(a, b) return a.text < b.text end)
 			local prefix = #order > 1 and (titleOf(pid) .. " - ") or ""
 			for _, option in ipairs(sections) do

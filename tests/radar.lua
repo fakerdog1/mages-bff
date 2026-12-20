@@ -762,5 +762,40 @@ do
 	eq("audit cleared", BFFCharDB.publicAudit, nil)
 end
 
+-- Timing is opt-in. Only an actual local invite during public chat counts.
+do
+	local probe, command = BFF.InviteProbe, SlashCmdList.BFFTIME
+	local oldPrint, output = BFF.Print, {}
+	BFF.Print = function(line) output[#output + 1] = line end
+	local tick = 0
+	debugprofilestop = function() tick = tick + 0.125 return tick end
+	GetFramerate = function() return 92 end
+	GetNetStats = function() return 0, 0, 31, 39 end
+	db.auto, db.open = 2, true
+	eq("timing defaults off", probe.enabled, false)
+	command("start")
+	trade("LF port to SW", "Timingbuyer")
+	eq("one public timing", #probe.rows, 1)
+	local row = probe.rows[1] or {}
+	eq("timer recorded local interval", (row.us or 0) > 0, true)
+	eq("only measurements retained", row, { us = row.us, fps = 92, home = 31, world = 39 })
+	whisper("port to sw please", "Privatebuyer")
+	trade("WTS portals to SW", "Timingvendor")
+	trade("LF port to SW", "Testmagus")
+	eq("exclude whispers, adverts and self", #probe.rows, 1)
+	command("stop")
+	eq("timing disabled", probe.enabled, false)
+	eq("timing summary includes p95", output[#output]:find("p95", 1, true) ~= nil, true)
+	trade("LF port to SW", "Timingstopped")
+	eq("timing stopped", #probe.rows, 1)
+	GetFramerate, GetNetStats = nil, nil
+	for i = 1, 512 do probe.record(i) end
+	eq("bounded timing buffer", #probe.rows, 512)
+	eq("reused samples clear missing metrics", probe.rows[1], { us = 512 })
+	command("reset")
+	eq("timing reset", #probe.rows, 0)
+	debugprofilestop, BFF.Print = nil, oldPrint
+end
+
 print(string.format("%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

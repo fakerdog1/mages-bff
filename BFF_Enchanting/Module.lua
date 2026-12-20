@@ -164,6 +164,7 @@ function E.known()
 		if a.effect ~= b.effect then return a.effect < b.effect end
 		return (a.amount or 0) > (b.amount or 0) or ((a.amount or 0) == (b.amount or 0) and a.name < b.name)
 	end)
+	E.IndexBook(known)
 	return known
 end
 local function recipeOf(key)

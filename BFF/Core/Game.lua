@@ -49,6 +49,9 @@ ns.On("ADDON_ACTION_BLOCKED", refused)
 function ns.Secret(v)
 	return issecretvalue ~= nil and issecretvalue(v) == true
 end
+-- Optional timing in this session only. Store numbers, never text or identities.
+local probe = { enabled = false, rows = {}, pos = 0 }
+ns.InviteProbe = probe
 frame:SetScript("OnEvent", function(_, event, ...)
 	local list = handlers[event]
 	if not list then return end
@@ -58,10 +61,18 @@ frame:SetScript("OnEvent", function(_, event, ...)
 		local text, sender = ...
 		if ns.Secret(text) or ns.Secret(sender) then return end
 	end
+	-- Nested events must not inherit the public chat timer.
+	local timing, previous = probe.enabled
+	if timing then
+		previous = probe.started
+		probe.started = (event == "CHAT_MSG_CHANNEL" or event == "CHAT_MSG_SAY" or event == "CHAT_MSG_YELL")
+			and debugprofilestop() or nil
+	end
 	for i = 1, #list do
 		local ok, err = pcall(list[i], ...)
 		if not ok and geterrorhandler then geterrorhandler()(err) end
 	end
+	if timing then probe.started = previous end
 end)
 
 function ns.Print(msg)
@@ -367,8 +378,8 @@ function ns.KeyOf(name)
 	name = ns.ShortName(name)
 	return name and name:lower() or nil
 end
-function ns.IsMe(name)
-	local key = ns.KeyOf(name)
+function ns.IsMe(name) return ns.IsOwnKey(ns.KeyOf(name)) end
+function ns.IsOwnKey(key)
 	if not key then return false end
 	local ok, me = pcall(UnitName, "player")
 	if not ok or type(me) ~= "string" then return false end
@@ -380,6 +391,66 @@ if not ns.edition then
 	BINDING_HEADER_BFF = "BFF"
 	_G["BINDING_NAME_CLICK BFFActionButton:LeftButton"] = L["Do the next thing (portal, conjure, trade)"]
 	BINDING_NAME_BFF_TOGGLE = L["Open or close the window"]
+end
+
+-- Optional timing of public chat to the first invite call. The game APIs for
+-- frame rate and network statistics are sampled only after the call succeeds.
+ns.AddStrings("frFR", {
+	["Timer unavailable"] = "Chronomètre indisponible",
+	["Chat to invite (µs)"] = "Message à invitation (µs)",
+	["FPS"] = "IPS",
+	["Home (ms)"] = "Domicile (ms)",
+	["World (ms)"] = "Monde (ms)",
+	["%s  median %.1f  p%d %.1f"] = "%s  médiane %.1f  p%d %.1f",
+	["%s [start|stop|reset]   %s   n=%d"] = "%s [start|stop|reset]   %s   n=%d",
+	["timing on"] = "chronométrage actif",
+	["timing off"] = "chronométrage inactif",
+})
+function probe.record(us)
+	probe.pos = probe.pos % 512 + 1
+	local row = probe.rows[probe.pos] or {}
+	probe.rows[probe.pos] = row
+	row.us, row.fps, row.home, row.world = us, nil, nil, nil
+	if GetFramerate then
+		local fps = GetFramerate()
+		if not ns.Secret(fps) and type(fps) == "number" then row.fps = fps end
+	end
+	if GetNetStats then
+		local _, _, home, world = GetNetStats()
+		if not ns.Secret(home) and type(home) == "number" then row.home = home end
+		if not ns.Secret(world) and type(world) == "number" then row.world = world end
+	end
+end
+
+local function reportTiming(key, label, percentile)
+	local values = {}
+	for _, row in ipairs(probe.rows) do
+		if row[key] then values[#values + 1] = row[key] end
+	end
+	local n = #values
+	if n == 0 then return end
+	table.sort(values)
+	local mid = (n + 1) / 2
+	local median = (values[math.floor(mid)] + values[math.ceil(mid)]) / 2
+	ns.Print(L["%s  median %.1f  p%d %.1f"]:format(label, median, percentile, values[math.ceil(n * percentile / 100)]))
+end
+
+local timeCommand = ns.enchantOnly and "BFFENCHTIME" or "BFFTIME"
+local timeSlash = ns.enchantOnly and "/bffenchtime" or "/bfftime"
+_G["SLASH_" .. timeCommand .. "1"] = timeSlash
+SlashCmdList[timeCommand] = function(input)
+	local action = (input or ""):lower():match("^%s*(%S*)")
+	if action == "start" then
+		if not debugprofilestop then ns.Print(L["Timer unavailable"]) return end
+		probe.enabled = true
+	elseif action == "stop" then probe.enabled = false end
+	if action == "start" or action == "reset" then probe.rows, probe.pos = {}, 0 end
+	ns.Print(L["%s [start|stop|reset]   %s   n=%d"]:format(timeSlash, probe.enabled and L["timing on"] or L["timing off"], #probe.rows))
+	if #probe.rows == 0 then return end
+	reportTiming("us", L["Chat to invite (µs)"], 95)
+	reportTiming("fps", L["FPS"], 5)
+	reportTiming("home", L["Home (ms)"], 95)
+	reportTiming("world", L["World (ms)"], 95)
 end
 
 -- Slash commands.

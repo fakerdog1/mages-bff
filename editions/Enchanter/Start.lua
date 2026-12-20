@@ -9,10 +9,9 @@ if not BFF then
 			account = "BFFEnchanterDB", character = "BFFEnchanterCharDB",
 			action = "BFFEnchanterActionButton",
 			changes = {
-				"Open Market > Material deals or type /bff mats to find Trade buyers for spare materials and sellers for shortages, even with your shop closed.",
-				"Set stock targets, include your enchanting shopping list and keep customer materials aside. Enable local alerts or filter for prices better than Auctionator's last scan.",
-				"Matches stay local for 15 minutes. Whisper opens a conversation for you to type. The assistant never posts, invites or trades.",
-				"BFF recognizes more spellings of Fiery Weapon and short chest enchant requests like +4 stats.",
+				"BFF finds matching recipes faster and sends invitations sooner. Your existing invitation rules still apply.",
+				"Type /bffenchtime start to measure how long BFF takes to send an invite after reading public chat. Type /bffenchtime to see the results, including FPS and network latency when available.",
+				"Use /bffenchtime stop to pause or /bffenchtime reset to clear the results. The timer keeps only numbers and clears them on reload.",
 			},
 		},
 	}

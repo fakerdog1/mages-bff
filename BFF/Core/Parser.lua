@@ -77,8 +77,10 @@ end
 function P.level(t)
 	if not t:find("%d") then return nil end -- no number in the line: no level
 	for _, w in ipairs(P.words.level) do
-		local n = tonumber(t:match(" " .. w .. " ?(%d+) ") or t:match(" (%d+) ?" .. w .. " "))
-		if n and n >= 1 and n <= 60 then return n end
+		if t:find(w, 1, true) then
+			local n = tonumber(t:match(" " .. w .. " ?(%d+) ") or t:match(" (%d+) ?" .. w .. " "))
+			if n and n >= 1 and n <= 60 then return n end
+		end
 	end
 	return nil
 end
@@ -87,7 +89,7 @@ end
 function P.withoutLevel(t)
 	if not t:find("%d") then return t end
 	for _, w in ipairs(P.words.level) do
-		t = t:gsub(" " .. w .. " ?%d+ ", " "):gsub(" %d+ ?" .. w .. " ", " ")
+		if t:find(w, 1, true) then t = t:gsub(" " .. w .. " ?%d+ ", " "):gsub(" %d+ ?" .. w .. " ", " ") end
 	end
 	return t
 end
@@ -256,7 +258,20 @@ function P.plain(ctx, rule)
 		end
 		rule.later, rule.earlier, rule.leading = bag(rule.after or ""), bag(rule.before or ""), bag(rule.led or "")
 	end
-	if not T.hasAny(t, rule.names) then return t, raw, false end
+	if linked and not T.hasAny(t, rule.names) then return t, raw, false end
+	-- On ordinary ASCII lines the normalized tokens have the same boundaries as
+	-- the typed words. Only build byte offsets if an item rule could apply.
+	if not raw:find("[|\128-\255]") then
+		local words, possible = T.scan(t).tok, false
+		for i = 1, #words do
+			local word = words[i]
+			if word == "of" or rule.earlier[word] or rule.later[word] or thing(word) then
+				possible = true
+				break
+			end
+		end
+		if not possible then return t, raw, false end
+	end
 	-- the words with their places in the line as typed
 	local words = {}
 	for a, w, b in raw:gmatch("()([%w\128-\255]+)()") do words[#words + 1] = { at = a, stop = b - 1, w = plainWord(w) } end
@@ -424,9 +439,10 @@ function P.parse(message, opts)
 	ctx.talk = direct and not ctx.known and not ctx.asks and T.hasAny(t, TALK) ~= nil
 
 	-- (the language and "inv pls" are looked for once the line turns out to be something: most lines are not)
-	local req = { lines = {}, level = ctx.level }
+	local lines = {}
 	-- "nvm, found a portal" names a service and still cancels: checked before the matchers read it as a request
 	if opts.hasLead and not long and P.cancels(t) then
+		local req = { lines = lines, level = ctx.level }
 		req.lang = T.hasAny(t, P.french) and "fr" or "en"
 		req.cancel = true
 		req.invite = false
@@ -434,11 +450,12 @@ function P.parse(message, opts)
 		return req
 	end
 	for _, m in ipairs(P.matchers) do
-		if not long or m.long then m.fn(ctx, req.lines) end
+		if not long or m.long then m.fn(ctx, lines) end
 	end
-	if #req.lines == 0 and not direct then return nil end
+	if #lines == 0 and not direct then return nil end
+	local req = { lines = lines, level = ctx.level }
 	req.lang = T.hasAny(t, P.french) and "fr" or "en"
-	req.invite = T.hasAny(t, P.words.invite) ~= nil
+	req.invite = direct and T.hasAny(t, P.words.invite) ~= nil
 	if direct then req.question = P.questionOf(t, req.lines) end
 
 	if #req.lines == 0 then
@@ -448,6 +465,5 @@ function P.parse(message, opts)
 		return nil
 	end
 	req.confidence, req.guessOnly = P.confidence(ctx, req)
-	if not direct then req.invite = false end
 	return req
 end

@@ -153,7 +153,7 @@ function E.SayMissing(recipe, t)
 		return Mats.Text(list, true), "print"
 	end
 	local text = (lang == "fr" and "pour %s il me manque : %s" or "for %s i still need: %s"):format(what, Mats.Text(list, true))
-	local how = Mats.Tell(t, text)
+	local how = Mats.Tell(t, text, nil, E.SERVICE)
 	Mats.SendList(t, list, { recipe.id })
 	BFF.Print(L["Told %s what is missing: %s"]:format(tostring(t.short), Mats.Text(list, true)))
 	return text, how
@@ -170,7 +170,7 @@ function E.ChatBook(name, t)
 	if type(name) ~= "string" or name == "" then return nil end
 	local text = E.BookText((t and t.lang) or BFF.Lang())
 	local via = BFF.Chats and BFF.Chats.Route and BFF.Chats.Route(name)
-	local how = Mats.Tell(t or { name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text, via)
+	local how = Mats.Tell(t or { name = name, key = BFF.KeyOf and BFF.KeyOf(name) }, text, via, E.SERVICE)
 	if E.ShareBook then E.ShareBook(name) end
 	return text, how
 end
@@ -185,7 +185,7 @@ local function bookMenu(name, t)
 	local recipes = {}
 	for _, r in ipairs(E.known()) do recipes[#recipes + 1] = r end
 	for _, r in ipairs(list) do recipes[#recipes + 1] = r end
-	local options = Mats.BookMenu(name, t, recipes, function(r) return r.section or E.SlotTitle(r) end)
+	local options = Mats.BookMenu(name, t, recipes, function(r) return r.section or E.SlotTitle(r) end, E.SERVICE)
 	if E.ShareBook and #E.known() > 0 then
 		options[#options + 1] = { text = L["Send only the Shopper's BFF book"], pick = function()
 			if E.ShareBook(name) then BFF.Print(L["Book sent to %s."]:format(BFF.FirstName(name) or name))

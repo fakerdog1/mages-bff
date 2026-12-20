@@ -44,6 +44,25 @@ open Enchanting once to read your recipes, then try `/bff enchtest`. Shopper's B
 The builder reads both source manifests in load order. Edit the shared files in `BFF` or
 `BFF_Enchanting` and rebuild the ZIP. Edition metadata and startup code are in `editions/Enchanter`.
 
+With customer signatures enabled, enchanting messages use Enchanter's BFF and portal messages
+use Mage's BFF. This also applies when selling enchants from the full suite. The once-a-day limit
+is shared across services for each customer. Public adverts stay unsigned.
+
+## Measuring invitation speed
+
+Type `/bfftime start` in Mage's BFF or `/bffenchtime start` in standalone Enchanter's BFF.
+Use the command without an argument for a report. Use `stop` to pause and show the results,
+`reset` to clear the samples or `start` to begin a fresh run. Timing starts off each session.
+
+The timer runs from BFF handling public channel, say or yell chat to the first successful local
+invite call during that event. It excludes whispers, suggestions to a group leader and server delivery.
+The report shows the median and 95th percentile in microseconds. When available, it also shows
+FPS (median and 5th percentile) and home and world latency in milliseconds. These are client
+readings at the time of the invite. They cannot tell when the other player received it.
+
+The timer keeps the latest 512 samples in memory, with no names or messages. Reloading clears them.
+The existing action log and public chat audit have their own settings.
+
 ## Sharing recipes in a customer chat
 
 Open each of your profession windows once after updating so BFF can save its headings and recipe links.

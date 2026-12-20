@@ -76,6 +76,33 @@ local function read(msg, opts)
 end
 local function whisper(msg, known_, book) return read(msg, { direct = true, known = known_, enchants = book and E.recipes(book) }) end
 
+do
+	-- Resolving a quantity must discard the slots computed for a strength.
+	eq("quantity on named enchant", read("LF enchanter 2 fiery"), "Weapon - Fiery Weapon (en)")
+	local w = E.readAll("LF enchanter crusader")[1]
+	w.effect, w.slot = "changed", "boots"
+	eq("cached wishes are private", E.readAll("LF enchanter crusader")[1].effect, "crusader")
+	local changes = E.recipes({ "Enchant Weapon - Crusader" })
+	changes[1].id = 12345
+	E.IndexBook(changes)
+	local link = "LF enchanter |Henchant:12345|h[Enchant Weapon]|h"
+	eq("index link by ID", read(link, { enchants = changes }), "Weapon - Crusader (en)")
+	changes[1] = E.parseName("Enchant Weapon - Fiery Weapon")
+	changes[1].id = 12345
+	E.IndexBook(changes)
+	eq("rescan replaces an ID at the same size", read(link, { enchants = changes }), "Weapon - Fiery Weapon (en)")
+	eq("rescan drops previous effect", #E.of(changes, "crusader"), 0)
+	local ranks = {
+		{ slot = "boots", effect = "agi", amount = 5, tier = "greater" },
+		{ slot = "boots", effect = "agi", amount = 7, tier = "superior" },
+		{ slot = "boots", effect = "agi", amount = 7, tier = "major" },
+	}
+	local best, guess = E.resolve({ slot = "boots", effect = "agi", amount = 6 }, ranks)
+	eq("nearest tie takes strongest", { best == ranks[3], guess }, { true, true })
+	best, guess = E.resolve({ slot = "boots", effect = "agi", amount = 7 }, ranks)
+	eq("exact tie keeps book order", { best == ranks[2], guess }, { true, true })
+end
+
 -- ---- the catalog: every vanilla name reads into its own key
 do
 	local seen, dup, unread = {}, {}, {}

@@ -28,6 +28,10 @@ original.db().recipes[20034] = { name = "Enchant Weapon - Crusader" }
 priest.BFFEnchanterCharDB = { on = true }
 local bundle = priest.load("BFFEnchanter")
 local en, E = bundle.core, bundle.enchanting
+eq(mage.SLASH_BFFTIME1, "/bfftime", "suite timing command")
+eq(mage.SlashCmdList.BFFENCHTIME, nil, "only one timing handler with both installed")
+eq(priest.SLASH_BFFENCHTIME1, "/bffenchtime", "standalone timing command")
+eq(type(priest.SlashCmdList.BFFENCHTIME), "function", "standalone timing handler")
 local book = E.db()
 book.recipes[20034] = { name = "Enchant Weapon - Crusader" }
 book.bookLink = "|cffffd000|Htrade:333:300:300|h[Enchanting]|h|r"

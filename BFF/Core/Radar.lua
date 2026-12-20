@@ -83,29 +83,34 @@ function R.Read(text, direct, known, hasLead, t)
 	local req = ns.Parser.parse(text, parseOpts(direct, known, hasLead, t, mods))
 	if not req then return nil end
 	if req.cancel then return req end
-	local active = {}
-	for _, m in ipairs(mods) do active[m.id] = m end
-	local kept = {}
+	-- Usually a single request and only a few active modules. Keep the
+	-- accepted lines in order in the parser's own array.
+	local kept = 0
 	R.unsold = nil
 	for _, line in ipairs(req.lines) do
-		local m = active[line.module]
+		local m
+		for i = #mods, 1, -1 do
+			if mods[i].id == line.module then m = mods[i] break end
+		end
 		-- a service you switched off: not listed, but still counted for the Market panel (hear, below)
 		if m and not ns.Desk.Sells(line.service) then
 			R.unsold = R.unsold or {}
 			R.unsold[#R.unsold + 1] = line
-		end
-		if m and ns.Desk.Sells(line.service) then
+		elseif m then
 			if m.verdict then
 				local ok, state, unlock = pcall(m.verdict, line)
 				line.state, line.unlock = ok and state or "unknown", ok and unlock or nil
 			end
-			kept[#kept + 1] = line
+			kept = kept + 1
+			req.lines[kept] = line
 		end
 	end
-	req.lines = kept
-	if #kept == 0 then req.confidence = nil end
-	if req.question == "can" and #kept == 0 then req.question = nil end
-	if #kept == 0 and not (direct and (req.invite or req.priceQuestion or req.thanks or req.question)) then return nil end
+	for i = #req.lines, kept + 1, -1 do req.lines[i] = nil end
+	if kept == 0 then
+		req.confidence = nil
+		if req.question == "can" then req.question = nil end
+		if not (direct and (req.invite or req.priceQuestion or req.thanks or req.question)) then return nil end
+	end
 	return req
 end
 
@@ -299,7 +304,8 @@ local function verdict(row, req)
 end
 
 local function hear(text, sender, source, direct, channel)
-	if ns.IsMe(sender) then return end
+	local key = ns.KeyOf(sender)
+	if ns.IsOwnKey(key) then return end
 	-- Only counters survive this event. They measure the enabled radar sources,
 	-- independently of the external reader and WoW's buffered log.
 	if streaming and channel and type(text) == "string" and logging() then
@@ -319,7 +325,6 @@ local function hear(text, sender, source, direct, channel)
 			end
 		end
 	end
-	local key = ns.KeyOf(sender)
 	local q = ns.Desk.Queue and ns.queue
 	local had = q and key and q:find(key) or nil
 	-- we answered "can't do" and kept quiet: now they wrote again, so their conversation window may open
