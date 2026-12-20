@@ -7,6 +7,11 @@ ns.News = N
 
 -- Newest first. A few short lines per version; the texts are fetched when the window opens.
 N.CHANGES = {
+	{ "0.9.7", {
+		"If the Enchanting book won't open, whisper !ench. Each slot list shows an example you can send to add an enchant, like !add boots 7 agi.",
+		"After each add, the reply shows your cart count, checkout command and other available slots. You can pick the next slot without scrolling back.",
+		"Whisper !ench to switch slots before adding anything or to keep browsing after !cart. Both !add chest 4 stats and !add chest 4 all stats now work.",
+	} },
 	{ "0.9.6", {
 		"BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply.",
 		"With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day.",
@@ -351,6 +356,9 @@ ns.Listen("READY", function()
 end)
 
 ns.AddStrings("frFR", {
+	["If the Enchanting book won't open, whisper !ench. Each slot list shows an example you can send to add an enchant, like !add boots 7 agi."] = "Si le livre d’enchantement ne s’ouvre pas, chuchotez !ench. Chaque liste propose une commande pour ajouter un enchantement, par exemple !ajouter bottes 7 agi.",
+	["After each add, the reply shows your cart count, checkout command and other available slots. You can pick the next slot without scrolling back."] = "Après chaque ajout, la réponse indique le nombre d’enchantements dans le panier, la commande de validation et les autres pièces disponibles. Choisissez la suivante sans remonter la discussion.",
+	["Whisper !ench to switch slots before adding anything or to keep browsing after !cart. Both !add chest 4 stats and !add chest 4 all stats now work."] = "Tapez !ench pour changer de pièce avant un ajout ou reprendre la recherche après !panier. Les commandes anglaises !add chest 4 stats et !add chest 4 all stats fonctionnent toutes les deux.",
 	["BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply."] = "BFF analyse plus vite les demandes de portail et d’enchantement et envoie les invitations plus tôt. Vos règles d’invitation restent les mêmes.",
 	["With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day."] = "Si les signatures sont activées, les messages d’enchantement indiquent désormais Enchanter's BFF et ceux de portail, Mage's BFF. Chaque client voit toujours au maximum une signature par jour.",
 	["Type /bfftime start to measure how long BFF takes to send an invite after reading public chat. Type /bfftime to see the results, including FPS and network latency when available."] = "Tapez /bfftime start pour mesurer le délai entre la lecture d’un message public et l’envoi de l’invitation par BFF. Tapez /bfftime pour afficher les résultats, dont les images par seconde et la latence réseau si disponibles.",

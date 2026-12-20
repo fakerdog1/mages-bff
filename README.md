@@ -100,11 +100,14 @@ When there's room, the offer and messages using
 `{book}` remind buyers to whisper `!ench` if the book won't open.
 The seller stays silent when AFK, in show-only mode or when the customer is blocked.
 
-Buyers need no addon. The opening menu fits in one whisper. Try `!weapon`, then
-`!weapon dmg 5` for the recipe and quantities. Materials are clickable when WoW provides
-an item link. A second whisper keeps long links intact. Whisper `!add` to put the enchant
-in your cart or `!cart` to review your choices. For an example from the seller's book,
-whisper `!help` or `!aide`.
+Buyers need no addon. Whisper `!ench` for the menu, then a slot like `!boots`.
+Each list gives an example you can send directly, such as `!add boots 7 agi`.
+After an add, the reply shows your cart count, checkout command and the seller's
+other available slots. To switch slots before adding anything, whisper `!ench` again.
+
+To inspect a recipe first, try `!weapon dmg 5`. Materials are clickable when WoW provides
+an item link. A second whisper keeps long links intact. Whisper `!add` to put that recipe
+in your cart or `!cart` to review your choices. For help, whisper `!help` or `!aide`.
 
 | Whisper | What you get |
 |---|---|

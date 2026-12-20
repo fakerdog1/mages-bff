@@ -58,14 +58,26 @@ local slots = {
 local function slotCommand(slot, lang)
 	return "!" .. (slots[lang][slot] or E.SLOT_NAME[lang][slot])
 end
-local function slotCommands(list, lang)
+local function slotCommands(list, lang, skip)
 	local have, commands = {}, {}
 	for _, r in ipairs(list) do have[r.slot] = true end
 	for _, slot in ipairs(E.SLOT_ORDER) do
-		if have[slot] then commands[#commands + 1] = slotCommand(slot, lang) end
+		if have[slot] and slot ~= skip then commands[#commands + 1] = slotCommand(slot, lang) end
 	end
 	return commands
 end
+
+-- Only repeat the full navigation after an add. Use the same filtered book as !ench.
+function B.OtherSlots(list, lang, skip)
+	local commands = slotCommands(list, lang, skip)
+	if #commands == 0 then return "" end
+	return (lang == "fr" and " · Autres pièces : " or " · Other slot commands: ") .. table.concat(commands, " ")
+end
+
+local function browseTip(lang)
+	return lang == "fr" and " · Autres pièces : !ench" or " · Other slots: !ench"
+end
+
 -- One short menu. The rest of the instructions appear as the buyer makes choices.
 local function menu(list, lang)
 	local fr = lang == "fr"
@@ -173,8 +185,8 @@ end
 
 -- Keep lists short and page only between complete entries. A long individual
 -- entry can use the full chat limit. Only the requested page is whispered.
-local function pageOf(parts, head, command, wanted, guide)
-	local limit = guide and B.PAGE_SIZE or T.MAX_CHAT
+local function pageOf(parts, head, command, wanted, guide, limit)
+	limit = limit or T.MAX_CHAT
 	head = head:sub(1, 1):upper() .. head:sub(2)
 	local page, start = 1, 1
 	while start <= #parts do
@@ -214,8 +226,7 @@ local function single(r, lang, q)
 	local fr, name = lang == "fr", E.say(r.key, lang)
 	local suffix = r.amount and (" (+" .. r.amount .. (r.percent and "%" or "") .. ")") or ""
 	local title = q.mats and name or ((E.Link(r.id) or r.name) .. suffix)
-	local tip = fr and "Tapez !ajouter pour mettre cet enchantement au panier ou !panier pour voir vos choix."
-		or "Whisper !add to put this enchant in your cart or !cart to see what’s in it."
+	local tip = (fr and "Ajouter : !ajouter · Voir !panier" or "To add: !add · Review !cart") .. browseTip(lang)
 	local tail = E.Cart and ("  ·  " .. tip) or ""
 	if #title + #tail > T.MAX_CHAT then title = name end
 	if #r.reagents == 0 then
@@ -300,13 +311,21 @@ local function choices(found, w, lang, page, command, mats)
 		end
 		parts[i] = text
 	end
+	local addTip = E.Cart and not mats and browseTip(lang)
 	local function guide(i)
+		local recipe = groups[i][1]
+		if addTip then
+			return (lang == "fr" and " · Exemple : !ajouter " or " · To add: !add ")
+				.. B.CartName(recipe, lang) .. addTip
+		end
 		if exact then return "" end
-		local cmd = B.Command(groups[i][1], lang)
+		local cmd = B.Command(recipe, lang)
 		if mats then cmd = (lang == "fr" and "!compos " or "!mats ") .. cmd:sub(2) end
 		return (lang == "fr" and "  ·  Essayez " or "  ·  Try ") .. cmd
 	end
-	return pageOf(parts, head, command, page, guide)
+	-- Leave the recipe list its usual space when adding the navigation hint.
+	local limit = B.PAGE_SIZE + (addTip and #addTip + 10 or 0)
+	return pageOf(parts, head, command, page, guide, limit)
 end
 
 local root = { ench = true, enchant = true, enchants = true, enchantements = true }

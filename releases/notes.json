@@ -1,4 +1,14 @@
 {
+  "mage/0.9.7": [
+    "If the Enchanting book won't open, whisper !ench. Each slot list shows an example you can send to add an enchant, like !add boots 7 agi.",
+    "After each add, the reply shows your cart count, checkout command and other available slots. You can pick the next slot without scrolling back.",
+    "Whisper !ench to switch slots before adding anything or to keep browsing after !cart. Both !add chest 4 stats and !add chest 4 all stats now work."
+  ],
+  "enchanter/0.1.0-beta.6": [
+    "If the Enchanting book won't open, whisper !ench. Each slot list shows an example you can send to add an enchant, like !add boots 7 agi.",
+    "After each add, the reply shows your cart count, checkout command and other available slots. You can pick the next slot without scrolling back.",
+    "Whisper !ench to switch slots before adding anything or to keep browsing after !cart. Both !add chest 4 stats and !add chest 4 all stats now work."
+  ],
   "mage/0.9.6": [
     "BFF reads portal and enchant requests faster and sends invitations sooner. Your existing invitation rules still apply.",
     "With signatures enabled, enchant messages now say Enchanter's BFF and portal messages say Mage's BFF. Each customer still sees at most one signature per day.",

@@ -197,7 +197,7 @@ do
 		has(all, cmd .. "|r  ")
 	end
 	seller.SlashCmdList.BFF("test !chest")
-	has(seller.log[#seller.log], "Try !chest int 10")
+	has(seller.log[#seller.log], "To add: !add chest 10 int · Other slots: !ench")
 	seller.SlashCmdList.BFF("test !chest int")
 	has(seller.log[#seller.log], "+2/3/4/6/8/10")
 	seller.SlashCmdList.BFF("test !chest int 8")
@@ -325,15 +325,13 @@ do
 	has(line, "|Henchant:20031")
 	has(line, links[14344] .. " (x2)")
 	has(line, links[16203] .. " (x10)")
-	has(line, "!add to put this enchant in your cart")
-	has(line, "!cart to see")
+	has(line, "To add: !add · Review !cart · Other slots: !ench")
 	has(detail("!mats weapon dmg 5"), links[16203])
 	has(ask("!add", false, "Detail-Market"), "!cart (1)")
 	has(ask("!cart", false, "Detail-Market"), "Cart (1)")
 	bff.db.replyLang = "fr"
 	local translated = detail("!weapon dmg 5")
-	has(translated, "!ajouter pour mettre cet enchantement au panier")
-	has(translated, "!panier pour voir vos choix")
+	has(translated, "Ajouter : !ajouter · Voir !panier · Autres pièces : !ench")
 	bff.db.replyLang = nil
 	local one, count = detail("!boots agi 7")
 	eq(count, 1, "short linked recipe still fits one whisper")
@@ -353,11 +351,11 @@ end
 do
 	local chest = ask("!chest")
 	has(chest, "intellect +2/3/4/6/8/10")
-	has(chest, "Try !chest int 10")
+	has(chest, "To add: !add chest 10 int · Other slots: !ench")
 	local ranks = ask("!chest int")
 	has(ranks, "intellect +2/3/4/6/8/10")
-	eq(#ranks < 70, true, "compact ranks")
-	has(ranks, "!chest int 10")
+	eq(#ranks < 90, true, "compact ranks with navigation")
+	has(ranks, "!add chest 10 int")
 	eq(ranks:find("stamina"), nil, "only the requested stat")
 	eq(ranks:find(" p2"), nil, "all ranks fit together")
 	has(ask("!1 8"), "!ench")
@@ -380,7 +378,7 @@ do
 	eq(ask("!8 int"), exact, "named stat still works")
 	eq(ask("!" .. d.recipes[13917].link), exact, "Shift-clicking a linked recipe after !")
 	has(ask("!plastron"), "intelligence")
-	has(ask("!plastron intel"), "!plastron intel 10")
+	has(ask("!plastron intel"), "!ajouter plastron 10 intel · Autres pièces : !ench")
 	has(ask("!plastron intel 8"), "|Henchant:13917")
 	local link = d.recipes[13917].link
 	d.recipes[13917].link = nil
@@ -397,7 +395,7 @@ do
 	local inventory = E.Browse.Inventory
 	E.Browse.Inventory = function() return only end
 	local sample = ask("!chest")
-	has(sample, "Try !chest int 8")
+	has(sample, "To add: !add chest 8 int")
 	eq(sample:find(link, 1, true), nil, "links wait for a recipe selection")
 	eq(sample:find("Greater Nether Essence"), nil, "materials wait for a recipe selection")
 	E.Browse.Inventory = inventory
@@ -427,7 +425,7 @@ has(ask("!crusader"), "|Henchant:20034")
 has(ask("!mats crusader"), "4 Large Brilliant Shard, 2 Righteous Orb")
 has(ask("!mats boots agi"), "Narrow down")
 has(ask("!weapon"), "!weapon p2")
-has(ask("!weapon p2"), "!weapon p3")
+has(ask("!weapon p2"), "Other slots: !ench ... !weapon p3")
 has(ask("!weapon p3"), "Revelation")
 has(ask("!bottes"), "agilité")
 has(ask("!compos croisé"), "Croisé")
@@ -721,7 +719,10 @@ do
 		local name = E.Browse.CartName(r, lang)
 		local fr = lang == "fr"
 		seller.SlashCmdList.BFF((fr and "test !ajouter " or "test !add ") .. name .. " 2")
-		has(seller.log[#seller.log], "(2)")
+		local added = seller.log[#seller.log]:match("|r  (.*)$")
+		has(added, "(2)")
+		has(added, fr and "Autres pièces : " or "Other slot commands: ")
+		eq(#added <= 255, true, "add and navigation fit for " .. cmd)
 		seller.SlashCmdList.BFF((fr and "test !retirer " or "test !remove ") .. name .. " 2")
 		has(seller.log[#seller.log], "(0)")
 	end
@@ -874,6 +875,53 @@ local function cartTests()
 		advance(0.4) -- let the edit throttle coalesce rapid clicks
 		has(deliver(buyer, seller, who, from), kind)
 		has(deliver(seller, buyer, from, who), status)
+	end
+	-- A buyer can reach each next slot from the last confirmation alone.
+	do
+		local name = "Walker-Market"
+		local last = whisper("!ench", name)
+		for i, pick in ipairs({
+			{ "!weapon", "crusader" }, { "!chest", "chest 4 stats" }, { "!gloves", "gloves 10 agi" },
+			{ "!bracers", "bracers 9 str" }, { "!boots", "boots 7 agi" },
+		}) do
+			has(last, pick[1])
+			local browse = whisper(pick[1], name)
+			has(browse, "To add: !add ")
+			has(browse, "Other slots: !ench")
+			eq(browse:find("Other slot commands:"), nil, "no full menu while browsing")
+			last = whisper("!add " .. pick[2], name)
+			has(last, "!cart (" .. i .. ")")
+			has(last, "!checkout")
+			has(last, "Other slot commands: ")
+			eq(last:find(pick[1], 1, true), nil, "skip the slot just added")
+		end
+		local review = whisper("!cart", name)
+		has(review, "Cart (5)")
+		has(review, "chest 4 all stats")
+		has(review, "!checkout · !ench")
+		private()
+		has(whisper("!checkout", name), "inviting")
+		local order = assert(core.queue:find("walker"))
+		eq(#order.lines, 5, "one order with five enchants")
+		eq(#seller.invites, 1, "one invite after checkout")
+		core.Desk.Dismiss(order, true)
+		seller.invites, data.asked = {}, {}
+	end
+	-- The same availability filter drives the opening menu and the add confirmation.
+	do
+		local inventory = mod.Browse.Inventory
+		local book = { mod.recipeOf("weapon:crusader:"), mod.recipeOf("boots:agility:greater") }
+		mod.Browse.Inventory = function() return book end
+		local name = "Guide-Market"
+		has(whisper("!boots", name), "To add: !add · Review !cart · Other slots: !ench")
+		local added = whisper("!add", name)
+		eq(added:match("Other slot commands: (.*)$"), "!weapon", "only other offered slot")
+		local fr = whisper("!ajouter croisé", name)
+		eq(fr:match("Autres pièces : (.*)$"), "!bottes", "localized next slot")
+		book[2] = nil
+		eq(whisper("!add crusader", name):find("Other slot"), nil, "no empty footer")
+		mod.Browse.Inventory = inventory
+		private()
 	end
 	has(whisper("!cart"), "empty")
 	has(whisper("!add chest int"), "!add chest 8 int 1")

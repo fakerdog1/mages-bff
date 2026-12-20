@@ -139,9 +139,9 @@ local function summary(c, lang, n)
 	local head = (f and "Panier (" or "Cart (") .. count(c) .. ") - "
 	local first = E.recipeOf(c[1].key)
 	local example = first and B.CartName(first, lang) or short(c[1].key, lang)
-	local tail = f and ("  ·  !retirer " .. example .. "  ·  !vider  ·  !compos  ·  !commander")
-		or ("  ·  !remove " .. example .. "  ·  !clear  ·  !mats  ·  !checkout")
-	return page(entries, head, f and "!panier" or "!cart", n, tail)
+	local tail = f and (" · !retirer " .. example .. " · !vider · !compos · !commander")
+		or (" · !remove " .. example .. " · !clear · !mats · !checkout")
+	return page(entries, head, f and "!panier" or "!cart", n, tail .. " · !ench")
 end
 
 -- Match only names from this book. Do not feed a cart edit through the chat request matcher.
@@ -161,7 +161,11 @@ local function index()
 		for _, lang in ipairs({ "en", "fr" }) do
 			local cmd = B.Command(r, lang)
 			register(terms, cmd, r.key)
-			register(terms, B.CartName(r, lang, cmd), r.key)
+			local name = B.CartName(r, lang, cmd)
+			register(terms, name, r.key)
+			if lang == "en" and r.effect == "stats" then
+				register(terms, name:gsub(" all stats$", " stats"), r.key)
+			end
 			local group = cmd:match("^(.+) %d+$")
 			if group then register(choices, group, r.key) end
 		end
@@ -234,7 +238,16 @@ local function change(c, q, list, lang)
 	local lead = adding and (f and "Ajouté " or "Added ") or (f and "Retiré " or "Removed ")
 	local nextStep = f and "  ·  !panier (" or "  ·  !cart ("
 	local n = count(c)
-	return lead .. name .. nextStep .. n .. ")" .. (n > 0 and checkoutTip(f) or "  ·  !ench"), true
+	local line = lead .. name .. nextStep .. n .. ")" .. (n > 0 and checkoutTip(f) or "  ·  !ench")
+	if adding then
+		local slots = B.OtherSlots(list, lang, r.slot)
+		if #line + #slots <= BFF.Text.MAX_CHAT then
+			line = line .. slots
+		elseif #line + #" · !ench" <= BFF.Text.MAX_CHAT then
+			line = line .. " · !ench"
+		end
+	end
+	return line, true
 end
 
 -- K1 is the seller's cart snapshot. C1 is a Shopper edit of the revision the buyer last saw.

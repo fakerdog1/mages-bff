@@ -9,9 +9,9 @@ if not BFF then
 			account = "BFFEnchanterDB", character = "BFFEnchanterCharDB",
 			action = "BFFEnchanterActionButton",
 			changes = {
-				"BFF finds matching recipes faster and sends invitations sooner. Your existing invitation rules still apply.",
-				"Type /bffenchtime start to measure how long BFF takes to send an invite after reading public chat. Type /bffenchtime to see the results, including FPS and network latency when available.",
-				"Use /bffenchtime stop to pause or /bffenchtime reset to clear the results. The timer keeps only numbers and clears them on reload.",
+				"If the Enchanting book won't open, whisper !ench. Each slot list shows an example you can send to add an enchant, like !add boots 7 agi.",
+				"After each add, the reply shows your cart count, checkout command and other available slots. You can pick the next slot without scrolling back.",
+				"Whisper !ench to switch slots before adding anything or to keep browsing after !cart. Both !add chest 4 stats and !add chest 4 all stats now work.",
 			},
 		},
 	}
